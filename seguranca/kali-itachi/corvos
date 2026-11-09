@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""corvos: descanso de tela do tema Itachi. Corvos atravessam a lua vermelha do Mangekyō, penas caem sobre a vila e,
+de vez em quando, uma revoada sai de dentro da lua.
+
+  corvos                   sair: q, Esc ou Ctrl+C | mais rápido: +   mais devagar: -   | pausa: espaço
+  corvos --foto LxA [s]    escreve um quadro de L colunas e A linhas depois de s segundos (conferir sem abrir)
+
+No modo tsukuyomi (comando tsukuyomi do itachi.zsh) o céu fica vermelho e a lua preta. Precisa de um terminal com
+cores de 24 bits (o QTerminal tem). Só a biblioteca padrão do Python. Instalado em /usr/local/bin pelo
+instalar-itachi.sh (passo prompt).
+"""
+import math
+import os
+import random
+import select
+import signal
+import sys
+import time
+
+QPS = 15                                          # quadros por segundo
+TSUKUYOMI = os.path.exists(os.path.expanduser('~/.itachi-tsukuyomi'))
+
+# o Mangekyō: os mesmos números do gerar-itachi.py
+PUPILA, ANEL = 0.25, 0.90
+FORA = [(PUPILA, -34), (0.70, -36), (1.04, 26), (0.93, 86)]
+DENTRO = [(0.93, 86), (0.66, 66), (0.44, 52), (PUPILA, 56)]
+
+if TSUKUYOMI:
+    COR = dict(ceu_alto=(112, 8, 22), ceu_baixo=(58, 4, 12), halo=(120, 12, 26), lua=None, lua_lisa=(6, 4, 5),
+               desenho=(120, 10, 26), desenho_forca=1.0, aro=(236, 226, 228), silhueta=(3, 2, 3),
+               beirada=(214, 200, 203), corvo=(0, 0, 0), pena=(4, 2, 3), pena_luz=(220, 205, 208),
+               estrela=None, aviso=(255, 236, 238))
+else:
+    COR = dict(ceu_alto=(9, 5, 8), ceu_baixo=(32, 8, 14), halo=(118, 14, 30),
+               lua=[(0.0, (255, 106, 88)), (0.45, (220, 28, 50)), (1.0, (96, 6, 17))], lua_lisa=None,
+               desenho=(25, 2, 7), desenho_forca=0.84, aro=None, silhueta=(3, 2, 3), beirada=(74, 12, 22),
+               corvo=(0, 0, 0), pena=(6, 2, 4), pena_luz=(118, 20, 34), estrela=(232, 212, 216),
+               aviso=(141, 127, 133))
+
+# figura de capa no alto do poste (X = preenchido), cabeça em cima, capa ao vento para a direita
+FIGURA = ['...XXX.XX', '..XXXXX..', '..XXXXX..', '...XXX...', '..XXXXX..', '.XXXXXXX.', '.XXXXXXXX',
+          '.XXXXXXXXX', 'XXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX', '..X...X...', '..X...X...']
+
+
+def polar(r, graus):
+    a = math.radians(graus)
+    return r * math.cos(a), r * math.sin(a)
+
+
+def bezier(p0, p1, p2, p3, n=24):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        u = 1 - t
+        pts.append((u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0],
+                    u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1]))
+    return pts
+
+
+LAMINAS = []
+for _k in range(3):
+    _a = [polar(r, g + _k * 120) for r, g in FORA]
+    _b = [polar(r, g + _k * 120) for r, g in DENTRO]
+    LAMINAS.append(bezier(*_a) + bezier(*_b)[1:])
+
+
+def na_lamina(x, y):
+    for pol in LAMINAS:
+        dentro = False
+        j = len(pol) - 1
+        for i in range(len(pol)):
+            xi, yi = pol[i]
+            xj, yj = pol[j]
+            if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+                dentro = not dentro
+            j = i
+        if dentro:
+            return True
+    return False
+
+
+def mistura(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def degrade(paradas, t):
+    for (t0, c0), (t1, c1) in zip(paradas, paradas[1:]):
+        if t <= t1:
+            return mistura(c0, c1, (t - t0) / (t1 - t0))
+    return paradas[-1][1]
+
+
+class Cena:
+    def __init__(self, colunas, linhas, semente=None):
+        self.L, self.A = colunas, linhas * 2          # cada caractere = 2 pixels (meio-blocos)
+        self.rnd = random.Random(semente)
+        self.R = max(4.0, min(self.A * 0.30, self.L * 0.20))
+        self.cx, self.cy = self.L * 0.70, self.A * 0.40
+        self.topo = self.telhados()
+        self.fundo = self.pinta_fundo()
+        rnd = self.rnd
+        self.estrelas = []
+        if COR['estrela']:
+            for _ in range(self.L * self.A // 260):
+                x, y = rnd.randrange(self.L), rnd.randrange(int(self.A * 0.55))
+                if math.hypot(x - self.cx, y - self.cy) > self.R * 1.7 and y < self.topo[x] - 2:
+                    self.estrelas.append((x, y, rnd.uniform(0, 6.3), rnd.uniform(0.6, 2.2)))
+        self.corvos = [self.novo_corvo(inicio=True) for _ in range(max(5, self.L * self.A // 650))]
+        self.penas = [self.nova_pena(inicio=True) for _ in range(max(4, self.L // 12))]
+        self.t = 0.0
+        self.revoada = rnd.uniform(5, 10)             # segundos até a próxima revoada saindo da lua
+
+    # ------------------------------------------------ o que não se mexe
+    def telhados(self):
+        """Altura do primeiro pixel preto de cada coluna: a vila de telhados japoneses (baixa perto do poste)."""
+        rnd, L, A = self.rnd, self.L, self.A
+        topo = [A] * L
+        poste = self.cx - self.R * 0.38
+        x = -6
+        while x < L + 6:
+            w = rnd.randint(9, 20)
+            perto = abs(x + w / 2 - poste) < self.R * 0.9
+            alto = rnd.uniform(0.04, 0.07) * A if perto else rnd.uniform(0.07, 0.15) * A
+            yb = A - alto
+            h = max(3.0, w * 0.42)
+            e = max(1, w // 7)
+            for c in range(int(x - e), int(x + w + e) + 1):
+                if not 0 <= c < L:
+                    continue
+                rel = (c - (x - e)) / (w + 2 * e)
+                y = yb - h * (1 - abs(2 * rel - 1)) ** 1.6     # águas côncavas, cume em ponta
+                if rel < 0.07 or rel > 0.93:
+                    y -= 1                             # beiral virado para cima
+                topo[c] = min(topo[c], int(round(y)))
+            x += w + rnd.randint(-2, 3)
+        return topo
+
+    def pinta_fundo(self):
+        L, A, R, cx, cy = self.L, self.A, self.R, self.cx, self.cy
+        img = []
+        for y in range(A):
+            base = mistura(COR['ceu_alto'], COR['ceu_baixo'], y / A)
+            linha = []
+            for x in range(L):
+                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+                f = max(0.0, 1 - d / (R * 3.2)) ** 2
+                c = tuple(min(255, int(base[i] + COR['halo'][i] * f)) for i in range(3))
+                if d <= R:
+                    u, v = (x + 0.5 - cx) / R, (y + 0.5 - cy) / R
+                    if COR['lua']:
+                        c = degrade(COR['lua'], min(1.0, math.hypot(u + 0.3, v + 0.3) / 1.35))
+                    else:
+                        c = COR['lua_lisa']
+                    rr = math.hypot(u, v)
+                    if rr >= ANEL or rr <= PUPILA or na_lamina(u, v):
+                        c = mistura(c, COR['desenho'], COR['desenho_forca'])
+                if COR['aro'] and R - 0.9 < d <= R + 0.4:
+                    c = COR['aro']
+                linha.append(c)
+            img.append(linha)
+        sil, beira = COR['silhueta'], COR['beirada']
+        # poste, travessa e fios
+        px = int(self.cx - R * 0.38)
+        pt = int(cy + R * 0.62)
+        for y in range(pt, A):
+            self.ponto(img, px, y, sil)
+        for dx in range(-4, 5):
+            self.ponto(img, px + dx, pt + 2, sil)
+        for lado, fim in ((-1, -1), (1, L)):
+            x0, y0 = px + lado * 4, pt + 2
+            for i in range(0, abs(fim - x0) * 2):
+                t = i / (abs(fim - x0) * 2)
+                x = x0 + (fim - x0) * t
+                y = y0 + (A * 0.10) * 4 * t * (1 - t) * 0.6 + t * A * 0.04
+                self.ponto(img, int(x), int(y), sil)
+        # a figura no alto do poste
+        alt = max(len(FIGURA), int(R * 0.75))   # nunca menor que o desenho (encolher vira borrão)
+        esc = alt / len(FIGURA)
+        for fy in range(alt):
+            linha = FIGURA[min(len(FIGURA) - 1, int(fy / esc))]
+            for fx in range(int(len(max(FIGURA, key=len)) * esc)):
+                ch = linha[min(len(linha) - 1, int(fx / esc))] if int(fx / esc) < len(linha) else '.'
+                if ch == 'X':
+                    self.ponto(img, px - int(4 * esc) + fx, pt - alt + fy, sil)
+        # vila
+        for x in range(L):
+            for y in range(max(0, self.topo[x]), A):
+                img[y][x] = beira if y == self.topo[x] else sil
+        return img
+
+    def ponto(self, img, x, y, cor):
+        if 0 <= x < self.L and 0 <= y < self.A:
+            img[y][x] = cor
+
+    # ------------------------------------------------ o que se mexe
+    def novo_corvo(self, inicio=False):
+        rnd = self.rnd
+        return {'x': rnd.uniform(0, self.L) if inicio else self.L + rnd.uniform(3, self.L * 0.4),
+                'y': rnd.uniform(self.A * 0.05, self.A * 0.55), 'v': rnd.uniform(4, 11), 'vy': rnd.uniform(-0.6, 0.6),
+                's': rnd.choice((2, 2, 3, 3, 4, 5)), 'fase': rnd.uniform(0, 6.3), 'bat': rnd.uniform(5, 9),
+                'temp': False}
+
+    def nova_pena(self, inicio=False):
+        rnd = self.rnd
+        return {'x': rnd.uniform(0, self.L), 'y': rnd.uniform(0, self.A * 0.8) if inicio else rnd.uniform(-8, -1),
+                'v': rnd.uniform(1.5, 4.0), 'amp': rnd.uniform(1.0, 3.0), 'fase': rnd.uniform(0, 6.3),
+                'gira': rnd.uniform(1.0, 2.5)}
+
+    def passo(self, dt):
+        self.t += dt
+        rnd = self.rnd
+        for c in self.corvos:
+            c['x'] -= c['v'] * dt
+            c['y'] += c['vy'] * dt
+            c['fase'] += c['bat'] * dt
+            if c['temp']:
+                c['s'] = min(c['smax'], c['s'] + dt * 0.9)          # vindo na direção de quem olha
+        self.corvos = [c for c in self.corvos
+                       if -8 < c['x'] < self.L + self.L * 0.5 and -8 < c['y'] < self.A + 8 or not c['temp']]
+        for i, c in enumerate(self.corvos):
+            if not c['temp'] and (c['x'] < -8 or not -8 < c['y'] < self.A * 0.8):
+                self.corvos[i] = self.novo_corvo()
+        self.revoada -= dt
+        if self.revoada <= 0:                                        # revoada: corvos saindo de dentro da lua
+            self.revoada = rnd.uniform(12, 22)
+            for _ in range(rnd.randint(8, 14)):
+                a = rnd.uniform(0, 2 * math.pi)
+                vel = rnd.uniform(6, 14)
+                self.corvos.append({'x': self.cx, 'y': self.cy, 'v': -math.cos(a) * vel, 'vy': math.sin(a) * vel * 0.7,
+                                    's': 1.0, 'smax': rnd.choice((3, 4, 5)), 'fase': rnd.uniform(0, 6.3),
+                                    'bat': rnd.uniform(7, 10), 'temp': True})
+        for p in self.penas:
+            p['y'] += p['v'] * dt
+            p['fase'] += p['gira'] * dt
+            x = int(p['x'] + p['amp'] * math.sin(p['fase']))
+            if p['y'] > self.A or (0 <= x < self.L and p['y'] >= self.topo[x]):
+                p.update(self.nova_pena())
+
+    def linha(self, img, x0, y0, x1, y1, cor):
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        for i in range(n + 1):
+            t = i / n
+            self.ponto(img, int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), cor)
+
+    def corvo(self, img, c):
+        x, y, s = c['x'], c['y'], c['s']
+        f = math.sin(c['fase'])                       # 1: asas em cima, -1: embaixo
+        cor = COR['corvo']
+        xi, yi = int(round(x)), int(round(y))
+        self.ponto(img, xi, yi, cor)
+        if s >= 2.5:
+            self.ponto(img, xi - 1, yi, cor)
+            self.ponto(img, xi + 1, yi, cor)
+            self.ponto(img, xi, yi - 1, cor)
+        if s >= 3.5:
+            self.ponto(img, xi, yi + 1, cor)
+        for lado in (-1, 1):
+            ex, ey = x + lado * s * 0.5, y - f * s * 0.35 - s * 0.1
+            tx, ty = x + lado * s, y - f * s * 0.6 + s * 0.15
+            self.linha(img, x, y, ex, ey, cor)
+            self.linha(img, ex, ey, tx, ty, cor)
+
+    def quadro(self):
+        img = [linha[:] for linha in self.fundo]
+        for x, y, fase, vel in self.estrelas:
+            b = 0.22 + 0.22 * math.sin(self.t * vel + fase)
+            img[y][x] = mistura(img[y][x], COR['estrela'], b)
+        for p in self.penas:
+            x, y = int(p['x'] + p['amp'] * math.sin(p['fase'])), int(p['y'])
+            g = math.cos(p['fase'] * 1.7)
+            dx = 1 if g > 0.3 else -1 if g < -0.3 else 0
+            self.ponto(img, x, y, COR['pena'])
+            self.ponto(img, x + dx, y + 1, COR['pena_luz'])
+        for c in self.corvos:
+            self.corvo(img, c)
+        return img
+
+
+def celulas(img):
+    """Pares (pixel de cima, pixel de baixo) de cada caractere."""
+    return [list(zip(img[r], img[r + 1])) for r in range(0, len(img) - 1, 2)]
+
+
+def sgr(cel):
+    t, b = cel
+    if t == b:
+        return '\x1b[48;2;%d;%d;%dm ' % b
+    return '\x1b[38;2;%d;%d;%d;48;2;%d;%d;%dm▀' % (t + b)
+
+
+def desenha(atual, antes):
+    """Só o que mudou desde o quadro anterior (antes=None: tudo)."""
+    partes = []
+    for r, linha in enumerate(atual):
+        ant = antes[r] if antes else None
+        c = 0
+        while c < len(linha):
+            if ant and ant[c] == linha[c]:
+                c += 1
+                continue
+            partes.append('\x1b[%d;%dH' % (r + 1, c + 1))
+            while c < len(linha) and not (ant and ant[c] == linha[c]):
+                partes.append(sgr(linha[c]))
+                c += 1
+    return ''.join(partes)
+
+
+def foto(tamanho, segundos):
+    colunas, linhas = (int(v) for v in tamanho.lower().split('x'))
+    cena = Cena(colunas, linhas, semente=7)
+    for _ in range(int(segundos * QPS)):
+        cena.passo(1 / QPS)
+    for linha in celulas(cena.quadro()):
+        sys.stdout.write(''.join(sgr(c) for c in linha) + '\x1b[0m\n')
+
+
+def principal():
+    if not (os.isatty(0) and os.isatty(1)):
+        sys.exit('corvos: rode num terminal (ou corvos --foto 100x30 para um quadro)')
+    import termios
+    colunas, linhas = os.get_terminal_size()
+    if colunas < 30 or linhas < 10:
+        sys.exit('corvos: terminal pequeno demais (precisa de 30 colunas e 10 linhas)')
+    estado = {'sair': False, 'tela': False}
+    signal.signal(signal.SIGINT, lambda *_: estado.__setitem__('sair', True))
+    signal.signal(signal.SIGTERM, lambda *_: estado.__setitem__('sair', True))
+    signal.signal(signal.SIGWINCH, lambda *_: estado.__setitem__('tela', True))
+    fd = sys.stdin.fileno()
+    antes_tty = termios.tcgetattr(fd)
+    novo = termios.tcgetattr(fd)
+    novo[3] &= ~(termios.ICANON | termios.ECHO)
+    novo[6][termios.VMIN], novo[6][termios.VTIME] = 0, 0
+
+    def escreve(s):
+        dados = s.encode('utf-8')
+        while dados:
+            try:
+                dados = dados[os.write(1, dados):]
+            except InterruptedError:
+                continue
+
+    termios.tcsetattr(fd, termios.TCSANOW, novo)
+    escreve('\x1b[?1049h\x1b[?25l\x1b[2J')
+    try:
+        cena, anterior = Cena(colunas, linhas), None
+        vel, pausa, inicio_aviso = 1.0, False, time.monotonic()
+        aviso = ' ◉ corvos   q sai · + − velocidade · espaço pausa '
+        while not estado['sair']:
+            t0 = time.monotonic()
+            if estado['tela']:
+                estado['tela'] = False
+                colunas, linhas = os.get_terminal_size()
+                if colunas >= 30 and linhas >= 10:
+                    cena, anterior = Cena(colunas, linhas), None
+                    escreve('\x1b[0m\x1b[2J')
+            if not pausa:
+                cena.passo(vel / QPS)
+            atual = celulas(cena.quadro())
+            saida = desenha(atual, anterior)
+            mostrar_aviso = time.monotonic() - inicio_aviso < 4
+            if mostrar_aviso and len(aviso) < colunas:
+                saida += '\x1b[%d;%dH\x1b[0;38;2;%d;%d;%dm\x1b[48;2;8;5;7m%s' % (
+                    (linhas, (colunas - len(aviso)) // 2 + 1) + COR['aviso'] + (aviso,))
+                atual[-1] = [None] * len(atual[-1])     # a última linha é redesenhada quando o aviso sumir
+            escreve(saida)
+            anterior = atual
+            espera = max(0.0, 1 / QPS - (time.monotonic() - t0))
+            try:
+                pronto = select.select([fd], [], [], espera)[0]
+            except InterruptedError:
+                continue
+            if pronto:
+                tecla = os.read(fd, 64)
+                if tecla in (b'q', b'Q', b'\x1b', b'\x03'):
+                    break
+                if tecla in (b'+', b'='):
+                    vel = min(4.0, vel * 1.25)
+                elif tecla in (b'-', b'_'):
+                    vel = max(0.25, vel / 1.25)
+                elif tecla == b' ':
+                    pausa = not pausa
+    finally:
+        escreve('\x1b[0m\x1b[2J\x1b[?25h\x1b[?1049l')
+        termios.tcsetattr(fd, termios.TCSANOW, antes_tty)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) >= 3 and sys.argv[1] == '--foto':
+        foto(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 3)
+    elif len(sys.argv) > 1:
+        sys.exit(__doc__)
+    else:
+        principal()

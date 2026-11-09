@@ -28,6 +28,9 @@ Num Linux com o disco do Kali conectado, direto: `sudo USUARIO_KALI=kali bash ap
 | `matrix` | descanso de tela com a chuva (q sai; + e - mudam a velocidade) |
 | `mascara` / `mascara desligar` / `mascara ligar` | mostra o desenho / não mostrar ao abrir o terminal / mostrar de novo |
 
+Com o tema Itachi ([../kali-itachi/](../kali-itachi/)) instalado também, o comando `tema` troca entre os dois na hora:
+`tema itachi` e `tema matrix` (detalhes no README do Itachi).
+
 ### Como a chuva funciona
 
 Antes de cada comando, o zsh liga a saída dele a um terminal falso (pty) criado pelo `matrix --capturar`: o comando

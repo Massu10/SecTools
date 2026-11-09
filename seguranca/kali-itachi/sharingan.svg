@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="iris" cx="0" cy="0" r="0.9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff5c68"/>
+      <stop offset=".47" stop-color="#de1a34"/>
+      <stop offset="1" stop-color="#700818"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(128 128) scale(122)">
+    <circle r="1" fill="#0c0a0d"/>
+    <circle r="0.9" fill="url(#iris)"/>
+    <path d="M0.2073 -0.1398C0.5663 -0.4114 0.9347 0.4559 0.0649 0.9277C0.2684 0.6029 0.2709 0.3467 0.1398 0.2073ZM0.0174 0.2494C0.0732 0.6962 -0.8622 0.5816 -0.8359 -0.4077C-0.6564 -0.0690 -0.4357 0.0612 -0.2494 0.0174ZM-0.2247 -0.1096C-0.6395 -0.2847 -0.0725 -1.0375 0.7710 -0.5200C0.3879 -0.5340 0.1648 -0.4080 0.1096 -0.2247Z" fill="#0c0a0d"/>
+    <circle r="0.25" fill="#0c0a0d"/>
+    <ellipse cx="-.40" cy="-.44" rx=".12" ry=".09" transform="rotate(-40 -.40 -.44)" fill="#fff" opacity=".55"/>
+  </g>
+</svg>

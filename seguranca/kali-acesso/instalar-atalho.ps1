@@ -4,18 +4,24 @@ Instala o "Kali Linux" de um clique: copia o abrir-kali.ps1 e o ícone da másca
 marcado para pedir administrador. O atalho liga a máquina, abre a janela direto nela, aperta o Enter do login do
 xrdp e fecha a janela quando a máquina desliga.
 
-Uso (PowerShell, na pasta deste arquivo):  .\instalar-atalho.ps1  [-Maquina Kali] [-Nome "Kali Linux"]
+Uso (PowerShell, na pasta deste arquivo):  .\instalar-atalho.ps1  [-Maquina Kali] [-Nome "Kali Linux"] [-Icone arquivo.ico]
+-Icone troca o ícone do atalho (ex.: ..\kali-itachi\kali-itachi.ico); sem ele, fica a máscara verde do kali-visual.
 Pede administrador uma vez (para a pasta do ProgramData). Se o Acesso controlado a pastas (anti-ransomware) estiver
 ligado, ele não deixa script nenhum gravar na Área de Trabalho: o atalho fica pronto numa pasta e é só arrastar.
 #>
 param(
     [string]$Maquina = 'Kali',
     [string]$Nome = 'Kali Linux',
+    [string]$Icone,            # .ico do atalho (padrão: ..\kali-visual\kali-mascara.ico)
     [switch]$SoCopiar          # interno: a parte que roda como administrador
 )
 $ErrorActionPreference = 'Stop'
 $aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
 $destino = 'C:\ProgramData\Blindagem\kali'
+if (-not $Icone) { $Icone = Join-Path $aqui '..\kali-visual\kali-mascara.ico' }
+elseif (-not (Test-Path -LiteralPath $Icone)) { throw "não achei o ícone $Icone" }
+if (Test-Path -LiteralPath $Icone) { $Icone = (Resolve-Path -LiteralPath $Icone).Path }
+$nomeIcone = Split-Path -Leaf $Icone
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
     [Security.Principal.WindowsBuiltInRole]::Administrator)
 
@@ -30,8 +36,7 @@ function Copiar {
     # UTF-8 com BOM e CRLF: o PowerShell 5.1 lê os acentos errado sem o BOM
     $texto = [IO.File]::ReadAllText((Join-Path $aqui 'abrir-kali.ps1'), [Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
     [IO.File]::WriteAllText($arq, $texto.Replace("`r`n", "`n").Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding $true))
-    $icone = Join-Path $aqui '..\kali-visual\kali-mascara.ico'
-    if (Test-Path $icone) { Copy-Item $icone (Join-Path $destino 'kali-mascara.ico') -Force }
+    if (Test-Path -LiteralPath $Icone) { Copy-Item -LiteralPath $Icone (Join-Path $destino $nomeIcone) -Force }
     "copiado para $destino"
 }
 
@@ -42,7 +47,7 @@ else {
     'pedindo administrador para copiar para C:\ProgramData\Blindagem\kali...'
     try {
         $p = Start-Process powershell.exe -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList @(
-            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-SoCopiar')
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-SoCopiar', '-Icone', "`"$Icone`"")
     } catch { throw "precisa de administrador e o pedido foi recusado ($($_.Exception.Message))" }
     if ($p.ExitCode -ne 0 -or -not (Test-Path (Join-Path $destino 'abrir-kali.ps1'))) { throw 'a cópia como administrador não deu certo' }
 }
@@ -55,7 +60,7 @@ $l.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\power
 $l.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$destino\abrir-kali.ps1`" -Maquina `"$Maquina`""
 $l.WorkingDirectory = $destino
 $l.Description = "Abre o $Maquina (liga, entra direto e faz o login sozinho)"
-if (Test-Path (Join-Path $destino 'kali-mascara.ico')) { $l.IconLocation = "$destino\kali-mascara.ico,0" }
+if (Test-Path (Join-Path $destino $nomeIcone)) { $l.IconLocation = "$destino\$nomeIcone,0" }
 $l.Save()
 $b = [IO.File]::ReadAllBytes($lnk)
 $b[0x15] = $b[0x15] -bor 0x20          # LinkFlags RunAsUser: "executar como administrador"

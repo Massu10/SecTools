@@ -31,7 +31,7 @@ sem paradas, e mexer no disco dele pelo Windows quando for preciso.
 7. Dentro do Kali (usuário `kali`, senha `kali`; colar no terminal com Ctrl+Shift+V):
    ```bash
    sudo nmcli con add type ethernet con-name Internet ifname "*" ethernet.mac-address <MAC da placa KaliNAT> \
-     ipv4.method manual ipv4.addresses 192.168.150.10/24 ipv4.gateway 192.168.150.1 ipv4.dns "1.1.1.1 8.8.8.8" \
+     ipv4.method manual ipv4.addresses 192.168.150.10/24 ipv4.gateway 192.168.150.1 ipv4.dns "1.1.1.1 1.0.0.1" \
      ipv6.method disabled connection.autoconnect-priority 10 && sudo nmcli con up Internet && ping -c 3 kali.org
    passwd                                          # troque a senha padrão
    sudo apt update && sudo apt full-upgrade -y
@@ -43,6 +43,7 @@ sem paradas, e mexer no disco dele pelo Windows quando for preciso.
 
 ```powershell
 .\instalar-atalho.ps1                    # máquina "Kali"; outra: -Maquina "Nome" -Nome "Nome do atalho"
+.\instalar-atalho.ps1 -Icone ..\kali-itachi\kali-itachi.ico     # outro ícone (padrão: a máscara do kali-visual)
 ```
 
 Copia o [abrir-kali.ps1](abrir-kali.ps1) e o ícone para `C:\ProgramData\Blindagem\kali` (só administradores alteram,

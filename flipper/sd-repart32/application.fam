@@ -1,0 +1,10 @@
+App(
+    appid="sd_repart32",
+    name="SD Repart 32",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sd_repart32_app",
+    stack_size=4 * 1024,
+    fap_category="Tools",
+    fap_version="1.0",
+    fap_description="Testa a capacidade real do SD e cria uma particao FAT32 de ate 32 GB",
+)

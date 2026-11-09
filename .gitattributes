@@ -11,6 +11,8 @@ seguranca/*.ps1 -text
 *.rules text eol=lf
 *.colorscheme text eol=lf
 seguranca/kali-visual/matrix text eol=lf
+seguranca/kali-itachi/corvos text eol=lf
+seguranca/kali-itachi/genjutsu text eol=lf
 labs/**/*.txt text eol=lf
 # Artes do terminal (códigos de cor): byte a byte; com \r no fim da linha o desenho sai torto.
 *.ans -text
