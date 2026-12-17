@@ -117,6 +117,7 @@ class UserRepository:
             return None
         out = dict(doc)
         out.pop("_id", None)
+        out.pop("nome", None)
         out.pop("senha_hash", None)
         out.pop("reset_code", None)
         out.pop("reset_expira_em", None)
@@ -175,13 +176,13 @@ class UserRepository:
     def listar(self) -> list[dict[str, Any]]:
         if self._col is not None:
             try:
-                docs = list(self._col.find({}).sort([("pontos", -1), ("nome", 1)]))
+                docs = list(self._col.find({}).sort([("pontos", -1), ("apelido_lower", 1)]))
                 return [self._sanitizar(d) for d in docs if d]
             except PyMongoError:
                 self._conectar_mongo()
         with self._lock:
             usuarios = self._ler_json()
-        usuarios.sort(key=lambda u: (-int(u.get("pontos", 0)), str(u.get("nome", "")).lower()))
+        usuarios.sort(key=lambda u: (-int(u.get("pontos", 0)), str(u.get("apelido", "")).lower()))
         return [self._sanitizar(u) for u in usuarios if u]
 
     def listar_ranking(self) -> list[dict[str, Any]]:
@@ -209,7 +210,6 @@ class UserRepository:
 
     def criar(
         self,
-        nome: str,
         apelido: str,
         nivel: str = "Iniciante",
         email: str = "",
@@ -221,12 +221,11 @@ class UserRepository:
         if email_norm and self._obter_bruto_por_identificador(email_norm):
             raise ValueError("Já existe uma conta cadastrada com este e-mail.")
         if self._obter_bruto_por_identificador(apelido_clean):
-            raise ValueError("Este apelido já está em uso.")
+            raise ValueError("Este nickname já está em uso.")
 
         token = secrets.token_urlsafe(32) if senha else ""
         novo = {
             "id": uuid.uuid4().hex[:12],
-            "nome": nome.strip(),
             "apelido": apelido_clean,
             "apelido_lower": apelido_clean.lower(),
             "email": email_norm,
@@ -254,9 +253,8 @@ class UserRepository:
             self._salvar_json(usuarios)
         return {"usuario": self._sanitizar(novo), "token": token}
 
-    def atualizar(self, user_id: str, nome: str, apelido: str, nivel: str, email: str | None = None) -> dict[str, Any] | None:
+    def atualizar(self, user_id: str, apelido: str, nivel: str, email: str | None = None) -> dict[str, Any] | None:
         campos: dict[str, Any] = {
-            "nome": nome.strip(),
             "apelido": apelido.strip(),
             "apelido_lower": apelido.strip().lower(),
             "nivel": nivel.strip() or "Iniciante",

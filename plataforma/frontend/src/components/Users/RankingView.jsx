@@ -100,7 +100,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
               Ranking — Hall da Fama
             </h1>
             <p style={{ color: "var(--muted)", margin: 0 }}>
-              Os 3 maiores pontuadores sobem ao pódio da Amanhecer Labs. Apenas o nick público é
+              Os 3 maiores pontuadores sobem ao pódio da Amanhecer Labs. Apenas o nickname público é
               exibido no ranking.
             </p>
             <div className="row" style={{ marginTop: 12 }}>
@@ -179,7 +179,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
           <thead>
             <tr>
               <th style={{ width: 70 }}>Pos.</th>
-              <th>Nick</th>
+              <th>Nickname</th>
               <th>Nível</th>
               <th>Flags</th>
               <th>Labs</th>

@@ -4,7 +4,6 @@ import AuthLayout from "./AuthLayout";
 import { api, setToken } from "../../api";
 
 export default function RegisterPage({ onSuccess, onGoLogin }) {
-  const [nome, setNome] = useState("");
   const [apelido, setApelido] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -21,7 +20,7 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
     }
     setLoading(true);
     try {
-      const res = await api.register({ nome, apelido, email, senha });
+      const res = await api.register({ apelido, email, senha });
       setToken(res.token);
       onSuccess(res.usuario);
     } catch (err) {
@@ -40,19 +39,7 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
 
       <form onSubmit={handleSubmit}>
         <div className="field">
-          <label>Nome completo</label>
-          <input
-            type="text"
-            placeholder="Ex: Ana Silva"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            required
-            minLength={2}
-          />
-        </div>
-
-        <div className="field">
-          <label>Nick (exibido no Ranking)</label>
+          <label>Nickname</label>
           <input
             type="text"
             placeholder="Ex: anasec"
@@ -60,6 +47,7 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
             onChange={(e) => setApelido(e.target.value)}
             required
             minLength={2}
+            maxLength={32}
           />
         </div>
 

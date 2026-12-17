@@ -59,10 +59,10 @@ export default function ForgotPasswordPage({ onGoLogin }) {
       {etapa === 1 && (
         <form onSubmit={solicitarCodigo}>
           <div className="field">
-            <label>E-mail ou apelido da conta</label>
+            <label>E-mail ou nickname da conta</label>
             <input
               type="text"
-              placeholder="voce@exemplo.com ou seu_handle"
+              placeholder="voce@exemplo.com ou seu_nickname"
               value={identificador}
               onChange={(e) => setIdentificador(e.target.value)}
               required
