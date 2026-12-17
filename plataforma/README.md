@@ -46,6 +46,18 @@ Para encerrar:
 docker compose down
 ```
 
+## Ranking Online com Google Sheets (Opcional)
+
+Para compartilhar um ranking global online entre várias máquinas usando uma planilha no seu próprio Google Drive (sem precisar de servidor externo):
+
+1. Crie uma planilha no Google Drive (ex.: `Amanhecer Labs - Ranking`).
+2. Abra **Extensões → Apps Script**, cole o código de `plataforma/google-sheets/Code.gs` e salve.
+3. Clique em **Implantar → Nova implantação → App da Web** (*Executar como: Eu*, *Quem pode acessar: Qualquer pessoa*) e copie a URL `https://script.google.com/macros/s/.../exec`.
+4. Copie `plataforma/.env.example` para `plataforma/.env` e preencha `RANKING_ONLINE_URL=<sua_url>`.
+5. Reinicie o container: `docker compose up -d plataforma`.
+
+A partir daí, cada flag capturada/lab concluído é lançada automaticamente na sua planilha e o Ranking puxa o placar online em tempo real.
+
 ## Estrutura do projeto
 
 ```text

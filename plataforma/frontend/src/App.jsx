@@ -24,6 +24,7 @@ export default function App() {
   const [trilhas, setTrilhas] = useState([]);
   const [labs, setLabs] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
+  const [rankingMeta, setRankingMeta] = useState({ fonte: "local", ranking_online: {} });
   const [statusData, setStatusData] = useState({ servicos: [], banco: {} });
 
   function toggleSidebar() {
@@ -43,6 +44,7 @@ export default function App() {
     setTrilhas(cat.trilhas || []);
     setLabs(cat.labs || []);
     setUsuarios(users.usuarios || []);
+    setRankingMeta({ fonte: users.fonte || "local", ranking_online: users.ranking_online || {} });
     setStatusData(st);
   }
 
@@ -50,6 +52,14 @@ export default function App() {
     const [meRes, usersRes] = await Promise.all([api.me(), api.listarUsuarios()]);
     setUsuarioAtivo(meRes.usuario);
     setUsuarios(usersRes.usuarios || []);
+    setRankingMeta({ fonte: usersRes.fonte || "local", ranking_online: usersRes.ranking_online || {} });
+  }
+
+  async function sincronizarRankingAgora() {
+    const res = await api.sincronizarRanking();
+    setUsuarios(res.usuarios || []);
+    setRankingMeta({ fonte: res.fonte || "local", ranking_online: res.ranking_online || {} });
+    return res;
   }
 
   useEffect(() => {
@@ -138,7 +148,12 @@ export default function App() {
           setCtfAtualId(null);
           setView(v);
           if (v === "status") api.status().then(setStatusData);
-          if (v === "usuarios") api.listarUsuarios().then((r) => setUsuarios(r.usuarios || []));
+          if (v === "usuarios") {
+            api.listarUsuarios(true).then((r) => {
+              setUsuarios(r.usuarios || []);
+              setRankingMeta({ fonte: r.fonte || "local", ranking_online: r.ranking_online || {} });
+            });
+          }
         }}
         onSelectLab={(id) => {
           setCtfAtualId(id);
@@ -191,6 +206,8 @@ export default function App() {
               usuarios={usuarios}
               usuarioAtivo={usuarioAtivo}
               totalLabs={labs.length}
+              rankingMeta={rankingMeta}
+              onSync={sincronizarRankingAgora}
             />
           )}
 
