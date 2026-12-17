@@ -1164,8 +1164,8 @@ th { color: var(--muted); font-weight: 600; }
 /* --- Divisão Red Team (Offensive) & Blue Team (Defensive) --- */
 .team-switcher {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
   margin-bottom: 18px;
 }
 
@@ -1231,14 +1231,6 @@ th { color: var(--muted); font-weight: 600; }
   font-weight: 600;
   color: var(--muted);
 }
-
-.team-tab.all .team-tab-icon { color: #e9d5ff; border-color: rgba(184, 77, 255, 0.45); background: rgba(184, 77, 255, 0.14); }
-.team-tab.all.active {
-  border-color: var(--neon-purple);
-  background: linear-gradient(135deg, rgba(184, 77, 255, 0.2), rgba(16, 11, 32, 0.94));
-  box-shadow: 0 0 22px rgba(184, 77, 255, 0.24);
-}
-.team-tab.all.active .team-tab-meta { color: #e9d5ff; }
 
 .team-tab.red .team-tab-icon { color: #fb7185; border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.14); }
 .team-tab.red:hover,
