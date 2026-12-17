@@ -370,6 +370,7 @@ class UserRepository:
             return None
 
         capturadas = dict(usuario.get("flags_capturadas", {}))
+        concluidos_antes = set(usuario.get("labs_concluidos", []))
         lista_lab = set(capturadas.get(lab_id, []))
         ja_capturada = flag_id in lista_lab
         lista_lab.add(flag_id)
@@ -388,6 +389,7 @@ class UserRepository:
                 labs_concluidos.append(lid)
 
         labs_ok_set = set(labs_concluidos)
+        acabou_de_concluir = (lab_id in labs_ok_set) and (lab_id not in concluidos_antes)
         trilhas_concluidas: list[str] = []
         if mapa_trilhas:
             for tid, lab_ids in mapa_trilhas.items():
@@ -410,6 +412,7 @@ class UserRepository:
         return {
             "usuario": self._sanitizar(atualizado),
             "ja_capturada": ja_capturada,
-            "lab_concluido": lab_id in labs_concluidos,
+            "lab_concluido": lab_id in labs_ok_set,
+            "acabou_de_concluir": acabou_de_concluir,
             "nivel_atual": novo_nivel,
         }

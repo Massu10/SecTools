@@ -57,8 +57,8 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
   );
 }
 
-export default function RankingView({ usuarios, usuarioAtivo, totalLabs, rankingMeta, onSync }) {
-  const [sincronizando, setSincronizando] = useState(false);
+export default function RankingView({ usuarios, usuarioAtivo, totalLabs, rankingMeta, onRefresh }) {
+  const [atualizando, setAtualizando] = useState(false);
   const [syncMsg, setSyncMsg] = useState("");
 
   const top10 = usuarios.slice(0, 10);
@@ -73,20 +73,20 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
     ? usuarios.findIndex((u) => ehMesmoUsuario(u, usuarioAtivo)) + 1
     : 0;
 
-  async function handleSync() {
-    setSincronizando(true);
+  async function handleRefresh() {
+    setAtualizando(true);
     setSyncMsg("");
     try {
-      const res = await onSync?.();
+      const res = await onRefresh?.();
       if (res?.fonte === "google_sheets") {
-        setSyncMsg("Ranking sincronizado com o Google Sheets!");
+        setSyncMsg("Ranking atualizado diretamente da planilha no Google Drive!");
       } else {
-        setSyncMsg("Ranking local atualizado (configure RANKING_ONLINE_URL no .env para sincronizar no Google Drive).");
+        setSyncMsg("Ranking local atualizado (configure RANKING_ONLINE_URL no .env para puxar do Google Drive).");
       }
     } catch (err) {
       setSyncMsg(err.message);
     } finally {
-      setSincronizando(false);
+      setAtualizando(false);
     }
   }
 
@@ -118,11 +118,11 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
               <button
                 type="button"
                 className="btn btn-sec btn-sm"
-                onClick={handleSync}
-                disabled={sincronizando}
+                onClick={handleRefresh}
+                disabled={atualizando}
               >
                 <RefreshCw size={13} />
-                {sincronizando ? "Sincronizando..." : "Sincronizar"}
+                {atualizando ? "Atualizando..." : "Atualizar Ranking"}
               </button>
             </div>
           </div>

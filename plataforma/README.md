@@ -56,7 +56,7 @@ Para compartilhar um ranking global online entre várias máquinas usando uma pl
 4. Copie `plataforma/.env.example` para `plataforma/.env` e preencha `RANKING_ONLINE_URL=<sua_url>`.
 5. Reinicie o container: `docker compose up -d plataforma`.
 
-A partir daí, cada flag capturada/lab concluído é lançada automaticamente na sua planilha e o Ranking puxa o placar online em tempo real.
+A partir daí, **ao finalizar um CTF/lab completo**, a pontuação do usuário é enviada via `POST` para a sua planilha, e **toda vez que clicar em Ranking** a plataforma faz um `GET` ao vivo para exibir o placar atualizado.
 
 ## Estrutura do projeto
 

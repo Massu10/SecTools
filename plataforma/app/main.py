@@ -240,19 +240,10 @@ def api_listar_usuarios(forcar: bool = False) -> dict[str, Any]:
 
 
 @app.post("/api/ranking/sincronizar")
-def api_sincronizar_ranking(authorization: str | None = Header(default=None)) -> dict[str, Any]:
-    token = ""
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization[7:].strip()
-    usuario = repo_usuarios.obter_por_token(token) if token else None
-
-    envio = {"sincronizado": False, "motivo": "Ranking online não configurado."}
-    if usuario and ranking_online.habilitado:
-        envio = ranking_online.enviar_progresso(usuario, assincrono=False)
-
+def api_sincronizar_ranking() -> dict[str, Any]:
+    """Força um GET atualizado diretamente na planilha online do Google Sheets (sem enviar POST)."""
     online = ranking_online.buscar_ranking(forcar=True)
     return {
-        "envio": envio,
         "ranking_online": ranking_online.status(),
         "fonte": "google_sheets" if online is not None else "local",
         "usuarios": online if online is not None else repo_usuarios.listar_ranking(),
@@ -405,14 +396,21 @@ def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, A
     if not res:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
 
-    if ranking_online.habilitado and res.get("usuario"):
+    # Lança na planilha online SOMENTE ao finalizar um CTF/lab completo
+    post_planilha = False
+    if ranking_online.habilitado and res.get("acabou_de_concluir") and res.get("usuario"):
         ranking_online.enviar_progresso(res["usuario"], assincrono=True)
+        post_planilha = True
 
     pontos = 0 if res["ja_capturada"] else int(flag_def.get("pontos", 0))
     if res["ja_capturada"]:
         msg = "Flag válida! Você já havia capturado esta flag anteriormente."
-    elif res["lab_concluido"]:
-        msg = f"Flag correta (+{pontos} pts)! Todas as flags capturadas — laboratório concluído!"
+    elif res["acabou_de_concluir"]:
+        msg = (
+            f"Flag correta (+{pontos} pts)! Lab concluído — pontuação enviada para o ranking online!"
+            if post_planilha
+            else f"Flag correta (+{pontos} pts)! Todas as flags capturadas — laboratório concluído!"
+        )
     else:
         msg = f"Flag correta! +{pontos} pontos adicionados ao seu perfil."
 
@@ -420,6 +418,7 @@ def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, A
         "correta": True,
         "ja_capturada": res["ja_capturada"],
         "lab_concluido": res["lab_concluido"],
+        "enviado_ranking_online": post_planilha,
         "pontos_ganhos": pontos,
         "mensagem": msg,
         "usuario": res["usuario"],
