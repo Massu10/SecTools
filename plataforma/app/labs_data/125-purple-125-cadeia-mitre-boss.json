@@ -1,0 +1,69 @@
+{
+  "ordem": 125,
+  "id": "purple-125-cadeia-mitre-boss",
+  "codigo": "PURPLE 125",
+  "trilha_id": "trilha-purple-mitre",
+  "equipe": "purple",
+  "titulo": "PURPLE 125 — Correlação Red→Blue: Cadeia Completa MITRE",
+  "resumo": "Desafio final da trilha Purple 01: ligue reconhecimento, artefatos web e logs de telemetria em um mapa completo de detecção.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/mitre-matrix",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/mitre-matrix no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/purple/mitre-matrix.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Cruzar matriz MITRE, logs JSON e eventos de telemetria.",
+      "parametros": "curl -s http://web-labs:8085/purple/mitre-matrix | jq ."
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Consolidar técnicas observadas e controles correspondentes.",
+      "parametros": "python3 --version"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-125-cadeia-mitre-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Correlação Red→Blue: Cadeia Completa MITRE.",
+      "pontos": 80,
+      "sha256": "6b3bfe45d92f8a18d0bc716fe35a6f56a48f20ae7c99707e8ae2ca2a4d3456bd"
+    },
+    {
+      "id": "purple-125-cadeia-mitre-boss-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Correlação Red→Blue: Cadeia Completa MITRE.",
+      "pontos": 100,
+      "sha256": "58cd56470c3cc3b5de49df203a7f3623d258bad6a28221c47d23da8080bcdd9d"
+    },
+    {
+      "id": "purple-125-cadeia-mitre-boss-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Correlação Red→Blue: Cadeia Completa MITRE.",
+      "pontos": 130,
+      "sha256": "e8e9771118f91254681e4b1a6985ff9a83d26ba342b6b1e4cd61b007da9c23d5"
+    }
+  ],
+  "conteudo": "# PURPLE 125 — Correlação Red→Blue: Cadeia Completa MITRE\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nDesafio final da trilha Purple 01: ligue reconhecimento, artefatos web e logs de telemetria em um mapa completo de detecção.\n\n- **Página na rede local:** `http://127.0.0.1:8085/purple/mitre-matrix`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/purple/mitre-matrix`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

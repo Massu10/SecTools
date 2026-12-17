@@ -1,0 +1,69 @@
+{
+  "ordem": 158,
+  "id": "crypto-158-deofuscacao-script",
+  "codigo": "CRYPTO 158",
+  "trilha_id": "trilha-crypto-estego",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 158 — Leitura & Deofuscação de Script Python/Shell",
+  "resumo": "Analise estaticamente um script ofuscado (sem executar às cegas!) para entender sua lógica, variáveis e saída esperada.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/reversa-script",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/reversa-script no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/reversa-script.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Baixar o script ofuscado para leitura estática segura.",
+      "parametros": "curl -s http://web-labs:8085/crypto/reversa-script"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Inspecionar literais, strings base64 e fluxo sem executar código não confiável.",
+      "parametros": "python3 -m ast script.py"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-158-deofuscacao-script-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Leitura & Deofuscação de Script Python/Shell.",
+      "pontos": 80,
+      "sha256": "2dfdfc439504059e04bfa39b303aa3676e40b3c819e2b4797e7d2e401dd8afaa"
+    },
+    {
+      "id": "crypto-158-deofuscacao-script-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Leitura & Deofuscação de Script Python/Shell.",
+      "pontos": 100,
+      "sha256": "f2c4feae3f5cb372d39ac88aa41e8f10e293a263181600e8ff001483a322a13b"
+    },
+    {
+      "id": "crypto-158-deofuscacao-script-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Leitura & Deofuscação de Script Python/Shell.",
+      "pontos": 130,
+      "sha256": "dd18c83a91fed3a76bdecdd8b69103b522a826ef445aa1a3f8faf6034d76f228"
+    }
+  ],
+  "conteudo": "# CRYPTO 158 — Leitura & Deofuscação de Script Python/Shell\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nAnalise estaticamente um script ofuscado (sem executar às cegas!) para entender sua lógica, variáveis e saída esperada.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/reversa-script`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/reversa-script`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

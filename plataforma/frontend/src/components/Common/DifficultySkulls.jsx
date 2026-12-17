@@ -26,6 +26,14 @@ export function resolverNivelDificuldade({ trilhaId, modo, nivel }) {
     "trilha-caixa-preta": 6,
     "trilha-web-operacoes": 6,
     "trilha-blue-soc-dfir": 6,
+    "trilha-purple-mitre": 4,
+    "trilha-purple-controles": 6,
+    "trilha-devsec-containers": 3,
+    "trilha-devsec-cicd": 5,
+    "trilha-osint-dossies": 2,
+    "trilha-osint-investigacao": 4,
+    "trilha-crypto-cifras": 2,
+    "trilha-crypto-estego": 5,
   };
   if (trilhaId && mapaTrilha[trilhaId]) return mapaTrilha[trilhaId];
 

@@ -7,7 +7,7 @@ export function calcularProgressoTrilhas(trilhas = [], labs = [], concluidosInpu
   const concluidos = concluidosInput instanceof Set ? concluidosInput : new Set(concluidosInput || []);
   const mapa = {};
 
-  ["red", "blue"].forEach((equipe) => {
+  ["red", "blue", "purple", "devsecops", "osint", "crypto"].forEach((equipe) => {
     const grupo = trilhas.filter((t) => (t.equipe || "red") === equipe);
     let anteriorDesbloqueada = true;
     let anteriorConcluida = true;

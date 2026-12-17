@@ -1,0 +1,69 @@
+{
+  "ordem": 140,
+  "id": "devsec-140-release-segura-boss",
+  "codigo": "DEVSEC 140",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 140 — Operação DevSecOps: Release Segura End-to-End",
+  "resumo": "Chefão da divisão DevSecOps: audite código, container, pipeline e SBOM para aprovar uma entrega livre de riscos críticos.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/sast-report",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/sast-report no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/sast-report.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Correlacionar SAST, SBOM e pipeline em uma revisão única.",
+      "parametros": "curl -s http://web-labs:8085/devsec/sast-report | jq ."
+    },
+    {
+      "ferramenta": "sha256sum",
+      "uso": "Validar a integridade do artefato final da release.",
+      "parametros": "sha256sum --check checksums.txt"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-140-release-segura-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Operação DevSecOps: Release Segura End-to-End.",
+      "pontos": 95,
+      "sha256": "a948ef6566250c34417a481380e512cedb79b1c3476d027d83805d540999c4f9"
+    },
+    {
+      "id": "devsec-140-release-segura-boss-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Operação DevSecOps: Release Segura End-to-End.",
+      "pontos": 120,
+      "sha256": "9d86ffece375b7a67fb1de771f27656cd77e15d1872e6669fd3a565f867b10ff"
+    },
+    {
+      "id": "devsec-140-release-segura-boss-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Operação DevSecOps: Release Segura End-to-End.",
+      "pontos": 155,
+      "sha256": "3738e34956ca0114c3fcd423b38362eb4af15a01e62503f178399f4edf9ce8e5"
+    }
+  ],
+  "conteudo": "# DEVSEC 140 — Operação DevSecOps: Release Segura End-to-End\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nChefão da divisão DevSecOps: audite código, container, pipeline e SBOM para aprovar uma entrega livre de riscos críticos.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sast-report`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/sast-report`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

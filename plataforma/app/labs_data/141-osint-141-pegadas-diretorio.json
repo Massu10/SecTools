@@ -1,0 +1,69 @@
+{
+  "ordem": 141,
+  "id": "osint-141-pegadas-diretorio",
+  "codigo": "OSINT 141",
+  "trilha_id": "trilha-osint-dossies",
+  "equipe": "osint",
+  "titulo": "OSINT 141 — Pegadas Digitais no Diretório Interno Fictício",
+  "resumo": "Explore perfis públicos da intranet fictícia para cruzar cargos, ramais, projetos e aliases sem invadir nenhuma conta.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/osint/perfis",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/osint/perfis no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/osint/perfis.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Inspecionar a página de perfis fictícios da intranet.",
+      "parametros": "curl -s http://web-labs:8085/osint/perfis"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Extrair comentários HTML, aliases e referências cruzadas.",
+      "parametros": "curl -s http://web-labs:8085/osint/perfis | grep -iE '(@|<!--|projeto)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "osint-141-pegadas-diretorio-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Pegadas Digitais no Diretório Interno Fictício.",
+      "pontos": 50,
+      "sha256": "7b60d0b4f79a8cc590d9ffd0dcd0517fe3ef4ef58fca2c4961b783c3fc1a91ca"
+    },
+    {
+      "id": "osint-141-pegadas-diretorio-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Pegadas Digitais no Diretório Interno Fictício.",
+      "pontos": 65,
+      "sha256": "64adef537dabfa80beefdf6fc751bbfd90333ed3121bb956f362577a9c5263fc"
+    },
+    {
+      "id": "osint-141-pegadas-diretorio-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Pegadas Digitais no Diretório Interno Fictício.",
+      "pontos": 85,
+      "sha256": "5dc2d661e5cf01809f1ee8386c9590c0fa75714256fa0687e7941d2402215c54"
+    }
+  ],
+  "conteudo": "# OSINT 141 — Pegadas Digitais no Diretório Interno Fictício\n\n## Cenário (OSINT · Investigação & Mistério)\n\nExplore perfis públicos da intranet fictícia para cruzar cargos, ramais, projetos e aliases sem invadir nenhuma conta.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/perfis`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/osint/perfis`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}
