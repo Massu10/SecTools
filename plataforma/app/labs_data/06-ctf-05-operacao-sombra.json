@@ -42,5 +42,22 @@
   ],
   "flags": [],
   "conteudo": "# CTF 05 (Caixa-Preta) — Operação Sombra\n\n## Contexto da história\n\nNeste último cenário da trilha, não há passo a passo pré-definido. Você recebe apenas o endereço IP do ambiente isolado do laboratório e precisa conduzir uma investigação completa do início ao fim, aplicando a metodologia praticada nos cenários 01 a 04.\n\n## Regras do desafio caixa-preta\n\n- Trabalhe apenas dentro do ambiente isolado do laboratório (`$ALVO`).\n- Registre suas anotações em um caderno de investigação (serviços encontrados, arquivos analisados, hipóteses e conclusões).\n- Ao finalizar, produza um breve relatório técnico listando cada falha identificada e a respectiva recomendação defensiva.\n\n## Metodologia sugerida (sem roteiro fixo)\n\n1. **Reconhecimento:** Mapeie portas, protocolos e serviços ativos no alvo.\n2. **Enumeração:** Investigue banners, respostas HTTP, arquivos disponíveis e metadados.\n3. **Correlação:** Conecte as pistas encontradas em documentos, logs e capturas de rede para avançar pelas camadas do ambiente.\n4. **Relatório final:** Valide o marco final do cenário (`<conceptual_placeholder>`) e documente como cada elo da cadeia poderia ser corrigido em um sistema real.\n",
-  "gabarito": ""
+  "gabarito": "",
+  "comandos_dicas": [
+    {
+      "ferramenta": "Descoberta (nmap / nc)",
+      "uso": "Mapear serviços ativos, protocolos TCP/UDP e banners do ambiente.",
+      "parametros": "-sV (versão), -p (portas), -zv (checagem rápida TCP), -u (UDP)"
+    },
+    {
+      "ferramenta": "Web & Artefatos (curl / exiftool / strings)",
+      "uso": "Inspecionar respostas HTTP, arquivos baixados e metadados ocultos.",
+      "parametros": "curl -i, exiftool arquivo, strings -n 6 arquivo, file arquivo"
+    },
+    {
+      "ferramenta": "Logs & Tráfego (grep / tshark)",
+      "uso": "Correlacionar registros de acesso e fluxos em texto claro (.pcap).",
+      "parametros": "grep -in termo log, tshark -r arquivo.pcap -Y filtro"
+    }
+  ]
 }

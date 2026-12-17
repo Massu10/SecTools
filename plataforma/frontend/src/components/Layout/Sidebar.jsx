@@ -4,7 +4,6 @@ import {
   Users,
   Shield,
   Activity,
-  Terminal,
   LogOut,
   CheckCircle2,
   BookOpen,
@@ -121,17 +120,6 @@ export default function Sidebar({
             <span className={`badge ${statusResumo.ativos > 0 ? "ok" : "warn"}`}>
               {statusResumo.ativos}/{statusResumo.total}
             </span>
-          </button>
-
-          <button
-            className={`nav-btn ${view === "referencia" ? "active" : ""}`}
-            onClick={() => onSelectView("referencia")}
-          >
-            <span className="nav-btn-left">
-              <Terminal size={16} />
-              <span>Comandos</span>
-            </span>
-            <span className="badge">Guia</span>
           </button>
         </SidebarGroup>
 

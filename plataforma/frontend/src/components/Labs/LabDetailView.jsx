@@ -245,7 +245,7 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
             className={`subtab ${subtab === "dicas" ? "active" : ""}`}
             onClick={() => setSubtab("dicas")}
           >
-            <Lightbulb size={14} /> Dicas
+            <Lightbulb size={14} /> Dicas & Comandos
           </button>
           <button
             className={`subtab ${subtab === "gabarito" ? "active" : ""}`}
@@ -420,9 +420,10 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
           </div>
         )}
 
-        {/* Aba 4: Dicas */}
+        {/* Aba 4: Dicas & Comandos */}
         {subtab === "dicas" && (
           <div>
+            <h3 style={{ marginTop: 0 }}>Dicas Progressivas</h3>
             <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginTop: 0 }}>
               Abra uma dica por vez somente quando travar em alguma etapa.
             </p>
@@ -432,6 +433,37 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
                 <p>{dica}</p>
               </details>
             ))}
+
+            {(lab.comandos_dicas || []).length > 0 && (
+              <div style={{ marginTop: 22 }}>
+                <h3>Instruções de Comandos deste Lab</h3>
+                <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginTop: 0 }}>
+                  Ferramentas recomendadas para este cenário e o papel de cada parâmetro.
+                </p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ferramenta</th>
+                      <th>O que faz</th>
+                      <th>Parâmetros úteis</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(lab.comandos_dicas || []).map((cmd, idx) => (
+                      <tr key={idx}>
+                        <td>
+                          <code>{cmd.ferramenta}</code>
+                        </td>
+                        <td>{cmd.uso}</td>
+                        <td>
+                          <code>{cmd.parametros}</code>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 
