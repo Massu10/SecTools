@@ -3,15 +3,17 @@ main.py — Backend FastAPI da plataforma Amanhecer Labs.
 
 Centraliza:
 - Autenticação (registro, login, recuperação/redefinição de senha, sessão Bearer)
-- Catálogo de trilhas e laboratórios (lidos da pasta labs/)
-- CRUD de usuários, pontuação e caderno de anotações (MongoDB com fallback JSON local)
+- Catálogo modular por laboratório (roteiro, como rodar, dicas, gabarito e flags SHA-256)
+- CRUD de usuários, validação de flags e conclusão automática (MongoDB com fallback JSON local)
 - Analisador educacional de formatos de hashes (100% local, sem execução de shell)
-- Verificação de status das portas locais do Lab 01
+- Verificação de status das portas do laboratório no Docker
 - Entrega do frontend React compilado (static/)
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
 import re
 import socket
@@ -25,7 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.db import UserRepository
-from app.labs_catalog import carregar_catalogo, mapa_pontos
+from app.labs_catalog import LABS_CATALOGO, carregar_catalogo, mapa_flags_todos_labs
 
 
 def _resolver_data_dir() -> Path:
@@ -120,13 +122,10 @@ class UsuarioPayload(BaseModel):
     senha: str | None = Field(default=None, max_length=128)
 
 
-class ConclusaoPayload(BaseModel):
+class SubmeterFlagPayload(BaseModel):
     lab_id: str = Field(..., min_length=2, max_length=64)
-    concluido: bool
-
-
-class NotaPayload(BaseModel):
-    texto: str = Field(default="", max_length=20000)
+    flag_id: str = Field(..., min_length=2, max_length=64)
+    valor: str = Field(..., min_length=1, max_length=256)
 
 
 class AnaliseHashPayload(BaseModel):
@@ -366,23 +365,71 @@ def api_excluir_usuario(user_id: str) -> dict[str, Any]:
     return {"removido": True, "id": user_id}
 
 
-@app.post("/api/usuarios/{user_id}/concluir")
-def api_concluir_lab(user_id: str, payload: ConclusaoPayload) -> dict[str, Any]:
-    pontos = mapa_pontos()
-    if payload.lab_id not in pontos:
+@app.get("/api/labs/{lab_id}/status")
+def api_status_lab(lab_id: str) -> dict[str, Any]:
+    lab = next((item for item in LABS_CATALOGO if item["id"] == lab_id), None)
+    if not lab:
+        raise HTTPException(status_code=404, detail="Laboratório não encontrado")
+    portas = lab.get("como_rodar", {}).get("portas", [])
+    servicos = [
+        {
+            "porta": item["porta"],
+            "nome": item["nome"],
+            "ativo": _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
+        }
+        for item in portas
+    ]
+    return {
+        "lab_id": lab_id,
+        "host": LAB_TARGET_HOST,
+        "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
+        "servicos": servicos,
+    }
+
+
+@app.post("/api/usuarios/{user_id}/submeter-flag")
+def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, Any]:
+    mapa_flags = mapa_flags_todos_labs(LABS_DIR)
+    defs_lab = mapa_flags.get(payload.lab_id)
+    if defs_lab is None:
         raise HTTPException(status_code=404, detail="Laboratório não encontrado no catálogo")
-    usuario = repo_usuarios.definir_conclusao(user_id, payload.lab_id, payload.concluido, pontos)
-    if not usuario:
-        raise HTTPException(status_code=404, detail="Usuário não encontrado")
-    return {"usuario": usuario}
 
+    flag_def = next((f for f in defs_lab if f["id"] == payload.flag_id), None)
+    if not flag_def:
+        raise HTTPException(status_code=404, detail="Flag não configurada para este laboratório")
 
-@app.put("/api/usuarios/{user_id}/notas/{lab_id}")
-def api_salvar_nota(user_id: str, lab_id: str, payload: NotaPayload) -> dict[str, Any]:
-    usuario = repo_usuarios.salvar_nota(user_id, lab_id, payload.texto)
-    if not usuario:
+    enviada_hash = hashlib.sha256(payload.valor.strip().encode("utf-8")).hexdigest()
+    esperada_hash = str(flag_def["sha256"]).strip().lower()
+
+    if not hmac.compare_digest(enviada_hash, esperada_hash):
+        return {
+            "correta": False,
+            "ja_capturada": False,
+            "lab_concluido": False,
+            "pontos_ganhos": 0,
+            "mensagem": "Flag incorreta. Confira o formato exato e tente novamente.",
+        }
+
+    res = repo_usuarios.registrar_flag(user_id, payload.lab_id, payload.flag_id, mapa_flags)
+    if not res:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
-    return {"usuario": usuario}
+
+    pontos = 0 if res["ja_capturada"] else int(flag_def.get("pontos", 0))
+    if res["ja_capturada"]:
+        msg = "Flag válida! Você já havia capturado esta flag anteriormente."
+    elif res["lab_concluido"]:
+        msg = f"Flag correta (+{pontos} pts)! Todas as flags capturadas — laboratório concluído!"
+    else:
+        msg = f"Flag correta! +{pontos} pontos adicionados ao seu perfil."
+
+    return {
+        "correta": True,
+        "ja_capturada": res["ja_capturada"],
+        "lab_concluido": res["lab_concluido"],
+        "pontos_ganhos": pontos,
+        "mensagem": msg,
+        "usuario": res["usuario"],
+    }
 
 
 # --- Frontend React SPA ---

@@ -212,8 +212,8 @@ class UserRepository:
             "email": email_norm,
             "nivel": nivel.strip() or "Iniciante",
             "pontos": 0,
+            "flags_capturadas": {},
             "labs_concluidos": [],
-            "notas": {},
             "senha_hash": hash_senha(senha) if senha else "",
             "session_token": token,
             "reset_code": "",
@@ -319,35 +319,46 @@ class UserRepository:
         )
         return True
 
-    # --- Progresso & Notas ---
-    def definir_conclusao(
+    # --- Flags & Conclusão Automática ---
+    def registrar_flag(
         self,
         user_id: str,
         lab_id: str,
-        concluido: bool,
-        pontos_por_lab: dict[str, int],
+        flag_id: str,
+        mapa_flags: dict[str, list[dict[str, Any]]],
     ) -> dict[str, Any] | None:
         usuario = self._obter_bruto_por_id(user_id)
         if not usuario:
             return None
-        concluidos = set(usuario.get("labs_concluidos", []))
-        if concluido:
-            concluidos.add(lab_id)
-        else:
-            concluidos.discard(lab_id)
-        lista_ordenada = sorted(concluidos)
-        total_pontos = sum(int(pontos_por_lab.get(lid, 0)) for lid in lista_ordenada)
+
+        capturadas = dict(usuario.get("flags_capturadas", {}))
+        lista_lab = set(capturadas.get(lab_id, []))
+        ja_capturada = flag_id in lista_lab
+        lista_lab.add(flag_id)
+        capturadas[lab_id] = sorted(lista_lab)
+
+        total_pontos = 0
+        labs_concluidos: list[str] = []
+        for lid, defs in mapa_flags.items():
+            if not defs:
+                continue
+            obtidas = set(capturadas.get(lid, []))
+            for d in defs:
+                if d["id"] in obtidas:
+                    total_pontos += int(d.get("pontos", 0))
+            if all(d["id"] in obtidas for d in defs):
+                labs_concluidos.append(lid)
+
         atualizado = self._atualizar_campos(
             user_id,
-            {"labs_concluidos": lista_ordenada, "pontos": total_pontos},
+            {
+                "flags_capturadas": capturadas,
+                "labs_concluidos": sorted(labs_concluidos),
+                "pontos": total_pontos,
+            },
         )
-        return self._sanitizar(atualizado)
-
-    def salvar_nota(self, user_id: str, lab_id: str, texto: str) -> dict[str, Any] | None:
-        usuario = self._obter_bruto_por_id(user_id)
-        if not usuario:
-            return None
-        notas = dict(usuario.get("notas", {}))
-        notas[lab_id] = texto
-        atualizado = self._atualizar_campos(user_id, {"notas": notas})
-        return self._sanitizar(atualizado)
+        return {
+            "usuario": self._sanitizar(atualizado),
+            "ja_capturada": ja_capturada,
+            "lab_concluido": lab_id in labs_concluidos,
+        }

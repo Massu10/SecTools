@@ -664,6 +664,9 @@ blockquote {
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .subtab.active {
@@ -744,6 +747,44 @@ th { color: var(--muted); font-weight: 600; }
   border-radius: 10px;
   padding: 16px;
   margin-top: 12px;
+}
+
+.flags-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.flag-card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 17px;
+  transition: border-color 0.18s ease;
+}
+
+.flag-card.captured {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.09), rgba(25, 18, 51, 0.92));
+}
+
+.flag-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.flag-input-row input {
+  flex: 1;
+  font-family: var(--font-mono);
+}
+
+.cmd-block {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
 }
 
 @media (max-width: 860px) {

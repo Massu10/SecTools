@@ -27,7 +27,7 @@ export default function LoginPage({ onSuccess, onGoRegister, onGoForgot }) {
   return (
     <AuthLayout
       title="Entrar na plataforma"
-      subtitle="Acesse suas trilhas, pontuação e caderno de anotações."
+      subtitle="Acesse seus laboratórios, validação de flags e pontuação."
     >
       {erro && <div className="alert error">{erro}</div>}
 
