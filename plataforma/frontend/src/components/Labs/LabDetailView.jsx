@@ -245,8 +245,7 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
             {totalFlags === 0 ? (
               <div className="alert info">
                 Este cenário ainda não possui flags configuradas para validação automática. Para ativar,
-                crie o arquivo <code>labs/{lab.flags_caminho}</code> contendo os hashes SHA-256 das flags
-                deste laboratório.
+                adicione os hashes SHA-256 das flags em <code>{lab.arquivo_fonte}</code>.
               </div>
             ) : (
               <>
@@ -354,8 +353,8 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
                   <div dangerouslySetInnerHTML={{ __html: renderMarkdown(lab.gabarito) }} />
                 ) : (
                   <p style={{ margin: 0, color: "var(--muted)" }}>
-                    Nenhum arquivo <code>labs/{lab.gabarito_caminho}</code> encontrado para este cenário
-                    ainda.
+                    Nenhum gabarito cadastrado para este cenário ainda em{" "}
+                    <code>{lab.arquivo_fonte}</code>.
                   </p>
                 )}
               </div>

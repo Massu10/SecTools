@@ -18,9 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY plataforma/app ./app
 COPY plataforma/run.py ./run.py
 COPY --from=frontend-builder /static ./static
-COPY labs /labs
 
-ENV SECTOOLS_LABS_DIR=/labs
 ENV LAB_TARGET_HOST=alvo-rede
 EXPOSE 8000
 

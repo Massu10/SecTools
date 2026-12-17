@@ -53,6 +53,7 @@ plataforma/
   docker-compose.yml   # Orquestra plataforma, MongoDB, alvo-rede e atacante
   subir.ps1            # Atalho PowerShell para Windows
   requirements.txt     # Dependências Python do backend
-  app/                 # Backend FastAPI, persistência MongoDB e catálogo de labs
+  app/
+    labs_data/         # Conteúdo dos labs (roteiro, como rodar, dicas, gabarito e flags SHA-256)
   frontend/            # Código-fonte React + Vite componentizado
 ```
