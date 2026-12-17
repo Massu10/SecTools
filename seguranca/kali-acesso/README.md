@@ -20,7 +20,7 @@ sem paradas, e mexer no disco dele pelo Windows quando for preciso.
 5. Crie a máquina (Gerenciador do Hyper-V ou com base no `create-vm.ps1` oficial): geração 2, Secure Boot desligado,
    sessão aprimorada (`Set-VM -EnhancedSessionTransportType HvSocket`), memória **fixa** (dinâmica deixa o Linux lento no
    Hyper-V), uma placa na rede **KaliNAT** (internet) e, para os labs, outra na rede privada **Lab** (só entre VMs).
-6. Rede **KaliNAT** (internet por NAT, sem depender do "Default Switch"; o Kali não alcança o Windows):
+6. Rede **KaliNAT** (internet por NAT, sem depender do "Default Switch"; o Windows usa `192.168.150.1` nessa rede. O acesso do Kali aos serviços do Windows depende das regras de firewall):
    ```powershell
    New-VMSwitch -Name KaliNAT -SwitchType Internal
    New-NetIPAddress -InterfaceAlias 'vEthernet (KaliNAT)' -IPAddress 192.168.150.1 -PrefixLength 24

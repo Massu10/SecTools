@@ -1,0 +1,6 @@
+dados/
+.env
+*.zip
+*.pot
+entrega-final.txt
+__pycache__/

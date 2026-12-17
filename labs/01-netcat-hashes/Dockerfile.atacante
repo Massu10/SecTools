@@ -1,0 +1,21 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       netcat-openbsd \
+       ncat \
+       john \
+       hashcat \
+       zip \
+       unzip \
+       openssl \
+       curl \
+       iputils-ping \
+       python3 \
+       less \
+       procps \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /labs/01-netcat-hashes
+
+CMD ["sleep", "infinity"]

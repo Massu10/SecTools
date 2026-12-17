@@ -1,0 +1,37 @@
+services:
+  alvo-rede:
+    build:
+      context: .
+      dockerfile: Dockerfile.alvo
+    hostname: alvo-rede
+    ports:
+      - "${LAB_BIND_IP:-127.0.0.1}:2121:2121"
+      - "${LAB_BIND_IP:-127.0.0.1}:8080:8080"
+      - "${LAB_BIND_IP:-127.0.0.1}:9001:9001"
+      - "${LAB_BIND_IP:-127.0.0.1}:9002:9002"
+      - "${LAB_BIND_IP:-127.0.0.1}:4444:4444"
+      - "${LAB_BIND_IP:-127.0.0.1}:9090:9090/udp"
+    networks:
+      - lab_netcat_hashes
+
+  atacante:
+    build:
+      context: .
+      dockerfile: Dockerfile.atacante
+    hostname: atacante
+    profiles:
+      - ferramentas
+    depends_on:
+      - alvo-rede
+    stdin_open: true
+    tty: true
+    volumes:
+      - ../comum:/labs/comum:ro
+      - .:/labs/01-netcat-hashes
+    command: ["sleep", "infinity"]
+    networks:
+      - lab_netcat_hashes
+
+networks:
+  lab_netcat_hashes:
+    driver: bridge
