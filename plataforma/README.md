@@ -14,14 +14,13 @@ Plataforma web em **React + FastAPI + MongoDB** empacotada integralmente com **D
 
 ## Como rodar (Docker)
 
+Você só precisa subir a plataforma **uma única vez**. Todos os laboratórios ficam em **standby** e são iniciados, trocados ou encerrados com **1 clique pelo botão "Iniciar Lab"** dentro da própria plataforma (sem rodar comandos de subida na mão).
+
 ### Windows (PowerShell)
 
 ```powershell
-# Subir toda a plataforma (Web + MongoDB + Lab 01)
+# Subir a plataforma + MongoDB e preparar os containers dos labs em standby
 .\plataforma\subir.ps1
-
-# Abrir o terminal atacante conectado à rede do lab
-.\plataforma\subir.ps1 -ShellAtacante
 
 # Parar tudo
 .\plataforma\subir.ps1 -Parar
@@ -31,17 +30,14 @@ Plataforma web em **React + FastAPI + MongoDB** empacotada integralmente com **D
 
 ```bash
 cd plataforma
-docker compose up --build -d
+docker compose build
+docker compose create alvo-rede web-labs atacante
+docker compose up -d mongodb plataforma
 ```
 
-Depois acesse: **http://127.0.0.1:8000**
+Depois acesse: **http://127.0.0.1:8000**, escolha qualquer lab nas trilhas **Red Team** ou **Blue Team** e clique em **Iniciar Lab**.
 
-Para entrar no terminal atacante:
-```bash
-docker exec -it amanhecer-lab01-atacante bash
-```
-
-Para encerrar:
+Para encerrar tudo:
 ```bash
 docker compose down
 ```

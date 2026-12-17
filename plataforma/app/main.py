@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -29,7 +30,9 @@ from app.db import UserRepository
 from app.docker_control import (
     OutroLabAtivoError,
     controlar_lab_unico,
+    listar_status_todos_containers,
     obter_lab_ativo,
+    parar_todos_labs_standby,
     status_containers,
 )
 from app.labs_catalog import (
@@ -62,10 +65,19 @@ STATIC_DIR, DATA_DIR = _resolver_caminhos()
 repo_usuarios = UserRepository(data_dir=DATA_DIR)
 ranking_online = OnlineRankingClient()
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    # Ao subir a plataforma, garante que todos os labs comecem em standby
+    # até o usuário clicar no botão "Iniciar Lab".
+    parar_todos_labs_standby()
+    yield
+
+
 app = FastAPI(
     title="Amanhecer Labs — Plataforma Local",
     version="2.0.0",
     description="Plataforma Docker de trilhas de cibersegurança, controle 1-clique de labs, validação de flags e ranking em MongoDB.",
+    lifespan=_lifespan,
 )
 
 ASSETS_DIR = STATIC_DIR / "assets"
@@ -200,20 +212,44 @@ def api_catalogo() -> dict[str, Any]:
 
 @app.get("/api/status")
 def api_status() -> dict[str, Any]:
-    servicos = [
-        {
-            "porta": item["porta"],
-            "nome": item["nome"],
-            "ativo": _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
-        }
-        for item in PORTAS_LAB
-    ]
+    lab_ativo = obter_lab_ativo()
+    containers_labs = listar_status_todos_containers()
+    lab_obj = obter_lab_por_id(lab_ativo["lab_id"]) if lab_ativo.get("lab_id") else None
+
+    if lab_obj:
+        como_rodar = lab_obj.get("como_rodar", {})
+        host_atual = _resolver_host_lab(como_rodar)
+        portas_alvo = como_rodar.get("portas", [])
+        servicos = [
+            {
+                "porta": item["porta"],
+                "nome": item["nome"],
+                "ativo": _checar_porta_local(item["porta"], host=host_atual),
+            }
+            for item in portas_alvo
+        ]
+    else:
+        host_atual = LAB_TARGET_HOST
+        servicos = []
+
     return {
-        "host": LAB_TARGET_HOST,
+        "host": host_atual,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
-        "lab_ativo": obter_lab_ativo(),
+        "lab_ativo": lab_ativo,
+        "containers_labs": containers_labs,
         "servicos": servicos,
         "banco": repo_usuarios.status(),
+    }
+
+
+@app.post("/api/labs/parar-ativo")
+def api_parar_lab_ativo() -> dict[str, Any]:
+    """Encerra imediatamente qualquer laboratório em execução e coloca todos os containers em standby."""
+    containers = parar_todos_labs_standby()
+    return {
+        "ok": True,
+        "lab_ativo": obter_lab_ativo(),
+        "containers": containers,
     }
 
 

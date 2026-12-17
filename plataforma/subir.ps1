@@ -30,18 +30,19 @@ try {
         return
     }
 
-    Write-Host '[info] Subindo Amanhecer Labs via Docker Compose...' -ForegroundColor Cyan
+    Write-Host '[info] Preparando imagens dos labs (standby) e subindo Amanhecer Labs...' -ForegroundColor Cyan
+    docker compose build
+    docker compose create alvo-rede web-labs atacante | Out-Null
     if ($Rebuild) {
-        docker compose up --build -d
+        docker compose up --build -d mongodb plataforma
     } else {
-        docker compose up -d --build
+        docker compose up -d mongodb plataforma
     }
 
     Write-Host ''
     Write-Host '[ok] Amanhecer Labs rodando em: http://127.0.0.1:8000' -ForegroundColor Green
     Write-Host '[ok] MongoDB ativo em:         mongodb://127.0.0.1:27017' -ForegroundColor Green
-    Write-Host '[ok] Alvo Lab 01 na rede:      alvo-rede (172.29.0.20)' -ForegroundColor Green
-    Write-Host '[dica] Para abrir o terminal atacante: .\plataforma\subir.ps1 -ShellAtacante' -ForegroundColor Cyan
+    Write-Host '[ok] Containers dos labs:      em standby (inicie qualquer lab pelo botao Iniciar Lab na plataforma)' -ForegroundColor Cyan
 } finally {
     Pop-Location
 }

@@ -83,14 +83,21 @@ export default function LabDetailView({
       const res = await api.controlarLab(lab.id, acao, forcarTroca);
       setLabStatus(res);
       onLabAtivoChange?.(res.docker);
-      const msgs = {
-        iniciar: forcarTroca
-          ? "Lab anterior encerrado e este laboratório iniciado!"
-          : "Ambiente do lab iniciado e pronto para uso!",
-        reiniciar: "Ambiente reiniciado com sucesso!",
-        parar: "Ambiente do lab parado. Você já pode iniciar outro laboratório.",
-      };
-      setMsgAmbiente({ tipo: "success", texto: msgs[acao] || "Ação concluída." });
+      if ((acao === "iniciar" || acao === "reiniciar") && !res.docker?.este_lab_ativo) {
+        setMsgAmbiente({
+          tipo: "error",
+          texto: "Os containers do lab não ficaram online. Verifique a aba Ambiente & Portas.",
+        });
+      } else {
+        const msgs = {
+          iniciar: forcarTroca
+            ? "Lab anterior encerrado e este laboratório iniciado!"
+            : "Ambiente do lab iniciado e pronto para uso!",
+          reiniciar: "Ambiente reiniciado com sucesso!",
+          parar: "Ambiente do lab parado. Você já pode iniciar outro laboratório.",
+        };
+        setMsgAmbiente({ tipo: "success", texto: msgs[acao] || "Ação concluída." });
+      }
     } catch (err) {
       setMsgAmbiente({ tipo: "error", texto: err.message });
       await carregarStatusLab();
@@ -190,7 +197,7 @@ export default function LabDetailView({
                   ? "Este Lab está Online"
                   : outroAtivo
                     ? `Outro lab ativo: ${dockerInfo.lab_ativo_titulo}`
-                    : "Ambiente Parado"}
+                    : "Ambiente em Standby"}
               </strong>
               <span className="badge">
                 Alvo: {comoRodar.alvo_ip || labStatus?.host || "alvo-rede"}
@@ -353,11 +360,11 @@ export default function LabDetailView({
                   <div>
                     <strong>{c.nome}</strong>
                     <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                      Estado: {c.status}
+                      {c.ativo ? "Em execução" : "Em standby (inicie pelo botão Iniciar Lab acima)"}
                     </div>
                   </div>
-                  <span className={`badge ${c.ativo ? "ok" : "danger"}`}>
-                    {c.ativo ? "Online" : "Parado"}
+                  <span className={`badge ${c.ativo ? "ok" : "neon"}`}>
+                    {c.ativo ? "Online" : "Standby"}
                   </span>
                 </div>
               ))}

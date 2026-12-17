@@ -1,6 +1,7 @@
 """
 docker_control.py — Controle seguro (por allowlist) de containers dos labs via Docker SDK,
-garantindo que apenas 1 laboratório fique em execução por vez na plataforma.
+garantindo que apenas 1 laboratório fique em execução por vez e que tudo seja iniciado,
+trocado e encerrado pelo botão da plataforma (sem comandos manuais).
 """
 
 from __future__ import annotations
@@ -10,17 +11,53 @@ from typing import Any
 
 try:
     import docker
-    from docker.errors import NotFound
+    from docker.errors import ImageNotFound, NotFound
 except ImportError:  # pragma: no cover
     docker = None
     NotFound = Exception
+    ImageNotFound = Exception
 
-# Allowlist estrita de containers que a plataforma pode gerenciar
-CONTAINERS_PERMITIDOS = {
-    "amanhecer-lab01-alvo",
-    "amanhecer-lab01-atacante",
-    "amanhecer-web-labs",
+# Allowlist estrita e especificação de fallback para criação automática se o container faltar
+CONTAINER_SPECS: dict[str, dict[str, Any]] = {
+    "amanhecer-lab01-alvo": {
+        "images": ["amanhecer-lab-alvo:latest", "plataforma-alvo-rede:latest"],
+        "hostname": "alvo-rede",
+        "ip": "172.29.0.20",
+        "ports": {
+            "2121/tcp": ("127.0.0.1", 2121),
+            "8080/tcp": ("127.0.0.1", 8080),
+            "9001/tcp": ("127.0.0.1", 9001),
+            "9002/tcp": ("127.0.0.1", 9002),
+            "4444/tcp": ("127.0.0.1", 4444),
+            "9090/udp": ("127.0.0.1", 9090),
+        },
+        "command": None,
+        "tty": False,
+        "stdin_open": False,
+    },
+    "amanhecer-web-labs": {
+        "images": ["amanhecer-web-labs:latest", "plataforma-web-labs:latest"],
+        "hostname": "web-labs",
+        "ip": "172.29.0.30",
+        "ports": {
+            "8085/tcp": ("127.0.0.1", 8085),
+        },
+        "command": None,
+        "tty": False,
+        "stdin_open": False,
+    },
+    "amanhecer-lab01-atacante": {
+        "images": ["amanhecer-lab-atacante:latest", "plataforma-atacante:latest"],
+        "hostname": "atacante",
+        "ip": "172.29.0.10",
+        "ports": {},
+        "command": ["sleep", "infinity"],
+        "tty": True,
+        "stdin_open": True,
+    },
 }
+
+CONTAINERS_PERMITIDOS = set(CONTAINER_SPECS.keys())
 
 _LOCK = threading.Lock()
 _LAB_ATIVO: dict[str, Any] = {
@@ -33,11 +70,83 @@ _LAB_ATIVO: dict[str, Any] = {
 def _obter_cliente():
     if docker is None:
         raise RuntimeError("Biblioteca Python 'docker' não instalada.")
-    return docker.from_env(timeout=10)
+    return docker.from_env(timeout=15)
 
 
 def _filtrar_permitidos(nomes: list[str]) -> list[str]:
     return [n for n in nomes if n in CONTAINERS_PERMITIDOS]
+
+
+def _descobrir_rede_plataforma(client) -> str | None:
+    """Descobre dinamicamente o nome da rede Docker usada pelo container amanhecer-plataforma."""
+    try:
+        plat = client.containers.get("amanhecer-plataforma")
+        redes = plat.attrs.get("NetworkSettings", {}).get("Networks", {}) or {}
+        for nome_rede in redes.keys():
+            if "amanhecer" in nome_rede:
+                return nome_rede
+        if redes:
+            return next(iter(redes.keys()))
+    except Exception:
+        pass
+    try:
+        for net in client.networks.list():
+            if "amanhecer" in (net.name or ""):
+                return net.name
+    except Exception:
+        pass
+    return None
+
+
+def _obter_ou_criar_container(client, nome: str):
+    """Retorna o container existente ou cria automaticamente a partir da imagem compilada."""
+    try:
+        return client.containers.get(nome)
+    except NotFound:
+        pass
+
+    spec = CONTAINER_SPECS.get(nome)
+    if not spec:
+        raise NotFound(f"Container {nome} fora da allowlist.")
+
+    imagem_encontrada = None
+    for tag in spec["images"]:
+        try:
+            client.images.get(tag)
+            imagem_encontrada = tag
+            break
+        except ImageNotFound:
+            continue
+
+    if not imagem_encontrada:
+        raise RuntimeError(
+            f"Imagem Docker do container '{nome}' não encontrada. "
+            "Execute 'docker compose build' na pasta plataforma uma vez para preparar as imagens."
+        )
+
+    net_name = _descobrir_rede_plataforma(client)
+    kwargs: dict[str, Any] = {
+        "image": imagem_encontrada,
+        "name": nome,
+        "hostname": spec["hostname"],
+        "detach": True,
+        "tty": spec["tty"],
+        "stdin_open": spec["stdin_open"],
+    }
+    if spec["ports"]:
+        kwargs["ports"] = spec["ports"]
+    if spec["command"]:
+        kwargs["command"] = spec["command"]
+
+    if net_name:
+        endpoint = client.api.create_endpoint_config(
+            ipv4_address=spec["ip"],
+            aliases=[spec["hostname"]],
+        )
+        kwargs["networking_config"] = {net_name: endpoint}
+        kwargs["network"] = net_name
+
+    return client.containers.create(**kwargs)
 
 
 def obter_lab_ativo() -> dict[str, Any]:
@@ -45,6 +154,7 @@ def obter_lab_ativo() -> dict[str, Any]:
         return {
             "lab_id": _LAB_ATIVO["lab_id"],
             "titulo": _LAB_ATIVO["titulo"],
+            "containers": list(_LAB_ATIVO["containers"]),
         }
 
 
@@ -58,35 +168,90 @@ def _parar_lista(client, nomes: list[str]) -> list[dict[str, Any]]:
             c.reload()
             resultados.append({"nome": nome, "status": c.status, "ativo": c.status == "running"})
         except NotFound:
-            resultados.append({"nome": nome, "status": "nao_criado", "ativo": False})
+            resultados.append({"nome": nome, "status": "standby", "ativo": False})
     return resultados
 
 
 def _iniciar_lista(client, nomes: list[str]) -> list[dict[str, Any]]:
     resultados = []
     for nome in _filtrar_permitidos(nomes):
-        try:
-            c = client.containers.get(nome)
-            if c.status != "running":
-                c.start()
-            c.reload()
-            resultados.append({"nome": nome, "status": c.status, "ativo": c.status == "running"})
-        except NotFound:
-            resultados.append({"nome": nome, "status": "nao_criado", "ativo": False})
+        c = _obter_ou_criar_container(client, nome)
+        if c.status != "running":
+            c.start()
+        c.reload()
+        resultados.append({"nome": nome, "status": c.status, "ativo": c.status == "running"})
     return resultados
 
 
 def _reiniciar_lista(client, nomes: list[str]) -> list[dict[str, Any]]:
     resultados = []
     for nome in _filtrar_permitidos(nomes):
-        try:
-            c = client.containers.get(nome)
+        c = _obter_ou_criar_container(client, nome)
+        if c.status == "running":
             c.restart(timeout=3)
-            c.reload()
-            resultados.append({"nome": nome, "status": c.status, "ativo": c.status == "running"})
-        except NotFound:
-            resultados.append({"nome": nome, "status": "nao_criado", "ativo": False})
+        else:
+            c.start()
+        c.reload()
+        resultados.append({"nome": nome, "status": c.status, "ativo": c.status == "running"})
     return resultados
+
+
+def parar_todos_labs_standby() -> list[dict[str, Any]]:
+    """Coloca todos os containers de labs em standby (parados) aguardando o botão Iniciar Lab."""
+    with _LOCK:
+        _LAB_ATIVO["lab_id"] = None
+        _LAB_ATIVO["titulo"] = None
+        _LAB_ATIVO["containers"] = []
+        try:
+            client = _obter_cliente()
+            try:
+                return _parar_lista(client, list(CONTAINERS_PERMITIDOS))
+            finally:
+                client.close()
+        except Exception:
+            return []
+
+
+def listar_status_todos_containers() -> list[dict[str, Any]]:
+    """Retorna o status atual dos 3 containers gerenciáveis de labs."""
+    nomes_ordenados = [
+        "amanhecer-lab01-alvo",
+        "amanhecer-web-labs",
+        "amanhecer-lab01-atacante",
+    ]
+    try:
+        client = _obter_cliente()
+        itens = []
+        try:
+            for nome in nomes_ordenados:
+                try:
+                    c = client.containers.get(nome)
+                    c.reload()
+                    itens.append(
+                        {
+                            "nome": nome,
+                            "status": "online" if c.status == "running" else "standby",
+                            "raw_status": c.status,
+                            "ativo": c.status == "running",
+                        }
+                    )
+                except NotFound:
+                    itens.append(
+                        {
+                            "nome": nome,
+                            "status": "standby",
+                            "raw_status": "nao_criado",
+                            "ativo": False,
+                        }
+                    )
+        finally:
+            client.close()
+        return itens
+    except Exception:
+        return [
+            {"nome": n, "status": "indisponivel", "raw_status": "erro", "ativo": False}
+            for n in nomes_ordenados
+        ]
 
 
 def status_containers(nomes: list[str], lab_id: str | None = None) -> dict[str, Any]:
@@ -110,20 +275,22 @@ def status_containers(nomes: list[str], lab_id: str | None = None) -> dict[str, 
     try:
         client = _obter_cliente()
         itens = []
-        for nome in permitidos:
-            try:
-                c = client.containers.get(nome)
-                c.reload()
-                itens.append(
-                    {
-                        "nome": nome,
-                        "status": c.status,
-                        "ativo": c.status == "running",
-                    }
-                )
-            except NotFound:
-                itens.append({"nome": nome, "status": "nao_criado", "ativo": False})
-        client.close()
+        try:
+            for nome in permitidos:
+                try:
+                    c = client.containers.get(nome)
+                    c.reload()
+                    itens.append(
+                        {
+                            "nome": nome,
+                            "status": "online" if c.status == "running" else "standby",
+                            "ativo": c.status == "running",
+                        }
+                    )
+                except NotFound:
+                    itens.append({"nome": nome, "status": "standby", "ativo": False})
+        finally:
+            client.close()
 
         containers_rodando = all(i["ativo"] for i in itens)
         # Se este lab estava marcado como ativo mas os containers foram parados externamente, limpa o estado
@@ -184,7 +351,6 @@ def controlar_lab_unico(
     with _LOCK:
         atual_id = _LAB_ATIVO["lab_id"]
         atual_titulo = _LAB_ATIVO["titulo"]
-        atual_containers = list(_LAB_ATIVO["containers"])
 
         if acao == "iniciar" and atual_id and atual_id != lab_id and not forcar_troca:
             raise OutroLabAtivoError(atual_id, atual_titulo or atual_id)
@@ -192,27 +358,35 @@ def controlar_lab_unico(
         client = _obter_cliente()
         try:
             if acao == "iniciar":
-                if atual_id and atual_id != lab_id and forcar_troca:
-                    _parar_lista(client, atual_containers)
+                # Garante que nenhum container de outro lab fique rodando em paralelo
+                outros = [n for n in CONTAINERS_PERMITIDOS if n not in permitidos]
+                if outros:
+                    _parar_lista(client, outros)
                 resultados = _iniciar_lista(client, permitidos)
-                if all(r["ativo"] for r in resultados):
-                    _LAB_ATIVO["lab_id"] = lab_id
-                    _LAB_ATIVO["titulo"] = titulo
-                    _LAB_ATIVO["containers"] = permitidos
+                if not all(r["ativo"] for r in resultados):
+                    falhos = [r["nome"] for r in resultados if not r["ativo"]]
+                    raise RuntimeError(f"Não foi possível iniciar os containers: {', '.join(falhos)}")
+                _LAB_ATIVO["lab_id"] = lab_id
+                _LAB_ATIVO["titulo"] = titulo
+                _LAB_ATIVO["containers"] = permitidos
             elif acao == "parar":
-                resultados = _parar_lista(client, permitidos)
-                if atual_id == lab_id or not atual_id:
-                    _LAB_ATIVO["lab_id"] = None
-                    _LAB_ATIVO["titulo"] = None
-                    _LAB_ATIVO["containers"] = []
+                resultados = _parar_lista(client, list(CONTAINERS_PERMITIDOS))
+                _LAB_ATIVO["lab_id"] = None
+                _LAB_ATIVO["titulo"] = None
+                _LAB_ATIVO["containers"] = []
             else:  # reiniciar
                 if atual_id and atual_id != lab_id:
                     raise OutroLabAtivoError(atual_id, atual_titulo or atual_id)
+                outros = [n for n in CONTAINERS_PERMITIDOS if n not in permitidos]
+                if outros:
+                    _parar_lista(client, outros)
                 resultados = _reiniciar_lista(client, permitidos)
-                if all(r["ativo"] for r in resultados):
-                    _LAB_ATIVO["lab_id"] = lab_id
-                    _LAB_ATIVO["titulo"] = titulo
-                    _LAB_ATIVO["containers"] = permitidos
+                if not all(r["ativo"] for r in resultados):
+                    falhos = [r["nome"] for r in resultados if not r["ativo"]]
+                    raise RuntimeError(f"Não foi possível reiniciar os containers: {', '.join(falhos)}")
+                _LAB_ATIVO["lab_id"] = lab_id
+                _LAB_ATIVO["titulo"] = titulo
+                _LAB_ATIVO["containers"] = permitidos
 
             return {
                 "acao": acao,

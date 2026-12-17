@@ -25,7 +25,9 @@ export default function App() {
   const [labs, setLabs] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [rankingMeta, setRankingMeta] = useState({ fonte: "local", ranking_online: {} });
-  const [statusData, setStatusData] = useState({ servicos: [], banco: {} });
+  const [statusData, setStatusData] = useState({ servicos: [], containers_labs: [], banco: {} });
+  const [labAcaoId, setLabAcaoId] = useState("");
+  const [labErroGlobal, setLabErroGlobal] = useState("");
 
   function toggleSidebar() {
     setSidebarOpen((prev) => {
@@ -141,6 +143,37 @@ export default function App() {
     }));
   }
 
+  async function handleIniciarLabDireto(labId, forcarTroca = false) {
+    setLabAcaoId(labId);
+    setLabErroGlobal("");
+    try {
+      await api.controlarLab(labId, "iniciar", forcarTroca);
+      const st = await api.status();
+      setStatusData(st);
+      setCtfAtualId(labId);
+      setView("ctf");
+    } catch (err) {
+      setLabErroGlobal(err.message || "Não foi possível iniciar o laboratório.");
+      api.status().then(setStatusData).catch(() => {});
+    } finally {
+      setLabAcaoId("");
+    }
+  }
+
+  async function handlePararLabAtivo() {
+    setLabAcaoId("__parar__");
+    setLabErroGlobal("");
+    try {
+      await api.pararLabAtivo();
+      const st = await api.status();
+      setStatusData(st);
+    } catch (err) {
+      setLabErroGlobal(err.message || "Não foi possível parar o laboratório.");
+    } finally {
+      setLabAcaoId("");
+    }
+  }
+
   return (
     <div className={`app-shell ${sidebarOpen ? "" : "sidebar-collapsed"}`}>
       <Sidebar
@@ -148,8 +181,8 @@ export default function App() {
         usuarioAtivo={usuarioAtivo}
         view={view}
         labAtivo={labAtivo}
+        labAcaoId={labAcaoId}
         totalUsuarios={usuarios.length}
-        statusResumo={{ ativos, total: (statusData.servicos || []).length }}
         onSelectView={(v) => {
           if (v === "usuarios") {
             abrirRanking();
@@ -163,6 +196,7 @@ export default function App() {
           setCtfAtualId(id);
           setView("ctf");
         }}
+        onStopActiveLab={handlePararLabAtivo}
         onToggleSidebar={toggleSidebar}
         onLogout={handleLogout}
       />
@@ -196,11 +230,15 @@ export default function App() {
               trilhas={trilhas}
               labs={labs}
               labAtivo={labAtivo}
+              labAcaoId={labAcaoId}
+              labErro={labErroGlobal}
               bancoStatus={statusData.banco}
               onSelectLab={(id) => {
                 setCtfAtualId(id);
                 setView("ctf");
               }}
+              onStartLab={handleIniciarLabDireto}
+              onStopActiveLab={handlePararLabAtivo}
               onGoUsers={abrirRanking}
             />
           )}
@@ -235,7 +273,17 @@ export default function App() {
           {view === "status" && (
             <StatusView
               statusData={statusData}
+              labAcaoId={labAcaoId}
               onRefresh={() => api.status().then(setStatusData)}
+              onSelectLab={(id) => {
+                setCtfAtualId(id);
+                setView("ctf");
+              }}
+              onGoHome={() => {
+                setCtfAtualId(null);
+                setView("home");
+              }}
+              onStopActiveLab={handlePararLabAtivo}
             />
           )}
         </main>

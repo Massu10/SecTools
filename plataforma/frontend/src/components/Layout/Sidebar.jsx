@@ -7,6 +7,7 @@ import {
   PanelLeftClose,
   ChevronDown,
   ChevronRight,
+  Square,
 } from "lucide-react";
 import AmanhecerIcon from "../Common/AmanhecerIcon";
 
@@ -36,10 +37,11 @@ export default function Sidebar({
   usuarioAtivo,
   view,
   labAtivo,
+  labAcaoId,
   totalUsuarios,
-  statusResumo,
   onSelectView,
   onSelectLab,
+  onStopActiveLab,
   onToggleSidebar,
   onLogout,
 }) {
@@ -68,18 +70,31 @@ export default function Sidebar({
 
       <div className="sidebar-scroll">
         {labAtivo?.lab_id && (
-          <button
-            type="button"
-            className="nav-btn active"
-            style={{ borderColor: "rgba(52, 211, 153, 0.65)", marginBottom: 4 }}
-            onClick={() => onSelectLab(labAtivo.lab_id)}
-          >
-            <span className="nav-btn-left">
-              <span className="status-dot online" />
-              <span>{labAtivo.titulo || labAtivo.lab_id}</span>
-            </span>
-            <span className="badge ok">Ativo</span>
-          </button>
+          <div className="sidebar-active-lab">
+            <button
+              type="button"
+              className="nav-btn active"
+              style={{ borderColor: "rgba(52, 211, 153, 0.65)", flex: 1, minWidth: 0 }}
+              onClick={() => onSelectLab(labAtivo.lab_id)}
+              title={`Abrir lab ativo: ${labAtivo.titulo || labAtivo.lab_id}`}
+            >
+              <span className="nav-btn-left">
+                <span className="status-dot online" />
+                <span>{labAtivo.titulo || labAtivo.lab_id}</span>
+              </span>
+              <span className="badge ok">Online</span>
+            </button>
+            <button
+              type="button"
+              className="icon-btn sidebar-stop-btn"
+              title="Parar lab ativo"
+              aria-label="Parar lab ativo"
+              disabled={Boolean(labAcaoId)}
+              onClick={() => onStopActiveLab?.()}
+            >
+              <Square size={14} />
+            </button>
+          </div>
         )}
 
         <SidebarGroup title="Navegação" defaultOpen={true}>
@@ -115,8 +130,8 @@ export default function Sidebar({
               <Activity size={16} />
               <span>Status Docker & DB</span>
             </span>
-            <span className={`badge ${statusResumo.ativos > 0 ? "ok" : "warn"}`}>
-              {statusResumo.ativos}/{statusResumo.total}
+            <span className={`badge ${labAtivo?.lab_id ? "ok" : "neon"}`}>
+              {labAtivo?.lab_id ? "1 Online" : "Standby"}
             </span>
           </button>
         </SidebarGroup>

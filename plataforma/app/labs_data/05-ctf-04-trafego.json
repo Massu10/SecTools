@@ -7,17 +7,7 @@
   "resumo": "Inspeção de capturas .pcap com tshark/tcpdump e identificação de dados trafegando sem criptografia.",
   "modo": "Guiado",
   "como_rodar": {
-    "resumo": "Este cenário utiliza o mesmo ambiente Docker isolado da plataforma. Suba os containers e trabalhe a partir do terminal atacante.",
-    "comandos": [
-      {
-        "titulo": "1. Subir os containers da Amanhecer Labs",
-        "codigo": "cd plataforma\ndocker compose up --build -d"
-      },
-      {
-        "titulo": "2. Abrir o shell atacante",
-        "codigo": "docker exec -it amanhecer-lab01-atacante bash"
-      }
-    ],
+    "resumo": "Clique no botão Iniciar Lab no topo da página para subir automaticamente o alvo isolado (alvo-rede / 172.29.0.20) e o container atacante (172.29.0.10).",
     "portas": [
       {
         "porta": 2121,
