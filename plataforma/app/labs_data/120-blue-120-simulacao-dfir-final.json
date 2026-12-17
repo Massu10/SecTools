@@ -1,0 +1,69 @@
+{
+  "ordem": 120,
+  "id": "blue-120-simulacao-dfir-final",
+  "codigo": "BLUE 120",
+  "trilha_id": "trilha-blue-soc-dfir",
+  "equipe": "blue",
+  "titulo": "BLUE 120 — Operação Blue Shield — Resposta DFIR Completa",
+  "resumo": "Desafio final Blue Team da Amanhecer Labs: reconstrua a linha do tempo completa do incidente na intranet (Web + Webmail + Logs + Métricas) e entregue o plano de blindagem.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/status-monitor/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, inicie inspecionando http://127.0.0.1:8085/status-monitor/ ou via curl em http://web-labs:8085/status-monitor/.",
+    "Relacione as informações entre webmail, logs JSON, métricas e cabeçalhos HTTP na rede interna.",
+    "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "Toolkit Blue Team",
+      "uso": "Combine curl, jq, grep, email.parser, tshark e sha256sum para fechar a investigação.",
+      "parametros": "Webmail + Logs JSON + /metrics + Headers + Relatório DFIR"
+    },
+    {
+      "ferramenta": "Pós-Incidente",
+      "uso": "Documentar linha do tempo, causa raiz, IoCs e ações preventivas de curto e médio prazo.",
+      "parametros": "Lessons Learned & Hardening"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-120-simulacao-dfir-final-etapa1",
+      "titulo": "Etapa 1 — Levantamento Inicial",
+      "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
+      "pontos": 110,
+      "sha256": "e676adae9bbd4e3d209b2aa92a8b466da1d15f2649959fa5e797035aff4241ba"
+    },
+    {
+      "id": "blue-120-simulacao-dfir-final-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
+      "pontos": 160,
+      "sha256": "8c12a94d15a26e4a4f715c9f2ee47a46234a181e06e8d2b2e46a5649483f46ab"
+    },
+    {
+      "id": "blue-120-simulacao-dfir-final-etapa3",
+      "titulo": "Etapa 3 — Missão Concluída",
+      "descricao": "Flag final da missão Operação Blue Shield — Resposta DFIR Completa.",
+      "pontos": 180,
+      "sha256": "40dedeb8265e699fd8df957cc188afb14a9da9cdd7f843519bc44b1e6add405c"
+    }
+  ],
+  "conteudo": "# BLUE 120 — Operação Blue Shield — Resposta DFIR Completa\n\n## Cenário (Blue Team · Defensive)\n\nDesafio final Blue Team da Amanhecer Labs: reconstrua a linha do tempo completa do incidente na intranet (Web + Webmail + Logs + Métricas) e entregue o plano de blindagem.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/status-monitor/`\n- **Endereço no container atacante:** `http://web-labs:8085/status-monitor/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
+  "gabarito": ""
+}

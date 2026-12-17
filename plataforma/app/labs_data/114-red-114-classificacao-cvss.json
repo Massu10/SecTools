@@ -1,0 +1,69 @@
+{
+  "ordem": 114,
+  "id": "red-114-classificacao-cvss",
+  "codigo": "RED 114",
+  "trilha_id": "trilha-red-metodologia",
+  "equipe": "red",
+  "titulo": "RED 114 — Classificação de Severidade & Priorização CVSS",
+  "resumo": "Classifique os achados da intranet (headers ausentes, cookies sem flags, API legada, backups públicos) por vetor de acesso, impacto e prioridade de correção.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/headers-audit/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, inicie inspecionando http://127.0.0.1:8085/headers-audit/ ou via curl em http://web-labs:8085/headers-audit/.",
+    "Relacione as informações entre webmail, logs JSON, métricas e cabeçalhos HTTP na rede interna.",
+    "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl -I",
+      "uso": "Coletar evidências técnicas de cada controle ausente para fundamentar a severidade.",
+      "parametros": "curl -sI http://web-labs:8085/headers-audit/ && curl -sI http://web-labs:8085/cookies-demo/"
+    },
+    {
+      "ferramenta": "Matriz de Risco",
+      "uso": "Ordenar correções por esforço vs redução de risco (Quick Wins primeiro).",
+      "parametros": "Crítica / Alta / Média / Baixa"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-114-classificacao-cvss-etapa1",
+      "titulo": "Etapa 1 — Levantamento Inicial",
+      "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
+      "pontos": 85,
+      "sha256": "4848373af5bd74d7eb32cde7cec1df5115ec6ea3534ec007db669cd28f698514"
+    },
+    {
+      "id": "red-114-classificacao-cvss-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
+      "pontos": 120,
+      "sha256": "e1b23cf61541c6732fffbe57d87eb63df1f3c4531cbf562dea1685f0d235562b"
+    },
+    {
+      "id": "red-114-classificacao-cvss-etapa3",
+      "titulo": "Etapa 3 — Missão Concluída",
+      "descricao": "Flag final da missão Classificação de Severidade & Priorização CVSS.",
+      "pontos": 135,
+      "sha256": "281e53a11f03779195087a3816b02e219855e240023b9a31a04814c3286dabe4"
+    }
+  ],
+  "conteudo": "# RED 114 — Classificação de Severidade & Priorização CVSS\n\n## Cenário (Red Team · Offensive)\n\nClassifique os achados da intranet (headers ausentes, cookies sem flags, API legada, backups públicos) por vetor de acesso, impacto e prioridade de correção.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço no container atacante:** `http://web-labs:8085/headers-audit/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
+  "gabarito": ""
+}

@@ -15,102 +15,127 @@ from typing import Any
 LABS_DATA_DIR = Path(__file__).resolve().parent / "labs_data"
 
 TRILHAS: list[dict[str, Any]] = [
-    # --- NÍVEL 1 · INICIANTE (1 caveira) ---
+    # ================= RED TEAM — OFFENSIVE =================
     {
         "id": "trilha-fundamentos",
-        "titulo": "Trilha 01 — Fundamentos de Rede, Netcat & Hashes",
-        "descricao": "Primeiros passos em ambiente isolado: portas TCP, banners, HTTP manual, arquivos protegidos e formatos de hash.",
+        "equipe": "red",
+        "titulo": "Red 01 — Fundamentos de Rede, Netcat & Hashes",
+        "descricao": "Primeiros passos ofensivos em ambiente isolado: portas TCP, banners, HTTP manual, arquivos protegidos e formatos de hash.",
         "nivel": "Nível 1 · Iniciante",
-        "cor": "#22d3ee",
+        "cor": "#fb7185",
     },
-    # --- NÍVEL 2 · BÁSICO (2 caveiras) ---
     {
         "id": "trilha-web-inspecao",
-        "titulo": "Trilha 02 — Páginas Web na Rede Interna: Inspeção & HTML",
-        "descricao": "Analise páginas web hospedadas exclusivamente na rede local (127.0.0.1:8085): comentários HTML, robots.txt, sitemaps, backups e sourcemaps.",
+        "equipe": "red",
+        "titulo": "Red 02 — Reconhecimento Web Interno: HTML, Rotas & Backups",
+        "descricao": "Mapeie páginas web hospedadas na rede local (127.0.0.1:8085): comentários HTML, robots.txt, sitemaps, backups e sourcemaps.",
         "nivel": "Nível 2 · Básico",
-        "cor": "#38bdf8",
-    },
-    {
-        "id": "trilha-investigacao",
-        "titulo": "Trilha 03 — Web, Metadados & Logs",
-        "descricao": "Higiene de publicação web, revisão de metadados EXIF, triagem de logs e análise inicial de tráfego.",
-        "nivel": "Nível 2 · Básico",
-        "cor": "#38bdf8",
-    },
-    {
-        "id": "trilha-email-local",
-        "titulo": "Trilha 04 — E-mail Interno, Webmail & Phishing Defensivo",
-        "descricao": "Investigue uma caixa de entrada simulada na rede local (/webmail/): cabeçalhos RFC-5322, arquivos .eml, SPF, DKIM, DMARC e links suspeitos.",
-        "nivel": "Nível 2 · Básico",
-        "cor": "#38bdf8",
-    },
-    # --- NÍVEL 3 · INTERMEDIÁRIO (3 caveiras) ---
-    {
-        "id": "trilha-redes-pacotes",
-        "titulo": "Trilha 05 — Redes, DNS & Análise de Pacotes",
-        "descricao": "Diagnóstico DNS, reconstrução de fluxos TCP/UDP com tshark/tcpdump, validação TLS, segmentação e protocolos legados.",
-        "nivel": "Nível 3 · Intermediário",
-        "cor": "#b84dff",
-    },
-    {
-        "id": "trilha-web-headers-apis",
-        "titulo": "Trilha 06 — Páginas Web na Rede Interna: Headers, Cookies & APIs",
-        "descricao": "Audite cabeçalhos de segurança (CSP, HSTS, CORS), cookies, tokens JWT e endpoints JSON locais na intranet isolada.",
-        "nivel": "Nível 3 · Intermediário",
-        "cor": "#b84dff",
+        "cor": "#fb7185",
     },
     {
         "id": "trilha-kali-arsenal",
-        "titulo": "Trilha 07 — Ferramentas Essenciais do Kali na Prática",
-        "descricao": "Domine o kit real de auditoria do Kali em alvos locais: nmap NSE, gobuster/ffuf, nikto, whatweb, curl+jq, openssl, enum4linux e políticas de bloqueio.",
+        "equipe": "red",
+        "titulo": "Red 03 — Ferramentas Essenciais do Kali na Prática",
+        "descricao": "Domine o kit real de pentest/auditoria no Kali em alvos locais: nmap NSE, gobuster/ffuf, nikto, whatweb, curl+jq, john/hashcat e openssl.",
         "nivel": "Nível 3 · Intermediário",
-        "cor": "#b84dff",
+        "cor": "#f43f5e",
     },
-    # --- NÍVEL 4 · INTERMEDIÁRIO+ (4 caveiras) ---
+    {
+        "id": "trilha-web-headers-apis",
+        "equipe": "red",
+        "titulo": "Red 04 — Mapeamento de Headers, Cookies, JWT & APIs",
+        "descricao": "Identifique fraquezas em cabeçalhos HTTP (CSP, HSTS, CORS), cookies sem flags, tokens JWT e endpoints JSON locais.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#f43f5e",
+    },
     {
         "id": "trilha-appsec-web",
-        "titulo": "Trilha 08 — Segurança de Aplicações Web (OWASP & APIs)",
-        "descricao": "Cabeçalhos HTTP de segurança, sessões e JWT, controle de acesso, validação de entradas, rate limiting e uploads seguros.",
+        "equipe": "red",
+        "titulo": "Red 05 — Segurança de Aplicações Web (Auditoria OWASP)",
+        "descricao": "Avalie controles de acesso, gestão de sessões, validação de entradas, rate limiting e uploads em cenários web.",
         "nivel": "Nível 4 · Intermediário+",
-        "cor": "#e879f9",
+        "cor": "#e11d48",
     },
     {
-        "id": "trilha-web-forense",
-        "titulo": "Trilha 09 — Forense Web, OSINT Local & Investigação Corporativa",
-        "descricao": "Investigue portais fictícios da intranet, changelogs, métricas, logs HTTP, diretórios internos e feeds XML na rede local.",
-        "nivel": "Nível 4 · Intermediário+",
-        "cor": "#e879f9",
-    },
-    # --- NÍVEL 5 · AVANÇADO (5 caveiras) ---
-    {
-        "id": "trilha-linux-forense",
-        "titulo": "Trilha 10 — Linux, Forense & Resposta a Incidentes",
-        "descricao": "Permissões POSIX, auditoria de processos/serviços, integridade por hashes, cron, linha do tempo e hardening SSH.",
+        "id": "trilha-red-metodologia",
+        "equipe": "red",
+        "titulo": "Red 06 — Metodologia Red Team & Relatórios de Pentest",
+        "descricao": "Estruture engajamentos autorizados: regras de escopo, mapeamento de superfície de ataque, priorização CVSS e relatório executivo.",
         "nivel": "Nível 5 · Avançado",
-        "cor": "#fb7185",
+        "cor": "#e11d48",
     },
-    {
-        "id": "trilha-automacao-scripts",
-        "titulo": "Trilha 11 — Automação Defensiva com Python & Shell Script",
-        "descricao": "Crie seus próprios scripts em Bash e Python para auditar cabeçalhos HTTP, parsear logs JSON/.eml, validar hashes SHA-256 e gerar relatórios.",
-        "nivel": "Nível 5 · Avançado",
-        "cor": "#fb7185",
-    },
-    # --- NÍVEL 6 · ESPECIALISTA / CAIXA-PRETA (6 caveiras) ---
     {
         "id": "trilha-caixa-preta",
-        "titulo": "Trilha 12 — Operações Caixa-Preta: Rede & Infraestrutura",
-        "descricao": "Desafios completos sem roteiro fixo para consolidar metodologia de investigação, correlação e mitigação.",
+        "equipe": "red",
+        "titulo": "Red 07 — Operações Caixa-Preta: Rede & Infraestrutura",
+        "descricao": "Operações completas sem roteiro fixo para consolidar metodologia de reconhecimento, correlação e documentação de riscos.",
         "nivel": "Nível 6 · Especialista",
         "cor": "#fbbf24",
     },
     {
         "id": "trilha-web-operacoes",
-        "titulo": "Trilha 13 — Operações Caixa-Preta: Web, E-mail & Intranet",
-        "descricao": "12 operações finais combinando páginas web internas, webmail, APIs, cabeçalhos, logs e hardening completo.",
+        "equipe": "red",
+        "titulo": "Red 08 — Operações Caixa-Preta: Web, E-mail & Intranet",
+        "descricao": "12 operações ofensivas éticas finais combinando páginas web internas, webmail, APIs, cabeçalhos e logs na rede local.",
         "nivel": "Nível 6 · Especialista",
         "cor": "#fbbf24",
+    },
+    # ================= BLUE TEAM — DEFENSIVE =================
+    {
+        "id": "trilha-investigacao",
+        "equipe": "blue",
+        "titulo": "Blue 01 — Higiene Web, Metadados EXIF & Triagem de Logs",
+        "descricao": "Detecte arquivos temporários expostos, limpe metadados EXIF e identifique padrões de varredura em logs de acesso.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#22d3ee",
+    },
+    {
+        "id": "trilha-email-local",
+        "equipe": "blue",
+        "titulo": "Blue 02 — Defesa de E-mail, Webmail & Anti-Phishing",
+        "descricao": "Investigue a caixa de entrada simulada (/webmail/): cabeçalhos RFC-5322, arquivos .eml, SPF, DKIM, DMARC e anexos suspeitos.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#22d3ee",
+    },
+    {
+        "id": "trilha-redes-pacotes",
+        "equipe": "blue",
+        "titulo": "Blue 03 — Monitoramento de Rede, DNS, TLS & Pacotes (.pcap)",
+        "descricao": "Inspecione fluxos TCP/UDP com tshark/tcpdump, valide certificados TLS, audite DNS interno e defina segmentação por firewall.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#38bdf8",
+    },
+    {
+        "id": "trilha-web-forense",
+        "equipe": "blue",
+        "titulo": "Blue 04 — Forense Web, OSINT Defensivo & Investigação Interna",
+        "descricao": "Correlacione changelogs, diretórios internos, métricas /metrics, logs HTTP e feeds XML para rastrear exposições na intranet.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#60a5fa",
+    },
+    {
+        "id": "trilha-linux-forense",
+        "equipe": "blue",
+        "titulo": "Blue 05 — Forense Linux, Integridade & Hardening",
+        "descricao": "Audite permissões POSIX, processos/sockets, integridade por hashes SHA-256, tarefas cron, linha do tempo e hardening SSH.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#818cf8",
+    },
+    {
+        "id": "trilha-automacao-scripts",
+        "equipe": "blue",
+        "titulo": "Blue 06 — Automação Defensiva com Python & Shell Script",
+        "descricao": "Desenvolva scripts próprios em Bash e Python para auditar headers HTTP, analisar .eml, monitorar integridade e emitir alertas.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#818cf8",
+    },
+    {
+        "id": "trilha-blue-soc-dfir",
+        "equipe": "blue",
+        "titulo": "Blue 07 — Operações SOC, Detecção & Resposta a Incidentes (DFIR)",
+        "descricao": "Desafios avançados de SOC: correlação SIEM, threat hunting em logs, triagem de IoCs, contenção e relatório pós-incidente.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#34d399",
     },
 ]
 
@@ -163,6 +188,7 @@ def mapa_flags_todos_labs() -> dict[str, list[dict[str, Any]]]:
 
 
 def carregar_catalogo() -> dict[str, Any]:
+    equipe_por_trilha = {t["id"]: t.get("equipe", "red") for t in TRILHAS}
     labs_publicos: list[dict[str, Any]] = []
     for lab in carregar_labs_brutos():
         flags_brutas = [
@@ -181,12 +207,14 @@ def carregar_catalogo() -> dict[str, Any]:
             for f in flags_brutas
         ]
         total_pontos = sum(f["pontos"] for f in flags_publicas)
+        trilha_id = lab.get("trilha_id", "")
 
         labs_publicos.append(
             {
                 "id": lab["id"],
                 "codigo": lab.get("codigo", ""),
-                "trilha_id": lab.get("trilha_id", ""),
+                "trilha_id": trilha_id,
+                "equipe": lab.get("equipe") or equipe_por_trilha.get(trilha_id, "red"),
                 "titulo": lab.get("titulo", lab["id"]),
                 "resumo": lab.get("resumo", ""),
                 "modo": lab.get("modo", "Guiado"),

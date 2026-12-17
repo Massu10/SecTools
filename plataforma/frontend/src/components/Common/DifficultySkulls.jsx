@@ -22,8 +22,10 @@ export function resolverNivelDificuldade({ trilhaId, modo, nivel }) {
     "trilha-web-forense": 4,
     "trilha-linux-forense": 5,
     "trilha-automacao-scripts": 5,
+    "trilha-red-metodologia": 5,
     "trilha-caixa-preta": 6,
     "trilha-web-operacoes": 6,
+    "trilha-blue-soc-dfir": 6,
   };
   if (trilhaId && mapaTrilha[trilhaId]) return mapaTrilha[trilhaId];
 
