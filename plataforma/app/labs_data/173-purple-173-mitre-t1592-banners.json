@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/headers-audit/ ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/headers-audit/.",
+    "Com o lab online, abra http://127.0.0.1:8085/headers-audit/ ou execute comandos na sua VM Kali apontando para http://web-labs:8085/headers-audit/.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "0030e5719ed594e110f5df9b71195b7f3e3f51618230248188ea0e38a5ce0ca1"
     }
   ],
-  "conteudo": "# PURPLE 173 — MITRE T1592 — Coleta de Banners & Ocultação\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nObserve como cabeçalhos Server/X-Powered-By revelam stack técnica e valide a detecção e remoção desses vazamentos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço no Terminal Web:** `http://web-labs:8085/headers-audit/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# PURPLE 173 — MITRE T1592 — Coleta de Banners & Ocultação\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nObserve como cabeçalhos Server/X-Powered-By revelam stack técnica e valide a detecção e remoção desses vazamentos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/headers-audit/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/crypto/jwt-lab ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/crypto/jwt-lab.",
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/jwt-lab ou execute comandos na sua VM Kali apontando para http://web-labs:8085/crypto/jwt-lab.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "4b6aae764a50f23398d24017c952c9aa107b6eecf949249e31ba27e3e3cd7c76"
     }
   ],
-  "conteudo": "# CRYPTO 218 — Auditoria Criptográfica de Assinatura JWT (alg=none)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nEntenda por que servidores precisam validar o algoritmo em allowlist fixa e rejeitar tokens sem verificação criptográfica.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/jwt-lab`\n- **Endereço no Terminal Web:** `http://web-labs:8085/crypto/jwt-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# CRYPTO 218 — Auditoria Criptográfica de Assinatura JWT (alg=none)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nEntenda por que servidores precisam validar o algoritmo em allowlist fixa e rejeitar tokens sem verificação criptográfica.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/jwt-lab`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/crypto/jwt-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

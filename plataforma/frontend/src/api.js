@@ -60,11 +60,6 @@ export const api = {
       body: JSON.stringify({ acao, forcar_troca: forcarTroca }),
     }),
   pararLabAtivo: () => request("/api/labs/parar-ativo", { method: "POST" }),
-  executarTerminal: (labId, comando, cwd = "/tmp/lab") =>
-    request(`/api/labs/${labId}/terminal`, {
-      method: "POST",
-      body: JSON.stringify({ comando, cwd }),
-    }),
 
   // Usuários, Ranking Online & Validação de Flags
   listarUsuarios: (forcar = false) =>

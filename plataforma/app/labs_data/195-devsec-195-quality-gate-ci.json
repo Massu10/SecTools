@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/devsec/terraform-plan ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/terraform-plan.",
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/terraform-plan ou execute comandos na sua VM Kali apontando para http://web-labs:8085/devsec/terraform-plan.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "24331a26b44dcf7aa0fc76bbac302ea43f7e3be74f8464bc37d65af305cd7379"
     }
   ],
-  "conteudo": "# DEVSEC 195 — Quality Gate Automatizado de Segurança em CI\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nCrie um script Python que falha o build (exit 1) automaticamente sempre que houver achado CRITICAL no SAST ou Terraform.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/terraform-plan`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/terraform-plan`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# DEVSEC 195 — Quality Gate Automatizado de Segurança em CI\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nCrie um script Python que falha o build (exit 1) automaticamente sempre que houver achado CRITICAL no SAST ou Terraform.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/terraform-plan`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/terraform-plan`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/devsec/npm-audit ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/npm-audit.",
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/npm-audit ou execute comandos na sua VM Kali apontando para http://web-labs:8085/devsec/npm-audit.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "74defc11a6071eabf8ed03d6715eb1f2ad030414a5f09eeb5ded2f46cd445994"
     }
   ],
-  "conteudo": "# DEVSEC 186 — Triagem de Dependências Frontend (npm audit)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAnalise um relatório npm audit fictício para priorizar atualizações críticas e evitar regressões de bibliotecas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/npm-audit`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/npm-audit`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# DEVSEC 186 — Triagem de Dependências Frontend (npm audit)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAnalise um relatório npm audit fictício para priorizar atualizações críticas e evitar regressões de bibliotecas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/npm-audit`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/npm-audit`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

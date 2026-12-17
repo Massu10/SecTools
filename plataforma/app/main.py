@@ -29,7 +29,6 @@ from app.db import UserRepository
 from app.docker_control import (
     OutroLabAtivoError,
     controlar_lab_unico,
-    executar_comando_atacante,
     listar_status_todos_containers,
     obter_lab_ativo,
     parar_todos_labs_standby,
@@ -77,7 +76,7 @@ async def _lifespan(_app: FastAPI):
 app = FastAPI(
     title="Amanhecer Labs — Plataforma Local",
     version="3.0.0",
-    description="Plataforma Docker de trilhas de cibersegurança, controle 1-clique de labs, Terminal Web, validação de flags e ranking em MongoDB.",
+    description="Plataforma Docker de trilhas de cibersegurança, controle 1-clique de labs, validação de flags e ranking em MongoDB.",
     lifespan=_lifespan,
 )
 
@@ -145,11 +144,6 @@ class UsuarioPayload(BaseModel):
 class ControleLabPayload(BaseModel):
     acao: str = Field(..., pattern="^(iniciar|parar|reiniciar)$")
     forcar_troca: bool = False
-
-
-class TerminalExecPayload(BaseModel):
-    comando: str = Field(..., min_length=1, max_length=1000)
-    cwd: str = Field(default="/tmp/lab", max_length=256)
 
 
 class SubmeterFlagPayload(BaseModel):
@@ -402,38 +396,6 @@ def api_controlar_lab(
         "servicos": servicos,
         "resultado": resultado,
     }
-
-
-@app.post("/api/labs/{lab_id}/terminal")
-def api_terminal_lab(
-    lab_id: str,
-    payload: TerminalExecPayload,
-    authorization: str | None = Header(default=None),
-) -> dict[str, Any]:
-    lab = obter_lab_por_id(lab_id)
-    if not lab:
-        raise HTTPException(status_code=404, detail="Laboratório não encontrado")
-
-    usuario = _extrair_usuario_autenticado(authorization)
-    if not usuario:
-        raise HTTPException(status_code=401, detail="Faça login para usar o Terminal Web integrado.")
-
-    permitido, motivo = verificar_acesso_lab(lab_id, usuario.get("labs_concluidos", []))
-    if not permitido:
-        raise HTTPException(status_code=403, detail=motivo)
-
-    try:
-        return executar_comando_atacante(
-            lab_id=lab_id,
-            comando=payload.comando,
-            cwd=payload.cwd,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc))
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Erro ao executar comando no container atacante: {exc}")
 
 
 @app.post("/api/usuarios/{user_id}/registrar-ajuda")

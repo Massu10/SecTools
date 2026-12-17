@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/devsec/sbom-json no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/sbom-json.",
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/sbom-json no navegador ou inspecione pela VM Kali com curl em http://web-labs:8085/devsec/sbom-json.",
     "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
@@ -64,6 +64,6 @@
       "sha256": "99ed5f6ed88c72a93f6a7fadf5d8de1ce98a89e73716d7cc362ad5a11b9330c4"
     }
   ],
-  "conteudo": "# DEVSEC 137 — Inventário SBOM (CycloneDX/SPDX) & CVEs\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nInspecione um SBOM JSON local para mapear componentes transitivos, licenças e pacotes afetados por alertas de vulnerabilidade.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "conteudo": "# DEVSEC 137 — Inventário SBOM (CycloneDX/SPDX) & CVEs\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nInspecione um SBOM JSON local para mapear componentes transitivos, licenças e pacotes afetados por alertas de vulnerabilidade.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
   "gabarito": ""
 }

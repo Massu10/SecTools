@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/devsec/sbom-json ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/sbom-json.",
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/sbom-json ou execute comandos na sua VM Kali apontando para http://web-labs:8085/devsec/sbom-json.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "82574e0b079354042cf47cc2c40a9495ce84c2f666cdc4aa3c008addb2652855"
     }
   ],
-  "conteudo": "# DEVSEC 194 — Governança de Licenças & Bibliotecas Transitivas\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAudite o inventário CycloneDX verificando licenças declaradas, versões defasadas e plano de atualização segura.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# DEVSEC 194 — Governança de Licenças & Bibliotecas Transitivas\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAudite o inventário CycloneDX verificando licenças declaradas, versões defasadas e plano de atualização segura.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

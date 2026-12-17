@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/crypto/reversa-script no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/reversa-script.",
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/reversa-script no navegador ou inspecione pela VM Kali com curl em http://web-labs:8085/crypto/reversa-script.",
     "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
@@ -64,6 +64,6 @@
       "sha256": "dd18c83a91fed3a76bdecdd8b69103b522a826ef445aa1a3f8faf6034d76f228"
     }
   ],
-  "conteudo": "# CRYPTO 158 — Leitura & Deofuscação de Script Python/Shell\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nAnalise estaticamente um script ofuscado (sem executar às cegas!) para entender sua lógica, variáveis e saída esperada.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/reversa-script`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/reversa-script`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "conteudo": "# CRYPTO 158 — Leitura & Deofuscação de Script Python/Shell\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nAnalise estaticamente um script ofuscado (sem executar às cegas!) para entender sua lógica, variáveis e saída esperada.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/reversa-script`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/reversa-script`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
   "gabarito": ""
 }

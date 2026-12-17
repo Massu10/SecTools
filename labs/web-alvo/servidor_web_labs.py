@@ -520,7 +520,7 @@ ROTAS_TEXTO: dict[str, tuple[str, str]] = {
                 "camada_base64": "QW1hbmhlY2VyIExhYnMgLSBDYW1hZGEgQmFzZTY0IE9L",
                 "camada_hex": "43525950544f5f4845585f4445434f444544",
                 "camada_base32": "IFGUC3TIMVRWK4RAJVQXG5DFOI======",
-                "dica": "Use base64 -d, base32 -d e xxd -r -p no Terminal Web.",
+                "dica": "Use base64 -d, base32 -d e xxd -r -p na sua VM Kali.",
             },
             ensure_ascii=False,
             indent=2,

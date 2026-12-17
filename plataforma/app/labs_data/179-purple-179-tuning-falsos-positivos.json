@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/purple/alertas-siem ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/purple/alertas-siem.",
+    "Com o lab online, abra http://127.0.0.1:8085/purple/alertas-siem ou execute comandos na sua VM Kali apontando para http://web-labs:8085/purple/alertas-siem.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "0dde3d78ee775e56198e5504f80847dc411967450535448613420f8c70a652fa"
     }
   ],
-  "conteudo": "# PURPLE 179 — Tuning de Regras SIEM & Redução de Ruído\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nIdentifique alertas gerados por healthchecks legítimos (AL-103) e crie exceções seguras sem abrir brechas cegas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/alertas-siem`\n- **Endereço no Terminal Web:** `http://web-labs:8085/purple/alertas-siem`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# PURPLE 179 — Tuning de Regras SIEM & Redução de Ruído\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nIdentifique alertas gerados por healthchecks legítimos (AL-103) e crie exceções seguras sem abrir brechas cegas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/alertas-siem`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/purple/alertas-siem`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

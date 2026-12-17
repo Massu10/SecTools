@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/portal-avisos/ ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/portal-avisos/.",
+    "Com o lab online, abra http://127.0.0.1:8085/portal-avisos/ ou execute comandos na sua VM Kali apontando para http://web-labs:8085/portal-avisos/.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "5f4cd691ab1ab60311fbcd74f8a16e95b424946bf4c345c321b10304cd0afe0b"
     }
   ],
-  "conteudo": "# RED 163 — Padronização de Evidências & Passos de Reprodução\n\n## Cenário (Red Team · Offensive)\n\nDocumente achados com timestamps, requisições HTTP limpas e provas verificáveis sem incluir dados sensíveis desnecessários.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/portal-avisos/`\n- **Endereço no Terminal Web:** `http://web-labs:8085/portal-avisos/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# RED 163 — Padronização de Evidências & Passos de Reprodução\n\n## Cenário (Red Team · Offensive)\n\nDocumente achados com timestamps, requisições HTTP limpas e provas verificáveis sem incluir dados sensíveis desnecessários.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/portal-avisos/`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/portal-avisos/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

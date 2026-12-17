@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/devsec/pipeline-yaml no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/pipeline-yaml.",
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/pipeline-yaml no navegador ou inspecione pela VM Kali com curl em http://web-labs:8085/devsec/pipeline-yaml.",
     "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
@@ -64,6 +64,6 @@
       "sha256": "c62fabebd61a4e2c26bfbed5ba5af204c8abd42875b86d2983225894a49f1cd5"
     }
   ],
-  "conteudo": "# DEVSEC 139 — Políticas de Infraestrutura como Código (IaC)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nRevise definições declarativas de rede e armazenamento simuladas aplicando princípio do menor privilégio e criptografia em repouso.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/pipeline-yaml`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/pipeline-yaml`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "conteudo": "# DEVSEC 139 — Políticas de Infraestrutura como Código (IaC)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nRevise definições declarativas de rede e armazenamento simuladas aplicando princípio do menor privilégio e criptografia em repouso.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/pipeline-yaml`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/devsec/pipeline-yaml`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
   "gabarito": ""
 }

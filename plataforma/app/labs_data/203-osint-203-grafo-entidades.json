@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/osint/perfis ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/osint/perfis.",
+    "Com o lab online, abra http://127.0.0.1:8085/osint/perfis ou execute comandos na sua VM Kali apontando para http://web-labs:8085/osint/perfis.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "25d92be74de5bc8808b4ce76119c6f97bd9b03e99d5224d602fc4088b79d0838"
     }
   ],
-  "conteudo": "# OSINT 203 — Construção de Grafo de Entidades (Pessoas × Hosts)\n\n## Cenário (OSINT · Investigação & Mistério)\n\nRelacione pessoas, aliases, subdomínios e fornecedores da intranet em um mapa estruturado de vínculos investigativos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/perfis`\n- **Endereço no Terminal Web:** `http://web-labs:8085/osint/perfis`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# OSINT 203 — Construção de Grafo de Entidades (Pessoas × Hosts)\n\n## Cenário (OSINT · Investigação & Mistério)\n\nRelacione pessoas, aliases, subdomínios e fornecedores da intranet em um mapa estruturado de vínculos investigativos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/perfis`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/osint/perfis`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }
