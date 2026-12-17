@@ -15,7 +15,6 @@ import hashlib
 import hmac
 import os
 import socket
-import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -77,22 +76,14 @@ async def _lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Amanhecer Labs — Plataforma Local",
-    version="2.0.0",
-    description="Plataforma Docker de trilhas de cibersegurança, controle 1-clique de labs, validação de flags e ranking em MongoDB.",
+    version="3.0.0",
+    description="Plataforma Docker de trilhas de cibersegurança, controle 1-clique de labs, Terminal Web, validação de flags e ranking em MongoDB.",
     lifespan=_lifespan,
 )
 
 ASSETS_DIR = STATIC_DIR / "assets"
 if ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
-
-PORTAS_LAB = [
-    {"porta": 2121, "nome": "Banner / Descoberta (TCP)"},
-    {"porta": 8080, "nome": "Servidor HTTP do Lab (TCP)"},
-    {"porta": 9001, "nome": "Portão de PIN (TCP)"},
-    {"porta": 9002, "nome": "Entrega de Artefato ZIP (TCP)"},
-    {"porta": 4444, "nome": "Console de Auditoria (TCP)"},
-]
 
 LAB_TARGET_HOST = os.getenv("LAB_TARGET_HOST", "127.0.0.1")
 WEB_LAB_HOST = os.getenv("WEB_LAB_HOST", "127.0.0.1")
@@ -102,6 +93,24 @@ def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
     if como_rodar.get("alvo_host") == "web-labs":
         return WEB_LAB_HOST
     return LAB_TARGET_HOST
+
+
+def _extrair_usuario_autenticado(authorization: str | None) -> dict[str, Any] | None:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    token = authorization[7:].strip()
+    return repo_usuarios.obter_por_token(token) if token else None
+
+
+def _verificar_servicos_lab(portas: list[dict[str, Any]], host: str, lab_ativo: bool) -> list[dict[str, Any]]:
+    return [
+        {
+            "porta": item["porta"],
+            "nome": item["nome"],
+            "ativo": lab_ativo and _checar_porta_local(item["porta"], host=host),
+        }
+        for item in portas
+    ]
 
 
 # --- Schemas ---
@@ -189,10 +198,7 @@ def api_login(payload: LoginPayload) -> dict[str, Any]:
 
 @app.get("/api/auth/me")
 def api_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
-    token = ""
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization[7:].strip()
-    usuario = repo_usuarios.obter_por_token(token)
+    usuario = _extrair_usuario_autenticado(authorization)
     if not usuario:
         raise HTTPException(status_code=401, detail="Sessão inválida ou expirada.")
     return {"usuario": usuario}
@@ -233,15 +239,7 @@ def api_status() -> dict[str, Any]:
     if lab_obj:
         como_rodar = lab_obj.get("como_rodar", {})
         host_atual = _resolver_host_lab(como_rodar)
-        portas_alvo = como_rodar.get("portas", [])
-        servicos = [
-            {
-                "porta": item["porta"],
-                "nome": item["nome"],
-                "ativo": _checar_porta_local(item["porta"], host=host_atual),
-            }
-            for item in portas_alvo
-        ]
+        servicos = _verificar_servicos_lab(como_rodar.get("portas", []), host_atual, True)
     else:
         host_atual = LAB_TARGET_HOST
         servicos = []
@@ -337,15 +335,7 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
     containers = como_rodar.get("containers", [])
     host_alvo = _resolver_host_lab(como_rodar)
     docker_st = status_containers(containers, lab_id=lab_id)
-    servicos = [
-        {
-            "porta": item["porta"],
-            "nome": item["nome"],
-            "ativo": docker_st.get("este_lab_ativo", False)
-            and _checar_porta_local(item["porta"], host=host_alvo),
-        }
-        for item in portas
-    ]
+    servicos = _verificar_servicos_lab(portas, host_alvo, bool(docker_st.get("este_lab_ativo", False)))
     return {
         "lab_id": lab_id,
         "host": host_alvo,
@@ -365,10 +355,7 @@ def api_controlar_lab(
     if not lab:
         raise HTTPException(status_code=404, detail="Laboratório não encontrado")
     if payload.acao in ("iniciar", "reiniciar"):
-        token = ""
-        if authorization and authorization.lower().startswith("bearer "):
-            token = authorization[7:].strip()
-        usuario = repo_usuarios.obter_por_token(token) if token else None
+        usuario = _extrair_usuario_autenticado(authorization)
         labs_ok = usuario.get("labs_concluidos", []) if usuario else []
         permitido, motivo = verificar_acesso_lab(lab_id, labs_ok)
         if not permitido:
@@ -402,16 +389,11 @@ def api_controlar_lab(
         time.sleep(0.9)
 
     docker_st = status_containers(containers, lab_id=lab_id)
-    portas = como_rodar.get("portas", [])
-    servicos = [
-        {
-            "porta": item["porta"],
-            "nome": item["nome"],
-            "ativo": docker_st.get("este_lab_ativo", False)
-            and _checar_porta_local(item["porta"], host=host_alvo),
-        }
-        for item in portas
-    ]
+    servicos = _verificar_servicos_lab(
+        como_rodar.get("portas", []),
+        host_alvo,
+        bool(docker_st.get("este_lab_ativo", False)),
+    )
     return {
         "lab_id": lab_id,
         "acao": payload.acao,
@@ -432,10 +414,7 @@ def api_terminal_lab(
     if not lab:
         raise HTTPException(status_code=404, detail="Laboratório não encontrado")
 
-    token = ""
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization[7:].strip()
-    usuario = repo_usuarios.obter_por_token(token) if token else None
+    usuario = _extrair_usuario_autenticado(authorization)
     if not usuario:
         raise HTTPException(status_code=401, detail="Faça login para usar o Terminal Web integrado.")
 
@@ -458,7 +437,15 @@ def api_terminal_lab(
 
 
 @app.post("/api/usuarios/{user_id}/registrar-ajuda")
-def api_registrar_ajuda(user_id: str, payload: RegistrarAjudaPayload) -> dict[str, Any]:
+def api_registrar_ajuda(
+    user_id: str,
+    payload: RegistrarAjudaPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
     usuario = repo_usuarios.registrar_ajuda(user_id, payload.lab_id, payload.tipo, payload.indice)
     if not usuario:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
@@ -466,7 +453,15 @@ def api_registrar_ajuda(user_id: str, payload: RegistrarAjudaPayload) -> dict[st
 
 
 @app.post("/api/usuarios/{user_id}/submeter-flag")
-def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, Any]:
+def api_submeter_flag(
+    user_id: str,
+    payload: SubmeterFlagPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Não é permitido submeter flags em nome de outro usuário.")
     usuario_atual = repo_usuarios.obter(user_id)
     if not usuario_atual:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
@@ -546,10 +541,15 @@ def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, A
 def serve_spa(full_path: str) -> FileResponse:
     if full_path.startswith("api/"):
         raise HTTPException(status_code=404, detail="Rota de API não encontrada")
-    candidate = STATIC_DIR / full_path
-    if full_path and candidate.exists() and candidate.is_file():
-        return FileResponse(candidate)
-    index_path = STATIC_DIR / "index.html"
+    static_root = STATIC_DIR.resolve()
+    if full_path:
+        try:
+            candidate = (static_root / full_path).resolve()
+            if candidate.is_relative_to(static_root) and candidate.exists() and candidate.is_file():
+                return FileResponse(candidate)
+        except (OSError, ValueError):
+            pass
+    index_path = static_root / "index.html"
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="Frontend React ainda não compilado (execute npm run build).")
     return FileResponse(index_path, media_type="text/html; charset=utf-8")

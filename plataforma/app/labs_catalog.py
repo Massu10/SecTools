@@ -9,10 +9,20 @@ Para adicionar um novo lab, basta criar um novo arquivo JSON nessa pasta.
 from __future__ import annotations
 
 import json
+import threading
 from pathlib import Path
 from typing import Any
 
 LABS_DATA_DIR = Path(__file__).resolve().parent / "labs_data"
+_CATALOG_LOCK = threading.Lock()
+_CATALOG_CACHE: dict[str, Any] = {
+    "assinatura": None,
+    "brutos": [],
+    "por_id": {},
+    "mapa_trilhas": {},
+    "mapa_flags": {},
+    "catalogo_publico": None,
+}
 
 TRILHAS: list[dict[str, Any]] = [
     # ================= RED TEAM — OFFENSIVE =================
@@ -208,38 +218,126 @@ TRILHAS: list[dict[str, Any]] = [
 ]
 
 
-def carregar_labs_brutos() -> list[dict[str, Any]]:
-    """Carrega todos os arquivos JSON de plataforma/app/labs_data/ ordenados por 'ordem'."""
+def _assinatura_diretorio() -> tuple[int, float]:
+    """Calcula assinatura leve (qtd arquivos, maior mtime) para invalidar cache automaticamente."""
     if not LABS_DATA_DIR.exists():
-        return []
-    registros: list[dict[str, Any]] = []
-    for arquivo in sorted(LABS_DATA_DIR.glob("*.json")):
-        try:
-            dado = json.loads(arquivo.read_text(encoding="utf-8"))
-            if isinstance(dado, dict) and dado.get("id"):
-                dado["_arquivo"] = arquivo.name
-                registros.append(dado)
-        except (OSError, json.JSONDecodeError):
-            continue
-    registros.sort(key=lambda item: (int(item.get("ordem", 999)), str(item.get("id", ""))))
-    return registros
+        return (0, 0.0)
+    arquivos = list(LABS_DATA_DIR.glob("*.json"))
+    if not arquivos:
+        return (0, 0.0)
+    max_mtime = max(a.stat().st_mtime for a in arquivos)
+    return (len(arquivos), max_mtime)
+
+
+def _garantir_cache() -> dict[str, Any]:
+    assinatura = _assinatura_diretorio()
+    with _CATALOG_LOCK:
+        if _CATALOG_CACHE["assinatura"] == assinatura and _CATALOG_CACHE["catalogo_publico"] is not None:
+            return _CATALOG_CACHE
+
+        registros: list[dict[str, Any]] = []
+        if LABS_DATA_DIR.exists():
+            for arquivo in sorted(LABS_DATA_DIR.glob("*.json")):
+                try:
+                    dado = json.loads(arquivo.read_text(encoding="utf-8"))
+                    if isinstance(dado, dict) and dado.get("id"):
+                        dado["_arquivo"] = arquivo.name
+                        registros.append(dado)
+                except (OSError, json.JSONDecodeError):
+                    continue
+        registros.sort(key=lambda item: (int(item.get("ordem", 999)), str(item.get("id", ""))))
+
+        por_id = {item["id"]: item for item in registros}
+
+        mapa_trilhas: dict[str, list[str]] = {t["id"]: [] for t in TRILHAS}
+        for lab in registros:
+            tid = lab.get("trilha_id", "")
+            if tid in mapa_trilhas:
+                mapa_trilhas[tid].append(lab["id"])
+
+        mapa_flags: dict[str, list[dict[str, Any]]] = {}
+        for lab in registros:
+            mapa_flags[lab["id"]] = [
+                f
+                for f in lab.get("flags", [])
+                if isinstance(f, dict) and f.get("id") and f.get("sha256")
+            ]
+
+        equipe_por_trilha = {t["id"]: t.get("equipe", "red") for t in TRILHAS}
+        trilhas_enriquecidas: list[dict[str, Any]] = []
+        ultimo_por_equipe: dict[str, dict[str, str]] = {}
+        for t in TRILHAS:
+            eq = t.get("equipe", "red")
+            prev = ultimo_por_equipe.get(eq)
+            item = dict(t)
+            item["requisito_trilha_id"] = prev["id"] if prev else None
+            item["requisito_trilha_titulo"] = prev["titulo"] if prev else None
+            trilhas_enriquecidas.append(item)
+            ultimo_por_equipe[eq] = {"id": t["id"], "titulo": t["titulo"]}
+
+        ultimo_lab_por_trilha: dict[str, str] = {}
+        for lab in registros:
+            tid = lab.get("trilha_id", "")
+            if tid:
+                ultimo_lab_por_trilha[tid] = lab["id"]
+
+        labs_publicos: list[dict[str, Any]] = []
+        for lab in registros:
+            flags_brutas = mapa_flags.get(lab["id"], [])
+            flags_publicas = [
+                {
+                    "id": f["id"],
+                    "titulo": f.get("titulo", f["id"]),
+                    "descricao": f.get("descricao", ""),
+                    "pontos": int(f.get("pontos", 0)),
+                }
+                for f in flags_brutas
+            ]
+            total_pontos = sum(f["pontos"] for f in flags_publicas)
+            trilha_id = lab.get("trilha_id", "")
+            labs_publicos.append(
+                {
+                    "id": lab["id"],
+                    "codigo": lab.get("codigo", ""),
+                    "trilha_id": trilha_id,
+                    "equipe": lab.get("equipe") or equipe_por_trilha.get(trilha_id, "red"),
+                    "is_boss": bool(lab.get("is_boss")) or (ultimo_lab_por_trilha.get(trilha_id) == lab["id"]),
+                    "ferramentas": _extrair_ferramentas_lab(lab),
+                    "titulo": lab.get("titulo", lab["id"]),
+                    "resumo": lab.get("resumo", ""),
+                    "modo": lab.get("modo", "Guiado"),
+                    "pontos": total_pontos,
+                    "flags": flags_publicas,
+                    "como_rodar": lab.get("como_rodar", {"resumo": "", "comandos": [], "portas": []}),
+                    "dicas": lab.get("dicas", []),
+                    "comandos_dicas": lab.get("comandos_dicas", []),
+                    "conteudo": lab.get("conteudo", ""),
+                    "gabarito": lab.get("gabarito", ""),
+                    "arquivo_fonte": f"plataforma/app/labs_data/{lab.get('_arquivo', '')}",
+                }
+            )
+
+        _CATALOG_CACHE["assinatura"] = assinatura
+        _CATALOG_CACHE["brutos"] = registros
+        _CATALOG_CACHE["por_id"] = por_id
+        _CATALOG_CACHE["mapa_trilhas"] = mapa_trilhas
+        _CATALOG_CACHE["mapa_flags"] = mapa_flags
+        _CATALOG_CACHE["catalogo_publico"] = {"trilhas": trilhas_enriquecidas, "labs": labs_publicos}
+        return _CATALOG_CACHE
+
+
+def carregar_labs_brutos() -> list[dict[str, Any]]:
+    """Retorna todos os arquivos JSON de plataforma/app/labs_data/ ordenados por 'ordem' (com cache)."""
+    return _garantir_cache()["brutos"]
 
 
 def obter_lab_por_id(lab_id: str) -> dict[str, Any] | None:
-    for item in carregar_labs_brutos():
-        if item["id"] == lab_id:
-            return item
-    return None
+    return _garantir_cache()["por_id"].get(lab_id)
 
 
 def mapa_trilhas_labs() -> dict[str, list[str]]:
     """Retorna { trilha_id: [lab_id, ...] } para cálculo automático de trilhas concluídas e nível."""
-    mapa: dict[str, list[str]] = {t["id"]: [] for t in TRILHAS}
-    for lab in carregar_labs_brutos():
-        tid = lab.get("trilha_id", "")
-        if tid in mapa:
-            mapa[tid].append(lab["id"])
-    return mapa
+    return _garantir_cache()["mapa_trilhas"]
 
 
 def trilhas_desbloqueadas_para_usuario(labs_concluidos: list[str] | set[str]) -> dict[str, dict[str, Any]]:
@@ -298,15 +396,7 @@ def verificar_acesso_lab(lab_id: str, labs_concluidos: list[str] | set[str]) -> 
 
 def mapa_flags_todos_labs() -> dict[str, list[dict[str, Any]]]:
     """Retorna { lab_id: [ {id, titulo, descricao, pontos, sha256}, ... ] } para validação server-side."""
-    out: dict[str, list[dict[str, Any]]] = {}
-    for lab in carregar_labs_brutos():
-        flags = [
-            f
-            for f in lab.get("flags", [])
-            if isinstance(f, dict) and f.get("id") and f.get("sha256")
-        ]
-        out[lab["id"]] = flags
-    return out
+    return _garantir_cache()["mapa_flags"]
 
 
 FERRAMENTAS_CONHECIDAS = [
@@ -364,65 +454,4 @@ def _extrair_ferramentas_lab(lab: dict[str, Any]) -> list[str]:
 
 
 def carregar_catalogo() -> dict[str, Any]:
-    equipe_por_trilha = {t["id"]: t.get("equipe", "red") for t in TRILHAS}
-    trilhas_enriquecidas: list[dict[str, Any]] = []
-    ultimo_por_equipe: dict[str, dict[str, str]] = {}
-    for t in TRILHAS:
-        eq = t.get("equipe", "red")
-        prev = ultimo_por_equipe.get(eq)
-        item = dict(t)
-        item["requisito_trilha_id"] = prev["id"] if prev else None
-        item["requisito_trilha_titulo"] = prev["titulo"] if prev else None
-        trilhas_enriquecidas.append(item)
-        ultimo_por_equipe[eq] = {"id": t["id"], "titulo": t["titulo"]}
-
-    brutos = carregar_labs_brutos()
-    # Marca automaticamente o último lab de cada trilha como Modo Chefão (Boss Lab)
-    ultimo_lab_por_trilha: dict[str, str] = {}
-    for lab in brutos:
-        tid = lab.get("trilha_id", "")
-        if tid:
-            ultimo_lab_por_trilha[tid] = lab["id"]
-
-    labs_publicos: list[dict[str, Any]] = []
-    for lab in brutos:
-        flags_brutas = [
-            f
-            for f in lab.get("flags", [])
-            if isinstance(f, dict) and f.get("id") and f.get("sha256")
-        ]
-        # Nunca expõe o hash sha256 na resposta pública do catálogo
-        flags_publicas = [
-            {
-                "id": f["id"],
-                "titulo": f.get("titulo", f["id"]),
-                "descricao": f.get("descricao", ""),
-                "pontos": int(f.get("pontos", 0)),
-            }
-            for f in flags_brutas
-        ]
-        total_pontos = sum(f["pontos"] for f in flags_publicas)
-        trilha_id = lab.get("trilha_id", "")
-
-        labs_publicos.append(
-            {
-                "id": lab["id"],
-                "codigo": lab.get("codigo", ""),
-                "trilha_id": trilha_id,
-                "equipe": lab.get("equipe") or equipe_por_trilha.get(trilha_id, "red"),
-                "is_boss": bool(lab.get("is_boss")) or (ultimo_lab_por_trilha.get(trilha_id) == lab["id"]),
-                "ferramentas": _extrair_ferramentas_lab(lab),
-                "titulo": lab.get("titulo", lab["id"]),
-                "resumo": lab.get("resumo", ""),
-                "modo": lab.get("modo", "Guiado"),
-                "pontos": total_pontos,
-                "flags": flags_publicas,
-                "como_rodar": lab.get("como_rodar", {"resumo": "", "comandos": [], "portas": []}),
-                "dicas": lab.get("dicas", []),
-                "comandos_dicas": lab.get("comandos_dicas", []),
-                "conteudo": lab.get("conteudo", ""),
-                "gabarito": lab.get("gabarito", ""),
-                "arquivo_fonte": f"plataforma/app/labs_data/{lab.get('_arquivo', '')}",
-            }
-        )
-    return {"trilhas": trilhas_enriquecidas, "labs": labs_publicos}
+    return _garantir_cache()["catalogo_publico"]

@@ -75,6 +75,10 @@ class UserRepository:
             client.admin.command("ping")
             self._client = client
             self._col = client[self.db_name]["usuarios"]
+            # Índices leves para acelerar login, sessão Bearer e ranking
+            self._col.create_index("id", background=True)
+            self._col.create_index("apelido_lower", background=True)
+            self._col.create_index("session_token", background=True)
             self.modo = "mongodb"
             self.erro_mongo = ""
         except Exception as exc:

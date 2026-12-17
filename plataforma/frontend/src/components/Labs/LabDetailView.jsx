@@ -12,11 +12,7 @@ import {
   BookOpen,
   Lightbulb,
   ShieldCheck,
-  Play,
-  Square,
-  RotateCw,
   Container,
-  ExternalLink,
   Sparkles,
   Timer,
 } from "lucide-react";
@@ -31,6 +27,8 @@ import {
 import { getDivisionMeta } from "../../utils/divisions";
 import { formatarTempo } from "../../utils/achievements";
 import WebTerminal from "./WebTerminal";
+import LabControlBar from "./LabControlBar";
+import FlagsPanel from "./FlagsPanel";
 
 export default function LabDetailView({
   lab,
@@ -204,7 +202,7 @@ export default function LabDetailView({
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
           <div className="row">
-            <button className="btn btn-sec btn-sm" onClick={onBack}>
+            <button type="button" className="btn btn-sec btn-sm" onClick={onBack}>
               <ArrowLeft size={14} /> Todos os Labs
             </button>
             <span className={`badge team-${lab.equipe || "red"}`}>
@@ -264,103 +262,18 @@ export default function LabDetailView({
         </div>
         <p style={{ marginTop: 0, color: "var(--muted)", marginBottom: 14 }}>{lab.resumo}</p>
 
-        {/* Barra de controle 1-clique (apenas 1 lab ativo por vez) */}
-        <div className={`lab-control-bar ${labOnline ? "online" : ""}`}>
-          <div className="lab-control-info">
-            <div className="row" style={{ gap: 8 }}>
-              <span className={`status-dot ${labOnline ? "online" : "offline"}`} />
-              <strong>
-                {labOnline
-                  ? "Este Lab está Online"
-                  : outroAtivo
-                    ? `Outro lab ativo: ${dockerInfo.lab_ativo_titulo}`
-                    : "Ambiente em Standby"}
-              </strong>
-              <span className="badge">
-                Alvo: {comoRodar.alvo_ip || labStatus?.host || "alvo-rede"}
-              </span>
-            </div>
-            <small style={{ color: "var(--muted)", display: "block", marginTop: 4 }}>
-              {outroAtivo
-                ? "Apenas 1 laboratório pode rodar por vez. Pare o lab ativo ou clique em Trocar para iniciar este."
-                : "Apenas 1 laboratório roda por vez — clique no botão para iniciar ou encerrar este ambiente."}
-            </small>
-          </div>
-
-          <div className="row">
-            {labOnline ? (
-              <>
-                {comoRodar.url_local && (
-                  <a
-                    href={comoRodar.url_local}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-cyan btn-sm"
-                    style={{ textDecoration: "none" }}
-                  >
-                    <ExternalLink size={14} />
-                    Abrir Página do Lab
-                  </a>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-sec btn-sm"
-                  onClick={() => setSubtab("terminal")}
-                >
-                  <Terminal size={14} />
-                  Terminal Web
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sec btn-sm"
-                  disabled={Boolean(acaoEmCurso)}
-                  onClick={() => executarAcaoLab("reiniciar")}
-                >
-                  <RotateCw size={14} />
-                  {acaoEmCurso === "reiniciar" ? "Reiniciando..." : "Reiniciar"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-danger btn-sm"
-                  disabled={Boolean(acaoEmCurso)}
-                  onClick={() => executarAcaoLab("parar")}
-                >
-                  <Square size={14} />
-                  {acaoEmCurso === "parar" ? "Parando..." : "Parar Lab"}
-                </button>
-              </>
-            ) : outroAtivo ? (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-sec btn-sm"
-                  onClick={() => onGoLab?.(dockerInfo.lab_ativo_id)}
-                >
-                  Ir para lab ativo
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-cyan btn-sm"
-                  disabled={Boolean(acaoEmCurso) || !dockerDisponivel}
-                  onClick={() => executarAcaoLab("iniciar", true)}
-                >
-                  <Play size={14} />
-                  {acaoEmCurso === "trocar" ? "Trocando..." : "Parar outro e Iniciar este"}
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-cyan"
-                disabled={Boolean(acaoEmCurso) || (labStatus && !dockerDisponivel)}
-                onClick={() => executarAcaoLab("iniciar")}
-              >
-                <Play size={15} />
-                {acaoEmCurso === "iniciar" ? "Iniciando..." : "Iniciar Lab"}
-              </button>
-            )}
-          </div>
-        </div>
+        <LabControlBar
+          labOnline={labOnline}
+          outroAtivo={outroAtivo}
+          dockerDisponivel={dockerDisponivel}
+          labStatus={labStatus}
+          dockerInfo={dockerInfo}
+          comoRodar={comoRodar}
+          acaoEmCurso={acaoEmCurso}
+          onExecutarAcao={executarAcaoLab}
+          onGoLab={onGoLab}
+          onOpenTerminal={() => setSubtab("terminal")}
+        />
 
         {msgAmbiente.texto && (
           <div className={`alert ${msgAmbiente.tipo}`} style={{ marginBottom: 14 }}>
@@ -376,12 +289,14 @@ export default function LabDetailView({
 
         <div className="subtabs">
           <button
+            type="button"
             className={`subtab ${subtab === "roteiro" ? "active" : ""}`}
             onClick={() => setSubtab("roteiro")}
           >
             <BookOpen size={14} /> Roteiro
           </button>
           <button
+            type="button"
             className={`subtab ${subtab === "terminal" ? "active" : ""}`}
             onClick={() => setSubtab("terminal")}
           >
@@ -389,12 +304,14 @@ export default function LabDetailView({
             {labOnline && <span className="status-dot online" style={{ width: 7, height: 7 }} />}
           </button>
           <button
+            type="button"
             className={`subtab ${subtab === "rodar" ? "active" : ""}`}
             onClick={() => setSubtab("rodar")}
           >
-            <Container size={14} /> Ambiente & Portas
+            <Container size={14} /> Ambiente &amp; Portas
           </button>
           <button
+            type="button"
             className={`subtab ${subtab === "flags" ? "active" : ""}`}
             onClick={() => setSubtab("flags")}
           >
@@ -406,12 +323,14 @@ export default function LabDetailView({
             )}
           </button>
           <button
+            type="button"
             className={`subtab ${subtab === "dicas" ? "active" : ""}`}
             onClick={() => setSubtab("dicas")}
           >
-            <Lightbulb size={14} /> Dicas & Comandos
+            <Lightbulb size={14} /> Dicas &amp; Comandos
           </button>
           <button
+            type="button"
             className={`subtab ${subtab === "gabarito" ? "active" : ""}`}
             onClick={() => setSubtab("gabarito")}
           >
@@ -518,80 +437,18 @@ export default function LabDetailView({
 
         {/* Aba 3: Submeter Flags */}
         {subtab === "flags" && (
-          <div>
-            {totalFlags === 0 ? (
-              <div className="alert info">
-                Este cenário ainda não possui flags configuradas para validação automática. Para ativar,
-                adicione os hashes SHA-256 das flags em <code>{lab.arquivo_fonte}</code>.
-              </div>
-            ) : (
-              <>
-                <p style={{ marginTop: 0, color: "var(--muted)", fontSize: "0.9rem" }}>
-                  Submeta cada flag encontrada durante o laboratório. A validação é feita no servidor e, ao
-                  capturar todas as flags, o lab é marcado automaticamente como <strong>Concluído</strong>.
-                </p>
-
-                <div className="flags-list">
-                  {flagsDef.map((flag) => {
-                    const capturada = capturadasSet.has(flag.id);
-                    const fb = feedbacks[flag.id];
-                    return (
-                      <div className={`flag-card ${capturada ? "captured" : ""}`} key={flag.id}>
-                        <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-                          <strong style={{ color: capturada ? "var(--ok)" : "#fff" }}>
-                            {capturada && (
-                              <CheckCircle2
-                                size={15}
-                                style={{ verticalAlign: "middle", marginRight: 6 }}
-                              />
-                            )}
-                            {flag.titulo}
-                          </strong>
-                          <span className={`badge ${capturada ? "ok" : "accent"}`}>
-                            {capturada ? `Capturada (+${flag.pontos} pts)` : `+${flag.pontos} pts`}
-                          </span>
-                        </div>
-                        <p style={{ margin: "0 0 10px", fontSize: "0.85rem", color: "var(--muted)" }}>
-                          {flag.descricao}
-                        </p>
-
-                        {!capturada && (
-                          <form className="flag-input-row" onSubmit={(e) => enviarFlag(e, flag.id)}>
-                            <input
-                              type="text"
-                              placeholder="FLAG{...}"
-                              value={inputsFlag[flag.id] || ""}
-                              onChange={(e) =>
-                                setInputsFlag((prev) => ({ ...prev, [flag.id]: e.target.value }))
-                              }
-                              required
-                            />
-                            <button
-                              type="submit"
-                              className="btn btn-sm"
-                              disabled={enviandoId === flag.id}
-                            >
-                              <Flag size={14} />
-                              {enviandoId === flag.id ? "Validando..." : "Verificar"}
-                            </button>
-                          </form>
-                        )}
-
-                        {fb && (
-                          <div
-                            className={`alert ${fb.ok ? "success" : "error"}`}
-                            style={{ marginTop: 10, marginBottom: 0 }}
-                          >
-                            {fb.texto}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
+          <FlagsPanel
+            lab={lab}
+            flagsDef={flagsDef}
+            capturadasSet={capturadasSet}
+            inputsFlag={inputsFlag}
+            feedbacks={feedbacks}
+            enviandoId={enviandoId}
+            onInputChange={(flagId, val) =>
+              setInputsFlag((prev) => ({ ...prev, [flagId]: val }))
+            }
+            onSubmitFlag={enviarFlag}
+          />
         )}
 
         {/* Aba 4: Dicas & Comandos */}
@@ -657,6 +514,7 @@ export default function LabDetailView({
                 flags ainda não capturadas.
               </p>
               <button
+                type="button"
                 className="btn btn-sec btn-sm"
                 onClick={() => {
                   if (gabaritoVisivel) {

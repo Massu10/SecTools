@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { PanelLeftOpen } from "lucide-react";
 import { api, getToken, setToken } from "./api";
 import AmanhecerIcon from "./components/Common/AmanhecerIcon";
@@ -133,9 +133,11 @@ export default function App() {
   }
 
   const labAtual = labs.find((l) => l.id === ctfAtualId) || null;
-  const ativos = (statusData.servicos || []).filter((s) => s.ativo).length;
   const labAtivo = statusData.lab_ativo || { lab_id: null, titulo: null };
-  const medalhasResumo = calcularMedalhas(usuarioAtivo, trilhas, labs);
+  const medalhasResumo = useMemo(
+    () => calcularMedalhas(usuarioAtivo, trilhas, labs),
+    [usuarioAtivo, trilhas, labs]
+  );
 
   function atualizarLabAtivo(dockerInfo) {
     setStatusData((prev) => ({

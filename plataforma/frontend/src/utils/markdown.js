@@ -2,28 +2,42 @@ function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function formatInline(text) {
   return escapeHtml(text)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>")
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "<span>$1</span>");
 }
 
 export function renderMarkdown(md) {
   const lines = String(md || "").split(/\r?\n/);
   let html = "";
-  let inList = false;
+  let listTag = ""; // "" | "ul" | "ol"
   let inCode = false;
   let codeBuf = [];
   let tableRows = [];
 
   const flushList = () => {
-    if (inList) {
-      html += "</ul>";
-      inList = false;
+    if (listTag) {
+      html += `</${listTag}>`;
+      listTag = "";
+    }
+  };
+
+  const openList = (tag) => {
+    if (listTag && listTag !== tag) {
+      html += `</${listTag}>`;
+      listTag = "";
+    }
+    if (!listTag) {
+      html += `<${tag}>`;
+      listTag = tag;
     }
   };
 
@@ -92,12 +106,12 @@ export function renderMarkdown(md) {
     } else if (line.startsWith("> ")) {
       flushList();
       html += `<blockquote>${formatInline(line.slice(2))}</blockquote>`;
-    } else if (line.startsWith("- ") || /^\d+\.\s/.test(line)) {
-      if (!inList) {
-        html += "<ul>";
-        inList = true;
-      }
-      html += `<li>${formatInline(line.replace(/^(- |\d+\.\s)/, ""))}</li>`;
+    } else if (line.startsWith("- ")) {
+      openList("ul");
+      html += `<li>${formatInline(line.slice(2))}</li>`;
+    } else if (/^\d+\.\s/.test(line)) {
+      openList("ol");
+      html += `<li>${formatInline(line.replace(/^\d+\.\s/, ""))}</li>`;
     } else {
       flushList();
       html += `<p>${formatInline(line)}</p>`;
