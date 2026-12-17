@@ -217,7 +217,7 @@ export default function TracksView({
         <div>
           <h1>
             {usuarioAtivo
-              ? `Olá, ${usuarioAtivo.nome}!`
+              ? `Olá, @${usuarioAtivo.apelido}!`
               : "Bem-vindo à Amanhecer Labs"}
           </h1>
           <p>

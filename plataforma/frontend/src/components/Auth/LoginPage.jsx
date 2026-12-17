@@ -33,10 +33,10 @@ export default function LoginPage({ onSuccess, onGoRegister, onGoForgot }) {
 
       <form onSubmit={handleSubmit}>
         <div className="field">
-          <label>E-mail ou apelido</label>
+          <label>E-mail ou nickname</label>
           <input
             type="text"
-            placeholder="voce@exemplo.com ou seu_handle"
+            placeholder="voce@exemplo.com ou seu_nickname"
             value={identificador}
             onChange={(e) => setIdentificador(e.target.value)}
             required

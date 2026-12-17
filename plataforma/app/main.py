@@ -92,7 +92,6 @@ def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
 
 # --- Schemas ---
 class RegisterPayload(BaseModel):
-    nome: str = Field(..., min_length=2, max_length=60)
     apelido: str = Field(..., min_length=2, max_length=32)
     email: str = Field(..., min_length=5, max_length=120)
     senha: str = Field(..., min_length=6, max_length=128)
@@ -114,7 +113,6 @@ class ResetPasswordPayload(BaseModel):
 
 
 class UsuarioPayload(BaseModel):
-    nome: str = Field(..., min_length=2, max_length=60)
     apelido: str = Field(..., min_length=2, max_length=32)
     email: str = Field(default="", max_length=120)
     nivel: str = Field(default="Iniciante", max_length=24)
@@ -145,7 +143,6 @@ def _checar_porta_local(porta: int, host: str = "127.0.0.1", timeout: float = 0.
 def api_register(payload: RegisterPayload) -> dict[str, Any]:
     try:
         res = repo_usuarios.criar(
-            nome=payload.nome,
             apelido=payload.apelido,
             nivel="Iniciante",
             email=payload.email,
@@ -160,7 +157,7 @@ def api_register(payload: RegisterPayload) -> dict[str, Any]:
 def api_login(payload: LoginPayload) -> dict[str, Any]:
     res = repo_usuarios.autenticar(payload.identificador, payload.senha)
     if not res:
-        raise HTTPException(status_code=401, detail="E-mail/apelido ou senha inválidos.")
+        raise HTTPException(status_code=401, detail="E-mail/nickname ou senha inválidos.")
     return res
 
 
@@ -179,7 +176,7 @@ def api_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
 def api_forgot_password(payload: ForgotPasswordPayload) -> dict[str, Any]:
     info = repo_usuarios.gerar_codigo_recuperacao(payload.identificador)
     if not info:
-        raise HTTPException(status_code=404, detail="Nenhuma conta encontrada com esse e-mail ou apelido.")
+        raise HTTPException(status_code=404, detail="Nenhuma conta encontrada com esse e-mail ou nickname.")
     return {
         "mensagem": "Código de recuperação gerado (modo laboratório local, válido por 15 minutos).",
         "codigo_local": info["codigo"],
@@ -254,7 +251,6 @@ def api_sincronizar_ranking() -> dict[str, Any]:
 def api_criar_usuario(payload: UsuarioPayload) -> dict[str, Any]:
     try:
         res = repo_usuarios.criar(
-            nome=payload.nome,
             apelido=payload.apelido,
             nivel=payload.nivel,
             email=payload.email,
@@ -267,7 +263,7 @@ def api_criar_usuario(payload: UsuarioPayload) -> dict[str, Any]:
 
 @app.put("/api/usuarios/{user_id}")
 def api_atualizar_usuario(user_id: str, payload: UsuarioPayload) -> dict[str, Any]:
-    usuario = repo_usuarios.atualizar(user_id, payload.nome, payload.apelido, payload.nivel, payload.email)
+    usuario = repo_usuarios.atualizar(user_id, payload.apelido, payload.nivel, payload.email)
     if not usuario:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
     return {"usuario": usuario}
