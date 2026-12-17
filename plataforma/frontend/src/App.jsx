@@ -10,6 +10,7 @@ import TracksView from "./components/Home/TracksView";
 import RankingView from "./components/Users/RankingView";
 import LabDetailView from "./components/Labs/LabDetailView";
 import StatusView from "./components/Tools/StatusView";
+import { verificarAcessoLabUI } from "./utils/progression";
 
 export default function App() {
   const [authScreen, setAuthScreen] = useState("login");
@@ -143,7 +144,25 @@ export default function App() {
     }));
   }
 
+  function abrirLabSeguro(labId) {
+    const acesso = verificarAcessoLabUI(labId, trilhas, labs, usuarioAtivo?.labs_concluidos || []);
+    if (!acesso.permitido) {
+      setLabErroGlobal(acesso.motivo);
+      setCtfAtualId(null);
+      setView("home");
+      return;
+    }
+    setLabErroGlobal("");
+    setCtfAtualId(labId);
+    setView("ctf");
+  }
+
   async function handleIniciarLabDireto(labId, forcarTroca = false) {
+    const acesso = verificarAcessoLabUI(labId, trilhas, labs, usuarioAtivo?.labs_concluidos || []);
+    if (!acesso.permitido) {
+      setLabErroGlobal(acesso.motivo);
+      return;
+    }
     setLabAcaoId(labId);
     setLabErroGlobal("");
     try {
@@ -192,10 +211,7 @@ export default function App() {
           setView(v);
           if (v === "status") api.status().then(setStatusData);
         }}
-        onSelectLab={(id) => {
-          setCtfAtualId(id);
-          setView("ctf");
-        }}
+        onSelectLab={abrirLabSeguro}
         onStopActiveLab={handlePararLabAtivo}
         onToggleSidebar={toggleSidebar}
         onLogout={handleLogout}
@@ -233,10 +249,7 @@ export default function App() {
               labAcaoId={labAcaoId}
               labErro={labErroGlobal}
               bancoStatus={statusData.banco}
-              onSelectLab={(id) => {
-                setCtfAtualId(id);
-                setView("ctf");
-              }}
+              onSelectLab={abrirLabSeguro}
               onStartLab={handleIniciarLabDireto}
               onStopActiveLab={handlePararLabAtivo}
               onGoUsers={abrirRanking}
@@ -261,10 +274,7 @@ export default function App() {
                 setCtfAtualId(null);
                 setView("home");
               }}
-              onGoLab={(id) => {
-                setCtfAtualId(id);
-                setView("ctf");
-              }}
+              onGoLab={abrirLabSeguro}
               onLabAtivoChange={atualizarLabAtivo}
               onRefreshUser={atualizarUsuarioELista}
             />
@@ -275,10 +285,7 @@ export default function App() {
               statusData={statusData}
               labAcaoId={labAcaoId}
               onRefresh={() => api.status().then(setStatusData)}
-              onSelectLab={(id) => {
-                setCtfAtualId(id);
-                setView("ctf");
-              }}
+              onSelectLab={abrirLabSeguro}
               onGoHome={() => {
                 setCtfAtualId(null);
                 setView("home");
