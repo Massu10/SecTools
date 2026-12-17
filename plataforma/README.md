@@ -1,0 +1,58 @@
+# Amanhecer Labs — Plataforma Docker de Trilhas & CTF
+
+Plataforma web em **React + FastAPI + MongoDB** empacotada integralmente com **Docker Compose** (build multi-estágio). Um único comando sobe:
+
+- **Plataforma Web (`amanhecer-plataforma`):** React com tema roxo neon + ciano elétrico, sidebar retrátil (Hide/Show), autenticação (login, cadastro e recuperação de senha), trilhas com progresso, CRUD de usuários, ranking e analisador local de hashes (`http://127.0.0.1:8000`).
+- **MongoDB (`amanhecer-mongodb`):** persistência das contas, pontuação e caderno de anotações.
+- **Alvo do Lab 01 (`amanhecer-lab01-alvo`):** servidor multisserviço isolado (`alvo-rede` / `172.29.0.20`).
+- **Container Atacante (`amanhecer-lab01-atacante`):** ambiente Linux pronto com `nc`, `john`, `hashcat`, `curl` e wordlist do laboratório (`172.29.0.10`).
+
+## Requisitos
+
+- **Docker Desktop** (Windows/macOS) ou **Docker Engine + Docker Compose** (Linux).
+
+## Como rodar (Docker)
+
+### Windows (PowerShell)
+
+```powershell
+# Subir toda a plataforma (Web + MongoDB + Lab 01)
+.\plataforma\subir.ps1
+
+# Abrir o terminal atacante conectado à rede do lab
+.\plataforma\subir.ps1 -ShellAtacante
+
+# Parar tudo
+.\plataforma\subir.ps1 -Parar
+```
+
+### Linux / macOS / qualquer terminal
+
+```bash
+cd plataforma
+docker compose up --build -d
+```
+
+Depois acesse: **http://127.0.0.1:8000**
+
+Para entrar no terminal atacante:
+```bash
+docker exec -it amanhecer-lab01-atacante bash
+```
+
+Para encerrar:
+```bash
+docker compose down
+```
+
+## Estrutura do projeto
+
+```text
+plataforma/
+  Dockerfile           # Multi-stage: Node 22 (build React) -> Python 3.12 (FastAPI)
+  docker-compose.yml   # Orquestra plataforma, MongoDB, alvo-rede e atacante
+  subir.ps1            # Atalho PowerShell para Windows
+  requirements.txt     # Dependências Python do backend
+  app/                 # Backend FastAPI, persistência MongoDB e catálogo de labs
+  frontend/            # Código-fonte React + Vite componentizado
+```
