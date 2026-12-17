@@ -11,12 +11,13 @@ services:
       - amanhecer_net
 
   alvo-rede:
+    image: amanhecer-lab-alvo:latest
     build:
       context: ../labs/01-netcat-hashes
       dockerfile: Dockerfile.alvo
     container_name: amanhecer-lab01-alvo
     hostname: alvo-rede
-    restart: unless-stopped
+    restart: "no"
     ports:
       - "127.0.0.1:2121:2121"
       - "127.0.0.1:8080:8080"
@@ -29,12 +30,13 @@ services:
         ipv4_address: 172.29.0.20
 
   web-labs:
+    image: amanhecer-web-labs:latest
     build:
       context: ../labs/web-alvo
       dockerfile: Dockerfile
     container_name: amanhecer-web-labs
     hostname: web-labs
-    restart: unless-stopped
+    restart: "no"
     ports:
       - "127.0.0.1:8085:8085"
     networks:
@@ -42,14 +44,13 @@ services:
         ipv4_address: 172.29.0.30
 
   atacante:
+    image: amanhecer-lab-atacante:latest
     build:
       context: ../labs/01-netcat-hashes
       dockerfile: Dockerfile.atacante
     container_name: amanhecer-lab01-atacante
     hostname: atacante
-    restart: unless-stopped
-    depends_on:
-      - alvo-rede
+    restart: "no"
     stdin_open: true
     tty: true
     volumes:
@@ -68,8 +69,6 @@ services:
     restart: unless-stopped
     depends_on:
       - mongodb
-      - alvo-rede
-      - web-labs
     environment:
       MONGO_URI: mongodb://mongodb:27017
       MONGO_DB: amanhecer_labs

@@ -489,6 +489,45 @@ body {
 .lab-tile h4 { margin: 0 0 5px; font-size: 0.98rem; color: #fff; }
 .lab-tile p { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
 
+.lab-tile-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.active-lab-banner {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.14), rgba(16, 11, 32, 0.94));
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  border-radius: 14px;
+  padding: 13px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-shadow: 0 0 20px rgba(52, 211, 153, 0.14);
+}
+
+.sidebar-active-lab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.sidebar-stop-btn {
+  border-color: rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+  background: rgba(251, 113, 133, 0.12);
+}
+
+.sidebar-stop-btn:hover {
+  border-color: rgba(251, 113, 133, 0.8);
+  color: #ffe4e6;
+  background: rgba(251, 113, 133, 0.24);
+}
+
 /* --- Badges & Buttons --- */
 .badge {
   font-size: 0.71rem;

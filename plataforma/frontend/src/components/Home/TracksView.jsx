@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Flag,
   Play,
+  Square,
   RotateCcw,
   Trophy,
   CheckCircle2,
@@ -11,6 +12,7 @@ import {
   Crosshair,
   Shield,
   Layers,
+  ArrowRightLeft,
 } from "lucide-react";
 import DifficultySkulls from "../Common/DifficultySkulls";
 
@@ -40,8 +42,12 @@ export default function TracksView({
   trilhas,
   labs,
   labAtivo,
+  labAcaoId,
+  labErro,
   bancoStatus,
   onSelectLab,
+  onStartLab,
+  onStopActiveLab,
   onGoUsers,
 }) {
   const [abertas, setAbertas] = useState(carregarAbertas);
@@ -160,6 +166,10 @@ export default function TracksView({
               {labsTrilha.map((lab) => {
                 const done = concluidos.has(lab.id);
                 const rodando = labAtivo?.lab_id === lab.id;
+                const outroRodando = Boolean(labAtivo?.lab_id && labAtivo.lab_id !== lab.id);
+                const ocupado = Boolean(labAcaoId);
+                const iniciandoEste = labAcaoId === lab.id;
+                const parandoAgora = labAcaoId === "__parar__";
                 const totalF = (lab.flags || []).length;
                 const capSet = new Set(flagsPorLab[lab.id] || []);
                 const capF = (lab.flags || []).filter((f) => capSet.has(f.id)).length;
@@ -194,13 +204,78 @@ export default function TracksView({
                       <h4>{lab.titulo}</h4>
                       <p>{lab.resumo}</p>
                     </div>
-                    <button
-                      className={`btn ${done ? "btn-sec" : ""} btn-sm`}
-                      onClick={() => onSelectLab(lab.id)}
-                    >
-                      {done ? <RotateCcw size={14} /> : <Play size={14} />}
-                      {done ? "Revisar Lab" : "Abrir Lab"}
-                    </button>
+                    <div className="lab-tile-actions">
+                      {rodando ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-cyan btn-sm"
+                            style={{ flex: 1 }}
+                            onClick={() => onSelectLab(lab.id)}
+                          >
+                            <Play size={14} />
+                            Abrir (Online)
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            disabled={ocupado}
+                            onClick={() => onStopActiveLab?.()}
+                            title="Parar este laboratório"
+                          >
+                            <Square size={13} />
+                            {parandoAgora ? "..." : "Parar"}
+                          </button>
+                        </>
+                      ) : outroRodando ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-cyan btn-sm"
+                            style={{ flex: 1 }}
+                            disabled={ocupado}
+                            onClick={() => onStartLab?.(lab.id, true)}
+                            title="Para o lab atual e inicia este automaticamente"
+                          >
+                            <ArrowRightLeft size={14} />
+                            {iniciandoEste ? "Trocando..." : "Trocar e Iniciar"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sec btn-sm"
+                            onClick={() => onSelectLab(lab.id)}
+                          >
+                            {done ? <RotateCcw size={13} /> : "Abrir"}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-cyan btn-sm"
+                            style={{ flex: 1 }}
+                            disabled={ocupado}
+                            onClick={() => onStartLab?.(lab.id, false)}
+                          >
+                            <Play size={14} />
+                            {iniciandoEste ? "Iniciando..." : "Iniciar Lab"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sec btn-sm"
+                            onClick={() => onSelectLab(lab.id)}
+                          >
+                            {done ? (
+                              <>
+                                <RotateCcw size={13} /> Revisar
+                              </>
+                            ) : (
+                              "Detalhes"
+                            )}
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -258,6 +333,44 @@ export default function TracksView({
           </div>
         </div>
       </div>
+
+      {/* Banner do lab atualmente em execução (controle 1-clique) */}
+      {labAtivo?.lab_id && (
+        <div className="active-lab-banner">
+          <div className="row" style={{ gap: 10 }}>
+            <span className="status-dot online" />
+            <div>
+              <strong style={{ display: "block", fontSize: "0.92rem" }}>
+                Lab Online: {labAtivo.titulo || labAtivo.lab_id}
+              </strong>
+              <small style={{ color: "var(--muted)" }}>
+                Apenas 1 laboratório roda por vez. Você pode abrir o lab ativo ou encerrar em 1 clique.
+              </small>
+            </div>
+          </div>
+          <div className="row">
+            <button
+              type="button"
+              className="btn btn-cyan btn-sm"
+              onClick={() => onSelectLab(labAtivo.lab_id)}
+            >
+              <Play size={14} />
+              Ir para o Lab
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              disabled={Boolean(labAcaoId)}
+              onClick={() => onStopActiveLab?.()}
+            >
+              <Square size={14} />
+              {labAcaoId === "__parar__" ? "Parando..." : "Parar Lab"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {labErro && <div className="alert error">{labErro}</div>}
 
       {/* Seletor de Divisão: Todas | Red Team (Offensive) | Blue Team (Defensive) */}
       <div className="team-switcher" role="tablist" aria-label="Divisão Red Team e Blue Team">

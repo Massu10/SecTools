@@ -59,6 +59,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ acao, forcar_troca: forcarTroca }),
     }),
+  pararLabAtivo: () => request("/api/labs/parar-ativo", { method: "POST" }),
 
   // Usuários, Ranking Online & Validação de Flags
   listarUsuarios: (forcar = false) =>
