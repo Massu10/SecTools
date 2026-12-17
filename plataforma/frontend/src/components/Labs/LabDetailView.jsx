@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
+import DifficultySkulls from "../Common/DifficultySkulls";
 
 export default function LabDetailView({
   lab,
@@ -143,7 +144,7 @@ export default function LabDetailView({
               <ArrowLeft size={14} /> Todos os Labs
             </button>
             <span className="badge neon">{lab.codigo || lab.modo}</span>
-            <span className="badge">{lab.modo}</span>
+            <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={17} showLabel />
             {lab.pontos > 0 && <span className="badge accent">+{lab.pontos} pts</span>}
           </div>
 

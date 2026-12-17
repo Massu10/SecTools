@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  Award,
   Flag,
   Play,
   RotateCcw,
@@ -10,6 +9,7 @@ import {
   ChevronRight,
   ChevronsUpDown,
 } from "lucide-react";
+import DifficultySkulls from "../Common/DifficultySkulls";
 
 const STORAGE_KEY = "amanhecer_trilhas_abertas";
 
@@ -143,7 +143,7 @@ export default function TracksView({
               </div>
 
               <div className="row" style={{ flexShrink: 0 }}>
-                <span className="badge neon">{trilha.nivel}</span>
+                <DifficultySkulls trilhaId={trilha.id} nivel={trilha.nivel} size={18} />
                 <span className={`badge ${pct === 100 ? "ok" : "accent"}`}>
                   {feitos}/{labsTrilha.length} concluído(s)
                 </span>
@@ -179,17 +179,13 @@ export default function TracksView({
                                 lab.codigo || lab.modo
                               )}
                             </span>
-                            {totalF > 0 ? (
-                              <span className="badge accent">
-                                <Flag size={11} style={{ verticalAlign: "middle", marginRight: 3 }} />
-                                {capF}/{totalF} • {lab.pontos} pts
-                              </span>
-                            ) : (
-                              <span className="badge">
-                                <Award size={11} style={{ verticalAlign: "middle", marginRight: 3 }} />
-                                {lab.modo}
-                              </span>
-                            )}
+                            <span className="badge accent">
+                              <Flag size={11} style={{ verticalAlign: "middle", marginRight: 3 }} />
+                              {capF}/{totalF} • {lab.pontos} pts
+                            </span>
+                          </div>
+                          <div style={{ marginBottom: 6 }}>
+                            <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={15} />
                           </div>
                           <h4>{lab.titulo}</h4>
                           <p>{lab.resumo}</p>

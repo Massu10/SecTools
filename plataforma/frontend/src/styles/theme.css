@@ -422,6 +422,29 @@ body {
   border-top: 1px solid rgba(168, 85, 247, 0.16);
 }
 
+.skull-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(11, 7, 24, 0.85);
+  border: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.skull-rating-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-left: 5px;
+  font-weight: 600;
+}
+
+.retro-skull {
+  display: block;
+  flex-shrink: 0;
+}
+
 .progress-bar {
   width: 100%;
   height: 9px;
