@@ -1,7 +1,14 @@
 import React, { useState } from "react";
-import { Award, Download, Printer, Crown, Sparkles, CheckCircle2, Lock } from "lucide-react";
+import { Download, Printer, Sparkles, CheckCircle2 } from "lucide-react";
 import { DIVISIONS } from "../../utils/divisions";
 import { calcularMedalhas, gerarRelatorioMarkdown } from "../../utils/achievements";
+import AmanhecerIcon from "../Common/AmanhecerIcon";
+import {
+  RetroDivisionIcon,
+  RetroPixelIcon,
+  RetroCrownIcon,
+  RetroLockIcon,
+} from "../Common/RetroIcons";
 
 export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
   const [copiadoMsg, setCopiadoMsg] = useState("");
@@ -57,7 +64,7 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
       <div className="hero">
         <div>
           <h1 style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Award size={22} color="#fbbf24" />
+            <RetroPixelIcon name="trophy" size={26} />
             @{usuarioAtivo?.apelido} — Conquistas &amp; Portfólio
           </h1>
           <p>
@@ -70,8 +77,8 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
               <Sparkles size={11} style={{ verticalAlign: "middle", marginRight: 4 }} />
               {resumo.semSpoilerCount} lab(s) Sem Spoiler
             </span>
-            <span className="badge boss">
-              <Crown size={11} style={{ verticalAlign: "middle", marginRight: 4 }} />
+            <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <RetroCrownIcon size={13} />
               {resumo.bossesConcluidos} Boss(es)
             </span>
           </div>
@@ -117,7 +124,9 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
             return (
               <div className={`div-progress-item team-${div.id}`} key={div.id}>
                 <div className="row" style={{ justifyContent: "space-between" }}>
-                  <span className={`badge team-${div.id}`}>{div.short}</span>
+                  <span className={`badge team-${div.id}`} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <RetroDivisionIcon id={div.id} size={14} /> {div.short}
+                  </span>
                   <strong style={{ fontSize: "0.84rem" }}>
                     {ok}/{ls.length} ({pct}%)
                   </strong>
@@ -143,7 +152,13 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
               key={m.id}
               className={`medal-card raridade-${m.raridade} ${m.desbloqueada ? "unlocked" : "locked"}`}
             >
-              <div className="medal-icon">{m.icone}</div>
+              <div className="medal-icon">
+                {m.iconName === "amanhecer" ? (
+                  <AmanhecerIcon size={28} />
+                ) : (
+                  <RetroPixelIcon name={m.iconName || "trophy"} size={28} dimmed={!m.desbloqueada} />
+                )}
+              </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="row" style={{ justifyContent: "space-between", gap: 6, marginBottom: 4 }}>
                   <strong className="medal-title">{m.titulo}</strong>
@@ -152,8 +167,8 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
                       <CheckCircle2 size={10} /> Obtida
                     </span>
                   ) : (
-                    <span className="badge">
-                      <Lock size={10} style={{ verticalAlign: "middle", marginRight: 3 }} />
+                    <span className="badge" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <RetroLockIcon size={12} />
                       Bloqueada
                     </span>
                   )}

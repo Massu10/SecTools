@@ -486,6 +486,32 @@ body {
   flex-shrink: 0;
 }
 
+.retro-pixel-icon {
+  display: block;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.track-retro-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: rgba(9, 6, 22, 0.92);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 10px rgba(184, 77, 255, 0.12);
+}
+
+.track-retro-icon-box.team-red { border-color: rgba(244, 63, 94, 0.52); background: rgba(244, 63, 94, 0.1); }
+.track-retro-icon-box.team-blue { border-color: rgba(56, 189, 248, 0.52); background: rgba(56, 189, 248, 0.1); }
+.track-retro-icon-box.team-purple { border-color: rgba(192, 132, 252, 0.55); background: rgba(168, 85, 247, 0.12); }
+.track-retro-icon-box.team-devsecops { border-color: rgba(16, 185, 129, 0.52); background: rgba(16, 185, 129, 0.1); }
+.track-retro-icon-box.team-osint { border-color: rgba(251, 146, 60, 0.52); background: rgba(251, 146, 60, 0.1); }
+.track-retro-icon-box.team-crypto { border-color: rgba(244, 114, 182, 0.52); background: rgba(244, 114, 182, 0.1); }
+.track-retro-icon-box.is-locked { border-color: rgba(166, 153, 201, 0.28); background: rgba(11, 7, 24, 0.72); }
+
 .progress-bar {
   width: 100%;
   height: 9px;
@@ -1592,8 +1618,8 @@ th { color: var(--muted); font-weight: 600; }
 }
 
 .team-tab-icon {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   display: grid;
   place-items: center;

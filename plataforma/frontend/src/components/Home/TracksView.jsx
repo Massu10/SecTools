@@ -9,18 +9,17 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
-  Crosshair,
-  Shield,
   ArrowRightLeft,
-  Lock,
-  Sparkles,
-  Boxes,
   Search,
-  KeyRound,
-  Crown,
   X,
 } from "lucide-react";
 import DifficultySkulls from "../Common/DifficultySkulls";
+import {
+  RetroDivisionIcon,
+  RetroTrackIcon,
+  RetroLockIcon,
+  RetroCrownIcon,
+} from "../Common/RetroIcons";
 import { calcularProgressoTrilhas } from "../../utils/progression";
 import { DIVISIONS, DIVISION_IDS, getDivisionMeta } from "../../utils/divisions";
 
@@ -40,15 +39,6 @@ const KALI_TOOLS_FILTER = [
   "docker",
   "strings",
 ];
-
-function DivisionIcon({ id, size = 16 }) {
-  if (id === "blue") return <Shield size={size} />;
-  if (id === "purple") return <Sparkles size={size} />;
-  if (id === "devsecops") return <Boxes size={size} />;
-  if (id === "osint") return <Search size={size} />;
-  if (id === "crypto") return <KeyRound size={size} />;
-  return <Crosshair size={size} />;
-}
 
 const STORAGE_KEY = "amanhecer_trilhas_abertas";
 const TEAM_STORAGE_KEY = "amanhecer_equipe_filtro";
@@ -196,18 +186,21 @@ export default function TracksView({
           <div className="track-toggle-left">
             <span className={`track-chevron ${!desbloqueada ? "is-locked" : ""}`}>
               {!desbloqueada ? (
-                <Lock size={16} />
+                <RetroLockIcon size={16} />
               ) : isOpen ? (
                 <ChevronDown size={18} />
               ) : (
                 <ChevronRight size={18} />
               )}
             </span>
+            <span className={`track-retro-icon-box team-${equipe} ${!desbloqueada ? "is-locked" : ""}`}>
+              <RetroTrackIcon trilhaId={trilha.id} equipe={equipe} size={30} locked={!desbloqueada} />
+            </span>
             <div>
               <div className="row" style={{ gap: 8, marginBottom: 6 }}>
                 <span className={`badge team-${equipe}`}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    <DivisionIcon id={equipe} size={11} /> {divMeta.short}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <RetroDivisionIcon id={equipe} size={13} /> {divMeta.short}
                   </span>
                 </span>
                 <span style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{trilha.nivel}</span>
@@ -218,7 +211,7 @@ export default function TracksView({
               </p>
               {!desbloqueada && info.requisitoTitulo && (
                 <div className="track-lock-note">
-                  <Lock size={13} />
+                  <RetroLockIcon size={14} />
                   <span>
                     Conclua todos os labs de <strong>{info.requisitoTitulo}</strong>
                     {info.requisitoTotal > 0
@@ -234,8 +227,8 @@ export default function TracksView({
           <div className="row" style={{ flexShrink: 0 }}>
             <DifficultySkulls trilhaId={trilha.id} nivel={trilha.nivel} size={18} />
             {!desbloqueada ? (
-              <span className="badge locked-badge">
-                <Lock size={11} style={{ marginRight: 4, verticalAlign: "middle" }} />
+              <span className="badge locked-badge" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <RetroLockIcon size={13} />
                 Bloqueada
               </span>
             ) : (
@@ -291,8 +284,8 @@ export default function TracksView({
                       <div className="row" style={{ gap: 6, marginBottom: 6 }}>
                         <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={15} />
                         {lab.is_boss && (
-                          <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                            <Crown size={10} /> BOSS
+                          <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                            <RetroCrownIcon size={13} /> BOSS
                           </span>
                         )}
                       </div>
@@ -482,7 +475,7 @@ export default function TracksView({
             >
               <div className="team-tab-top">
                 <span className="team-tab-icon">
-                  <DivisionIcon id={div.id} size={18} />
+                  <RetroDivisionIcon id={div.id} size={26} />
                 </span>
                 <div>
                   <strong className="team-tab-title">{div.title}</strong>
@@ -556,8 +549,8 @@ export default function TracksView({
       {trilhasVisiveis.length > 0 && (
         <div className="team-section">
           <div className={`team-section-header ${divisaoAtual.id}`}>
-            <div className="row" style={{ gap: 10 }}>
-              <DivisionIcon id={divisaoAtual.id} size={18} />
+            <div className="row" style={{ gap: 12 }}>
+              <RetroDivisionIcon id={divisaoAtual.id} size={30} />
               <div>
                 <h3>{divisaoAtual.sectionTitle}</h3>
                 <small>{divisaoAtual.sectionDesc}</small>

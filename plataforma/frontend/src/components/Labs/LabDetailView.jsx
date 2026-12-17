@@ -17,30 +17,20 @@ import {
   RotateCw,
   Container,
   ExternalLink,
-  Crosshair,
-  Shield,
   Sparkles,
-  Boxes,
-  Search,
-  KeyRound,
-  Crown,
   Timer,
 } from "lucide-react";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
 import DifficultySkulls from "../Common/DifficultySkulls";
+import {
+  RetroDivisionIcon,
+  RetroTrackIcon,
+  RetroCrownIcon,
+} from "../Common/RetroIcons";
 import { getDivisionMeta } from "../../utils/divisions";
 import { formatarTempo } from "../../utils/achievements";
 import WebTerminal from "./WebTerminal";
-
-function DivisionBadgeIcon({ id }) {
-  if (id === "blue") return <Shield size={11} />;
-  if (id === "purple") return <Sparkles size={11} />;
-  if (id === "devsecops") return <Boxes size={11} />;
-  if (id === "osint") return <Search size={11} />;
-  if (id === "crypto") return <KeyRound size={11} />;
-  return <Crosshair size={11} />;
-}
 
 export default function LabDetailView({
   lab,
@@ -218,14 +208,14 @@ export default function LabDetailView({
               <ArrowLeft size={14} /> Todos os Labs
             </button>
             <span className={`badge team-${lab.equipe || "red"}`}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <DivisionBadgeIcon id={lab.equipe || "red"} /> {getDivisionMeta(lab.equipe).badgeLabel}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <RetroDivisionIcon id={lab.equipe || "red"} size={14} /> {getDivisionMeta(lab.equipe).badgeLabel}
               </span>
             </span>
             <span className="badge neon">{lab.codigo || lab.modo}</span>
             {lab.is_boss && (
-              <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <Crown size={11} /> BOSS DA TRILHA
+              <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <RetroCrownIcon size={14} /> BOSS DA TRILHA
               </span>
             )}
             <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={17} showLabel />
@@ -266,7 +256,12 @@ export default function LabDetailView({
           </div>
         </div>
 
-        <h1 style={{ marginBottom: 6 }}>{lab.titulo}</h1>
+        <div className="row" style={{ gap: 12, marginBottom: 6, alignItems: "center" }}>
+          <span className={`track-retro-icon-box team-${lab.equipe || "red"}`} style={{ width: 42, height: 42 }}>
+            <RetroTrackIcon trilhaId={lab.trilha_id} equipe={lab.equipe || "red"} size={28} />
+          </span>
+          <h1 style={{ marginBottom: 0 }}>{lab.titulo}</h1>
+        </div>
         <p style={{ marginTop: 0, color: "var(--muted)", marginBottom: 14 }}>{lab.resumo}</p>
 
         {/* Barra de controle 1-clique (apenas 1 lab ativo por vez) */}
