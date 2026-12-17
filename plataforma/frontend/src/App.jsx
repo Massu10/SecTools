@@ -55,11 +55,17 @@ export default function App() {
     setRankingMeta({ fonte: usersRes.fonte || "local", ranking_online: usersRes.ranking_online || {} });
   }
 
-  async function sincronizarRankingAgora() {
-    const res = await api.sincronizarRanking();
+  async function buscarRankingOnlineAgora() {
+    const res = await api.listarUsuarios(true);
     setUsuarios(res.usuarios || []);
     setRankingMeta({ fonte: res.fonte || "local", ranking_online: res.ranking_online || {} });
     return res;
+  }
+
+  function abrirRanking() {
+    setCtfAtualId(null);
+    setView("usuarios");
+    buscarRankingOnlineAgora();
   }
 
   useEffect(() => {
@@ -145,15 +151,13 @@ export default function App() {
         totalUsuarios={usuarios.length}
         statusResumo={{ ativos, total: (statusData.servicos || []).length }}
         onSelectView={(v) => {
+          if (v === "usuarios") {
+            abrirRanking();
+            return;
+          }
           setCtfAtualId(null);
           setView(v);
           if (v === "status") api.status().then(setStatusData);
-          if (v === "usuarios") {
-            api.listarUsuarios(true).then((r) => {
-              setUsuarios(r.usuarios || []);
-              setRankingMeta({ fonte: r.fonte || "local", ranking_online: r.ranking_online || {} });
-            });
-          }
         }}
         onSelectLab={(id) => {
           setCtfAtualId(id);
@@ -197,7 +201,7 @@ export default function App() {
                 setCtfAtualId(id);
                 setView("ctf");
               }}
-              onGoUsers={() => setView("usuarios")}
+              onGoUsers={abrirRanking}
             />
           )}
 
@@ -207,7 +211,7 @@ export default function App() {
               usuarioAtivo={usuarioAtivo}
               totalLabs={labs.length}
               rankingMeta={rankingMeta}
-              onSync={sincronizarRankingAgora}
+              onRefresh={buscarRankingOnlineAgora}
             />
           )}
 
