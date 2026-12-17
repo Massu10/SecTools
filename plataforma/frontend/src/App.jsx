@@ -11,7 +11,6 @@ import UsersView from "./components/Users/UsersView";
 import LabDetailView from "./components/Labs/LabDetailView";
 import HashAnalyzerView from "./components/Tools/HashAnalyzerView";
 import StatusView from "./components/Tools/StatusView";
-import CommandRefView from "./components/Tools/CommandRefView";
 
 export default function App() {
   const [authScreen, setAuthScreen] = useState("login");
@@ -205,8 +204,6 @@ export default function App() {
               onRefresh={() => api.status().then(setStatusData)}
             />
           )}
-
-          {view === "referencia" && <CommandRefView />}
         </main>
       </div>
     </div>

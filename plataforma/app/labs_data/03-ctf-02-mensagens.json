@@ -42,5 +42,22 @@
   ],
   "flags": [],
   "conteudo": "# CTF 02 (Guiado) — Mensagens Interceptadas\n\n## Contexto da história\n\nUm portal interno de avisos de uma redação fictícia recebeu arquivos de mídia e rascunhos temporários antes de ser colocado em manutenção. A equipe de auditoria precisa verificar se diretórios ocultos e metadados de arquivos deixaram informações internas acessíveis.\n\n## Objetivos de aprendizado\n\n1. **Higiene de publicação web:** Compreender como arquivos temporários, diretórios sem controle de acesso e rotas não listadas podem expor conteúdo interno em servidores HTTP.\n2. **Revisão de metadados:** Entender como imagens, documentos e arquivos de texto podem carregar informações de autoria, caminhos locais ou comentários embutidos.\n3. **Visão defensiva:** Aplicar práticas de limpeza de metadados antes da publicação, bloqueio de listagem de diretórios e remoção de rascunhos de produção.\n\n## Etapas conceituais\n\n### Etapa 1 — Inspeção do portal HTTP\nConsulte a página principal e os cabeçalhos HTTP retornados pelo serviço web do laboratório usando `curl`. Observe como cabeçalhos de resposta, comentários no HTML e arquivos como `robots.txt` ajudam a mapear a estrutura da aplicação.\n\n### Etapa 2 — Descoberta de caminhos e rascunhos\nValide quais rotas secundárias ou arquivos de backup ficaram acessíveis no servidor de testes. O objetivo é perceber por que depender apenas de \"não colocar o link no menu\" não protege recursos internos.\n\n### Etapa 3 — Análise de metadados e conteúdo embutido\nBaixe o arquivo de mídia ou documento encontrado e inspecione seus metadados com `exiftool`, `file` e `strings`. Observe quais pistas contextuais aparecem fora do conteúdo visual principal.\n\n### Etapa 4 — Registro de evidências e mitigação\nConsolide as descobertas do cenário (`<conceptual_placeholder>`) e liste as recomendações de correção:\n- Remover arquivos de rascunho e backups de pastas públicas.\n- Limpar metadados de arquivos antes de publicá-los.\n- Configurar controle de acesso explícito em rotas administrativas ou internas.\n",
-  "gabarito": ""
+  "gabarito": "",
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Consultar cabeçalhos HTTP, código-fonte e arquivos como robots.txt.",
+      "parametros": "-i (mostra cabeçalhos + corpo), -I (só cabeçalhos), -s (silencioso), -o arquivo (baixa arquivo)"
+    },
+    {
+      "ferramenta": "file / strings",
+      "uso": "Identificar o tipo real de um arquivo e listar cadeias de texto legíveis embutidas.",
+      "parametros": "file arquivo | strings -n 6 arquivo (filtra textos com 6+ caracteres)"
+    },
+    {
+      "ferramenta": "exiftool",
+      "uso": "Inspecionar metadados de imagens, PDFs e documentos (autor, datas, comentários).",
+      "parametros": "exiftool arquivo (lista todas as tags de metadados)"
+    }
+  ]
 }

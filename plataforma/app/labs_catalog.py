@@ -108,6 +108,7 @@ def carregar_catalogo() -> dict[str, Any]:
                 "flags": flags_publicas,
                 "como_rodar": lab.get("como_rodar", {"resumo": "", "comandos": [], "portas": []}),
                 "dicas": lab.get("dicas", []),
+                "comandos_dicas": lab.get("comandos_dicas", []),
                 "conteudo": lab.get("conteudo", ""),
                 "gabarito": lab.get("gabarito", ""),
                 "arquivo_fonte": f"plataforma/app/labs_data/{lab.get('_arquivo', '')}",
