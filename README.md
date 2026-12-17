@@ -10,7 +10,8 @@ escondidos: scripts PowerShell, bash e Python que dá para ler antes de rodar.
 | [seguranca/kali-acesso/](seguranca/kali-acesso/) | **Kali no Hyper-V**: como montar, abrir com um clique, entrar sem paradas e mudar o Kali pelo Windows |
 | [seguranca/kali-visual/](seguranca/kali-visual/) | **Tema "Máscara verde"** para o terminal do Kali: chuva de código nos resultados, cores originais na hora, papéis de parede |
 | [seguranca/kali-itachi/](seguranca/kali-itachi/) | **Tema "Itachi"** para o Kali inteiro, só visual: terminal, prompt com o Sharingan, papel de parede, janelas, pastas, painel, foto, login, genjutsu (o resultado dos comandos chega como um bando de corvos), modo `tsukuyomi`, descanso de tela `corvos`, comando `tema` (troca com a Máscara verde na hora) e ícone do atalho (com desfazer) |
-| [labs/](labs/) | **Labs** de John the Ripper, Hashcat, Hydra e Metasploit num laboratório isolado |
+| [plataforma/](plataforma/) | **Amanhecer Labs (Docker + React + FastAPI + MongoDB)**: plataforma web com tema roxo neon, trilhas dos labs, login/recuperação de senha, CRUD de usuários, ranking e analisador de hashes |
+| [labs/](labs/) | **Labs** estilo CTF em laboratório isolado (Netcat, análise de hashes e trilha de 5 CTFs) |
 | [recuperar-redmi/](recuperar-redmi/) | **Celular**: reinstala a ROM oficial de Xiaomi/Redmi/POCO pelo modo MIAssistant e apaga os vírus |
 
 Cada pasta tem o seu README com o passo a passo.
