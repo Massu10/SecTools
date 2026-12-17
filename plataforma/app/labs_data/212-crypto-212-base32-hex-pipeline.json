@@ -5,7 +5,7 @@
   "trilha_id": "trilha-crypto-cifras",
   "equipe": "crypto",
   "titulo": "CRYPTO 212 — Pipeline de Decodificação Base32 + Hexadecimal",
-  "resumo": "Identifique rapidamente a diferença visual entre Base64, Base32 (A-Z2-7 com =) e Hex, decodificando tudo no Terminal Web.",
+  "resumo": "Identifique rapidamente a diferença visual entre Base64, Base32 (A-Z2-7 com =) e Hex, decodificando tudo na sua VM Kali.",
   "modo": "Básico",
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/crypto/encodings ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/crypto/encodings.",
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/encodings ou execute comandos na sua VM Kali apontando para http://web-labs:8085/crypto/encodings.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "09b2cbb5e1ea20f1086aaf2cc96e677e3d32bcf3aa2e09c792148ce732353863"
     }
   ],
-  "conteudo": "# CRYPTO 212 — Pipeline de Decodificação Base32 + Hexadecimal\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nIdentifique rapidamente a diferença visual entre Base64, Base32 (A-Z2-7 com =) e Hex, decodificando tudo no Terminal Web.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/encodings`\n- **Endereço no Terminal Web:** `http://web-labs:8085/crypto/encodings`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# CRYPTO 212 — Pipeline de Decodificação Base32 + Hexadecimal\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nIdentifique rapidamente a diferença visual entre Base64, Base32 (A-Z2-7 com =) e Hex, decodificando tudo na sua VM Kali.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/encodings`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/crypto/encodings`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

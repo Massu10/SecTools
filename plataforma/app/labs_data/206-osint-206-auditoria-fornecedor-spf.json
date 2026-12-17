@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/osint/dns-whois ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/osint/dns-whois.",
+    "Com o lab online, abra http://127.0.0.1:8085/osint/dns-whois ou execute comandos na sua VM Kali apontando para http://web-labs:8085/osint/dns-whois.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "04f79b116767f3b9f5d02f27cb2e0a7cb1231957475e7d9bdc8d79f15f518ad1"
     }
   ],
-  "conteudo": "# OSINT 206 — Auditoria de Terceiros via SPF & Relay SMTP\n\n## Cenário (OSINT · Investigação & Mistério)\n\nVerifique se o fornecedor CorreioSeguro SA está devidamente autorizado nos registros SPF/DMARC da zona DNS simulada.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/dns-whois`\n- **Endereço no Terminal Web:** `http://web-labs:8085/osint/dns-whois`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# OSINT 206 — Auditoria de Terceiros via SPF & Relay SMTP\n\n## Cenário (OSINT · Investigação & Mistério)\n\nVerifique se o fornecedor CorreioSeguro SA está devidamente autorizado nos registros SPF/DMARC da zona DNS simulada.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/dns-whois`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/osint/dns-whois`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

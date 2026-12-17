@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/devsec/pipeline-yaml ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/pipeline-yaml.",
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/pipeline-yaml ou execute comandos na sua VM Kali apontando para http://web-labs:8085/devsec/pipeline-yaml.",
     "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
@@ -64,6 +64,6 @@
       "sha256": "da445726da5a0b5617159409a721f828e1279f927905a83a5f31be2cb0de4a2e"
     }
   ],
-  "conteudo": "# DEVSEC 192 — Pinning de Actions por Commit SHA & Least Privilege\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nMitigue ataques de supply chain em CI/CD substituindo tags mutáveis (@main) por SHAs imutáveis e reduzindo permissions.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/pipeline-yaml`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/pipeline-yaml`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "conteudo": "# DEVSEC 192 — Pinning de Actions por Commit SHA & Least Privilege\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nMitigue ataques de supply chain em CI/CD substituindo tags mutáveis (@main) por SHAs imutáveis e reduzindo permissions.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/pipeline-yaml`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/pipeline-yaml`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
   "gabarito": ""
 }

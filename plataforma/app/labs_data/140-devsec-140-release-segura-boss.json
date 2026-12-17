@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/devsec/sast-report no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/sast-report.",
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/sast-report no navegador ou inspecione pela VM Kali com curl em http://web-labs:8085/devsec/sast-report.",
     "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
@@ -64,6 +64,6 @@
       "sha256": "3738e34956ca0114c3fcd423b38362eb4af15a01e62503f178399f4edf9ce8e5"
     }
   ],
-  "conteudo": "# DEVSEC 140 — Operação DevSecOps: Release Segura End-to-End\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nChefão da divisão DevSecOps: audite código, container, pipeline e SBOM para aprovar uma entrega livre de riscos críticos.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sast-report`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/sast-report`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "conteudo": "# DEVSEC 140 — Operação DevSecOps: Release Segura End-to-End\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nChefão da divisão DevSecOps: audite código, container, pipeline e SBOM para aprovar uma entrega livre de riscos críticos.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sast-report`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/devsec/sast-report`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
   "gabarito": ""
 }

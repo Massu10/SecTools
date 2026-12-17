@@ -26,7 +26,6 @@ import {
 } from "../Common/RetroIcons";
 import { getDivisionMeta } from "../../utils/divisions";
 import { formatarTempo } from "../../utils/achievements";
-import WebTerminal from "./WebTerminal";
 import LabControlBar from "./LabControlBar";
 import FlagsPanel from "./FlagsPanel";
 
@@ -272,7 +271,6 @@ export default function LabDetailView({
           acaoEmCurso={acaoEmCurso}
           onExecutarAcao={executarAcaoLab}
           onGoLab={onGoLab}
-          onOpenTerminal={() => setSubtab("terminal")}
         />
 
         {msgAmbiente.texto && (
@@ -294,14 +292,6 @@ export default function LabDetailView({
             onClick={() => setSubtab("roteiro")}
           >
             <BookOpen size={14} /> Roteiro
-          </button>
-          <button
-            type="button"
-            className={`subtab ${subtab === "terminal" ? "active" : ""}`}
-            onClick={() => setSubtab("terminal")}
-          >
-            <Terminal size={14} /> Terminal Web
-            {labOnline && <span className="status-dot online" style={{ width: 7, height: 7 }} />}
           </button>
           <button
             type="button"
@@ -341,16 +331,6 @@ export default function LabDetailView({
         {/* Aba 1: Roteiro */}
         {subtab === "roteiro" && (
           <div dangerouslySetInnerHTML={{ __html: renderMarkdown(lab.conteudo) }} />
-        )}
-
-        {/* Aba Terminal Web Integrado */}
-        {subtab === "terminal" && (
-          <WebTerminal
-            lab={lab}
-            labOnline={labOnline}
-            acaoEmCurso={acaoEmCurso}
-            onStartLab={() => executarAcaoLab("iniciar", outroAtivo)}
-          />
         )}
 
         {/* Aba 2: Ambiente & Portas */}

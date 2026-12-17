@@ -1,5 +1,5 @@
 import React from "react";
-import { Play, Square, RotateCw, ExternalLink, Terminal } from "lucide-react";
+import { Play, Square, RotateCw, ExternalLink } from "lucide-react";
 
 export default function LabControlBar({
   labOnline,
@@ -11,7 +11,6 @@ export default function LabControlBar({
   acaoEmCurso,
   onExecutarAcao,
   onGoLab,
-  onOpenTerminal,
 }) {
   return (
     <div className={`lab-control-bar ${labOnline ? "online" : ""}`}>
@@ -51,14 +50,6 @@ export default function LabControlBar({
                 Abrir Página do Lab
               </a>
             )}
-            <button
-              type="button"
-              className="btn btn-sec btn-sm"
-              onClick={onOpenTerminal}
-            >
-              <Terminal size={14} />
-              Terminal Web
-            </button>
             <button
               type="button"
               className="btn btn-sec btn-sm"

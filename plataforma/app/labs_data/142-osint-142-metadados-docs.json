@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/osint/metadados no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/osint/metadados.",
+    "Com o lab online, abra http://127.0.0.1:8085/osint/metadados no navegador ou inspecione pela VM Kali com curl em http://web-labs:8085/osint/metadados.",
     "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
@@ -64,6 +64,6 @@
       "sha256": "e8f639069664f0a38f41af058a9b458e8833300776af1720f9ba83f1520224de"
     }
   ],
-  "conteudo": "# OSINT 142 — Metadados de Documentos & Fotos Corporativas\n\n## Cenário (OSINT · Investigação & Mistério)\n\nAnalise registros EXIF e propriedades de documentos fictícios para descobrir autor, software de edição e fuso horário.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/metadados`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/osint/metadados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "conteudo": "# OSINT 142 — Metadados de Documentos & Fotos Corporativas\n\n## Cenário (OSINT · Investigação & Mistério)\n\nAnalise registros EXIF e propriedades de documentos fictícios para descobrir autor, software de edição e fuso horário.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/metadados`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/osint/metadados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
   "gabarito": ""
 }

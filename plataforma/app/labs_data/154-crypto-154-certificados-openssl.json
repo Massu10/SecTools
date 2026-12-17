@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/crypto/certificados no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/certificados.",
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/certificados no navegador ou inspecione pela VM Kali com curl em http://web-labs:8085/crypto/certificados.",
     "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
@@ -64,6 +64,6 @@
       "sha256": "5fd17278afd7f4382dc3bb07b9274cf5750e17df390d81927d76f64404f5dc19"
     }
   ],
-  "conteudo": "# CRYPTO 154 — Inspeção de Certificados X.509 & Chaves PEM (OpenSSL)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nInspecione campos Subject, Issuer, SAN, algoritmo de assinatura e validade de certificados sintéticos usando OpenSSL.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/certificados`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/certificados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "conteudo": "# CRYPTO 154 — Inspeção de Certificados X.509 & Chaves PEM (OpenSSL)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nInspecione campos Subject, Issuer, SAN, algoritmo de assinatura e validade de certificados sintéticos usando OpenSSL.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/certificados`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/certificados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
   "gabarito": ""
 }

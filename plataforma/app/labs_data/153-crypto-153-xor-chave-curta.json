@@ -25,7 +25,7 @@
     ]
   },
   "dicas": [
-    "Com o lab online, abra http://127.0.0.1:8085/crypto/xor-lab no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/xor-lab.",
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/xor-lab no navegador ou inspecione pela VM Kali com curl em http://web-labs:8085/crypto/xor-lab.",
     "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
@@ -64,6 +64,6 @@
       "sha256": "a6d3abd59510102b3ceb79ec5d885868f26294d471e3ace3ea8fb42417484adb"
     }
   ],
-  "conteudo": "# CRYPTO 153 — Operações XOR & Reuso de Chave Curta\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nEntenda a reversibilidade do operador XOR e recupere o texto claro quando uma chave curta é reutilizada.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/xor-lab`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/xor-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "conteudo": "# CRYPTO 153 — Operações XOR & Reuso de Chave Curta\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nEntenda a reversibilidade do operador XOR e recupere o texto claro quando uma chave curta é reutilizada.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/xor-lab`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/xor-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
   "gabarito": ""
 }
