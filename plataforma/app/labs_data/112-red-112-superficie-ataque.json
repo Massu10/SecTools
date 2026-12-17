@@ -1,0 +1,69 @@
+{
+  "ordem": 112,
+  "id": "red-112-superficie-ataque",
+  "codigo": "RED 112",
+  "trilha_id": "trilha-red-metodologia",
+  "equipe": "red",
+  "titulo": "RED 112 — Mapeamento Completo de Superfície de Ataque",
+  "resumo": "Correlacione portas TCP/UDP, serviços web, APIs v0/v1, backups e contas expostas para construir um mapa priorizado da superfície de ataque.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, inicie inspecionando http://127.0.0.1:8085/ ou via curl em http://web-labs:8085/.",
+    "Relacione as informações entre webmail, logs JSON, métricas e cabeçalhos HTTP na rede interna.",
+    "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "nmap + whatweb",
+      "uso": "Combinar descoberta de rede com fingerprinting de serviços web locais.",
+      "parametros": "nmap -sV alvo-rede && whatweb http://web-labs:8085/"
+    },
+    {
+      "ferramenta": "curl",
+      "uso": "Verificar exposição simultânea de rotas legadas e telemetria.",
+      "parametros": "curl -s http://web-labs:8085/robots.txt && curl -s http://web-labs:8085/sitemap.xml"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-112-superficie-ataque-etapa1",
+      "titulo": "Etapa 1 — Levantamento Inicial",
+      "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
+      "pontos": 80,
+      "sha256": "277d6885d589a85785dfd7693cd630eb14226295998f727d7b032b2801e7a7ab"
+    },
+    {
+      "id": "red-112-superficie-ataque-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
+      "pontos": 110,
+      "sha256": "89b10b7793a911238b4cb0a87eefdaeb7fb9908781ca8063e57ec521f9adbaa9"
+    },
+    {
+      "id": "red-112-superficie-ataque-etapa3",
+      "titulo": "Etapa 3 — Missão Concluída",
+      "descricao": "Flag final da missão Mapeamento Completo de Superfície de Ataque.",
+      "pontos": 130,
+      "sha256": "86b647a14dd9988a8b0aea159aa8869a6cb43b7a7974c8a7abaedbfbb05e153c"
+    }
+  ],
+  "conteudo": "# RED 112 — Mapeamento Completo de Superfície de Ataque\n\n## Cenário (Red Team · Offensive)\n\nCorrelacione portas TCP/UDP, serviços web, APIs v0/v1, backups e contas expostas para construir um mapa priorizado da superfície de ataque.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/`\n- **Endereço no container atacante:** `http://web-labs:8085/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
+  "gabarito": ""
+}

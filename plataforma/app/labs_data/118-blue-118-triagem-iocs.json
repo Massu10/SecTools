@@ -1,0 +1,69 @@
+{
+  "ordem": 118,
+  "id": "blue-118-triagem-iocs",
+  "codigo": "BLUE 118",
+  "trilha_id": "trilha-blue-soc-dfir",
+  "equipe": "blue",
+  "titulo": "BLUE 118 — Extração & Enriquecimento de IoCs (.eml & HTTP)",
+  "resumo": "Extraia Indicadores de Comprometimento (IPs, domínios de Return-Path, Reply-To, URLs e contas visadas) dos e-mails suspeitos para alimentar blocklists.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/webmail/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, inicie inspecionando http://127.0.0.1:8085/webmail/ ou via curl em http://web-labs:8085/webmail/.",
+    "Relacione as informações entre webmail, logs JSON, métricas e cabeçalhos HTTP na rede interna.",
+    "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Extrair cabeçalhos Received, Return-Path e URLs das mensagens #2 e #3.",
+      "parametros": "curl -s http://web-labs:8085/webmail/raw/2.eml | grep -iE 'Received|Return-Path|Reply-To|http'"
+    },
+    {
+      "ferramenta": "IoC List",
+      "uso": "Organizar IoCs por tipo (IP, domínio, remetente, extensão) com data de expiração.",
+      "parametros": "Separar IoCs de alta confiança"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-118-triagem-iocs-etapa1",
+      "titulo": "Etapa 1 — Levantamento Inicial",
+      "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
+      "pontos": 100,
+      "sha256": "9e205e86e809769a37377737ef2b9c75cf66764624afc3a6f029242eb8342112"
+    },
+    {
+      "id": "blue-118-triagem-iocs-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
+      "pontos": 135,
+      "sha256": "da976a76cb66215eaf70ec6628729ef2268734b6bee76aa9891a3e8274e14820"
+    },
+    {
+      "id": "blue-118-triagem-iocs-etapa3",
+      "titulo": "Etapa 3 — Missão Concluída",
+      "descricao": "Flag final da missão Extração & Enriquecimento de IoCs (.eml & HTTP).",
+      "pontos": 155,
+      "sha256": "55030d4e9708e4be12b7e65ba83e752df9cc886644cad3ad74d94dae156e3510"
+    }
+  ],
+  "conteudo": "# BLUE 118 — Extração & Enriquecimento de IoCs (.eml & HTTP)\n\n## Cenário (Blue Team · Defensive)\n\nExtraia Indicadores de Comprometimento (IPs, domínios de Return-Path, Reply-To, URLs e contas visadas) dos e-mails suspeitos para alimentar blocklists.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/webmail/`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
+  "gabarito": ""
+}

@@ -1,0 +1,69 @@
+{
+  "ordem": 119,
+  "id": "blue-119-contencao-erradicacao",
+  "codigo": "BLUE 119",
+  "trilha_id": "trilha-blue-soc-dfir",
+  "equipe": "blue",
+  "titulo": "BLUE 119 — Playbook de Contenção, Erradicação & Recuperação",
+  "resumo": "A partir do incidente em svc_monitor (/webmail/msg/4), execute o ciclo NIST de resposta: conter a conta/rota, erradicar a causa raiz e validar a recuperação.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/webmail/msg/4",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, inicie inspecionando http://127.0.0.1:8085/webmail/msg/4 ou via curl em http://web-labs:8085/webmail/msg/4.",
+    "Relacione as informações entre webmail, logs JSON, métricas e cabeçalhos HTTP na rede interna.",
+    "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "NIST SP 800-61",
+      "uso": "Seguir as fases: Preparação -> Detecção -> Contenção -> Erradicação -> Recuperação.",
+      "parametros": "Desativar svc_monitor, remover /api/v0/legado, rotacionar segredos"
+    },
+    {
+      "ferramenta": "Validação",
+      "uso": "Confirmar em /metrics e /logs-acesso.txt que o risco foi eliminado.",
+      "parametros": "Validar pós-mudança sem regressão"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-119-contencao-erradicacao-etapa1",
+      "titulo": "Etapa 1 — Levantamento Inicial",
+      "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
+      "pontos": 100,
+      "sha256": "202ea2031fdb0557f04091ae759be3662d7772c1a510a20a5a2957f8574be190"
+    },
+    {
+      "id": "blue-119-contencao-erradicacao-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
+      "pontos": 145,
+      "sha256": "79ced7681263ad4459e37a07e402ab97972f6912ca6b663a6c47c3e110f9a196"
+    },
+    {
+      "id": "blue-119-contencao-erradicacao-etapa3",
+      "titulo": "Etapa 3 — Missão Concluída",
+      "descricao": "Flag final da missão Playbook de Contenção, Erradicação & Recuperação.",
+      "pontos": 165,
+      "sha256": "ec8ddeba6e0a88948e3105823930bd6b6e1b218edf6040b7690721d9d9375d3b"
+    }
+  ],
+  "conteudo": "# BLUE 119 — Playbook de Contenção, Erradicação & Recuperação\n\n## Cenário (Blue Team · Defensive)\n\nA partir do incidente em svc_monitor (/webmail/msg/4), execute o ciclo NIST de resposta: conter a conta/rota, erradicar a causa raiz e validar a recuperação.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/webmail/msg/4`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/4`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
+  "gabarito": ""
+}

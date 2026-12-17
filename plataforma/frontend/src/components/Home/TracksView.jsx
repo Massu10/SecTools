@@ -8,10 +8,14 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
+  Crosshair,
+  Shield,
+  Layers,
 } from "lucide-react";
 import DifficultySkulls from "../Common/DifficultySkulls";
 
 const STORAGE_KEY = "amanhecer_trilhas_abertas";
+const TEAM_STORAGE_KEY = "amanhecer_equipe_filtro";
 
 function carregarAbertas() {
   try {
@@ -19,6 +23,15 @@ function carregarAbertas() {
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
+  }
+}
+
+function carregarEquipe() {
+  try {
+    const raw = localStorage.getItem(TEAM_STORAGE_KEY);
+    return raw === "red" || raw === "blue" ? raw : "todas";
+  } catch {
+    return "todas";
   }
 }
 
@@ -32,6 +45,7 @@ export default function TracksView({
   onGoUsers,
 }) {
   const [abertas, setAbertas] = useState(carregarAbertas);
+  const [equipeFiltro, setEquipeFiltro] = useState(carregarEquipe);
 
   const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
   const flagsPorLab = usuarioAtivo?.flags_capturadas || {};
@@ -42,6 +56,25 @@ export default function TracksView({
     return acc + (l.flags || []).filter((f) => cap.has(f.id)).length;
   }, 0);
 
+  const trilhasRed = trilhas.filter((t) => (t.equipe || "red") === "red");
+  const trilhasBlue = trilhas.filter((t) => t.equipe === "blue");
+  const labsRed = labs.filter((l) => (l.equipe || "red") === "red");
+  const labsBlue = labs.filter((l) => l.equipe === "blue");
+  const feitosRed = labsRed.filter((l) => concluidos.has(l.id)).length;
+  const feitosBlue = labsBlue.filter((l) => concluidos.has(l.id)).length;
+
+  const trilhasVisiveis =
+    equipeFiltro === "red"
+      ? trilhasRed
+      : equipeFiltro === "blue"
+        ? trilhasBlue
+        : trilhas;
+
+  function selecionarEquipe(valor) {
+    setEquipeFiltro(valor);
+    localStorage.setItem(TEAM_STORAGE_KEY, valor);
+  }
+
   function toggleTrilha(trilhaId) {
     setAbertas((prev) => {
       const next = { ...prev, [trilhaId]: !prev[trilhaId] };
@@ -50,16 +83,132 @@ export default function TracksView({
     });
   }
 
-  const todasAbertas = trilhas.length > 0 && trilhas.every((t) => Boolean(abertas[t.id]));
+  const todasAbertas =
+    trilhasVisiveis.length > 0 && trilhasVisiveis.every((t) => Boolean(abertas[t.id]));
 
   function toggleTodas() {
     const novoEstado = !todasAbertas;
-    const next = {};
-    trilhas.forEach((t) => {
-      next[t.id] = novoEstado;
+    setAbertas((prev) => {
+      const next = { ...prev };
+      trilhasVisiveis.forEach((t) => {
+        next[t.id] = novoEstado;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
     });
-    setAbertas(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  }
+
+  function renderTrilhaCard(trilha) {
+    const equipe = trilha.equipe === "blue" ? "blue" : "red";
+    const labsTrilha = labs.filter((l) => l.trilha_id === trilha.id);
+    const feitos = labsTrilha.filter((l) => concluidos.has(l.id)).length;
+    const pct = labsTrilha.length ? Math.round((feitos / labsTrilha.length) * 100) : 0;
+    const isOpen = Boolean(abertas[trilha.id]);
+
+    return (
+      <div
+        className={`track-card team-${equipe} ${isOpen ? "is-open" : "is-collapsed"}`}
+        key={trilha.id}
+      >
+        <button
+          type="button"
+          className="track-toggle-header"
+          onClick={() => toggleTrilha(trilha.id)}
+          aria-expanded={isOpen}
+        >
+          <div className="track-toggle-left">
+            <span className="track-chevron">
+              {isOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+            </span>
+            <div>
+              <div className="row" style={{ gap: 8, marginBottom: 6 }}>
+                <span className={`badge ${equipe === "blue" ? "team-blue" : "team-red"}`}>
+                  {equipe === "blue" ? (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <Shield size={11} /> BLUE TEAM
+                    </span>
+                  ) : (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <Crosshair size={11} /> RED TEAM
+                    </span>
+                  )}
+                </span>
+                <span style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{trilha.nivel}</span>
+              </div>
+              <h2 style={{ margin: "0 0 6px" }}>{trilha.titulo}</h2>
+              <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--muted)" }}>
+                {trilha.descricao}
+              </p>
+            </div>
+          </div>
+
+          <div className="row" style={{ flexShrink: 0 }}>
+            <DifficultySkulls trilhaId={trilha.id} nivel={trilha.nivel} size={18} />
+            <span className={`badge ${pct === 100 ? "ok" : "accent"}`}>
+              {feitos}/{labsTrilha.length} concluído(s)
+            </span>
+          </div>
+        </button>
+
+        {isOpen && (
+          <div className="track-body">
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: `${pct}%` }} />
+            </div>
+
+            <div className="lab-grid">
+              {labsTrilha.map((lab) => {
+                const done = concluidos.has(lab.id);
+                const rodando = labAtivo?.lab_id === lab.id;
+                const totalF = (lab.flags || []).length;
+                const capSet = new Set(flagsPorLab[lab.id] || []);
+                const capF = (lab.flags || []).filter((f) => capSet.has(f.id)).length;
+
+                return (
+                  <div className="lab-tile" key={lab.id}>
+                    <div>
+                      <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+                        <span
+                          className={`badge ${
+                            rodando || done ? "ok" : equipe === "blue" ? "team-blue" : "team-red"
+                          }`}
+                        >
+                          {rodando ? (
+                            "● Rodando"
+                          ) : done ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <CheckCircle2 size={11} /> Concluído
+                            </span>
+                          ) : (
+                            lab.codigo || lab.modo
+                          )}
+                        </span>
+                        <span className="badge accent">
+                          <Flag size={11} style={{ verticalAlign: "middle", marginRight: 3 }} />
+                          {capF}/{totalF} • {lab.pontos} pts
+                        </span>
+                      </div>
+                      <div style={{ marginBottom: 6 }}>
+                        <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={15} />
+                      </div>
+                      <h4>{lab.titulo}</h4>
+                      <p>{lab.resumo}</p>
+                    </div>
+                    <button
+                      className={`btn ${done ? "btn-sec" : ""} btn-sm`}
+                      onClick={() => onSelectLab(lab.id)}
+                    >
+                      {done ? <RotateCcw size={14} /> : <Play size={14} />}
+                      {done ? "Revisar Lab" : "Abrir Lab"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -72,8 +221,9 @@ export default function TracksView({
               : "Bem-vindo à Amanhecer Labs"}
           </h1>
           <p>
-            Escolha uma trilha abaixo para expandir os laboratórios, iniciar os containers com 1 clique
-            e validar suas flags.
+            Escolha entre as divisões <strong>Red Team (Offensive)</strong> e{" "}
+            <strong>Blue Team (Defensive)</strong>, inicie o ambiente com 1 clique e valide suas
+            flags.
           </p>
           <div className="row" style={{ marginTop: 14 }}>
             <span className="badge neon">
@@ -109,9 +259,85 @@ export default function TracksView({
         </div>
       </div>
 
+      {/* Seletor de Divisão: Todas | Red Team (Offensive) | Blue Team (Defensive) */}
+      <div className="team-switcher" role="tablist" aria-label="Divisão Red Team e Blue Team">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={equipeFiltro === "todas"}
+          className={`team-tab all ${equipeFiltro === "todas" ? "active" : ""}`}
+          onClick={() => selecionarEquipe("todas")}
+        >
+          <div className="team-tab-top">
+            <span className="team-tab-icon">
+              <Layers size={18} />
+            </span>
+            <div>
+              <strong className="team-tab-title">Todas as Trilhas</strong>
+              <small className="team-tab-sub">Visão completa da plataforma</small>
+            </div>
+          </div>
+          <div className="team-tab-meta">
+            <span>{trilhas.length} trilhas</span>
+            <span>
+              {concluidos.size}/{labs.length} labs
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={equipeFiltro === "red"}
+          className={`team-tab red ${equipeFiltro === "red" ? "active" : ""}`}
+          onClick={() => selecionarEquipe("red")}
+        >
+          <div className="team-tab-top">
+            <span className="team-tab-icon">
+              <Crosshair size={18} />
+            </span>
+            <div>
+              <strong className="team-tab-title">Red Team · Offensive</strong>
+              <small className="team-tab-sub">Recon, Kali, AppSec, Metodologia &amp; Caixa-Preta</small>
+            </div>
+          </div>
+          <div className="team-tab-meta">
+            <span>{trilhasRed.length} trilhas</span>
+            <span>
+              {feitosRed}/{labsRed.length} labs
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={equipeFiltro === "blue"}
+          className={`team-tab blue ${equipeFiltro === "blue" ? "active" : ""}`}
+          onClick={() => selecionarEquipe("blue")}
+        >
+          <div className="team-tab-top">
+            <span className="team-tab-icon">
+              <Shield size={18} />
+            </span>
+            <div>
+              <strong className="team-tab-title">Blue Team · Defensive</strong>
+              <small className="team-tab-sub">Logs, E-mail, Pacotes, Forense, Automação &amp; SOC</small>
+            </div>
+          </div>
+          <div className="team-tab-meta">
+            <span>{trilhasBlue.length} trilhas</span>
+            <span>
+              {feitosBlue}/{labsBlue.length} labs
+            </span>
+          </div>
+        </button>
+      </div>
+
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
         <span style={{ fontSize: "0.84rem", color: "var(--muted)" }}>
-          Clique em qualquer trilha para expandir ou ocultar os laboratórios.
+          Exibindo <strong>{trilhasVisiveis.length}</strong> trilha(s) em ordem progressiva de
+          dificuldade. Clique para expandir ou ocultar.
         </span>
         <button type="button" className="btn btn-sec btn-sm" onClick={toggleTodas}>
           <ChevronsUpDown size={14} />
@@ -119,96 +345,47 @@ export default function TracksView({
         </button>
       </div>
 
-      {trilhas.map((trilha) => {
-        const labsTrilha = labs.filter((l) => l.trilha_id === trilha.id);
-        const feitos = labsTrilha.filter((l) => concluidos.has(l.id)).length;
-        const pct = labsTrilha.length ? Math.round((feitos / labsTrilha.length) * 100) : 0;
-        const isOpen = Boolean(abertas[trilha.id]);
-
-        return (
-          <div className={`track-card ${isOpen ? "is-open" : "is-collapsed"}`} key={trilha.id}>
-            <button
-              type="button"
-              className="track-toggle-header"
-              onClick={() => toggleTrilha(trilha.id)}
-              aria-expanded={isOpen}
-            >
-              <div className="track-toggle-left">
-                <span className="track-chevron">
-                  {isOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
-                </span>
-                <div>
-                  <h2 style={{ margin: "0 0 6px" }}>{trilha.titulo}</h2>
-                  <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--muted)" }}>
-                    {trilha.descricao}
-                  </p>
-                </div>
+      {(equipeFiltro === "todas" || equipeFiltro === "red") && trilhasRed.length > 0 && (
+        <div className="team-section">
+          <div className="team-section-header red">
+            <div className="row" style={{ gap: 10 }}>
+              <Crosshair size={18} />
+              <div>
+                <h3>Red Team — Offensive Security</h3>
+                <small>
+                  Segurança ofensiva ética: reconhecimento, enumeração, arsenal Kali, AppSec e
+                  operações caixa-preta.
+                </small>
               </div>
-
-              <div className="row" style={{ flexShrink: 0 }}>
-                <DifficultySkulls trilhaId={trilha.id} nivel={trilha.nivel} size={18} />
-                <span className={`badge ${pct === 100 ? "ok" : "accent"}`}>
-                  {feitos}/{labsTrilha.length} concluído(s)
-                </span>
-              </div>
-            </button>
-
-            {isOpen && (
-              <div className="track-body">
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: `${pct}%` }} />
-                </div>
-
-                <div className="lab-grid">
-                  {labsTrilha.map((lab) => {
-                    const done = concluidos.has(lab.id);
-                    const rodando = labAtivo?.lab_id === lab.id;
-                    const totalF = (lab.flags || []).length;
-                    const capSet = new Set(flagsPorLab[lab.id] || []);
-                    const capF = (lab.flags || []).filter((f) => capSet.has(f.id)).length;
-
-                    return (
-                      <div className="lab-tile" key={lab.id}>
-                        <div>
-                          <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
-                            <span className={`badge ${rodando || done ? "ok" : "neon"}`}>
-                              {rodando ? (
-                                "● Rodando"
-                              ) : done ? (
-                                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                                  <CheckCircle2 size={11} /> Concluído
-                                </span>
-                              ) : (
-                                lab.codigo || lab.modo
-                              )}
-                            </span>
-                            <span className="badge accent">
-                              <Flag size={11} style={{ verticalAlign: "middle", marginRight: 3 }} />
-                              {capF}/{totalF} • {lab.pontos} pts
-                            </span>
-                          </div>
-                          <div style={{ marginBottom: 6 }}>
-                            <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={15} />
-                          </div>
-                          <h4>{lab.titulo}</h4>
-                          <p>{lab.resumo}</p>
-                        </div>
-                        <button
-                          className={`btn ${done ? "btn-sec" : ""} btn-sm`}
-                          onClick={() => onSelectLab(lab.id)}
-                        >
-                          {done ? <RotateCcw size={14} /> : <Play size={14} />}
-                          {done ? "Revisar Lab" : "Abrir Lab"}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            </div>
+            <span className="badge team-red">
+              {trilhasRed.length} trilhas • {feitosRed}/{labsRed.length} labs
+            </span>
           </div>
-        );
-      })}
+          {trilhasRed.map(renderTrilhaCard)}
+        </div>
+      )}
+
+      {(equipeFiltro === "todas" || equipeFiltro === "blue") && trilhasBlue.length > 0 && (
+        <div className="team-section">
+          <div className="team-section-header blue">
+            <div className="row" style={{ gap: 10 }}>
+              <Shield size={18} />
+              <div>
+                <h3>Blue Team — Defensive Security</h3>
+                <small>
+                  Segurança defensiva: análise de e-mails, monitoramento de rede, forense web/Linux,
+                  scripts de automação e SOC/DFIR.
+                </small>
+              </div>
+            </div>
+            <span className="badge team-blue">
+              {trilhasBlue.length} trilhas • {feitosBlue}/{labsBlue.length} labs
+            </span>
+          </div>
+          {trilhasBlue.map(renderTrilhaCard)}
+        </div>
+      )}
     </section>
   );
 }

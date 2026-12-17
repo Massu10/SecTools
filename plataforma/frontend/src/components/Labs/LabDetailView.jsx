@@ -17,6 +17,8 @@ import {
   RotateCw,
   Container,
   ExternalLink,
+  Crosshair,
+  Shield,
 } from "lucide-react";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
@@ -144,6 +146,17 @@ export default function LabDetailView({
             <button className="btn btn-sec btn-sm" onClick={onBack}>
               <ArrowLeft size={14} /> Todos os Labs
             </button>
+            <span className={`badge ${lab.equipe === "blue" ? "team-blue" : "team-red"}`}>
+              {lab.equipe === "blue" ? (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <Shield size={11} /> Blue Team · Defensive
+                </span>
+              ) : (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <Crosshair size={11} /> Red Team · Offensive
+                </span>
+              )}
+            </span>
             <span className="badge neon">{lab.codigo || lab.modo}</span>
             <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={17} showLabel />
             {lab.pontos > 0 && <span className="badge accent">+{lab.pontos} pts</span>}

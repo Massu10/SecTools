@@ -1,0 +1,69 @@
+{
+  "ordem": 117,
+  "id": "blue-117-threat-hunting",
+  "codigo": "BLUE 117",
+  "trilha_id": "trilha-blue-soc-dfir",
+  "equipe": "blue",
+  "titulo": "BLUE 117 — Threat Hunting em Logs, Métricas & Webmail",
+  "resumo": "Conduza uma caça proativa a anomalias cruzando /metrics, /logs-acesso.txt e os alertas do /webmail/ para confirmar uso indevido de contas legadas.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/metrics",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, inicie inspecionando http://127.0.0.1:8085/metrics ou via curl em http://web-labs:8085/metrics.",
+    "Relacione as informações entre webmail, logs JSON, métricas e cabeçalhos HTTP na rede interna.",
+    "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Cruzar métricas Prometheus, logs HTTP e alertas de e-mail da rede local.",
+      "parametros": "curl -s http://web-labs:8085/metrics && curl -s http://web-labs:8085/logs-acesso.txt"
+    },
+    {
+      "ferramenta": "Hipótese",
+      "uso": "Formular hipótese de caça, coletar evidências e converter em detecção automática.",
+      "parametros": "Hunting -> Detecção contínua"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-117-threat-hunting-etapa1",
+      "titulo": "Etapa 1 — Levantamento Inicial",
+      "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
+      "pontos": 95,
+      "sha256": "9ff03d541dec04bf959726f13cde9f06afa14ef79181d724f4e69f64af9b37e6"
+    },
+    {
+      "id": "blue-117-threat-hunting-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
+      "pontos": 130,
+      "sha256": "e560293e653b683141aa9b95f153b6b0d325aa3ea5bdaf210aa7315188dfd80a"
+    },
+    {
+      "id": "blue-117-threat-hunting-etapa3",
+      "titulo": "Etapa 3 — Missão Concluída",
+      "descricao": "Flag final da missão Threat Hunting em Logs, Métricas & Webmail.",
+      "pontos": 150,
+      "sha256": "e581f4f2f02f0c1bf426eb06728c9fdf88992333a2673fafca5965f3cdfacb42"
+    }
+  ],
+  "conteudo": "# BLUE 117 — Threat Hunting em Logs, Métricas & Webmail\n\n## Cenário (Blue Team · Defensive)\n\nConduza uma caça proativa a anomalias cruzando /metrics, /logs-acesso.txt e os alertas do /webmail/ para confirmar uso indevido de contas legadas.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/metrics`\n- **Endereço no container atacante:** `http://web-labs:8085/metrics`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
+  "gabarito": ""
+}

@@ -505,6 +505,18 @@ body {
 .badge.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.45); }
 .badge.accent { color: var(--neon-cyan); border-color: rgba(34, 211, 238, 0.45); }
 .badge.neon { color: #e9d5ff; border-color: var(--neon-purple); background: rgba(184, 77, 255, 0.18); }
+.badge.team-red {
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.65);
+  background: rgba(244, 63, 94, 0.16);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.18);
+}
+.badge.team-blue {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.15);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
+}
 
 .btn {
   font-family: inherit;
@@ -1108,6 +1120,176 @@ th { color: var(--muted); font-weight: 600; }
   font-family: var(--font-display);
   font-size: 0.72rem;
   color: var(--neon-cyan);
+}
+
+/* --- Divisão Red Team (Offensive) & Blue Team (Defensive) --- */
+.team-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.team-tab {
+  font-family: inherit;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.team-tab:hover {
+  transform: translateY(-2px);
+}
+
+.team-tab-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.team-tab-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+}
+
+.team-tab-title {
+  display: block;
+  font-size: 0.94rem;
+  color: #fff;
+  margin-bottom: 2px;
+}
+
+.team-tab-sub {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.team-tab-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(168, 85, 247, 0.16);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.team-tab.all .team-tab-icon { color: #e9d5ff; border-color: rgba(184, 77, 255, 0.45); background: rgba(184, 77, 255, 0.14); }
+.team-tab.all.active {
+  border-color: var(--neon-purple);
+  background: linear-gradient(135deg, rgba(184, 77, 255, 0.2), rgba(16, 11, 32, 0.94));
+  box-shadow: 0 0 22px rgba(184, 77, 255, 0.24);
+}
+.team-tab.all.active .team-tab-meta { color: #e9d5ff; }
+
+.team-tab.red .team-tab-icon { color: #fb7185; border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.14); }
+.team-tab.red:hover,
+.team-tab.red.active {
+  border-color: rgba(244, 63, 94, 0.78);
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.2), rgba(16, 11, 32, 0.94));
+  box-shadow: 0 0 24px rgba(244, 63, 94, 0.24);
+}
+.team-tab.red.active .team-tab-meta { color: #fda4af; }
+
+.team-tab.blue .team-tab-icon { color: #38bdf8; border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.14); }
+.team-tab.blue:hover,
+.team-tab.blue.active {
+  border-color: rgba(56, 189, 248, 0.78);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(16, 11, 32, 0.94));
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.24);
+}
+.team-tab.blue.active .team-tab-meta { color: #7dd3fc; }
+
+.team-section {
+  margin-bottom: 24px;
+}
+
+.team-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+
+.team-section-header h3 {
+  margin: 0 0 3px;
+  font-size: 0.78rem;
+}
+
+.team-section-header small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.team-section-header.red {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), rgba(16, 11, 32, 0.9));
+  color: #fb7185;
+}
+.team-section-header.red h3 { color: #fda4af; }
+
+.team-section-header.blue {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(16, 11, 32, 0.9));
+  color: #38bdf8;
+}
+.team-section-header.blue h3 { color: #7dd3fc; }
+
+.track-card.team-red {
+  border-left: 3px solid rgba(244, 63, 94, 0.7);
+}
+.track-card.team-red.is-collapsed:hover,
+.track-card.team-red.is-open {
+  border-color: rgba(244, 63, 94, 0.6);
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.14);
+}
+.track-card.team-red .progress-fill {
+  background: linear-gradient(90deg, #e11d48, #fb7185, #f59e0b);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+}
+
+.track-card.team-blue {
+  border-left: 3px solid rgba(56, 189, 248, 0.7);
+}
+.track-card.team-blue.is-collapsed:hover,
+.track-card.team-blue.is-open {
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.14);
+}
+.track-card.team-blue .progress-fill {
+  background: linear-gradient(90deg, #0284c7, #22d3ee, #34d399);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+}
+
+@media (max-width: 780px) {
+  .team-switcher {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 720px) {
