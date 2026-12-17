@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Sobe, gerencia ou para toda a stack Docker da Amanhecer Labs
     (Plataforma React+FastAPI + MongoDB + Lab 01 alvo e atacante).

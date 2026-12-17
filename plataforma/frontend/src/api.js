@@ -43,13 +43,14 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  // Catálogo & Ferramentas
+  // Catálogo, Status por Lab & Ferramentas
   catalogo: () => request("/api/catalogo"),
   status: () => request("/api/status"),
+  statusLab: (labId) => request(`/api/labs/${labId}/status`),
   analisarHashes: (texto) =>
     request("/api/analisar-hashes", { method: "POST", body: JSON.stringify({ texto }) }),
 
-  // CRUD Usuários & Progresso
+  // CRUD Usuários & Validação de Flags
   listarUsuarios: () => request("/api/usuarios"),
   criarUsuario: (payload) =>
     request("/api/usuarios", { method: "POST", body: JSON.stringify(payload) }),
@@ -57,14 +58,9 @@ export const api = {
     request(`/api/usuarios/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   excluirUsuario: (id) =>
     request(`/api/usuarios/${id}`, { method: "DELETE" }),
-  concluirLab: (userId, labId, concluido) =>
-    request(`/api/usuarios/${userId}/concluir`, {
+  submeterFlag: (userId, labId, flagId, valor) =>
+    request(`/api/usuarios/${userId}/submeter-flag`, {
       method: "POST",
-      body: JSON.stringify({ lab_id: labId, concluido }),
-    }),
-  salvarNota: (userId, labId, texto) =>
-    request(`/api/usuarios/${userId}/notas/${labId}`, {
-      method: "PUT",
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ lab_id: labId, flag_id: flagId, valor }),
     }),
 };

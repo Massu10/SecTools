@@ -142,6 +142,9 @@ export default function Sidebar({
         >
           {labs.map((lab) => {
             const done = concluidos.has(lab.id);
+            const totalF = (lab.flags || []).length;
+            const capSet = new Set(usuarioAtivo?.flags_capturadas?.[lab.id] || []);
+            const capF = (lab.flags || []).filter((f) => capSet.has(f.id)).length;
             const label = lab.titulo
               .replace(/^CTF \d+ — /, "")
               .replace(" (Netcat + Hashes)", "");
@@ -155,8 +158,8 @@ export default function Sidebar({
                   {done ? <CheckCircle2 size={15} color="#34d399" /> : <BookOpen size={15} />}
                   <span>{label}</span>
                 </span>
-                <span className={`badge ${done ? "ok" : ""}`}>
-                  {done ? "OK" : `${lab.pontos}p`}
+                <span className={`badge ${done ? "ok" : totalF > 0 ? "accent" : ""}`}>
+                  {done ? "OK" : totalF > 0 ? `${capF}/${totalF}` : lab.modo}
                 </span>
               </button>
             );

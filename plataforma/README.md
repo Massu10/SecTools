@@ -2,8 +2,8 @@
 
 Plataforma web em **React + FastAPI + MongoDB** empacotada integralmente com **Docker Compose** (build multi-estágio). Um único comando sobe:
 
-- **Plataforma Web (`amanhecer-plataforma`):** React com tema roxo neon + ciano elétrico, sidebar retrátil (Hide/Show), autenticação (login, cadastro e recuperação de senha), trilhas com progresso, CRUD de usuários, ranking e analisador local de hashes (`http://127.0.0.1:8000`).
-- **MongoDB (`amanhecer-mongodb`):** persistência das contas, pontuação e caderno de anotações.
+- **Plataforma Web (`amanhecer-plataforma`):** React com tema roxo neon + ciano elétrico, sidebar retrátil (Hide/Show), autenticação (login, cadastro e recuperação de senha), organização por lab (Roteiro, Como Rodar, Submeter Flags, Dicas e Gabarito), CRUD de usuários, ranking e analisador local de hashes (`http://127.0.0.1:8000`).
+- **MongoDB (`amanhecer-mongodb`):** persistência das contas, flags capturadas, labs concluídos e pontuação.
 - **Alvo do Lab 01 (`amanhecer-lab01-alvo`):** servidor multisserviço isolado (`alvo-rede` / `172.29.0.20`).
 - **Container Atacante (`amanhecer-lab01-atacante`):** ambiente Linux pronto com `nc`, `john`, `hashcat`, `curl` e wordlist do laboratório (`172.29.0.10`).
 
