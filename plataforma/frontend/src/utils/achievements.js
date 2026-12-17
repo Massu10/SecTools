@@ -25,7 +25,8 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
   const lista = [
     {
       id: "primeiro-sangue",
-      icone: "🩸",
+      icone: "🚩",
+      iconName: "flag",
       titulo: "Primeiro Sangue",
       descricao: "Capture sua primeira flag validada na plataforma.",
       desbloqueada: totalFlags >= 1,
@@ -34,6 +35,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "primeira-missao",
       icone: "🚀",
+      iconName: "pipeline",
       titulo: "Primeira Missão",
       descricao: "Conclua 100% do seu primeiro laboratório.",
       desbloqueada: concluidos.size >= 1,
@@ -42,6 +44,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "modo-solo",
       icone: "✨",
+      iconName: "star",
       titulo: "Sem Spoiler",
       descricao: "Conclua 1 lab sem abrir nenhuma dica nem o gabarito (+20% bônus).",
       desbloqueada: semSpoiler.size >= 1,
@@ -50,6 +53,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "cacador-boss",
       icone: "👑",
+      iconName: "crown",
       titulo: "Caçador de Boss",
       descricao: "Derrote seu primeiro Chefão (último lab de qualquer trilha).",
       desbloqueada: bossesConcluidos >= 1,
@@ -58,6 +62,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "red-01",
       icone: "🎯",
+      iconName: "red",
       titulo: "Operador Red 01",
       descricao: "Conclua 100% da trilha Red 01 (Fundamentos de Rede & Hashes).",
       desbloqueada: trilhasOk.has("trilha-fundamentos"),
@@ -66,6 +71,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "blue-01",
       icone: "🛡️",
+      iconName: "blue",
       titulo: "Sentinela Blue 01",
       descricao: "Conclua 100% da trilha Blue 01 (Higiene Web, EXIF & Logs).",
       desbloqueada: trilhasOk.has("trilha-investigacao"),
@@ -74,6 +80,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "purple-01",
       icone: "⚡",
+      iconName: "purple",
       titulo: "Mente Roxa",
       descricao: "Conclua 100% da trilha Purple 01 (MITRE ATT&CK & Detecção).",
       desbloqueada: trilhasOk.has("trilha-purple-mitre"),
@@ -82,6 +89,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "devsec-01",
       icone: "🐳",
+      iconName: "devsecops",
       titulo: "Guardião DevSecOps",
       descricao: "Conclua 100% da trilha DevSec 01 (Containers & Segredos Git).",
       desbloqueada: trilhasOk.has("trilha-devsec-containers"),
@@ -90,6 +98,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "osint-01",
       icone: "🔍",
+      iconName: "osint",
       titulo: "Detetive OSINT",
       descricao: "Conclua 100% da trilha OSINT 01 (Mistério do Projeto Aurora).",
       desbloqueada: trilhasOk.has("trilha-osint-dossies"),
@@ -98,6 +107,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "crypto-01",
       icone: "🔐",
+      iconName: "crypto",
       titulo: "Decifrador Crypto",
       descricao: "Conclua 100% da trilha Crypto 01 (Encodings, Cifras & XOR).",
       desbloqueada: trilhasOk.has("trilha-crypto-cifras"),
@@ -106,6 +116,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "dez-labs",
       icone: "🎖️",
+      iconName: "sword",
       titulo: "Veterano (10 Labs)",
       descricao: "Conclua pelo menos 10 laboratórios na Amanhecer Labs.",
       desbloqueada: concluidos.size >= 10,
@@ -114,6 +125,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "vinte-cinco-labs",
       icone: "🏅",
+      iconName: "trophy",
       titulo: "Especialista (25 Labs)",
       descricao: "Conclua pelo menos 25 laboratórios na plataforma.",
       desbloqueada: concluidos.size >= 25,
@@ -122,6 +134,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "cinquenta-labs",
       icone: "🔥",
+      iconName: "radar",
       titulo: "Lenda (50 Labs)",
       descricao: "Conclua 50 laboratórios nas trilhas da Amanhecer Labs.",
       desbloqueada: concluidos.size >= 50,
@@ -130,6 +143,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "cem-flags",
       icone: "🚩",
+      iconName: "flag",
       titulo: "Caçador de 100 Flags",
       descricao: "Capture 100 ou mais flags validadas no servidor.",
       desbloqueada: totalFlags >= 100,
@@ -138,6 +152,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "full-spectrum",
       icone: "🌈",
+      iconName: "estego",
       titulo: "Full-Spectrum (6 Divisões)",
       descricao: "Conclua ao menos 1 lab em cada uma das 6 divisões de segurança.",
       desbloqueada: divisoesComLab >= DIVISIONS.length,
@@ -146,6 +161,7 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
     {
       id: "mestre-amanhecer",
       icone: "☁️",
+      iconName: "amanhecer",
       titulo: "Mestre Amanhecer",
       descricao: "Conclua todas as trilhas da Amanhecer Labs.",
       desbloqueada: trilhas.length > 0 && trilhasOk.size >= trilhas.length,
