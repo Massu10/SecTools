@@ -17,19 +17,19 @@ except ImportError:  # pragma: no cover
     NotFound = Exception
     ImageNotFound = Exception
 
-# Allowlist estrita e especificação de fallback para criação automática se o container faltar
+# Allowlist estrita de containers alvo que a plataforma inicia/para com 1 clique
 CONTAINER_SPECS: dict[str, dict[str, Any]] = {
     "amanhecer-lab01-alvo": {
         "images": ["amanhecer-lab-alvo:latest", "plataforma-alvo-rede:latest"],
         "hostname": "alvo-rede",
         "ip": "172.29.0.20",
         "ports": {
-            "2121/tcp": ("127.0.0.1", 2121),
-            "8080/tcp": ("127.0.0.1", 8080),
-            "9001/tcp": ("127.0.0.1", 9001),
-            "9002/tcp": ("127.0.0.1", 9002),
-            "4444/tcp": ("127.0.0.1", 4444),
-            "9090/udp": ("127.0.0.1", 9090),
+            "2121/tcp": ("0.0.0.0", 2121),
+            "8080/tcp": ("0.0.0.0", 8080),
+            "9001/tcp": ("0.0.0.0", 9001),
+            "9002/tcp": ("0.0.0.0", 9002),
+            "4444/tcp": ("0.0.0.0", 4444),
+            "9090/udp": ("0.0.0.0", 9090),
         },
         "command": None,
         "tty": False,
@@ -40,20 +40,11 @@ CONTAINER_SPECS: dict[str, dict[str, Any]] = {
         "hostname": "web-labs",
         "ip": "172.29.0.30",
         "ports": {
-            "8085/tcp": ("127.0.0.1", 8085),
+            "8085/tcp": ("0.0.0.0", 8085),
         },
         "command": None,
         "tty": False,
         "stdin_open": False,
-    },
-    "amanhecer-lab01-atacante": {
-        "images": ["amanhecer-lab-atacante:latest", "plataforma-atacante:latest"],
-        "hostname": "atacante",
-        "ip": "172.29.0.10",
-        "ports": {},
-        "command": ["sleep", "infinity"],
-        "tty": True,
-        "stdin_open": True,
     },
 }
 
@@ -213,11 +204,10 @@ def parar_todos_labs_standby() -> list[dict[str, Any]]:
 
 
 def listar_status_todos_containers() -> list[dict[str, Any]]:
-    """Retorna o status atual dos 3 containers gerenciáveis de labs."""
+    """Retorna o status atual dos containers alvo gerenciáveis dos labs."""
     nomes_ordenados = [
         "amanhecer-lab01-alvo",
         "amanhecer-web-labs",
-        "amanhecer-lab01-atacante",
     ]
     try:
         client = _obter_cliente()

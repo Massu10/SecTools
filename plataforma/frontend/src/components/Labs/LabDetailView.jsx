@@ -5,10 +5,7 @@ import {
   EyeOff,
   Flag,
   CheckCircle2,
-  Terminal,
   RefreshCw,
-  Copy,
-  Check,
   BookOpen,
   Lightbulb,
   ShieldCheck,
@@ -52,7 +49,6 @@ export default function LabDetailView({
   const [loadingStatus, setLoadingStatus] = useState(false);
   const [acaoEmCurso, setAcaoEmCurso] = useState("");
   const [msgAmbiente, setMsgAmbiente] = useState({ tipo: "", texto: "" });
-  const [copiadoTerminal, setCopiadoTerminal] = useState(false);
 
   const flagsDef = lab.flags || [];
   const capturadasSet = new Set(usuarioAtivo?.flags_capturadas?.[lab.id] || []);
@@ -182,12 +178,6 @@ export default function LabDetailView({
     } finally {
       setEnviandoId("");
     }
-  }
-
-  function copiarTerminal(texto) {
-    navigator.clipboard?.writeText(texto);
-    setCopiadoTerminal(true);
-    setTimeout(() => setCopiadoTerminal(false), 1600);
   }
 
   const comoRodar = lab.como_rodar || { resumo: "", portas: [], containers: [] };
@@ -371,19 +361,19 @@ export default function LabDetailView({
               ))}
             </div>
 
-            <h3>Portas ativas do alvo</h3>
+            <h3>Portas do alvo (acessíveis pela VM Kali)</h3>
             <div className="status-grid" style={{ marginBottom: 18 }}>
               {(labStatus?.servicos || comoRodar.portas || []).map((s) => (
                 <div className="status-item" key={s.porta}>
                   <div>
                     <strong>
-                      {(labStatus?.host || "alvo-rede")}:{s.porta}
+                      {(labStatus?.host_kali || "127.0.0.1")}:{s.porta}
                     </strong>
                     <div style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{s.nome}</div>
                   </div>
                   {labStatus ? (
-                    <span className={`badge ${s.ativo ? "ok" : "danger"}`}>
-                      {s.ativo ? "Ativo" : "Parado"}
+                    <span className={`badge ${s.ativo ? "ok" : "neon"}`}>
+                      {s.ativo ? "Ativo" : "Standby"}
                     </span>
                   ) : (
                     <span className="badge">...</span>
@@ -391,27 +381,6 @@ export default function LabDetailView({
                 </div>
               ))}
             </div>
-
-            {comoRodar.terminal_atacante && (
-              <div className="cmd-block">
-                <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-                  <strong style={{ fontSize: "0.85rem", color: "var(--neon-cyan)", display: "flex", alignItems: "center", gap: 6 }}>
-                    <Terminal size={14} /> Abrir shell do terminal atacante (opcional)
-                  </strong>
-                  <button
-                    type="button"
-                    className="btn btn-sec btn-sm"
-                    onClick={() => copiarTerminal(comoRodar.terminal_atacante)}
-                  >
-                    {copiadoTerminal ? <Check size={13} /> : <Copy size={13} />}
-                    {copiadoTerminal ? "Copiado" : "Copiar"}
-                  </button>
-                </div>
-                <pre style={{ margin: 0 }}>
-                  <code>{comoRodar.terminal_atacante}</code>
-                </pre>
-              </div>
-            )}
           </div>
         )}
 

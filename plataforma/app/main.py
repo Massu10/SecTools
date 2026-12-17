@@ -86,6 +86,7 @@ if ASSETS_DIR.exists():
 
 LAB_TARGET_HOST = os.getenv("LAB_TARGET_HOST", "127.0.0.1")
 WEB_LAB_HOST = os.getenv("WEB_LAB_HOST", "127.0.0.1")
+HOST_KALI_IP = os.getenv("HOST_KALI_IP", "127.0.0.1")
 
 
 def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
@@ -240,6 +241,7 @@ def api_status() -> dict[str, Any]:
 
     return {
         "host": host_atual,
+        "host_kali": HOST_KALI_IP,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
         "lab_ativo": lab_ativo,
         "containers_labs": containers_labs,
@@ -333,6 +335,7 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
     return {
         "lab_id": lab_id,
         "host": host_alvo,
+        "host_kali": HOST_KALI_IP,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
         "docker": docker_st,
         "servicos": servicos,
@@ -392,6 +395,7 @@ def api_controlar_lab(
         "lab_id": lab_id,
         "acao": payload.acao,
         "host": host_alvo,
+        "host_kali": HOST_KALI_IP,
         "docker": docker_st,
         "servicos": servicos,
         "resultado": resultado,
