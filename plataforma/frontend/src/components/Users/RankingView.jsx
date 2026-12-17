@@ -3,24 +3,9 @@ import { Crown, Medal, Trophy, Flag, Award } from "lucide-react";
 
 function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
   const config = {
-    1: {
-      label: "1º",
-      cls: "podium-first",
-      icon: <Crown size={26} />,
-      tag: "Líder",
-    },
-    2: {
-      label: "2º",
-      cls: "podium-second",
-      icon: <Medal size={22} />,
-      tag: "Prata",
-    },
-    3: {
-      label: "3º",
-      cls: "podium-third",
-      icon: <Award size={22} />,
-      tag: "Bronze",
-    },
+    1: { label: "1º", cls: "podium-first", icon: <Crown size={26} />, tag: "Líder" },
+    2: { label: "2º", cls: "podium-second", icon: <Medal size={22} />, tag: "Prata" },
+    3: { label: "3º", cls: "podium-third", icon: <Award size={22} />, tag: "Bronze" },
   }[place];
 
   return (
@@ -29,10 +14,9 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
         <div className="podium-icon">{config.icon}</div>
         {user ? (
           <>
-            <strong className="podium-name">{user.nome}</strong>
-            <span className="podium-handle">@{user.apelido}</span>
+            <strong className="podium-name">@{user.apelido}</strong>
             <div className="podium-meta">
-              <span className="badge neon">{user.nivel}</span>
+              <span className="badge neon">{user.nivel || "Iniciante"}</span>
               {isCurrentUser && <span className="badge ok">Você</span>}
             </div>
             <div className="podium-score">{user.pontos || 0} PTS</div>
@@ -81,8 +65,8 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
               Ranking — Hall da Fama
             </h1>
             <p style={{ color: "var(--muted)", margin: 0 }}>
-              Os 3 maiores pontuadores sobem ao pódio da Amanhecer Labs. Complete labs e capture flags
-              para escalar o Top 10!
+              Os 3 maiores pontuadores sobem ao pódio da Amanhecer Labs. Apenas o nick público é
+              exibido no ranking.
             </p>
           </div>
           {minhaPosicao > 0 && (
@@ -131,7 +115,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
           <thead>
             <tr>
               <th style={{ width: 70 }}>Pos.</th>
-              <th>Jogador</th>
+              <th>Nick</th>
               <th>Nível</th>
               <th>Flags</th>
               <th>Labs</th>
@@ -149,10 +133,13 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
               top10.map((u, idx) => {
                 const pos = idx + 1;
                 const isMe = usuarioAtivo?.id === u.id;
-                const totalFlags = Object.values(u.flags_capturadas || {}).reduce(
-                  (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
-                  0
-                );
+                const totalFlags =
+                  typeof u.total_flags === "number"
+                    ? u.total_flags
+                    : Object.values(u.flags_capturadas || {}).reduce(
+                        (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
+                        0
+                      );
                 const rankCls =
                   pos === 1 ? "rank-gold" : pos === 2 ? "rank-cyan" : pos === 3 ? "rank-magenta" : "";
 
@@ -162,8 +149,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
                       <span className={`rank-pill ${rankCls}`}>#{pos}</span>
                     </td>
                     <td>
-                      <strong>{u.nome}</strong>{" "}
-                      <span style={{ color: "var(--muted)" }}>@{u.apelido}</span>
+                      <strong>@{u.apelido}</strong>
                       {isMe && (
                         <span className="badge ok" style={{ marginLeft: 8 }}>
                           Você
@@ -171,7 +157,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
                       )}
                     </td>
                     <td>
-                      <span className="badge neon">{u.nivel}</span>
+                      <span className="badge neon">{u.nivel || "Iniciante"}</span>
                     </td>
                     <td>{totalFlags}</td>
                     <td>

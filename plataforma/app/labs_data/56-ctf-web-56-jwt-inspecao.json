@@ -1,0 +1,73 @@
+{
+  "ordem": 56,
+  "id": "ctf-web-56-jwt-inspecao",
+  "codigo": "CTF 56",
+  "trilha_id": "trilha-web-headers-apis",
+  "titulo": "CTF 56 — Inspeção de Claims em Token JWT",
+  "resumo": "Decodifique o cabeçalho e payload do JWT de treino em Base64URL e revise campos sub, role e exp.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cookies-demo/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/cookies-demo/ no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/cookies-demo/.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/cookies-demo/ | curl -I http://web-labs:8085/cookies-demo/ | curl -X OPTIONS -i http://web-labs:8085/cookies-demo/"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/cookies-demo/ → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-56-jwt-inspecao-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /cookies-demo/.",
+      "pontos": 50,
+      "sha256": "5583fa4db8c9be4c20b3a7f2294987bb689894404b74f9d40997c8d9e6629b79"
+    },
+    {
+      "id": "ctf-web-56-jwt-inspecao-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 70,
+      "sha256": "f6d2a214041d23caee2abbfcf904c95a168bf3d45177c2034f99c498802a5a4c"
+    },
+    {
+      "id": "ctf-web-56-jwt-inspecao-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário Inspeção de Claims em Token JWT na rede interna.",
+      "pontos": 75,
+      "sha256": "603a9ba046cd7b5459b92a8f9bdd35c78b05903963a038f6a5e30b9e9617f909"
+    }
+  ],
+  "conteudo": "# CTF 56 — Inspeção de Claims em Token JWT\n\n## Cenário na Rede Interna\n\nDecodifique o cabeçalho e payload do JWT de treino em Base64URL e revise campos sub, role e exp.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/cookies-demo/`\n- **Endereço no container atacante:** `http://web-labs:8085/cookies-demo/`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/cookies-demo/` (ou via `curl -i http://web-labs:8085/cookies-demo/`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

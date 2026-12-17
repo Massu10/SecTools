@@ -57,6 +57,34 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 6 · Especialista",
         "cor": "#fbbf24",
     },
+    {
+        "id": "trilha-web-inspecao",
+        "titulo": "Trilha 7 — Páginas Web na Rede Interna: Inspeção & HTML",
+        "descricao": "Analise páginas web hospedadas exclusivamente na rede local (127.0.0.1:8085): comentários HTML, robots.txt, sitemaps, backups e sourcemaps.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#38bdf8",
+    },
+    {
+        "id": "trilha-web-headers-apis",
+        "titulo": "Trilha 8 — Páginas Web na Rede Interna: Headers, Cookies & APIs",
+        "descricao": "Audite cabeçalhos de segurança (CSP, HSTS, CORS), cookies, tokens JWT e endpoints JSON locais na intranet isolada.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#c084fc",
+    },
+    {
+        "id": "trilha-web-forense",
+        "titulo": "Trilha 9 — Forense Web, OSINT Local & Investigação Corporativa",
+        "descricao": "Investigue portais fictícios da intranet, changelogs, métricas, logs HTTP, diretórios internos e feeds XML na rede local.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#f472b6",
+    },
+    {
+        "id": "trilha-web-operacoes",
+        "titulo": "Trilha 10 — Operações Web & Rede Avançadas (Caixa-Preta)",
+        "descricao": "12 operações finais combinando inspeção de páginas web internas, APIs, cabeçalhos, logs e hardening completo.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#fbbf24",
+    },
 ]
 
 
@@ -82,6 +110,16 @@ def obter_lab_por_id(lab_id: str) -> dict[str, Any] | None:
         if item["id"] == lab_id:
             return item
     return None
+
+
+def mapa_trilhas_labs() -> dict[str, list[str]]:
+    """Retorna { trilha_id: [lab_id, ...] } para cálculo automático de trilhas concluídas e nível."""
+    mapa: dict[str, list[str]] = {t["id"]: [] for t in TRILHAS}
+    for lab in carregar_labs_brutos():
+        tid = lab.get("trilha_id", "")
+        if tid in mapa:
+            mapa[tid].append(lab["id"])
+    return mapa
 
 
 def mapa_flags_todos_labs() -> dict[str, list[dict[str, Any]]]:

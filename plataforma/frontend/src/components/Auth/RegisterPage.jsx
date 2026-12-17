@@ -7,7 +7,6 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
   const [nome, setNome] = useState("");
   const [apelido, setApelido] = useState("");
   const [email, setEmail] = useState("");
-  const [nivel, setNivel] = useState("Iniciante");
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [erro, setErro] = useState("");
@@ -22,7 +21,7 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
     }
     setLoading(true);
     try {
-      const res = await api.register({ nome, apelido, email, nivel, senha });
+      const res = await api.register({ nome, apelido, email, senha });
       setToken(res.token);
       onSuccess(res.usuario);
     } catch (err) {
@@ -35,7 +34,7 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
   return (
     <AuthLayout
       title="Criar conta"
-      subtitle="Cadastre seu perfil para registrar pontos e progresso nas trilhas."
+      subtitle="Comece como Iniciante — seu nível sobe automaticamente ao concluir cada trilha."
     >
       {erro && <div className="alert error">{erro}</div>}
 
@@ -52,30 +51,20 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
           />
         </div>
 
-        <div className="form-grid" style={{ marginBottom: 0 }}>
-          <div className="field">
-            <label>Apelido (handle)</label>
-            <input
-              type="text"
-              placeholder="anasec"
-              value={apelido}
-              onChange={(e) => setApelido(e.target.value)}
-              required
-              minLength={2}
-            />
-          </div>
-          <div className="field">
-            <label>Nível</label>
-            <select value={nivel} onChange={(e) => setNivel(e.target.value)}>
-              <option value="Iniciante">Iniciante</option>
-              <option value="Intermediário">Intermediário</option>
-              <option value="Avançado">Avançado</option>
-            </select>
-          </div>
+        <div className="field">
+          <label>Nick (exibido no Ranking)</label>
+          <input
+            type="text"
+            placeholder="Ex: anasec"
+            value={apelido}
+            onChange={(e) => setApelido(e.target.value)}
+            required
+            minLength={2}
+          />
         </div>
 
         <div className="field">
-          <label>E-mail</label>
+          <label>E-mail (uso interno de login/recuperação)</label>
           <input
             type="email"
             placeholder="voce@exemplo.com"

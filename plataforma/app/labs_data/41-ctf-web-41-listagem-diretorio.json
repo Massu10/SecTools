@@ -1,0 +1,73 @@
+{
+  "ordem": 41,
+  "id": "ctf-web-41-listagem-diretorio",
+  "codigo": "CTF 41",
+  "trilha_id": "trilha-web-inspecao",
+  "titulo": "CTF 41 — Listagem de Diretório Aberta",
+  "resumo": "Avalie o impacto de diretórios com auto-index habilitado exibindo arquivos operacionais na intranet.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/backup-publico/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/backup-publico/ no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/backup-publico/.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/backup-publico/ | curl -I http://web-labs:8085/backup-publico/ | curl -X OPTIONS -i http://web-labs:8085/backup-publico/"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/backup-publico/ → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-41-listagem-diretorio-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /backup-publico/.",
+      "pontos": 35,
+      "sha256": "1ef874c7ab436e843383948a767e3116da6948509f6aaba298e5ea14b044a7b6"
+    },
+    {
+      "id": "ctf-web-41-listagem-diretorio-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 45,
+      "sha256": "7379c3c48d7d716cf59c3e989b480b188370da868a800420c746966538f1c367"
+    },
+    {
+      "id": "ctf-web-41-listagem-diretorio-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário Listagem de Diretório Aberta na rede interna.",
+      "pontos": 55,
+      "sha256": "b9dff01aa05402865e13cac8928e7e430e17e87b9670e0d3cde3a68585caf960"
+    }
+  ],
+  "conteudo": "# CTF 41 — Listagem de Diretório Aberta\n\n## Cenário na Rede Interna\n\nAvalie o impacto de diretórios com auto-index habilitado exibindo arquivos operacionais na intranet.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/backup-publico/`\n- **Endereço no container atacante:** `http://web-labs:8085/backup-publico/`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/backup-publico/` (ou via `curl -i http://web-labs:8085/backup-publico/`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

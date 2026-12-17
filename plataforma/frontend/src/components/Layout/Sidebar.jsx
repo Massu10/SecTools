@@ -4,8 +4,6 @@ import {
   Trophy,
   Activity,
   LogOut,
-  CheckCircle2,
-  BookOpen,
   PanelLeftClose,
   ChevronDown,
   ChevronRight,
@@ -37,9 +35,7 @@ export default function Sidebar({
   open,
   usuarioAtivo,
   view,
-  ctfAtualId,
   labAtivo,
-  labs,
   totalUsuarios,
   statusResumo,
   onSelectView,
@@ -47,12 +43,6 @@ export default function Sidebar({
   onToggleSidebar,
   onLogout,
 }) {
-  const [filtroLab, setFiltroLab] = useState("");
-  const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
-  const labsFiltrados = filtroLab.trim()
-    ? labs.filter((l) => l.titulo.toLowerCase().includes(filtroLab.trim().toLowerCase()))
-    : labs;
-
   return (
     <aside className={`sidebar ${open ? "is-open" : "is-hidden"}`} aria-hidden={!open}>
       <div className="sidebar-header">
@@ -92,9 +82,9 @@ export default function Sidebar({
           </button>
         )}
 
-        <SidebarGroup title="Principal" defaultOpen={true}>
+        <SidebarGroup title="Navegação" defaultOpen={true}>
           <button
-            className={`nav-btn ${view === "home" ? "active" : ""}`}
+            className={`nav-btn ${view === "home" || view === "ctf" ? "active" : ""}`}
             onClick={() => onSelectView("home")}
           >
             <span className="nav-btn-left">
@@ -130,63 +120,25 @@ export default function Sidebar({
             </span>
           </button>
         </SidebarGroup>
-
-        <SidebarGroup
-          title="Labs & CTFs"
-          count={`${concluidos.size}/${labs.length}`}
-          defaultOpen={false}
-        >
-          <input
-            type="text"
-            placeholder="Filtrar lab..."
-            value={filtroLab}
-            onChange={(e) => setFiltroLab(e.target.value)}
-            style={{ padding: "6px 9px", fontSize: "0.8rem", marginBottom: 4 }}
-          />
-          {labsFiltrados.map((lab) => {
-            const done = concluidos.has(lab.id);
-            const rodando = labAtivo?.lab_id === lab.id;
-            const totalF = (lab.flags || []).length;
-            const capSet = new Set(usuarioAtivo?.flags_capturadas?.[lab.id] || []);
-            const capF = (lab.flags || []).filter((f) => capSet.has(f.id)).length;
-            const label = lab.titulo
-              .replace(/^CTF \d+ — /, "")
-              .replace(" (Netcat + Hashes)", "");
-            return (
-              <button
-                key={lab.id}
-                className={`nav-btn ${view === "ctf" && ctfAtualId === lab.id ? "active" : ""}`}
-                onClick={() => onSelectLab(lab.id)}
-              >
-                <span className="nav-btn-left">
-                  {rodando ? (
-                    <span className="status-dot online" />
-                  ) : done ? (
-                    <CheckCircle2 size={15} color="#34d399" />
-                  ) : (
-                    <BookOpen size={15} />
-                  )}
-                  <span>{label}</span>
-                </span>
-                <span className={`badge ${rodando || done ? "ok" : totalF > 0 ? "accent" : ""}`}>
-                  {rodando ? "ON" : done ? "OK" : totalF > 0 ? `${capF}/${totalF}` : lab.modo}
-                </span>
-              </button>
-            );
-          })}
-        </SidebarGroup>
       </div>
 
       <div className="sidebar-footer">
         <div className="user-pill" style={{ margin: 0 }}>
           <div className="user-pill-top">
             <div style={{ minWidth: 0 }}>
-              <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {usuarioAtivo ? usuarioAtivo.nome : "Visitante"}
+              <strong
+                style={{
+                  display: "block",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {usuarioAtivo ? `@${usuarioAtivo.apelido}` : "Visitante"}
               </strong>
               <small>
                 {usuarioAtivo
-                  ? `@${usuarioAtivo.apelido} • ${usuarioAtivo.pontos || 0} pts`
+                  ? `${usuarioAtivo.nivel || "Iniciante"} • ${usuarioAtivo.pontos || 0} pts`
                   : "Sessão local"}
               </small>
             </div>

@@ -1,0 +1,73 @@
+{
+  "ordem": 53,
+  "id": "ctf-web-53-nosniff-mime",
+  "codigo": "CTF 53",
+  "trilha_id": "trilha-web-headers-apis",
+  "titulo": "CTF 53 — MIME Sniffing & X-Content-Type-Options",
+  "resumo": "Entenda como X-Content-Type-Options: nosniff previne interpretação incorreta de tipos de conteúdo.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/lab/mime-nosniff",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/lab/mime-nosniff no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/lab/mime-nosniff.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/lab/mime-nosniff | curl -I http://web-labs:8085/lab/mime-nosniff | curl -X OPTIONS -i http://web-labs:8085/lab/mime-nosniff"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/lab/mime-nosniff → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-53-nosniff-mime-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/mime-nosniff.",
+      "pontos": 45,
+      "sha256": "324f82468f34c2f161a2eb9e1fa08559008423c93f48beb5f5db3f3d1377bdab"
+    },
+    {
+      "id": "ctf-web-53-nosniff-mime-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 65,
+      "sha256": "2ec0ca80868856fa683ce259038dd74f01796cde788c4e80df1ef8a4b28f228b"
+    },
+    {
+      "id": "ctf-web-53-nosniff-mime-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário MIME Sniffing & X-Content-Type-Options na rede interna.",
+      "pontos": 70,
+      "sha256": "627ce5212a48e7c898c78c2300b451f7648ebcf4fd11fe2ef684deafbd099fb2"
+    }
+  ],
+  "conteudo": "# CTF 53 — MIME Sniffing & X-Content-Type-Options\n\n## Cenário na Rede Interna\n\nEntenda como X-Content-Type-Options: nosniff previne interpretação incorreta de tipos de conteúdo.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/mime-nosniff`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/mime-nosniff`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/mime-nosniff` (ou via `curl -i http://web-labs:8085/lab/mime-nosniff`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

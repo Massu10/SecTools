@@ -1,0 +1,73 @@
+{
+  "ordem": 85,
+  "id": "ctf-web-85-op-crepusculo",
+  "codigo": "CTF 85",
+  "trilha_id": "trilha-web-operacoes",
+  "titulo": "CTF 85 — Operação Crepúsculo — Pré-Final",
+  "resumo": "Penúltimo desafio caixa-preta reunindo inspeção web, APIs, sessões, logs e métricas.",
+  "modo": "Caixa-Preta",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/lab/op-crepusculo",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/lab/op-crepusculo no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/lab/op-crepusculo.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/lab/op-crepusculo | curl -I http://web-labs:8085/lab/op-crepusculo | curl -X OPTIONS -i http://web-labs:8085/lab/op-crepusculo"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/lab/op-crepusculo → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-85-op-crepusculo-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/op-crepusculo.",
+      "pontos": 105,
+      "sha256": "e80cadd013820ccb67175d8d1e1dab399d6398dc40b61092029955603cdb6c2b"
+    },
+    {
+      "id": "ctf-web-85-op-crepusculo-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 145,
+      "sha256": "11abfe867731828c0ae5ca82f4d7c518c98c8d880ca272a336b2295460cda1c3"
+    },
+    {
+      "id": "ctf-web-85-op-crepusculo-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário Operação Crepúsculo — Pré-Final na rede interna.",
+      "pontos": 170,
+      "sha256": "abf694035b28bd49a945d6c9c2ab218aee50aefd5b15cf6b210ec5c37be57567"
+    }
+  ],
+  "conteudo": "# CTF 85 — Operação Crepúsculo — Pré-Final\n\n## Cenário na Rede Interna\n\nPenúltimo desafio caixa-preta reunindo inspeção web, APIs, sessões, logs e métricas.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/op-crepusculo`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/op-crepusculo`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/op-crepusculo` (ou via `curl -i http://web-labs:8085/lab/op-crepusculo`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

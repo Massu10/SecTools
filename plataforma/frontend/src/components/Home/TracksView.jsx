@@ -76,6 +76,9 @@ export default function TracksView({
             e validar suas flags.
           </p>
           <div className="row" style={{ marginTop: 14 }}>
+            <span className="badge neon">
+              Nível: {usuarioAtivo?.nivel || "Iniciante"}
+            </span>
             <span className={`badge ${bancoStatus?.conectado_mongodb ? "ok" : "warn"}`}>
               {bancoStatus?.conectado_mongodb ? "MongoDB conectado" : "Modo Local (JSON)"}
             </span>

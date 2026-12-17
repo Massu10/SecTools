@@ -32,7 +32,12 @@ from app.docker_control import (
     obter_lab_ativo,
     status_containers,
 )
-from app.labs_catalog import carregar_catalogo, mapa_flags_todos_labs, obter_lab_por_id
+from app.labs_catalog import (
+    carregar_catalogo,
+    mapa_flags_todos_labs,
+    mapa_trilhas_labs,
+    obter_lab_por_id,
+)
 
 
 def _resolver_data_dir() -> Path:
@@ -74,6 +79,13 @@ PORTAS_LAB = [
 ]
 
 LAB_TARGET_HOST = os.getenv("LAB_TARGET_HOST", "127.0.0.1")
+WEB_LAB_HOST = os.getenv("WEB_LAB_HOST", "127.0.0.1")
+
+
+def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
+    if como_rodar.get("alvo_host") == "web-labs":
+        return WEB_LAB_HOST
+    return LAB_TARGET_HOST
 
 
 # --- Schemas ---
@@ -82,7 +94,6 @@ class RegisterPayload(BaseModel):
     apelido: str = Field(..., min_length=2, max_length=32)
     email: str = Field(..., min_length=5, max_length=120)
     senha: str = Field(..., min_length=6, max_length=128)
-    nivel: str = Field(default="Iniciante", max_length=24)
 
 
 class LoginPayload(BaseModel):
@@ -134,7 +145,7 @@ def api_register(payload: RegisterPayload) -> dict[str, Any]:
         res = repo_usuarios.criar(
             nome=payload.nome,
             apelido=payload.apelido,
-            nivel=payload.nivel,
+            nivel="Iniciante",
             email=payload.email,
             senha=payload.senha,
         )
@@ -212,7 +223,7 @@ def api_status() -> dict[str, Any]:
 def api_listar_usuarios() -> dict[str, Any]:
     return {
         "banco": repo_usuarios.status(),
-        "usuarios": repo_usuarios.listar(),
+        "usuarios": repo_usuarios.listar_ranking(),
     }
 
 
@@ -255,19 +266,20 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
     como_rodar = lab.get("como_rodar", {})
     portas = como_rodar.get("portas", [])
     containers = como_rodar.get("containers", [])
+    host_alvo = _resolver_host_lab(como_rodar)
     docker_st = status_containers(containers, lab_id=lab_id)
     servicos = [
         {
             "porta": item["porta"],
             "nome": item["nome"],
             "ativo": docker_st.get("este_lab_ativo", False)
-            and _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
+            and _checar_porta_local(item["porta"], host=host_alvo),
         }
         for item in portas
     ]
     return {
         "lab_id": lab_id,
-        "host": LAB_TARGET_HOST,
+        "host": host_alvo,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
         "docker": docker_st,
         "servicos": servicos,
@@ -281,6 +293,7 @@ def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any
         raise HTTPException(status_code=404, detail="Laboratório não encontrado")
     como_rodar = lab.get("como_rodar", {})
     containers = como_rodar.get("containers", [])
+    host_alvo = _resolver_host_lab(como_rodar)
     try:
         resultado = controlar_lab_unico(
             lab_id=lab_id,
@@ -313,14 +326,14 @@ def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any
             "porta": item["porta"],
             "nome": item["nome"],
             "ativo": docker_st.get("este_lab_ativo", False)
-            and _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
+            and _checar_porta_local(item["porta"], host=host_alvo),
         }
         for item in portas
     ]
     return {
         "lab_id": lab_id,
         "acao": payload.acao,
-        "host": LAB_TARGET_HOST,
+        "host": host_alvo,
         "docker": docker_st,
         "servicos": servicos,
         "resultado": resultado,
@@ -350,7 +363,13 @@ def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, A
             "mensagem": "Flag incorreta. Confira o formato exato e tente novamente.",
         }
 
-    res = repo_usuarios.registrar_flag(user_id, payload.lab_id, payload.flag_id, mapa_flags)
+    res = repo_usuarios.registrar_flag(
+        user_id,
+        payload.lab_id,
+        payload.flag_id,
+        mapa_flags,
+        mapa_trilhas=mapa_trilhas_labs(),
+    )
     if not res:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
 

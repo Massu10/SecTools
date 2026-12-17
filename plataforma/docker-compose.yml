@@ -28,6 +28,19 @@ services:
       amanhecer_net:
         ipv4_address: 172.29.0.20
 
+  web-labs:
+    build:
+      context: ../labs/web-alvo
+      dockerfile: Dockerfile
+    container_name: amanhecer-web-labs
+    hostname: web-labs
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8085:8085"
+    networks:
+      amanhecer_net:
+        ipv4_address: 172.29.0.30
+
   atacante:
     build:
       context: ../labs/01-netcat-hashes
@@ -56,10 +69,12 @@ services:
     depends_on:
       - mongodb
       - alvo-rede
+      - web-labs
     environment:
       MONGO_URI: mongodb://mongodb:27017
       MONGO_DB: amanhecer_labs
       LAB_TARGET_HOST: alvo-rede
+      WEB_LAB_HOST: web-labs
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

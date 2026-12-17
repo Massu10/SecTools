@@ -1,0 +1,73 @@
+{
+  "ordem": 71,
+  "id": "ctf-web-71-referrer-policy",
+  "codigo": "CTF 71",
+  "trilha_id": "trilha-web-forense",
+  "titulo": "CTF 71 — Vazamento de URL via Referrer-Policy",
+  "resumo": "Entenda como URLs internas com parâmetros podem vazar sem uma política Referrer-Policy restritiva.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/lab/referrer-policy",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/lab/referrer-policy no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/lab/referrer-policy.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/lab/referrer-policy | curl -I http://web-labs:8085/lab/referrer-policy | curl -X OPTIONS -i http://web-labs:8085/lab/referrer-policy"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/lab/referrer-policy → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-71-referrer-policy-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/referrer-policy.",
+      "pontos": 65,
+      "sha256": "9c834adefbc91c72468c680b672209e816d6218d7400c6ba52a7e3080b0499be"
+    },
+    {
+      "id": "ctf-web-71-referrer-policy-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 95,
+      "sha256": "272548aa68d25822f19a8ce3700620472c1fceb6ca4766d192de81fda12b7807"
+    },
+    {
+      "id": "ctf-web-71-referrer-policy-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário Vazamento de URL via Referrer-Policy na rede interna.",
+      "pontos": 105,
+      "sha256": "fed8a8825bafce6a2310a07b0470f63f86a78d88b8637dcaafc5d5f6b7092c91"
+    }
+  ],
+  "conteudo": "# CTF 71 — Vazamento de URL via Referrer-Policy\n\n## Cenário na Rede Interna\n\nEntenda como URLs internas com parâmetros podem vazar sem uma política Referrer-Policy restritiva.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/referrer-policy`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/referrer-policy`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/referrer-policy` (ou via `curl -i http://web-labs:8085/lab/referrer-policy`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

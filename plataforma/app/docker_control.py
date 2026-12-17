@@ -19,6 +19,7 @@ except ImportError:  # pragma: no cover
 CONTAINERS_PERMITIDOS = {
     "amanhecer-lab01-alvo",
     "amanhecer-lab01-atacante",
+    "amanhecer-web-labs",
 }
 
 _LOCK = threading.Lock()
