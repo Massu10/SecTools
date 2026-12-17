@@ -60,8 +60,11 @@ export const api = {
       body: JSON.stringify({ acao, forcar_troca: forcarTroca }),
     }),
 
-  // CRUD Usuários & Validação de Flags
-  listarUsuarios: () => request("/api/usuarios"),
+  // Usuários, Ranking Online & Validação de Flags
+  listarUsuarios: (forcar = false) =>
+    request(`/api/usuarios${forcar ? "?forcar=true" : ""}`),
+  sincronizarRanking: () =>
+    request("/api/ranking/sincronizar", { method: "POST" }),
   criarUsuario: (payload) =>
     request("/api/usuarios", { method: "POST", body: JSON.stringify(payload) }),
   atualizarUsuario: (id, payload) =>

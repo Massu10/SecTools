@@ -1,5 +1,17 @@
-import React from "react";
-import { Crown, Medal, Trophy, Flag, Award } from "lucide-react";
+import React, { useState } from "react";
+import { Crown, Medal, Trophy, Flag, Award, RefreshCw, Cloud, HardDrive } from "lucide-react";
+
+function contarLabs(u) {
+  if (!u) return 0;
+  if (typeof u.labs_count === "number") return u.labs_count;
+  return Array.isArray(u.labs_concluidos) ? u.labs_concluidos.length : 0;
+}
+
+function ehMesmoUsuario(u, ativo) {
+  if (!u || !ativo) return false;
+  if (u.id && ativo.id && u.id === ativo.id) return true;
+  return String(u.apelido || "").toLowerCase() === String(ativo.apelido || "").toLowerCase();
+}
 
 function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
   const config = {
@@ -21,7 +33,7 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
             </div>
             <div className="podium-score">{user.pontos || 0} PTS</div>
             <small className="podium-labs">
-              {(user.labs_concluidos || []).length}/{totalLabs} labs
+              {contarLabs(user)}/{totalLabs} labs
             </small>
           </>
         ) : (
@@ -45,15 +57,38 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
   );
 }
 
-export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
+export default function RankingView({ usuarios, usuarioAtivo, totalLabs, rankingMeta, onSync }) {
+  const [sincronizando, setSincronizando] = useState(false);
+  const [syncMsg, setSyncMsg] = useState("");
+
   const top10 = usuarios.slice(0, 10);
   const first = usuarios[0] || null;
   const second = usuarios[1] || null;
   const third = usuarios[2] || null;
 
+  const onlineAtivo = rankingMeta?.fonte === "google_sheets";
+  const onlineConfigurado = Boolean(rankingMeta?.ranking_online?.habilitado);
+
   const minhaPosicao = usuarioAtivo
-    ? usuarios.findIndex((u) => u.id === usuarioAtivo.id) + 1
+    ? usuarios.findIndex((u) => ehMesmoUsuario(u, usuarioAtivo)) + 1
     : 0;
+
+  async function handleSync() {
+    setSincronizando(true);
+    setSyncMsg("");
+    try {
+      const res = await onSync?.();
+      if (res?.fonte === "google_sheets") {
+        setSyncMsg("Ranking sincronizado com o Google Sheets!");
+      } else {
+        setSyncMsg("Ranking local atualizado (configure RANKING_ONLINE_URL no .env para sincronizar no Google Drive).");
+      }
+    } catch (err) {
+      setSyncMsg(err.message);
+    } finally {
+      setSincronizando(false);
+    }
+  }
 
   return (
     <section>
@@ -68,7 +103,30 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
               Os 3 maiores pontuadores sobem ao pódio da Amanhecer Labs. Apenas o nick público é
               exibido no ranking.
             </p>
+            <div className="row" style={{ marginTop: 12 }}>
+              <span
+                className={`badge ${onlineAtivo ? "ok" : "warn"}`}
+                style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+              >
+                {onlineAtivo ? <Cloud size={12} /> : <HardDrive size={12} />}
+                {onlineAtivo
+                  ? "Online (Google Sheets)"
+                  : onlineConfigurado
+                    ? "Planilha offline — usando local"
+                    : "Modo Local (Google Sheets não configurado)"}
+              </span>
+              <button
+                type="button"
+                className="btn btn-sec btn-sm"
+                onClick={handleSync}
+                disabled={sincronizando}
+              >
+                <RefreshCw size={13} />
+                {sincronizando ? "Sincronizando..." : "Sincronizar"}
+              </button>
+            </div>
           </div>
+
           {minhaPosicao > 0 && (
             <div className="stat-pill">
               <b>#{minhaPosicao}</b>
@@ -77,24 +135,30 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
           )}
         </div>
 
+        {syncMsg && (
+          <div className="alert info" style={{ marginTop: 12, marginBottom: 0 }}>
+            {syncMsg}
+          </div>
+        )}
+
         {/* Pódio visual: 2º - 1º - 3º */}
         <div className="podium-stage">
           <PodiumSlot
             place={2}
             user={second}
-            isCurrentUser={Boolean(second && usuarioAtivo?.id === second.id)}
+            isCurrentUser={ehMesmoUsuario(second, usuarioAtivo)}
             totalLabs={totalLabs}
           />
           <PodiumSlot
             place={1}
             user={first}
-            isCurrentUser={Boolean(first && usuarioAtivo?.id === first.id)}
+            isCurrentUser={ehMesmoUsuario(first, usuarioAtivo)}
             totalLabs={totalLabs}
           />
           <PodiumSlot
             place={3}
             user={third}
-            isCurrentUser={Boolean(third && usuarioAtivo?.id === third.id)}
+            isCurrentUser={ehMesmoUsuario(third, usuarioAtivo)}
             totalLabs={totalLabs}
           />
         </div>
@@ -132,7 +196,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
             ) : (
               top10.map((u, idx) => {
                 const pos = idx + 1;
-                const isMe = usuarioAtivo?.id === u.id;
+                const isMe = ehMesmoUsuario(u, usuarioAtivo);
                 const totalFlags =
                   typeof u.total_flags === "number"
                     ? u.total_flags
@@ -144,7 +208,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
                   pos === 1 ? "rank-gold" : pos === 2 ? "rank-cyan" : pos === 3 ? "rank-magenta" : "";
 
                 return (
-                  <tr key={u.id} className={isMe ? "ranking-row-me" : ""}>
+                  <tr key={u.id || u.apelido} className={isMe ? "ranking-row-me" : ""}>
                     <td>
                       <span className={`rank-pill ${rankCls}`}>#{pos}</span>
                     </td>
@@ -161,7 +225,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs }) {
                     </td>
                     <td>{totalFlags}</td>
                     <td>
-                      {(u.labs_concluidos || []).length}/{totalLabs}
+                      {contarLabs(u)}/{totalLabs}
                     </td>
                     <td style={{ textAlign: "right" }}>
                       <strong className="ranking-pts">{u.pontos || 0} pts</strong>

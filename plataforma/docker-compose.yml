@@ -75,6 +75,8 @@ services:
       MONGO_DB: amanhecer_labs
       LAB_TARGET_HOST: alvo-rede
       WEB_LAB_HOST: web-labs
+      RANKING_ONLINE_URL: ${RANKING_ONLINE_URL:-}
+      RANKING_SYNC_TOKEN: ${RANKING_SYNC_TOKEN:-}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

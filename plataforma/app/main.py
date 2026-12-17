@@ -38,6 +38,7 @@ from app.labs_catalog import (
     mapa_trilhas_labs,
     obter_lab_por_id,
 )
+from app.ranking_online import OnlineRankingClient
 
 
 def _resolver_data_dir() -> Path:
@@ -59,6 +60,7 @@ def _resolver_caminhos() -> tuple[Path, Path]:
 
 STATIC_DIR, DATA_DIR = _resolver_caminhos()
 repo_usuarios = UserRepository(data_dir=DATA_DIR)
+ranking_online = OnlineRankingClient()
 
 app = FastAPI(
     title="Amanhecer Labs — Plataforma Local",
@@ -218,12 +220,42 @@ def api_status() -> dict[str, Any]:
     }
 
 
-# --- Usuários, Ranking & Flags ---
+# --- Usuários, Ranking (Local / Google Sheets Online) & Flags ---
 @app.get("/api/usuarios")
-def api_listar_usuarios() -> dict[str, Any]:
+def api_listar_usuarios(forcar: bool = False) -> dict[str, Any]:
+    online = ranking_online.buscar_ranking(forcar=forcar)
+    if online is not None:
+        return {
+            "banco": repo_usuarios.status(),
+            "ranking_online": ranking_online.status(),
+            "fonte": "google_sheets",
+            "usuarios": online,
+        }
     return {
         "banco": repo_usuarios.status(),
+        "ranking_online": ranking_online.status(),
+        "fonte": "local",
         "usuarios": repo_usuarios.listar_ranking(),
+    }
+
+
+@app.post("/api/ranking/sincronizar")
+def api_sincronizar_ranking(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    token = ""
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    usuario = repo_usuarios.obter_por_token(token) if token else None
+
+    envio = {"sincronizado": False, "motivo": "Ranking online não configurado."}
+    if usuario and ranking_online.habilitado:
+        envio = ranking_online.enviar_progresso(usuario, assincrono=False)
+
+    online = ranking_online.buscar_ranking(forcar=True)
+    return {
+        "envio": envio,
+        "ranking_online": ranking_online.status(),
+        "fonte": "google_sheets" if online is not None else "local",
+        "usuarios": online if online is not None else repo_usuarios.listar_ranking(),
     }
 
 
@@ -372,6 +404,9 @@ def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, A
     )
     if not res:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    if ranking_online.habilitado and res.get("usuario"):
+        ranking_online.enviar_progresso(res["usuario"], assincrono=True)
 
     pontos = 0 if res["ja_capturada"] else int(flag_def.get("pontos", 0))
     if res["ja_capturada"]:
