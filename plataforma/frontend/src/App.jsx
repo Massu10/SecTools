@@ -7,7 +7,7 @@ import RegisterPage from "./components/Auth/RegisterPage";
 import ForgotPasswordPage from "./components/Auth/ForgotPasswordPage";
 import Sidebar from "./components/Layout/Sidebar";
 import TracksView from "./components/Home/TracksView";
-import UsersView from "./components/Users/UsersView";
+import RankingView from "./components/Users/RankingView";
 import LabDetailView from "./components/Labs/LabDetailView";
 import HashAnalyzerView from "./components/Tools/HashAnalyzerView";
 import StatusView from "./components/Tools/StatusView";
@@ -129,6 +129,7 @@ export default function App() {
           setCtfAtualId(null);
           setView(v);
           if (v === "status") api.status().then(setStatusData);
+          if (v === "usuarios") api.listarUsuarios().then((r) => setUsuarios(r.usuarios || []));
         }}
         onSelectLab={(id) => {
           setCtfAtualId(id);
@@ -176,11 +177,10 @@ export default function App() {
           )}
 
           {view === "usuarios" && (
-            <UsersView
+            <RankingView
               usuarios={usuarios}
               usuarioAtivo={usuarioAtivo}
               totalLabs={labs.length}
-              onRefresh={atualizarUsuarioELista}
             />
           )}
 

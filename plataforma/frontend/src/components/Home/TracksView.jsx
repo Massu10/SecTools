@@ -1,5 +1,5 @@
 import React from "react";
-import { Award, Flag, Play, RotateCcw, Users, CheckCircle2 } from "lucide-react";
+import { Award, Flag, Play, RotateCcw, Trophy, CheckCircle2 } from "lucide-react";
 
 export default function TracksView({
   usuarioAtivo,
@@ -36,8 +36,8 @@ export default function TracksView({
               {bancoStatus?.conectado_mongodb ? "MongoDB conectado" : "Modo Local (JSON)"}
             </span>
             <button className="btn btn-sec btn-sm" onClick={onGoUsers}>
-              <Users size={14} />
-              Ver Ranking / Perfis
+              <Trophy size={14} />
+              Ver Ranking
             </button>
           </div>
         </div>
