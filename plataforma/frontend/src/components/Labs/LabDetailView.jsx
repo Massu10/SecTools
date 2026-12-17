@@ -28,6 +28,7 @@ import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
 import DifficultySkulls from "../Common/DifficultySkulls";
 import { getDivisionMeta } from "../../utils/divisions";
+import WebTerminal from "./WebTerminal";
 
 function DivisionBadgeIcon({ id }) {
   if (id === "blue") return <Shield size={11} />;
@@ -236,6 +237,14 @@ export default function LabDetailView({
                 <button
                   type="button"
                   className="btn btn-sec btn-sm"
+                  onClick={() => setSubtab("terminal")}
+                >
+                  <Terminal size={14} />
+                  Terminal Web
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sec btn-sm"
                   disabled={Boolean(acaoEmCurso)}
                   onClick={() => executarAcaoLab("reiniciar")}
                 >
@@ -305,6 +314,13 @@ export default function LabDetailView({
             <BookOpen size={14} /> Roteiro
           </button>
           <button
+            className={`subtab ${subtab === "terminal" ? "active" : ""}`}
+            onClick={() => setSubtab("terminal")}
+          >
+            <Terminal size={14} /> Terminal Web
+            {labOnline && <span className="status-dot online" style={{ width: 7, height: 7 }} />}
+          </button>
+          <button
             className={`subtab ${subtab === "rodar" ? "active" : ""}`}
             onClick={() => setSubtab("rodar")}
           >
@@ -338,6 +354,16 @@ export default function LabDetailView({
         {/* Aba 1: Roteiro */}
         {subtab === "roteiro" && (
           <div dangerouslySetInnerHTML={{ __html: renderMarkdown(lab.conteudo) }} />
+        )}
+
+        {/* Aba Terminal Web Integrado */}
+        {subtab === "terminal" && (
+          <WebTerminal
+            lab={lab}
+            labOnline={labOnline}
+            acaoEmCurso={acaoEmCurso}
+            onStartLab={() => executarAcaoLab("iniciar", outroAtivo)}
+          />
         )}
 
         {/* Aba 2: Ambiente & Portas */}
