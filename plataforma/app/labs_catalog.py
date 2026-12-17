@@ -295,6 +295,11 @@ def _garantir_cache() -> dict[str, Any]:
             ]
             total_pontos = sum(f["pontos"] for f in flags_publicas)
             trilha_id = lab.get("trilha_id", "")
+            como_rodar_limpo = dict(lab.get("como_rodar", {"resumo": "", "portas": []}))
+            como_rodar_limpo.pop("terminal_atacante", None)
+            como_rodar_limpo["containers"] = [
+                c for c in como_rodar_limpo.get("containers", []) if c != "amanhecer-lab01-atacante"
+            ]
             labs_publicos.append(
                 {
                     "id": lab["id"],
@@ -308,7 +313,7 @@ def _garantir_cache() -> dict[str, Any]:
                     "modo": lab.get("modo", "Guiado"),
                     "pontos": total_pontos,
                     "flags": flags_publicas,
-                    "como_rodar": lab.get("como_rodar", {"resumo": "", "comandos": [], "portas": []}),
+                    "como_rodar": como_rodar_limpo,
                     "dicas": lab.get("dicas", []),
                     "comandos_dicas": lab.get("comandos_dicas", []),
                     "conteudo": lab.get("conteudo", ""),

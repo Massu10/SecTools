@@ -19,12 +19,12 @@ services:
     hostname: alvo-rede
     restart: "no"
     ports:
-      - "127.0.0.1:2121:2121"
-      - "127.0.0.1:8080:8080"
-      - "127.0.0.1:9001:9001"
-      - "127.0.0.1:9002:9002"
-      - "127.0.0.1:4444:4444"
-      - "127.0.0.1:9090:9090/udp"
+      - "${LAB_BIND_IP:-0.0.0.0}:2121:2121"
+      - "${LAB_BIND_IP:-0.0.0.0}:8080:8080"
+      - "${LAB_BIND_IP:-0.0.0.0}:9001:9001"
+      - "${LAB_BIND_IP:-0.0.0.0}:9002:9002"
+      - "${LAB_BIND_IP:-0.0.0.0}:4444:4444"
+      - "${LAB_BIND_IP:-0.0.0.0}:9090:9090/udp"
     networks:
       amanhecer_net:
         ipv4_address: 172.29.0.20
@@ -38,12 +38,13 @@ services:
     hostname: web-labs
     restart: "no"
     ports:
-      - "127.0.0.1:8085:8085"
+      - "${LAB_BIND_IP:-0.0.0.0}:8085:8085"
     networks:
       amanhecer_net:
         ipv4_address: 172.29.0.30
 
   atacante:
+    profiles: ["atacante"]
     image: amanhecer-lab-atacante:latest
     build:
       context: ../labs/01-netcat-hashes
@@ -74,6 +75,7 @@ services:
       MONGO_DB: amanhecer_labs
       LAB_TARGET_HOST: alvo-rede
       WEB_LAB_HOST: web-labs
+      HOST_KALI_IP: ${HOST_KALI_IP:-127.0.0.1}
       RANKING_ONLINE_URL: ${RANKING_ONLINE_URL:-}
       RANKING_SYNC_TOKEN: ${RANKING_SYNC_TOKEN:-}
     ports:

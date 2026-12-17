@@ -1,5 +1,5 @@
-import React from "react";
-import { Play, Square, RotateCw, ExternalLink } from "lucide-react";
+import React, { useState } from "react";
+import { Play, Square, RotateCw, ExternalLink, Copy, Check } from "lucide-react";
 
 export default function LabControlBar({
   labOnline,
@@ -12,6 +12,17 @@ export default function LabControlBar({
   onExecutarAcao,
   onGoLab,
 }) {
+  const [copiadoIp, setCopiadoIp] = useState(false);
+  const hostKali = labStatus?.host_kali || "127.0.0.1";
+  const ehWebLab = comoRodar?.alvo_host === "web-labs";
+  const destinoKali = ehWebLab ? `${hostKali}:8085` : hostKali;
+
+  function copiarDestino() {
+    navigator.clipboard?.writeText(destinoKali);
+    setCopiadoIp(true);
+    setTimeout(() => setCopiadoIp(false), 1500);
+  }
+
   return (
     <div className={`lab-control-bar ${labOnline ? "online" : ""}`}>
       <div className="lab-control-info">
@@ -24,14 +35,23 @@ export default function LabControlBar({
                 ? `Outro lab ativo: ${dockerInfo.lab_ativo_titulo}`
                 : "Ambiente em Standby"}
           </strong>
-          <span className="badge">
-            Alvo: {comoRodar.alvo_ip || labStatus?.host || "alvo-rede"}
-          </span>
+          <button
+            type="button"
+            className="badge accent"
+            style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}
+            onClick={copiarDestino}
+            title="Clique para copiar o endereço alvo para usar na sua VM Kali"
+          >
+            Alvo (Kali): {destinoKali}
+            {copiadoIp ? <Check size={11} /> : <Copy size={11} />}
+          </button>
         </div>
         <small style={{ color: "var(--muted)", display: "block", marginTop: 4 }}>
           {outroAtivo
-            ? "Apenas 1 laboratório pode rodar por vez. Pare o lab ativo ou clique em Trocar para iniciar este."
-            : "Apenas 1 laboratório roda por vez — clique no botão para iniciar ou encerrar este ambiente."}
+            ? "Apenas 1 laboratório pode rodar por vez. Clique em Trocar para encerrar o anterior e iniciar este."
+            : labOnline
+              ? `Pronto! Aponte as ferramentas da sua VM Kali para ${destinoKali}.`
+              : "Clique em Iniciar Lab para subir o alvo automaticamente e liberar as portas para sua VM Kali."}
         </small>
       </div>
 
