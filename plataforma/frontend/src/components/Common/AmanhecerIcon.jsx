@@ -15,14 +15,14 @@ export default function AmanhecerIcon({ size = 42, className = "" }) {
       {/* Fundo azul-marinho profundo retrô */}
       <rect x="1" y="1" width="30" height="30" rx="5" fill="#071022" />
       <rect x="1" y="1" width="30" height="1" fill="#f5c542" opacity="0.85" />
-      <rect x="1" y="30" width="30" height="1" fill="#38bdf8" opacity="0.75" />
+      <rect x="1" y="30" width="30" height="1" fill="#00f0ff" opacity="0.75" />
       <rect x="1" y="1" width="1" height="30" fill="#f5c542" opacity="0.65" />
-      <rect x="30" y="1" width="1" height="30" fill="#38bdf8" opacity="0.65" />
+      <rect x="30" y="1" width="1" height="30" fill="#00f0ff" opacity="0.65" />
 
       {/* Estrelinhas / brilho do amanhecer */}
-      <rect x="4" y="5" width="1" height="1" fill="#7dd3fc" opacity="0.9" />
+      <rect x="4" y="5" width="1" height="1" fill="#5cf6ff" opacity="0.9" />
       <rect x="7" y="8" width="1" height="1" fill="#fef08a" opacity="0.85" />
-      <rect x="5" y="10" width="1" height="1" fill="#38bdf8" opacity="0.75" />
+      <rect x="5" y="10" width="1" height="1" fill="#00f0ff" opacity="0.75" />
 
       {/* Raios pixelados do sol dourado nascendo atrás da nuvem */}
       <rect x="21" y="2" width="2" height="1" fill="#fef08a" />
@@ -30,7 +30,7 @@ export default function AmanhecerIcon({ size = 42, className = "" }) {
       <rect x="16" y="5" width="1" height="1" fill="#f5c542" />
       <rect x="27" y="4" width="1" height="1" fill="#fef08a" />
       <rect x="26" y="5" width="1" height="1" fill="#f5c542" />
-      <rect x="29" y="9" width="1" height="2" fill="#7dd3fc" />
+      <rect x="29" y="9" width="1" height="2" fill="#5cf6ff" />
       <rect x="13" y="8" width="1" height="1" fill="#fde047" />
 
       {/* Solzinho dourado retrô (atrás da nuvem) */}
@@ -74,20 +74,20 @@ export default function AmanhecerIcon({ size = 42, className = "" }) {
       <rect x="16" y="24" width="5" height="1" fill="#f59e0b" />
 
       {/* Corpo azul claro / celeste da nuvem */}
-      <rect x="11" y="11" width="6" height="1" fill="#bae6fd" />
-      <rect x="10" y="12" width="8" height="1" fill="#bae6fd" />
-      <rect x="9" y="13" width="10" height="1" fill="#7dd3fc" />
-      <rect x="9" y="14" width="14" height="1" fill="#7dd3fc" />
-      <rect x="8" y="15" width="16" height="1" fill="#38bdf8" />
-      <rect x="5" y="16" width="20" height="1" fill="#38bdf8" />
-      <rect x="4" y="17" width="23" height="1" fill="#0ea5e9" />
-      <rect x="4" y="18" width="24" height="1" fill="#0ea5e9" />
-      <rect x="4" y="19" width="24" height="1" fill="#0284c7" />
-      <rect x="4" y="20" width="24" height="1" fill="#0284c7" />
-      <rect x="5" y="21" width="22" height="1" fill="#0369a1" />
-      <rect x="6" y="22" width="20" height="1" fill="#0369a1" />
-      <rect x="10" y="23" width="3" height="1" fill="#075985" />
-      <rect x="16" y="23" width="5" height="1" fill="#075985" />
+      <rect x="11" y="11" width="6" height="1" fill="#a5faff" />
+      <rect x="10" y="12" width="8" height="1" fill="#a5faff" />
+      <rect x="9" y="13" width="10" height="1" fill="#5cf6ff" />
+      <rect x="9" y="14" width="14" height="1" fill="#5cf6ff" />
+      <rect x="8" y="15" width="16" height="1" fill="#00f0ff" />
+      <rect x="5" y="16" width="20" height="1" fill="#00f0ff" />
+      <rect x="4" y="17" width="23" height="1" fill="#00d4ff" />
+      <rect x="4" y="18" width="24" height="1" fill="#00d4ff" />
+      <rect x="4" y="19" width="24" height="1" fill="#00a8e8" />
+      <rect x="4" y="20" width="24" height="1" fill="#00a8e8" />
+      <rect x="5" y="21" width="22" height="1" fill="#0077b6" />
+      <rect x="6" y="22" width="20" height="1" fill="#0077b6" />
+      <rect x="10" y="23" width="3" height="1" fill="#023e8a" />
+      <rect x="16" y="23" width="5" height="1" fill="#023e8a" />
 
       {/* Espirais internas douradas e branco-gelo */}
       <rect x="12" y="13" width="2" height="1" fill="#fef9c3" />
@@ -108,7 +108,7 @@ export default function AmanhecerIcon({ size = 42, className = "" }) {
 
       {/* Linha sutil do horizonte dourado/azul claro */}
       <rect x="4" y="27" width="24" height="1" fill="#f5c542" opacity="0.55" />
-      <rect x="9" y="28" width="14" height="1" fill="#7dd3fc" opacity="0.55" />
+      <rect x="9" y="28" width="14" height="1" fill="#5cf6ff" opacity="0.55" />
     </svg>
   );
 }
