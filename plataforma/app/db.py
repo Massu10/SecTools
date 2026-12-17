@@ -232,6 +232,11 @@ class UserRepository:
             "nivel": "Iniciante",
             "pontos": 0,
             "flags_capturadas": {},
+            "flags_com_gabarito": {},
+            "dicas_usadas": {},
+            "gabaritos_abertos": [],
+            "labs_sem_spoiler": [],
+            "tempos_labs": {},
             "labs_concluidos": [],
             "trilhas_concluidas": [],
             "senha_hash": hash_senha(senha) if senha else "",
@@ -354,7 +359,41 @@ class UserRepository:
             return "Básico"
         return "Iniciante"
 
-    # --- Flags, Trilhas & Nível Automático ---
+    # --- Ajuda (Dicas / Gabarito), Flags, Trilhas & Nível Automático ---
+    def registrar_ajuda(
+        self,
+        user_id: str,
+        lab_id: str,
+        tipo: str,
+        indice: int | None = None,
+    ) -> dict[str, Any] | None:
+        usuario = self._obter_bruto_por_id(user_id)
+        if not usuario:
+            return None
+
+        # Se o lab já foi concluído anteriormente, consultar dicas/gabarito em revisão não altera bônus nem pontuação
+        if lab_id in set(usuario.get("labs_concluidos", [])):
+            return self._sanitizar(usuario)
+
+        dicas_usadas = dict(usuario.get("dicas_usadas", {}))
+        gabaritos_abertos = set(usuario.get("gabaritos_abertos", []))
+
+        if tipo == "dica":
+            lista = set(dicas_usadas.get(lab_id, []))
+            lista.add(int(indice or 0))
+            dicas_usadas[lab_id] = sorted(lista)
+        elif tipo == "gabarito":
+            gabaritos_abertos.add(lab_id)
+
+        atualizado = self._atualizar_campos(
+            user_id,
+            {
+                "dicas_usadas": dicas_usadas,
+                "gabaritos_abertos": sorted(gabaritos_abertos),
+            },
+        )
+        return self._sanitizar(atualizado)
+
     def registrar_flag(
         self,
         user_id: str,
@@ -362,32 +401,73 @@ class UserRepository:
         flag_id: str,
         mapa_flags: dict[str, list[dict[str, Any]]],
         mapa_trilhas: dict[str, list[str]] | None = None,
+        tempo_segundos: int | None = None,
     ) -> dict[str, Any] | None:
         usuario = self._obter_bruto_por_id(user_id)
         if not usuario:
             return None
 
         capturadas = dict(usuario.get("flags_capturadas", {}))
+        flags_com_gabarito = dict(usuario.get("flags_com_gabarito", {}))
+        dicas_usadas = dict(usuario.get("dicas_usadas", {}))
+        gabaritos_abertos = set(usuario.get("gabaritos_abertos", []))
+        labs_sem_spoiler = set(usuario.get("labs_sem_spoiler", []))
+        tempos_labs = dict(usuario.get("tempos_labs", {}))
         concluidos_antes = set(usuario.get("labs_concluidos", []))
+
         lista_lab = set(capturadas.get(lab_id, []))
         ja_capturada = flag_id in lista_lab
         lista_lab.add(flag_id)
         capturadas[lab_id] = sorted(lista_lab)
 
+        # Marca a flag se ela foi capturada depois de abrir o gabarito (recebe 70% dos pontos)
+        if not ja_capturada and lab_id in gabaritos_abertos:
+            gab_set = set(flags_com_gabarito.get(lab_id, []))
+            gab_set.add(flag_id)
+            flags_com_gabarito[lab_id] = sorted(gab_set)
+
         total_pontos = 0
         labs_concluidos: list[str] = []
+        bonus_lab_atual = 0
+        pontos_flag_atual = 0
+
         for lid, defs in mapa_flags.items():
             if not defs:
                 continue
             obtidas = set(capturadas.get(lid, []))
+            gab_flags_lid = set(flags_com_gabarito.get(lid, []))
+            pontos_base_lab = 0
+
             for d in defs:
                 if d["id"] in obtidas:
-                    total_pontos += int(d.get("pontos", 0))
+                    pts_orig = int(d.get("pontos", 0))
+                    pts_efetivo = round(pts_orig * 0.7) if d["id"] in gab_flags_lid else pts_orig
+                    pontos_base_lab += pts_efetivo
+                    if lid == lab_id and d["id"] == flag_id and not ja_capturada:
+                        pontos_flag_atual = pts_efetivo
+
+            total_pontos += pontos_base_lab
+
             if all(d["id"] in obtidas for d in defs):
                 labs_concluidos.append(lid)
+                usou_dica = bool(dicas_usadas.get(lid))
+                abriu_gab = lid in gabaritos_abertos
+                if lid not in concluidos_antes and not usou_dica and not abriu_gab:
+                    labs_sem_spoiler.add(lid)
+                if lid in labs_sem_spoiler:
+                    bonus = round(pontos_base_lab * 0.2)
+                    total_pontos += bonus
+                    if lid == lab_id and lid not in concluidos_antes:
+                        bonus_lab_atual = bonus
 
         labs_ok_set = set(labs_concluidos)
         acabou_de_concluir = (lab_id in labs_ok_set) and (lab_id not in concluidos_antes)
+
+        if acabou_de_concluir and tempo_segundos and tempo_segundos > 0:
+            anterior = tempos_labs.get(lab_id)
+            if anterior is None or tempo_segundos < int(anterior):
+                tempos_labs[lab_id] = int(tempo_segundos)
+
         trilhas_concluidas: list[str] = []
         if mapa_trilhas:
             for tid, lab_ids in mapa_trilhas.items():
@@ -401,6 +481,9 @@ class UserRepository:
             user_id,
             {
                 "flags_capturadas": capturadas,
+                "flags_com_gabarito": flags_com_gabarito,
+                "labs_sem_spoiler": sorted(labs_sem_spoiler),
+                "tempos_labs": tempos_labs,
                 "labs_concluidos": sorted(labs_concluidos),
                 "trilhas_concluidas": sorted(trilhas_concluidas),
                 "nivel": novo_nivel,
@@ -412,5 +495,8 @@ class UserRepository:
             "ja_capturada": ja_capturada,
             "lab_concluido": lab_id in labs_ok_set,
             "acabou_de_concluir": acabou_de_concluir,
+            "pontos_flag": pontos_flag_atual,
+            "bonus_sem_spoiler": bonus_lab_atual,
+            "sem_spoiler": lab_id in labs_sem_spoiler,
             "nivel_atual": novo_nivel,
         }

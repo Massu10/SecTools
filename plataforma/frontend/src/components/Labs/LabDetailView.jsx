@@ -23,11 +23,14 @@ import {
   Boxes,
   Search,
   KeyRound,
+  Crown,
+  Timer,
 } from "lucide-react";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
 import DifficultySkulls from "../Common/DifficultySkulls";
 import { getDivisionMeta } from "../../utils/divisions";
+import { formatarTempo } from "../../utils/achievements";
 import WebTerminal from "./WebTerminal";
 
 function DivisionBadgeIcon({ id }) {
@@ -49,6 +52,8 @@ export default function LabDetailView({
 }) {
   const [subtab, setSubtab] = useState("roteiro");
   const [gabaritoVisivel, setGabaritoVisivel] = useState(false);
+  const [confirmarGabarito, setConfirmarGabarito] = useState(false);
+  const [segundosMissao, setSegundosMissao] = useState(0);
 
   // Estado das flags
   const [inputsFlag, setInputsFlag] = useState({});
@@ -68,6 +73,10 @@ export default function LabDetailView({
   const totalCapturadas = flagsDef.filter((f) => capturadasSet.has(f.id)).length;
   const concluido = Boolean(usuarioAtivo?.labs_concluidos?.includes(lab.id));
   const pctFlags = totalFlags > 0 ? Math.round((totalCapturadas / totalFlags) * 100) : 0;
+  const usouDica = Boolean((usuarioAtivo?.dicas_usadas?.[lab.id] || []).length > 0);
+  const abriuGabarito = Boolean((usuarioAtivo?.gabaritos_abertos || []).includes(lab.id));
+  const concluiuSemSpoiler = Boolean((usuarioAtivo?.labs_sem_spoiler || []).includes(lab.id));
+  const melhorTempo = usuarioAtivo?.tempos_labs?.[lab.id] || 0;
 
   async function carregarStatusLab() {
     setLoadingStatus(true);
@@ -85,11 +94,45 @@ export default function LabDetailView({
   useEffect(() => {
     setSubtab("roteiro");
     setGabaritoVisivel(false);
+    setConfirmarGabarito(false);
+    setSegundosMissao(0);
     setInputsFlag({});
     setFeedbacks({});
     setMsgAmbiente({ tipo: "", texto: "" });
     carregarStatusLab();
   }, [lab.id]);
+
+  useEffect(() => {
+    if (!labStatus?.docker?.este_lab_ativo || concluido) return undefined;
+    const id = setInterval(() => {
+      setSegundosMissao((s) => s + 1);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [labStatus?.docker?.este_lab_ativo, concluido, lab.id]);
+
+  async function registrarUsoDica(idx) {
+    if (!usuarioAtivo || concluido) return;
+    const ja = (usuarioAtivo.dicas_usadas?.[lab.id] || []).includes(idx);
+    if (ja) return;
+    try {
+      await api.registrarAjuda(usuarioAtivo.id, lab.id, "dica", idx);
+      await onRefreshUser?.();
+    } catch {
+      // ignora erro silencioso
+    }
+  }
+
+  async function revelarGabaritoConfirmado() {
+    setConfirmarGabarito(false);
+    setGabaritoVisivel(true);
+    if (!usuarioAtivo || concluido || abriuGabarito) return;
+    try {
+      await api.registrarAjuda(usuarioAtivo.id, lab.id, "gabarito");
+      await onRefreshUser?.();
+    } catch {
+      // ignora erro silencioso
+    }
+  }
 
   async function executarAcaoLab(acao, forcarTroca = false) {
     setAcaoEmCurso(forcarTroca ? "trocar" : acao);
@@ -129,7 +172,13 @@ export default function LabDetailView({
 
     setEnviandoId(flagId);
     try {
-      const res = await api.submeterFlag(usuarioAtivo.id, lab.id, flagId, valor);
+      const res = await api.submeterFlag(
+        usuarioAtivo.id,
+        lab.id,
+        flagId,
+        valor,
+        segundosMissao > 0 ? segundosMissao : null
+      );
       setFeedbacks((prev) => ({
         ...prev,
         [flagId]: { ok: res.correta, texto: res.mensagem },
@@ -174,21 +223,45 @@ export default function LabDetailView({
               </span>
             </span>
             <span className="badge neon">{lab.codigo || lab.modo}</span>
+            {lab.is_boss && (
+              <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <Crown size={11} /> BOSS DA TRILHA
+              </span>
+            )}
             <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={17} showLabel />
             {lab.pontos > 0 && <span className="badge accent">+{lab.pontos} pts</span>}
           </div>
 
           <div className="row">
+            {(labOnline || melhorTempo > 0) && (
+              <span className="badge timer-pill" title="Cronômetro de missão">
+                <Timer size={12} />
+                {concluido && melhorTempo > 0
+                  ? `Recorde ${formatarTempo(melhorTempo)}`
+                  : formatarTempo(segundosMissao)}
+              </span>
+            )}
             {concluido ? (
               <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <CheckCircle2 size={13} /> Lab Concluído
-              </span>
-            ) : totalFlags > 0 ? (
-              <span className="badge accent">
-                {totalCapturadas}/{totalFlags} flags ({pctFlags}%)
+                <CheckCircle2 size={13} /> {concluiuSemSpoiler ? "Concluído (+20% Solo)" : "Lab Concluído"}
               </span>
             ) : (
-              <span className="badge warn">Sem flags cadastradas</span>
+              <>
+                {!usouDica && !abriuGabarito ? (
+                  <span className="badge bonus-pill" title="Conclua sem abrir dicas nem gabarito para ganhar +20% de bônus">
+                    <Sparkles size={11} /> Bônus Solo +20%
+                  </span>
+                ) : abriuGabarito ? (
+                  <span className="badge warn">Gabarito aberto (70% pts restantes)</span>
+                ) : (
+                  <span className="badge">Dica aberta (100% pts base)</span>
+                )}
+                {totalFlags > 0 && (
+                  <span className="badge accent">
+                    {totalCapturadas}/{totalFlags} flags ({pctFlags}%)
+                  </span>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -531,10 +604,17 @@ export default function LabDetailView({
           <div>
             <h3 style={{ marginTop: 0 }}>Dicas Progressivas</h3>
             <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginTop: 0 }}>
-              Abra uma dica por vez somente quando travar em alguma etapa.
+              Abra uma dica por vez somente quando travar. Concluir sem abrir dicas nem gabarito garante{" "}
+              <strong style={{ color: "var(--ok)" }}>+20% de Bônus Sem Spoiler</strong>.
             </p>
             {(lab.dicas || []).map((dica, idx) => (
-              <details className="dica" key={idx}>
+              <details
+                className="dica"
+                key={idx}
+                onToggle={(e) => {
+                  if (e.currentTarget.open) registrarUsoDica(idx);
+                }}
+              >
                 <summary>Dica {idx + 1}</summary>
                 <p>{dica}</p>
               </details>
@@ -578,16 +658,51 @@ export default function LabDetailView({
           <div>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.9rem" }}>
-                O gabarito fica oculto por padrão para evitar spoilers.
+                O gabarito fica oculto por padrão. Revelar antes de concluir aplica 70% dos pontos às
+                flags ainda não capturadas.
               </p>
               <button
                 className="btn btn-sec btn-sm"
-                onClick={() => setGabaritoVisivel((v) => !v)}
+                onClick={() => {
+                  if (gabaritoVisivel) {
+                    setGabaritoVisivel(false);
+                  } else if (concluido || abriuGabarito) {
+                    setGabaritoVisivel(true);
+                  } else {
+                    setConfirmarGabarito(true);
+                  }
+                }}
               >
                 {gabaritoVisivel ? <EyeOff size={14} /> : <Eye size={14} />}
                 {gabaritoVisivel ? "Ocultar Gabarito" : "Revelar Gabarito"}
               </button>
             </div>
+            {confirmarGabarito && !gabaritoVisivel && (
+              <div className="alert error" style={{ marginTop: 12 }}>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <span>
+                    <strong>Atenção:</strong> revelar o gabarito antes de concluir remove o bônus Solo
+                    (+20%) e reduz para 70% os pontos das flags restantes deste lab.
+                  </span>
+                  <div className="row">
+                    <button
+                      type="button"
+                      className="btn btn-sec btn-sm"
+                      onClick={() => setConfirmarGabarito(false)}
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      onClick={revelarGabaritoConfirmado}
+                    >
+                      Revelar mesmo assim
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             {gabaritoVisivel && (
               <div className="spoiler-box">
                 {lab.gabarito && lab.gabarito.trim() ? (

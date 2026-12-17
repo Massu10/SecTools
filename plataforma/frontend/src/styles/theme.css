@@ -781,6 +781,177 @@ body {
   background: rgba(244, 114, 182, 0.15);
   box-shadow: 0 0 10px rgba(244, 114, 182, 0.2);
 }
+.badge.boss {
+  color: #fde047;
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(244, 63, 94, 0.2));
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+  font-weight: 700;
+}
+.badge.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  color: var(--neon-cyan);
+  border-color: rgba(34, 211, 238, 0.5);
+  background: rgba(34, 211, 238, 0.12);
+}
+.badge.bonus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.14);
+}
+
+/* --- Busca & Filtro por Ferramenta Kali --- */
+.kali-filter-bar {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kali-search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #090616;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 4px 10px;
+}
+
+.kali-search-input-wrap input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 6px 4px;
+  box-shadow: none;
+}
+
+.kali-search-input-wrap input:focus {
+  box-shadow: none;
+}
+
+.kali-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.kali-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kali-chip:hover {
+  color: #fff;
+  border-color: var(--neon-purple);
+}
+
+.kali-chip.active {
+  color: #061018;
+  background: var(--neon-cyan);
+  border-color: var(--neon-cyan);
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+}
+
+/* --- Conquistas / Medalhas Retrô & Portfólio --- */
+.div-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.div-progress-item {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+}
+
+.medals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.medal-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.medal-card.locked {
+  opacity: 0.56;
+  filter: grayscale(0.5);
+  border-style: dashed;
+}
+
+.medal-card.unlocked:hover {
+  transform: translateY(-2px);
+}
+
+.medal-card.unlocked.raridade-raro {
+  border-color: rgba(34, 211, 238, 0.6);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.16);
+}
+
+.medal-card.unlocked.raridade-epico {
+  border-color: rgba(192, 132, 252, 0.72);
+  box-shadow: 0 0 18px rgba(184, 77, 255, 0.22);
+}
+
+.medal-card.unlocked.raridade-lendario {
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(184, 77, 255, 0.14));
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.22);
+}
+
+.medal-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(7, 5, 16, 0.75);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.medal-title {
+  font-size: 0.92rem;
+  color: #fff;
+}
+
+.medal-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
 
 .btn {
   font-family: inherit;

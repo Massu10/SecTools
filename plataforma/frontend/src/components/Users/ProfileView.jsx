@@ -1,0 +1,169 @@
+import React, { useState } from "react";
+import { Award, Download, Printer, Crown, Sparkles, CheckCircle2, Lock } from "lucide-react";
+import { DIVISIONS } from "../../utils/divisions";
+import { calcularMedalhas, gerarRelatorioMarkdown } from "../../utils/achievements";
+
+export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
+  const [copiadoMsg, setCopiadoMsg] = useState("");
+  const resumo = calcularMedalhas(usuarioAtivo, trilhas, labs);
+  const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
+
+  function baixarMarkdown() {
+    const md = gerarRelatorioMarkdown(usuarioAtivo, trilhas, labs, resumo);
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `portfolio-amanhecer-${usuarioAtivo?.apelido || "perfil"}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setCopiadoMsg("Relatório Markdown baixado! Pronto para colar no GitHub ou LinkedIn.");
+    setTimeout(() => setCopiadoMsg(""), 3500);
+  }
+
+  function imprimirPortfolio() {
+    const md = gerarRelatorioMarkdown(usuarioAtivo, trilhas, labs, resumo);
+    const win = window.open("", "_blank", "width=900,height=700");
+    if (!win) return;
+    const escaped = md.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    win.document.write(`<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Portfólio — @${usuarioAtivo?.apelido || "perfil"} | Amanhecer Labs</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 20px; color: #161026; line-height: 1.6; }
+    .banner { background: linear-gradient(135deg, #1b0c36, #31105f); color: #f5f0ff; padding: 24px 28px; border-radius: 14px; margin-bottom: 24px; }
+    .banner h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .banner p { margin: 0; color: #c4b5fd; }
+    pre { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 18px; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>Amanhecer Labs — Certificado &amp; Portfólio Prático</h1>
+    <p>@${usuarioAtivo?.apelido || "perfil"} · Nível: ${usuarioAtivo?.nivel || "Iniciante"} · ${usuarioAtivo?.pontos || 0} pts · ${concluidos.size}/${labs.length} labs</p>
+  </div>
+  <button class="no-print" onclick="window.print()" style="margin-bottom:14px;padding:8px 16px;cursor:pointer;">Imprimir / Salvar em PDF</button>
+  <pre>${escaped}</pre>
+</body>
+</html>`);
+    win.document.close();
+  }
+
+  return (
+    <section>
+      <div className="hero">
+        <div>
+          <h1 style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Award size={22} color="#fbbf24" />
+            @{usuarioAtivo?.apelido} — Conquistas &amp; Portfólio
+          </h1>
+          <p>
+            Acompanhe suas medalhas retrô, desempenho nas 6 divisões e exporte seu relatório prático
+            para o GitHub ou LinkedIn.
+          </p>
+          <div className="row" style={{ marginTop: 14 }}>
+            <span className="badge neon">Nível: {usuarioAtivo?.nivel || "Iniciante"}</span>
+            <span className="badge ok">
+              <Sparkles size={11} style={{ verticalAlign: "middle", marginRight: 4 }} />
+              {resumo.semSpoilerCount} lab(s) Sem Spoiler
+            </span>
+            <span className="badge boss">
+              <Crown size={11} style={{ verticalAlign: "middle", marginRight: 4 }} />
+              {resumo.bossesConcluidos} Boss(es)
+            </span>
+          </div>
+          <div className="row" style={{ marginTop: 14 }}>
+            <button type="button" className="btn btn-cyan btn-sm" onClick={baixarMarkdown}>
+              <Download size={14} /> Baixar Portfólio (.md)
+            </button>
+            <button type="button" className="btn btn-sec btn-sm" onClick={imprimirPortfolio}>
+              <Printer size={14} /> Imprimir / Salvar PDF
+            </button>
+          </div>
+        </div>
+
+        <div className="stats-row">
+          <div className="stat-pill">
+            <b>
+              {resumo.desbloqueadas}/{resumo.total}
+            </b>
+            <small>Medalhas</small>
+          </div>
+          <div className="stat-pill">
+            <b>{usuarioAtivo?.pontos || 0}</b>
+            <small>Pontos</small>
+          </div>
+          <div className="stat-pill">
+            <b>
+              {concluidos.size}/{labs.length}
+            </b>
+            <small>Labs OK</small>
+          </div>
+        </div>
+      </div>
+
+      {copiadoMsg && <div className="alert success">{copiadoMsg}</div>}
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Progresso nas 6 Divisões</h2>
+        <div className="div-progress-grid">
+          {DIVISIONS.map((div) => {
+            const ls = labs.filter((l) => (l.equipe || "red") === div.id);
+            const ok = ls.filter((l) => concluidos.has(l.id)).length;
+            const pct = ls.length ? Math.round((ok / ls.length) * 100) : 0;
+            return (
+              <div className={`div-progress-item team-${div.id}`} key={div.id}>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <span className={`badge team-${div.id}`}>{div.short}</span>
+                  <strong style={{ fontSize: "0.84rem" }}>
+                    {ok}/{ls.length} ({pct}%)
+                  </strong>
+                </div>
+                <div className="progress-bar" style={{ margin: "10px 0 0" }}>
+                  <div className="progress-fill" style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
+          <h2 style={{ margin: 0 }}>Medalhas Retrô ({resumo.desbloqueadas}/{resumo.total})</h2>
+          <span className="badge accent">Desbloqueadas automaticamente</span>
+        </div>
+
+        <div className="medals-grid">
+          {resumo.medalhas.map((m) => (
+            <div
+              key={m.id}
+              className={`medal-card raridade-${m.raridade} ${m.desbloqueada ? "unlocked" : "locked"}`}
+            >
+              <div className="medal-icon">{m.icone}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="row" style={{ justifyContent: "space-between", gap: 6, marginBottom: 4 }}>
+                  <strong className="medal-title">{m.titulo}</strong>
+                  {m.desbloqueada ? (
+                    <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                      <CheckCircle2 size={10} /> Obtida
+                    </span>
+                  ) : (
+                    <span className="badge">
+                      <Lock size={10} style={{ verticalAlign: "middle", marginRight: 3 }} />
+                      Bloqueada
+                    </span>
+                  )}
+                </div>
+                <p className="medal-desc">{m.descricao}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

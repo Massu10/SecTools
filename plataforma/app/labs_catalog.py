@@ -309,6 +309,60 @@ def mapa_flags_todos_labs() -> dict[str, list[dict[str, Any]]]:
     return out
 
 
+FERRAMENTAS_CONHECIDAS = [
+    "nmap",
+    "nc",
+    "curl",
+    "john",
+    "hashcat",
+    "tshark",
+    "tcpdump",
+    "python",
+    "bash",
+    "openssl",
+    "exiftool",
+    "jq",
+    "grep",
+    "awk",
+    "git",
+    "docker",
+    "strings",
+    "xxd",
+    "ffuf",
+    "gobuster",
+    "nikto",
+    "whatweb",
+    "base64",
+    "binwalk",
+    "dig",
+    "sha256sum",
+    "zip2john",
+    "hashid",
+]
+
+
+def _extrair_ferramentas_lab(lab: dict[str, Any]) -> list[str]:
+    blob = " ".join(
+        [
+            str(lab.get("titulo", "")),
+            str(lab.get("resumo", "")),
+            " ".join(
+                f"{c.get('ferramenta', '')} {c.get('parametros', '')}"
+                for c in (lab.get("comandos_dicas") or [])
+                if isinstance(c, dict)
+            ),
+        ]
+    ).lower()
+    encontradas: list[str] = []
+    for tool in FERRAMENTAS_CONHECIDAS:
+        if tool == "nc":
+            if " nc " in f" {blob} " or "netcat" in blob or "nc -" in blob:
+                encontradas.append("nc")
+        elif tool in blob:
+            encontradas.append(tool)
+    return encontradas
+
+
 def carregar_catalogo() -> dict[str, Any]:
     equipe_por_trilha = {t["id"]: t.get("equipe", "red") for t in TRILHAS}
     trilhas_enriquecidas: list[dict[str, Any]] = []
@@ -322,8 +376,16 @@ def carregar_catalogo() -> dict[str, Any]:
         trilhas_enriquecidas.append(item)
         ultimo_por_equipe[eq] = {"id": t["id"], "titulo": t["titulo"]}
 
+    brutos = carregar_labs_brutos()
+    # Marca automaticamente o último lab de cada trilha como Modo Chefão (Boss Lab)
+    ultimo_lab_por_trilha: dict[str, str] = {}
+    for lab in brutos:
+        tid = lab.get("trilha_id", "")
+        if tid:
+            ultimo_lab_por_trilha[tid] = lab["id"]
+
     labs_publicos: list[dict[str, Any]] = []
-    for lab in carregar_labs_brutos():
+    for lab in brutos:
         flags_brutas = [
             f
             for f in lab.get("flags", [])
@@ -348,6 +410,8 @@ def carregar_catalogo() -> dict[str, Any]:
                 "codigo": lab.get("codigo", ""),
                 "trilha_id": trilha_id,
                 "equipe": lab.get("equipe") or equipe_por_trilha.get(trilha_id, "red"),
+                "is_boss": bool(lab.get("is_boss")) or (ultimo_lab_por_trilha.get(trilha_id) == lab["id"]),
+                "ferramentas": _extrair_ferramentas_lab(lab),
                 "titulo": lab.get("titulo", lab["id"]),
                 "resumo": lab.get("resumo", ""),
                 "modo": lab.get("modo", "Guiado"),
