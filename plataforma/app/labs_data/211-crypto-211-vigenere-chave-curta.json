@@ -1,0 +1,69 @@
+{
+  "ordem": 211,
+  "id": "crypto-211-vigenere-chave-curta",
+  "codigo": "CRYPTO 211",
+  "trilha_id": "trilha-crypto-cifras",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 211 — Decifrando Vigenère com Chave Curta Conhecida",
+  "resumo": "Implemente a aritmética modular (mod 26) em Python para decifrar o bloco Vigenère disponível em /crypto/cifras.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/cifras",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/cifras ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/crypto/cifras.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Ler o texto cifrado e a dica da chave em /crypto/cifras.",
+      "parametros": "curl -s http://web-labs:8085/crypto/cifras | jq ."
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Reverter cifra de Vigenère caractere por caractere.",
+      "parametros": "python3 -c \"t,k='LGAXBYPMB','LUA'; print(''.join(chr((ord(c)-ord(k[i%len(k)]))%26+65) for i,c in enumerate(t)))\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-211-vigenere-chave-curta-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Decifrando Vigenère com Chave Curta Conhecida.",
+      "pontos": 50,
+      "sha256": "749a2a7cba6a4a72af66df5b40c07038a55e3eb9acb98d6f6ba312f19a34a547"
+    },
+    {
+      "id": "crypto-211-vigenere-chave-curta-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Decifrando Vigenère com Chave Curta Conhecida.",
+      "pontos": 65,
+      "sha256": "c561d26d63e142f8cdf8037b96841c7289cd85d46e98e9f9cffe51eaacdfd7ef"
+    },
+    {
+      "id": "crypto-211-vigenere-chave-curta-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Decifrando Vigenère com Chave Curta Conhecida.",
+      "pontos": 85,
+      "sha256": "b1fb99d9fdd95d1ded7ded09744ad6b777490c55ba721a4ce20a7f4ed9d7479c"
+    }
+  ],
+  "conteudo": "# CRYPTO 211 — Decifrando Vigenère com Chave Curta Conhecida\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nImplemente a aritmética modular (mod 26) em Python para decifrar o bloco Vigenère disponível em /crypto/cifras.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/cifras`\n- **Endereço no Terminal Web:** `http://web-labs:8085/crypto/cifras`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

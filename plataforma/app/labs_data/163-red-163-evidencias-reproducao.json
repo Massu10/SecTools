@@ -1,0 +1,69 @@
+{
+  "ordem": 163,
+  "id": "red-163-evidencias-reproducao",
+  "codigo": "RED 163",
+  "trilha_id": "trilha-red-metodologia",
+  "equipe": "red",
+  "titulo": "RED 163 — Padronização de Evidências & Passos de Reprodução",
+  "resumo": "Documente achados com timestamps, requisições HTTP limpas e provas verificáveis sem incluir dados sensíveis desnecessários.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/portal-avisos/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/portal-avisos/ ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/portal-avisos/.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Capturar cabeçalhos e respostas sanitizadas como evidência.",
+      "parametros": "curl -si http://web-labs:8085/portal-avisos/ | head -n 30"
+    },
+    {
+      "ferramenta": "sha256sum",
+      "uso": "Gerar hash de integridade dos arquivos de evidência coletados.",
+      "parametros": "sha256sum evidencia.txt"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-163-evidencias-reproducao-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Padronização de Evidências & Passos de Reprodução.",
+      "pontos": 80,
+      "sha256": "dc048c25dadf7b496df1785d8bf5fd2dd687e24754cb306a26fe3b0e82d6bd16"
+    },
+    {
+      "id": "red-163-evidencias-reproducao-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Padronização de Evidências & Passos de Reprodução.",
+      "pontos": 100,
+      "sha256": "4a697cb22f9c9cd096a788e77df287cf136d9051798aafdf500e280a28abeca1"
+    },
+    {
+      "id": "red-163-evidencias-reproducao-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Padronização de Evidências & Passos de Reprodução.",
+      "pontos": 120,
+      "sha256": "5f4cd691ab1ab60311fbcd74f8a16e95b424946bf4c345c321b10304cd0afe0b"
+    }
+  ],
+  "conteudo": "# RED 163 — Padronização de Evidências & Passos de Reprodução\n\n## Cenário (Red Team · Offensive)\n\nDocumente achados com timestamps, requisições HTTP limpas e provas verificáveis sem incluir dados sensíveis desnecessários.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/portal-avisos/`\n- **Endereço no Terminal Web:** `http://web-labs:8085/portal-avisos/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

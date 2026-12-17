@@ -1,0 +1,69 @@
+{
+  "ordem": 167,
+  "id": "blue-167-triagem-alertas-siem",
+  "codigo": "BLUE 167",
+  "trilha_id": "trilha-blue-soc-dfir",
+  "equipe": "blue",
+  "titulo": "BLUE 167 — Triagem de Alertas SIEM: True vs False Positive",
+  "resumo": "Analise a fila de alertas do SIEM simulado separando falsos positivos de alertas críticos que exigem escalonamento imediato.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/alertas-siem",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/alertas-siem ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/purple/alertas-siem.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar os alertas gerados pelo SIEM local.",
+      "parametros": "curl -s http://web-labs:8085/purple/alertas-siem | jq '.alertas[]'"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Filtrar apenas alertas true_positive de alta/crítica severidade.",
+      "parametros": "curl -s http://web-labs:8085/purple/alertas-siem | jq '.alertas[] | select(.status==\"true_positive\")'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-167-triagem-alertas-siem-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Triagem de Alertas SIEM: True vs False Positive.",
+      "pontos": 90,
+      "sha256": "570c2bc7b3de13707148a029efeccf5f479d2a2fc6914597fc8e8425ef199c2b"
+    },
+    {
+      "id": "blue-167-triagem-alertas-siem-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Triagem de Alertas SIEM: True vs False Positive.",
+      "pontos": 110,
+      "sha256": "aa393363c506aba207af0b029d7add57daf99377d989ff9e6dba248c88c46f4e"
+    },
+    {
+      "id": "blue-167-triagem-alertas-siem-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Triagem de Alertas SIEM: True vs False Positive.",
+      "pontos": 140,
+      "sha256": "fab5006b7c936c4b9e3be1da698f48e1370605b48e0f9310447ee16f8025ece3"
+    }
+  ],
+  "conteudo": "# BLUE 167 — Triagem de Alertas SIEM: True vs False Positive\n\n## Cenário (Blue Team · Defensive)\n\nAnalise a fila de alertas do SIEM simulado separando falsos positivos de alertas críticos que exigem escalonamento imediato.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/alertas-siem`\n- **Endereço no Terminal Web:** `http://web-labs:8085/purple/alertas-siem`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

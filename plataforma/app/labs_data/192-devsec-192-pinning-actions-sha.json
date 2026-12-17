@@ -1,0 +1,69 @@
+{
+  "ordem": 192,
+  "id": "devsec-192-pinning-actions-sha",
+  "codigo": "DEVSEC 192",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 192 — Pinning de Actions por Commit SHA & Least Privilege",
+  "resumo": "Mitigue ataques de supply chain em CI/CD substituindo tags mutáveis (@main) por SHAs imutáveis e reduzindo permissions.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/pipeline-yaml",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/pipeline-yaml ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/pipeline-yaml.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Revisar as referências uses: e permissions: do pipeline.",
+      "parametros": "curl -s http://web-labs:8085/devsec/pipeline-yaml"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Destacar linhas de risco no workflow YAML.",
+      "parametros": "curl -s http://web-labs:8085/devsec/pipeline-yaml | grep -nE '(write-all|@main|echo)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-192-pinning-actions-sha-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Pinning de Actions por Commit SHA & Least Privilege.",
+      "pontos": 80,
+      "sha256": "374c1ed2573286d4355b64da0956347928c50ae520f45f67b1df6ada60c9151a"
+    },
+    {
+      "id": "devsec-192-pinning-actions-sha-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Pinning de Actions por Commit SHA & Least Privilege.",
+      "pontos": 100,
+      "sha256": "125518957f5fa0ce3d9a4f91d9eec5e469f3311989bee5492fc803d388d919fe"
+    },
+    {
+      "id": "devsec-192-pinning-actions-sha-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Pinning de Actions por Commit SHA & Least Privilege.",
+      "pontos": 130,
+      "sha256": "da445726da5a0b5617159409a721f828e1279f927905a83a5f31be2cb0de4a2e"
+    }
+  ],
+  "conteudo": "# DEVSEC 192 — Pinning de Actions por Commit SHA & Least Privilege\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nMitigue ataques de supply chain em CI/CD substituindo tags mutáveis (@main) por SHAs imutáveis e reduzindo permissions.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/pipeline-yaml`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/pipeline-yaml`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

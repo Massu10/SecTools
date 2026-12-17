@@ -1,0 +1,69 @@
+{
+  "ordem": 165,
+  "id": "red-165-apresentacao-executiva",
+  "codigo": "RED 165",
+  "trilha_id": "trilha-red-metodologia",
+  "equipe": "red",
+  "titulo": "RED 165 — Sumário Executivo & Roadmap de Remediação",
+  "resumo": "Traduza vulnerabilidades técnicas da intranet em recomendações de curto, médio e longo prazo para liderança e engenharia.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/api/v1/servicos",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/api/v1/servicos ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/api/v1/servicos.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Listar todas as rotas auditadas e consolidar o roadmap.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/servicos | jq ."
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Agrupar achados por prioridade (30/60/90 dias).",
+      "parametros": "grep -i 'prioridade'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-165-apresentacao-executiva-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Sumário Executivo & Roadmap de Remediação.",
+      "pontos": 80,
+      "sha256": "da68703e49fc49cdb6d186d5959e8cabfa32d5f94185bde0a28df80362a8665e"
+    },
+    {
+      "id": "red-165-apresentacao-executiva-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Sumário Executivo & Roadmap de Remediação.",
+      "pontos": 100,
+      "sha256": "fd0336d7d5654c3abbe5b699142bb89bbcbf94e9d8a1ed325d44ae74ba2000ca"
+    },
+    {
+      "id": "red-165-apresentacao-executiva-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Sumário Executivo & Roadmap de Remediação.",
+      "pontos": 120,
+      "sha256": "3fd257e23a8d08a72cfad59d9b12c054e64283e8f7441da0ba3dbf17cce91da7"
+    }
+  ],
+  "conteudo": "# RED 165 — Sumário Executivo & Roadmap de Remediação\n\n## Cenário (Red Team · Offensive)\n\nTraduza vulnerabilidades técnicas da intranet em recomendações de curto, médio e longo prazo para liderança e engenharia.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/api/v1/servicos`\n- **Endereço no Terminal Web:** `http://web-labs:8085/api/v1/servicos`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

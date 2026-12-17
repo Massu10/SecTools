@@ -1,0 +1,69 @@
+{
+  "ordem": 194,
+  "id": "devsec-194-licencas-dependencias",
+  "codigo": "DEVSEC 194",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 194 — Governança de Licenças & Bibliotecas Transitivas",
+  "resumo": "Audite o inventário CycloneDX verificando licenças declaradas, versões defasadas e plano de atualização segura.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/sbom-json",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/sbom-json ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/sbom-json.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Listar nome, versão e licença de cada componente no SBOM.",
+      "parametros": "curl -s http://web-labs:8085/devsec/sbom-json | jq '.componentes[] | {nome,versao,licenca,cve}'"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Contar componentes afetados por CVEs.",
+      "parametros": "curl -s http://web-labs:8085/devsec/sbom-json | jq '[.componentes[] | select(.cve != null)] | length'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-194-licencas-dependencias-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Governança de Licenças & Bibliotecas Transitivas.",
+      "pontos": 80,
+      "sha256": "83205167ed0e8dfd0afa39f09fd7ff45b684eebb30861cae2521688bdf3cb4f2"
+    },
+    {
+      "id": "devsec-194-licencas-dependencias-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Governança de Licenças & Bibliotecas Transitivas.",
+      "pontos": 100,
+      "sha256": "415d615f6744d315bfb6a62688d3459573565ab306d49fd973998705caac5792"
+    },
+    {
+      "id": "devsec-194-licencas-dependencias-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Governança de Licenças & Bibliotecas Transitivas.",
+      "pontos": 130,
+      "sha256": "82574e0b079354042cf47cc2c40a9495ce84c2f666cdc4aa3c008addb2652855"
+    }
+  ],
+  "conteudo": "# DEVSEC 194 — Governança de Licenças & Bibliotecas Transitivas\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAudite o inventário CycloneDX verificando licenças declaradas, versões defasadas e plano de atualização segura.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

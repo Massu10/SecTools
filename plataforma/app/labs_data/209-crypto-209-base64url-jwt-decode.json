@@ -1,0 +1,69 @@
+{
+  "ordem": 209,
+  "id": "crypto-209-base64url-jwt-decode",
+  "codigo": "CRYPTO 209",
+  "trilha_id": "trilha-crypto-cifras",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 209 — Decodificação Base64URL & Anatomia de JWT",
+  "resumo": "Separe header, payload e assinatura de um token JWT didático usando Base64URL e avalie por que codificação não é criptografia.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/jwt-lab",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/jwt-lab ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/crypto/jwt-lab.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Obter o token JWT didático em /crypto/jwt-lab.",
+      "parametros": "curl -s http://web-labs:8085/crypto/jwt-lab | jq -r .token_demo"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Decodificar header e payload Base64URL com padding automático.",
+      "parametros": "python3 -c \"import base64,json,urllib.request; t=json.load(urllib.request.urlopen('http://web-labs:8085/crypto/jwt-lab'))['token_demo']; p=t.split('.')[1]; print(base64.urlsafe_b64decode(p+'===').decode())\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-209-base64url-jwt-decode-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Decodificação Base64URL & Anatomia de JWT.",
+      "pontos": 50,
+      "sha256": "8cd0678310fc4aeae5b4d1a989c2ccee1804f35c73df95ca1b20636e9fe54f67"
+    },
+    {
+      "id": "crypto-209-base64url-jwt-decode-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Decodificação Base64URL & Anatomia de JWT.",
+      "pontos": 65,
+      "sha256": "94624501850d2234087af4e359c263f83e3526fb11cc42ffa931138601494b98"
+    },
+    {
+      "id": "crypto-209-base64url-jwt-decode-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Decodificação Base64URL & Anatomia de JWT.",
+      "pontos": 85,
+      "sha256": "efeb113d212d235f76b910cd5ca9357efe07c5307863b4f2eb49d3f2ee01837d"
+    }
+  ],
+  "conteudo": "# CRYPTO 209 — Decodificação Base64URL & Anatomia de JWT\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nSepare header, payload e assinatura de um token JWT didático usando Base64URL e avalie por que codificação não é criptografia.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/jwt-lab`\n- **Endereço no Terminal Web:** `http://web-labs:8085/crypto/jwt-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

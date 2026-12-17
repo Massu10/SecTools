@@ -1,0 +1,69 @@
+{
+  "ordem": 217,
+  "id": "crypto-217-png-hex-payload",
+  "codigo": "CRYPTO 217",
+  "trilha_id": "trilha-crypto-estego",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 217 — Extraindo Comentário ASCII de Hex PNG Concatenado",
+  "resumo": "Separe os 8 bytes de assinatura PNG da amostra hexadecimal em /crypto/estego-lab e converta o trecho final para ASCII.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/estego-lab",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/estego-lab ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/crypto/estego-lab.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Ler a referência de magic bytes e a amostra hex.",
+      "parametros": "curl -s http://web-labs:8085/crypto/estego-lab"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Decodificar a amostra hex exibindo os caracteres legíveis.",
+      "parametros": "python3 -c \"h='89504e470d0a1a0a0000000d414d414e48454345525f45535445474f'; print(bytes.fromhex(h)[12:].decode())\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-217-png-hex-payload-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Extraindo Comentário ASCII de Hex PNG Concatenado.",
+      "pontos": 80,
+      "sha256": "3fa99f39a0ccffba73df695136bb8957079bc36fd28617d9e164ce549497b0f3"
+    },
+    {
+      "id": "crypto-217-png-hex-payload-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Extraindo Comentário ASCII de Hex PNG Concatenado.",
+      "pontos": 100,
+      "sha256": "a665bba3b3497202fa3e4b82381f0679af7a39d38ab2aeaa25a4a3b426bc5b28"
+    },
+    {
+      "id": "crypto-217-png-hex-payload-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Extraindo Comentário ASCII de Hex PNG Concatenado.",
+      "pontos": 130,
+      "sha256": "751461a0f2476f3e2eded1aa85673c3a5844e9c66c6d6e450b0699350aedc163"
+    }
+  ],
+  "conteudo": "# CRYPTO 217 — Extraindo Comentário ASCII de Hex PNG Concatenado\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nSepare os 8 bytes de assinatura PNG da amostra hexadecimal em /crypto/estego-lab e converta o trecho final para ASCII.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/estego-lab`\n- **Endereço no Terminal Web:** `http://web-labs:8085/crypto/estego-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

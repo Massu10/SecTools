@@ -1,0 +1,69 @@
+{
+  "ordem": 169,
+  "id": "blue-169-cadeia-custodia",
+  "codigo": "BLUE 169",
+  "trilha_id": "trilha-blue-soc-dfir",
+  "equipe": "blue",
+  "titulo": "BLUE 169 — Cadeia de Custódia & Preservação Forense",
+  "resumo": "Colete artefatos HTTP e logs preservando integridade por SHA-256, timestamps UTC e registro completo de custódia.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/api/v1/logs-json",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/api/v1/logs-json ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/api/v1/logs-json.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + sha256sum",
+      "uso": "Baixar logs JSON e registrar digest criptográfico imutável.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/logs-json > logs.json && sha256sum logs.json"
+    },
+    {
+      "ferramenta": "date",
+      "uso": "Registrar timestamp UTC padronizado (ISO-8601).",
+      "parametros": "date -u +%Y-%m-%dT%H:%M:%SZ"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-169-cadeia-custodia-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Cadeia de Custódia & Preservação Forense.",
+      "pontos": 90,
+      "sha256": "9c06c8ad765aa5268113e5f3e251cf70fa283856a998586685340ed281fc5037"
+    },
+    {
+      "id": "blue-169-cadeia-custodia-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Cadeia de Custódia & Preservação Forense.",
+      "pontos": 110,
+      "sha256": "a093a91d7cba324f8b12f93f86d59c7c2f78c92320e47804da96caea5fc63bc0"
+    },
+    {
+      "id": "blue-169-cadeia-custodia-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Cadeia de Custódia & Preservação Forense.",
+      "pontos": 140,
+      "sha256": "5f7daffe89131555e628e40822172f890a968981b590cac00654494fbc169483"
+    }
+  ],
+  "conteudo": "# BLUE 169 — Cadeia de Custódia & Preservação Forense\n\n## Cenário (Blue Team · Defensive)\n\nColete artefatos HTTP e logs preservando integridade por SHA-256, timestamps UTC e registro completo de custódia.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/api/v1/logs-json`\n- **Endereço no Terminal Web:** `http://web-labs:8085/api/v1/logs-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

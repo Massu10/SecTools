@@ -1,0 +1,69 @@
+{
+  "ordem": 180,
+  "id": "purple-180-playbook-contencao",
+  "codigo": "PURPLE 180",
+  "trilha_id": "trilha-purple-controles",
+  "equipe": "purple",
+  "titulo": "PURPLE 180 — Simulação de Playbook PB-01 (Credencial Exposta)",
+  "resumo": "Teste o fluxo completo de resposta do PB-01 desde a detecção inicial até a validação da revogação de acesso.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/playbooks",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/playbooks ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/purple/playbooks.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Carregar etapas do playbook PB-01.",
+      "parametros": "curl -s http://web-labs:8085/purple/playbooks | jq '.playbooks[] | select(.id==\"PB-01\")'"
+    },
+    {
+      "ferramenta": "curl",
+      "uso": "Validar os cookies de sessão emitidos em /cookies-demo/.",
+      "parametros": "curl -sI http://web-labs:8085/cookies-demo/"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-180-playbook-contencao-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Simulação de Playbook PB-01 (Credencial Exposta).",
+      "pontos": 90,
+      "sha256": "2de0910ec9803e1e1db48ea11af015c0c544175f2cf2253ff7b0ff1ec0963a7a"
+    },
+    {
+      "id": "purple-180-playbook-contencao-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Simulação de Playbook PB-01 (Credencial Exposta).",
+      "pontos": 110,
+      "sha256": "153527a8901cc7d7ddfbb16846f61ac14032151007fdcf328f050041952115ab"
+    },
+    {
+      "id": "purple-180-playbook-contencao-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Simulação de Playbook PB-01 (Credencial Exposta).",
+      "pontos": 140,
+      "sha256": "50a5e1af4f5ec1daa251a02e3427054e0e1efca942e5ce662711c53b93abb3ea"
+    }
+  ],
+  "conteudo": "# PURPLE 180 — Simulação de Playbook PB-01 (Credencial Exposta)\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nTeste o fluxo completo de resposta do PB-01 desde a detecção inicial até a validação da revogação de acesso.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/playbooks`\n- **Endereço no Terminal Web:** `http://web-labs:8085/purple/playbooks`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}
