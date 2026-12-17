@@ -89,6 +89,14 @@ export default function App() {
     })();
   }, []);
 
+  const medalhasResumo = useMemo(
+    () =>
+      usuarioAtivo
+        ? calcularMedalhas(usuarioAtivo, trilhas, labs)
+        : { total: 0, desbloqueadas: 0, lista: [] },
+    [usuarioAtivo, trilhas, labs]
+  );
+
   async function handleAuthSuccess(usuario) {
     setUsuarioAtivo(usuario);
     await carregarDadosPlataforma();
@@ -134,10 +142,6 @@ export default function App() {
 
   const labAtual = labs.find((l) => l.id === ctfAtualId) || null;
   const labAtivo = statusData.lab_ativo || { lab_id: null, titulo: null };
-  const medalhasResumo = useMemo(
-    () => calcularMedalhas(usuarioAtivo, trilhas, labs),
-    [usuarioAtivo, trilhas, labs]
-  );
 
   function atualizarLabAtivo(dockerInfo) {
     setStatusData((prev) => ({
