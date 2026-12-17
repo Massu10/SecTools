@@ -12,8 +12,10 @@ import {
   Crosshair,
   Shield,
   ArrowRightLeft,
+  Lock,
 } from "lucide-react";
 import DifficultySkulls from "../Common/DifficultySkulls";
+import { calcularProgressoTrilhas } from "../../utils/progression";
 
 const STORAGE_KEY = "amanhecer_trilhas_abertas";
 const TEAM_STORAGE_KEY = "amanhecer_equipe_filtro";
@@ -69,6 +71,12 @@ export default function TracksView({
   const feitosBlue = labsBlue.filter((l) => concluidos.has(l.id)).length;
 
   const trilhasVisiveis = equipeFiltro === "blue" ? trilhasBlue : trilhasRed;
+  const progressoTrilhas = calcularProgressoTrilhas(trilhas, labs, concluidos);
+  const trilhasDesbloqueadasVisiveis = trilhasVisiveis.filter(
+    (t) => progressoTrilhas[t.id]?.desbloqueada !== false
+  );
+  const qtdDesbloqueadas = trilhasDesbloqueadasVisiveis.length;
+  const qtdBloqueadas = trilhasVisiveis.length - qtdDesbloqueadas;
 
   function selecionarEquipe(valor) {
     setEquipeFiltro(valor);
@@ -76,6 +84,7 @@ export default function TracksView({
   }
 
   function toggleTrilha(trilhaId) {
+    if (progressoTrilhas[trilhaId]?.desbloqueada === false) return;
     setAbertas((prev) => {
       const next = { ...prev, [trilhaId]: !prev[trilhaId] };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -84,13 +93,14 @@ export default function TracksView({
   }
 
   const todasAbertas =
-    trilhasVisiveis.length > 0 && trilhasVisiveis.every((t) => Boolean(abertas[t.id]));
+    trilhasDesbloqueadasVisiveis.length > 0 &&
+    trilhasDesbloqueadasVisiveis.every((t) => Boolean(abertas[t.id]));
 
   function toggleTodas() {
     const novoEstado = !todasAbertas;
     setAbertas((prev) => {
       const next = { ...prev };
-      trilhasVisiveis.forEach((t) => {
+      trilhasDesbloqueadasVisiveis.forEach((t) => {
         next[t.id] = novoEstado;
       });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -101,13 +111,21 @@ export default function TracksView({
   function renderTrilhaCard(trilha) {
     const equipe = trilha.equipe === "blue" ? "blue" : "red";
     const labsTrilha = labs.filter((l) => l.trilha_id === trilha.id);
-    const feitos = labsTrilha.filter((l) => concluidos.has(l.id)).length;
-    const pct = labsTrilha.length ? Math.round((feitos / labsTrilha.length) * 100) : 0;
-    const isOpen = Boolean(abertas[trilha.id]);
+    const info = progressoTrilhas[trilha.id] || {
+      desbloqueada: true,
+      concluida: false,
+      feitos: 0,
+      total: labsTrilha.length,
+      pct: 0,
+    };
+    const { desbloqueada, feitos, pct } = info;
+    const isOpen = desbloqueada && Boolean(abertas[trilha.id]);
 
     return (
       <div
-        className={`track-card team-${equipe} ${isOpen ? "is-open" : "is-collapsed"}`}
+        className={`track-card team-${equipe} ${
+          !desbloqueada ? "is-locked" : isOpen ? "is-open" : "is-collapsed"
+        }`}
         key={trilha.id}
       >
         <button
@@ -115,10 +133,17 @@ export default function TracksView({
           className="track-toggle-header"
           onClick={() => toggleTrilha(trilha.id)}
           aria-expanded={isOpen}
+          disabled={!desbloqueada}
         >
           <div className="track-toggle-left">
-            <span className="track-chevron">
-              {isOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+            <span className={`track-chevron ${!desbloqueada ? "is-locked" : ""}`}>
+              {!desbloqueada ? (
+                <Lock size={16} />
+              ) : isOpen ? (
+                <ChevronDown size={18} />
+              ) : (
+                <ChevronRight size={18} />
+              )}
             </span>
             <div>
               <div className="row" style={{ gap: 8, marginBottom: 6 }}>
@@ -139,14 +164,33 @@ export default function TracksView({
               <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--muted)" }}>
                 {trilha.descricao}
               </p>
+              {!desbloqueada && info.requisitoTitulo && (
+                <div className="track-lock-note">
+                  <Lock size={13} />
+                  <span>
+                    Conclua todos os labs de <strong>{info.requisitoTitulo}</strong>
+                    {info.requisitoTotal > 0
+                      ? ` (faltam ${info.requisitoFaltam}/${info.requisitoTotal})`
+                      : ""}{" "}
+                    para liberar esta trilha.
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="row" style={{ flexShrink: 0 }}>
             <DifficultySkulls trilhaId={trilha.id} nivel={trilha.nivel} size={18} />
-            <span className={`badge ${pct === 100 ? "ok" : "accent"}`}>
-              {feitos}/{labsTrilha.length} concluído(s)
-            </span>
+            {!desbloqueada ? (
+              <span className="badge locked-badge">
+                <Lock size={11} style={{ marginRight: 4, verticalAlign: "middle" }} />
+                Bloqueada
+              </span>
+            ) : (
+              <span className={`badge ${pct === 100 ? "ok" : "accent"}`}>
+                {feitos}/{labsTrilha.length} concluído(s)
+              </span>
+            )}
           </div>
         </button>
 
@@ -419,12 +463,12 @@ export default function TracksView({
 
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
         <span style={{ fontSize: "0.84rem", color: "var(--muted)" }}>
-          Exibindo <strong>{trilhasVisiveis.length}</strong> trilha(s) em ordem progressiva de
-          dificuldade. Clique para expandir ou ocultar.
+          <strong>{qtdDesbloqueadas}</strong> desbloqueada(s) • <strong>{qtdBloqueadas}</strong>{" "}
+          bloqueada(s). Conclua uma trilha completa para liberar a próxima.
         </span>
         <button type="button" className="btn btn-sec btn-sm" onClick={toggleTodas}>
           <ChevronsUpDown size={14} />
-          {todasAbertas ? "Recolher todas" : "Expandir todas"}
+          {todasAbertas ? "Recolher abertas" : "Expandir liberadas"}
         </button>
       </div>
 

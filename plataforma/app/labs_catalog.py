@@ -174,6 +174,60 @@ def mapa_trilhas_labs() -> dict[str, list[str]]:
     return mapa
 
 
+def trilhas_desbloqueadas_para_usuario(labs_concluidos: list[str] | set[str]) -> dict[str, dict[str, Any]]:
+    """
+    Calcula o status de desbloqueio sequencial das trilhas por equipe (Red Team e Blue Team).
+    Apenas a 1ª trilha de cada divisão começa liberada; cada trilha seguinte exige 100% da anterior.
+    """
+    concluidos_set = set(labs_concluidos or [])
+    mapa = mapa_trilhas_labs()
+    status: dict[str, dict[str, Any]] = {}
+
+    for equipe in ("red", "blue"):
+        grupo = [t for t in TRILHAS if t.get("equipe", "red") == equipe]
+        anterior_desbloqueada = True
+        anterior_concluida = True
+        anterior_id: str | None = None
+        anterior_titulo: str | None = None
+
+        for idx, trilha in enumerate(grupo):
+            tid = trilha["id"]
+            labs_ids = mapa.get(tid, [])
+            concluida = bool(labs_ids) and all(lid in concluidos_set for lid in labs_ids)
+            desbloqueada = True if idx == 0 else (anterior_desbloqueada and anterior_concluida)
+
+            status[tid] = {
+                "desbloqueada": desbloqueada,
+                "concluida": concluida,
+                "requisito_trilha_id": None if idx == 0 else anterior_id,
+                "requisito_trilha_titulo": None if idx == 0 else anterior_titulo,
+            }
+
+            anterior_desbloqueada = desbloqueada
+            anterior_concluida = concluida
+            anterior_id = tid
+            anterior_titulo = trilha["titulo"]
+
+    return status
+
+
+def verificar_acesso_lab(lab_id: str, labs_concluidos: list[str] | set[str]) -> tuple[bool, str]:
+    """Retorna (permitido, mensagem_erro) conforme a progressão sequencial das trilhas."""
+    lab = obter_lab_por_id(lab_id)
+    if not lab:
+        return False, "Laboratório não encontrado."
+    tid = lab.get("trilha_id", "")
+    progresso = trilhas_desbloqueadas_para_usuario(labs_concluidos)
+    info = progresso.get(tid)
+    if info and not info["desbloqueada"]:
+        req_titulo = info.get("requisito_trilha_titulo") or "a trilha anterior"
+        return (
+            False,
+            f"Trilha bloqueada! Conclua todos os labs de '{req_titulo}' para liberar este laboratório.",
+        )
+    return True, ""
+
+
 def mapa_flags_todos_labs() -> dict[str, list[dict[str, Any]]]:
     """Retorna { lab_id: [ {id, titulo, descricao, pontos, sha256}, ... ] } para validação server-side."""
     out: dict[str, list[dict[str, Any]]] = {}
@@ -189,6 +243,17 @@ def mapa_flags_todos_labs() -> dict[str, list[dict[str, Any]]]:
 
 def carregar_catalogo() -> dict[str, Any]:
     equipe_por_trilha = {t["id"]: t.get("equipe", "red") for t in TRILHAS}
+    trilhas_enriquecidas: list[dict[str, Any]] = []
+    ultimo_por_equipe: dict[str, dict[str, str]] = {}
+    for t in TRILHAS:
+        eq = t.get("equipe", "red")
+        prev = ultimo_por_equipe.get(eq)
+        item = dict(t)
+        item["requisito_trilha_id"] = prev["id"] if prev else None
+        item["requisito_trilha_titulo"] = prev["titulo"] if prev else None
+        trilhas_enriquecidas.append(item)
+        ultimo_por_equipe[eq] = {"id": t["id"], "titulo": t["titulo"]}
+
     labs_publicos: list[dict[str, Any]] = []
     for lab in carregar_labs_brutos():
         flags_brutas = [
@@ -228,4 +293,4 @@ def carregar_catalogo() -> dict[str, Any]:
                 "arquivo_fonte": f"plataforma/app/labs_data/{lab.get('_arquivo', '')}",
             }
         )
-    return {"trilhas": TRILHAS, "labs": labs_publicos}
+    return {"trilhas": trilhas_enriquecidas, "labs": labs_publicos}

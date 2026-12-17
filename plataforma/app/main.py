@@ -40,6 +40,7 @@ from app.labs_catalog import (
     mapa_flags_todos_labs,
     mapa_trilhas_labs,
     obter_lab_por_id,
+    verificar_acesso_lab,
 )
 from app.ranking_online import OnlineRankingClient
 
@@ -342,10 +343,23 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
 
 
 @app.post("/api/labs/{lab_id}/controle")
-def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any]:
+def api_controlar_lab(
+    lab_id: str,
+    payload: ControleLabPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
     lab = obter_lab_por_id(lab_id)
     if not lab:
         raise HTTPException(status_code=404, detail="Laboratório não encontrado")
+    if payload.acao in ("iniciar", "reiniciar"):
+        token = ""
+        if authorization and authorization.lower().startswith("bearer "):
+            token = authorization[7:].strip()
+        usuario = repo_usuarios.obter_por_token(token) if token else None
+        labs_ok = usuario.get("labs_concluidos", []) if usuario else []
+        permitido, motivo = verificar_acesso_lab(lab_id, labs_ok)
+        if not permitido:
+            raise HTTPException(status_code=403, detail=motivo)
     como_rodar = lab.get("como_rodar", {})
     containers = como_rodar.get("containers", [])
     host_alvo = _resolver_host_lab(como_rodar)
@@ -397,6 +411,14 @@ def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any
 
 @app.post("/api/usuarios/{user_id}/submeter-flag")
 def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, Any]:
+    usuario_atual = repo_usuarios.obter(user_id)
+    if not usuario_atual:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    permitido, motivo = verificar_acesso_lab(payload.lab_id, usuario_atual.get("labs_concluidos", []))
+    if not permitido:
+        raise HTTPException(status_code=403, detail=motivo)
+
     mapa_flags = mapa_flags_todos_labs()
     defs_lab = mapa_flags.get(payload.lab_id)
     if defs_lab is None:
