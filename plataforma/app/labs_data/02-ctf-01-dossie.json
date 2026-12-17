@@ -72,6 +72,11 @@
       "parametros": "nmap: -p (portas), -sV (versão), -Pn (sem ping) | nc: -zv (varredura), -nv (banner)"
     },
     {
+      "ferramenta": "hashid / hash-identifier (Kali)",
+      "uso": "Identificar o tipo provável de um hash (MD5, SHA-256, NTLM, sha512crypt) direto pelo terminal do Kali antes de escolher o formato.",
+      "parametros": "hashid -m arquivo.hash (-m mostra o modo equivalente do Hashcat) | hash-identifier (modo interativo)"
+    },
+    {
       "ferramenta": "curl",
       "uso": "Inspecionar páginas HTTP, cabeçalhos de resposta e arquivos de notas/backup.",
       "parametros": "-i (inclui cabeçalhos), -I (apenas cabeçalhos), -o arquivo (salva conteúdo)"

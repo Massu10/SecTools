@@ -43,7 +43,7 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  // Catálogo, Status por Lab & Ferramentas
+  // Catálogo & Controle de Labs
   catalogo: () => request("/api/catalogo"),
   status: () => request("/api/status"),
   statusLab: (labId) => request(`/api/labs/${labId}/status`),
@@ -52,8 +52,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ acao }),
     }),
-  analisarHashes: (texto) =>
-    request("/api/analisar-hashes", { method: "POST", body: JSON.stringify({ texto }) }),
 
   // CRUD Usuários & Validação de Flags
   listarUsuarios: () => request("/api/usuarios"),

@@ -9,7 +9,6 @@ import Sidebar from "./components/Layout/Sidebar";
 import TracksView from "./components/Home/TracksView";
 import RankingView from "./components/Users/RankingView";
 import LabDetailView from "./components/Labs/LabDetailView";
-import HashAnalyzerView from "./components/Tools/HashAnalyzerView";
 import StatusView from "./components/Tools/StatusView";
 
 export default function App() {
@@ -195,8 +194,6 @@ export default function App() {
               onRefreshUser={atualizarUsuarioELista}
             />
           )}
-
-          {view === "hashes" && <HashAnalyzerView />}
 
           {view === "status" && (
             <StatusView

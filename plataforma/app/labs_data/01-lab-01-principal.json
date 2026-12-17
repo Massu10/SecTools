@@ -99,6 +99,11 @@
       "parametros": "-z (só testa porta), -v (detalhado), -n (sem DNS), -w 2 (timeout 2s), -u (modo UDP), -lvnp (listener local sem DNS)"
     },
     {
+      "ferramenta": "hashid / hash-identifier (Kali)",
+      "uso": "Identificar o tipo provável de um hash (MD5, SHA-256, NTLM, sha512crypt) direto pelo terminal do Kali antes de escolher o formato.",
+      "parametros": "hashid -m arquivo.hash (-m mostra o modo equivalente do Hashcat) | hash-identifier (modo interativo)"
+    },
+    {
       "ferramenta": "john",
       "uso": "Avaliação offline de hashes (MD5, SHA-256, NTLM, ZIP e sha512crypt) usando wordlist, regras ou máscara.",
       "parametros": "--format=Raw-MD5|Raw-SHA256|nt, --wordlist=ARQ, --rules (variações), --mask=?d?d?d?d (PIN), --show (mostra resultados)"

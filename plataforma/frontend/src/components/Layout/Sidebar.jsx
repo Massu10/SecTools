@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import {
   Compass,
   Trophy,
-  Shield,
   Activity,
   LogOut,
   CheckCircle2,
@@ -97,18 +96,7 @@ export default function Sidebar({
           </button>
         </SidebarGroup>
 
-        <SidebarGroup title="Ferramentas" defaultOpen={true}>
-          <button
-            className={`nav-btn ${view === "hashes" ? "active" : ""}`}
-            onClick={() => onSelectView("hashes")}
-          >
-            <span className="nav-btn-left">
-              <Shield size={16} />
-              <span>Analisador de Hashes</span>
-            </span>
-            <span className="badge accent">Local</span>
-          </button>
-
+        <SidebarGroup title="Ambiente" defaultOpen={true}>
           <button
             className={`nav-btn ${view === "status" ? "active" : ""}`}
             onClick={() => onSelectView("status")}
