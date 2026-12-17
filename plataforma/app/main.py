@@ -3,10 +3,9 @@ main.py — Backend FastAPI da plataforma Amanhecer Labs.
 
 Centraliza:
 - Autenticação (registro, login, recuperação/redefinição de senha, sessão Bearer)
-- Catálogo modular por laboratório (roteiro, como rodar, dicas, gabarito e flags SHA-256)
-- CRUD de usuários, validação de flags e conclusão automática (MongoDB com fallback JSON local)
-- Analisador educacional de formatos de hashes (100% local, sem execução de shell)
-- Verificação de status das portas do laboratório no Docker
+- Catálogo modular por laboratório (roteiro, controle Docker, dicas/comandos Kali, gabarito e flags SHA-256)
+- Usuários, validação de flags e conclusão automática (MongoDB com fallback JSON local)
+- Controle 1-clique e verificação de status das portas dos laboratórios no Docker
 - Entrega do frontend React compilado (static/)
 """
 
@@ -15,7 +14,6 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
-import re
 import socket
 import sys
 import time
@@ -55,7 +53,7 @@ repo_usuarios = UserRepository(data_dir=DATA_DIR)
 app = FastAPI(
     title="Amanhecer Labs — Plataforma Local",
     version="2.0.0",
-    description="Plataforma local de trilhas de cibersegurança, autenticação, CRUD de usuários em MongoDB e análise educacional de hashes.",
+    description="Plataforma Docker de trilhas de cibersegurança, controle 1-clique de labs, validação de flags e ranking em MongoDB.",
 )
 
 ASSETS_DIR = STATIC_DIR / "assets"
@@ -71,8 +69,6 @@ PORTAS_LAB = [
 ]
 
 LAB_TARGET_HOST = os.getenv("LAB_TARGET_HOST", "127.0.0.1")
-
-HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
 
 
 # --- Schemas ---
@@ -117,111 +113,12 @@ class SubmeterFlagPayload(BaseModel):
     valor: str = Field(..., min_length=1, max_length=256)
 
 
-class AnaliseHashPayload(BaseModel):
-    texto: str = Field(..., min_length=1, max_length=512000)
-
-
 def _checar_porta_local(porta: int, host: str = "127.0.0.1", timeout: float = 0.25) -> bool:
     try:
         with socket.create_connection((host, porta), timeout=timeout):
             return True
     except OSError:
         return False
-
-
-def _identificar_hash(linha: str) -> dict[str, str]:
-    raw = linha.strip()
-    usuario = ""
-    valor = raw
-
-    if ":" in raw and not raw.startswith("$"):
-        partes = raw.split(":", 1)
-        if len(partes[0]) <= 64 and not partes[0].startswith("$"):
-            usuario = partes[0].strip()
-            valor = partes[1].strip()
-
-    if valor.startswith("$argon2"):
-        return {
-            "usuario": usuario,
-            "hash": valor,
-            "formato": "Argon2 (KDF moderno)",
-            "nivel": "forte",
-            "explicacao": "Algoritmo recomendado com sal único e custo ajustável de memória e CPU.",
-        }
-    if valor.startswith(("$2a$", "$2b$", "$2y$")):
-        return {
-            "usuario": usuario,
-            "hash": valor,
-            "formato": "bcrypt",
-            "nivel": "forte",
-            "explicacao": "KDF lento com sal embutido; boa resistência contra tentativas offline.",
-        }
-    if valor.startswith("$6$"):
-        return {
-            "usuario": usuario,
-            "hash": valor,
-            "formato": "sha512crypt ($6$ / Linux shadow)",
-            "nivel": "medio",
-            "explicacao": "Usa sal e múltiplas rodadas de SHA-512; mais seguro que hashes puros, mas inferior a Argon2id.",
-        }
-    if valor.startswith("$5$"):
-        return {
-            "usuario": usuario,
-            "hash": valor,
-            "formato": "sha256crypt ($5$)",
-            "nivel": "medio",
-            "explicacao": "Hash com sal e iterações; recomenda-se migrar para Argon2id ou yescrypt em sistemas novos.",
-        }
-    if valor.startswith(("$pkzip$", "$zip2$", "$zip3$")):
-        return {
-            "usuario": usuario,
-            "hash": valor,
-            "formato": "Hash de arquivo ZIP (PKZIP/WinZip)",
-            "nivel": "atencao",
-            "explicacao": "A proteção de arquivos compactados depende diretamente da entropia da frase-senha e do uso de AES-256.",
-        }
-    if HEX_RE.match(valor):
-        tamanho = len(valor)
-        if tamanho == 32:
-            return {
-                "usuario": usuario,
-                "hash": valor,
-                "formato": "MD5 ou NTLM (32 hex)",
-                "nivel": "fraco",
-                "explicacao": "Hash rápido e sem sal; inadequado para armazenar senhas. Substituir por Argon2id ou bcrypt.",
-            }
-        if tamanho == 40:
-            return {
-                "usuario": usuario,
-                "hash": valor,
-                "formato": "SHA-1 (40 hex)",
-                "nivel": "fraco",
-                "explicacao": "Algoritmo legado e rápido sem sal; não deve ser usado para armazenamento de senhas.",
-            }
-        if tamanho == 64:
-            return {
-                "usuario": usuario,
-                "hash": valor,
-                "formato": "SHA-256 puro (64 hex)",
-                "nivel": "fraco",
-                "explicacao": "Bom para integridade de arquivos, mas inadequado para senhas sem sal e sem KDF lento.",
-            }
-        if tamanho == 128:
-            return {
-                "usuario": usuario,
-                "hash": valor,
-                "formato": "SHA-512 puro (128 hex)",
-                "nivel": "fraco",
-                "explicacao": "Rápido demais para senhas quando usado sem sal e sem múltiplas iterações.",
-            }
-
-    return {
-        "usuario": usuario,
-        "hash": valor,
-        "formato": "Formato não reconhecido",
-        "nivel": "info",
-        "explicacao": "Verifique se a linha contém cabeçalhos, espaços extras ou um formato proprietário.",
-    }
 
 
 # --- Rotas de Autenticação ---
@@ -303,18 +200,7 @@ def api_status() -> dict[str, Any]:
     }
 
 
-@app.post("/api/analisar-hashes")
-def api_analisar_hashes(payload: AnaliseHashPayload) -> dict[str, Any]:
-    linhas = [
-        ln.strip()
-        for ln in payload.texto.splitlines()
-        if ln.strip() and not ln.strip().startswith("#")
-    ]
-    resultados = [_identificar_hash(ln) for ln in linhas[:200]]
-    return {"total": len(resultados), "resultados": resultados}
-
-
-# --- CRUD de Usuários & Pontuação ---
+# --- Usuários, Ranking & Flags ---
 @app.get("/api/usuarios")
 def api_listar_usuarios() -> dict[str, Any]:
     return {
