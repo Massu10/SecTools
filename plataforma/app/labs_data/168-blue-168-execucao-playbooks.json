@@ -1,0 +1,69 @@
+{
+  "ordem": 168,
+  "id": "blue-168-execucao-playbooks",
+  "codigo": "BLUE 168",
+  "trilha_id": "trilha-blue-soc-dfir",
+  "equipe": "blue",
+  "titulo": "BLUE 168 — Execução de Playbooks de Resposta a Incidentes",
+  "resumo": "Siga o playbook de contenção de credencial exposta correlacionando eventos de 401 na conta svc_monitor com e-mails de alerta.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/playbooks",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/playbooks ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/purple/playbooks.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Ler as etapas oficiais dos playbooks de resposta.",
+      "parametros": "curl -s http://web-labs:8085/purple/playbooks | jq ."
+    },
+    {
+      "ferramenta": "curl",
+      "uso": "Cruzar com o alerta #4 no webmail interno.",
+      "parametros": "curl -s http://web-labs:8085/webmail/raw/4.eml"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-168-execucao-playbooks-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Execução de Playbooks de Resposta a Incidentes.",
+      "pontos": 90,
+      "sha256": "d7fc19cdc2800b016f8ebed213056252c7083d29a7d3272114ebac9e9b66351b"
+    },
+    {
+      "id": "blue-168-execucao-playbooks-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Execução de Playbooks de Resposta a Incidentes.",
+      "pontos": 110,
+      "sha256": "362d383cfd557d819712967edf25d69bb2fecc153c6886ea1e4f0bfb5da88371"
+    },
+    {
+      "id": "blue-168-execucao-playbooks-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Execução de Playbooks de Resposta a Incidentes.",
+      "pontos": 140,
+      "sha256": "a23e671e460994b48b8c15ec825d56ae906d0cc342bd9f4485af2f77dbc7183a"
+    }
+  ],
+  "conteudo": "# BLUE 168 — Execução de Playbooks de Resposta a Incidentes\n\n## Cenário (Blue Team · Defensive)\n\nSiga o playbook de contenção de credencial exposta correlacionando eventos de 401 na conta svc_monitor com e-mails de alerta.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/playbooks`\n- **Endereço no Terminal Web:** `http://web-labs:8085/purple/playbooks`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

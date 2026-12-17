@@ -1,0 +1,69 @@
+{
+  "ordem": 215,
+  "id": "crypto-215-lsb-pixels-conceitual",
+  "codigo": "CRYPTO 215",
+  "trilha_id": "trilha-crypto-estego",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 215 — Esteganografia LSB (Bit Menos Significativo)",
+  "resumo": "Extraia bits menos significativos (LSB) de uma sequência de bytes de pixels didáticos reconstruindo caracteres ASCII ocultos.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/lsb-meta",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/lsb-meta ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/crypto/lsb-meta.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Ler o bloco de exemplo LSB em /crypto/lsb-meta.",
+      "parametros": "curl -s http://web-labs:8085/crypto/lsb-meta"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Converter grupos de 8 bits LSB em texto ASCII.",
+      "parametros": "python3 -c \"bits=['01001100','01000001','01000010','00110011']; print(''.join(chr(int(b,2)) for b in bits))\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-215-lsb-pixels-conceitual-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Esteganografia LSB (Bit Menos Significativo).",
+      "pontos": 80,
+      "sha256": "740409520429d69a292be4decbf946f669307c79869b8d25e9d58af5ad0ad819"
+    },
+    {
+      "id": "crypto-215-lsb-pixels-conceitual-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Esteganografia LSB (Bit Menos Significativo).",
+      "pontos": 100,
+      "sha256": "b4f91e70862afd3eb41b923bb7f8d14f223f31a4f0b73617db22e9a45c846702"
+    },
+    {
+      "id": "crypto-215-lsb-pixels-conceitual-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Esteganografia LSB (Bit Menos Significativo).",
+      "pontos": 130,
+      "sha256": "358628dc83279c9ecfb79bfc79f86ace9a586520ef0db3d606643fa6b3344f49"
+    }
+  ],
+  "conteudo": "# CRYPTO 215 — Esteganografia LSB (Bit Menos Significativo)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nExtraia bits menos significativos (LSB) de uma sequência de bytes de pixels didáticos reconstruindo caracteres ASCII ocultos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/lsb-meta`\n- **Endereço no Terminal Web:** `http://web-labs:8085/crypto/lsb-meta`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

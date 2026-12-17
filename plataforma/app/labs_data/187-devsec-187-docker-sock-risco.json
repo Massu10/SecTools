@@ -1,0 +1,69 @@
+{
+  "ordem": 187,
+  "id": "devsec-187-docker-sock-risco",
+  "codigo": "DEVSEC 187",
+  "trilha_id": "trilha-devsec-containers",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 187 — Riscos de Montar docker.sock & Privileged Mode",
+  "resumo": "Avalie o impacto de montar o socket do Docker ou ativar privileged: true em containers de aplicação e proponha isolamento.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/compose-review",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/compose-review ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/compose-review.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Inspecionar volumes e privilégios no compose de revisão.",
+      "parametros": "curl -s http://web-labs:8085/devsec/compose-review"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Identificar montagens críticas e portas em 0.0.0.0.",
+      "parametros": "curl -s http://web-labs:8085/devsec/compose-review | grep -nE '(docker\\.sock|privileged|0\\.0\\.0\\.0)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-187-docker-sock-risco-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Riscos de Montar docker.sock & Privileged Mode.",
+      "pontos": 60,
+      "sha256": "ea0b3c3a0e7d283ff1b308b33bd8cb28bc85a72bc32210139f13bd8f131f5648"
+    },
+    {
+      "id": "devsec-187-docker-sock-risco-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Riscos de Montar docker.sock & Privileged Mode.",
+      "pontos": 80,
+      "sha256": "0737fdc69caa10ac892e2e9927e49b58858725d5b5a2cfff816a2aea86658b5f"
+    },
+    {
+      "id": "devsec-187-docker-sock-risco-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Riscos de Montar docker.sock & Privileged Mode.",
+      "pontos": 100,
+      "sha256": "f2ccfe5cfce3001053e12f46083be1eddca20b9c7248dfd6f7b37ff0947c3e01"
+    }
+  ],
+  "conteudo": "# DEVSEC 187 — Riscos de Montar docker.sock & Privileged Mode\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAvalie o impacto de montar o socket do Docker ou ativar privileged: true em containers de aplicação e proponha isolamento.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/compose-review`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/compose-review`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

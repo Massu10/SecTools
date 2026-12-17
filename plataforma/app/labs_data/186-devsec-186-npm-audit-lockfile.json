@@ -1,0 +1,69 @@
+{
+  "ordem": 186,
+  "id": "devsec-186-npm-audit-lockfile",
+  "codigo": "DEVSEC 186",
+  "trilha_id": "trilha-devsec-containers",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 186 — Triagem de Dependências Frontend (npm audit)",
+  "resumo": "Analise um relatório npm audit fictício para priorizar atualizações críticas e evitar regressões de bibliotecas.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/npm-audit",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/npm-audit ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/npm-audit.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Listar vulnerabilidades críticas e altas no lockfile.",
+      "parametros": "curl -s http://web-labs:8085/devsec/npm-audit | jq '.vulnerabilidades[]'"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Filtrar pacotes com severidade critical.",
+      "parametros": "curl -s http://web-labs:8085/devsec/npm-audit | jq '.vulnerabilidades[] | select(.severidade==\"critical\")'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-186-npm-audit-lockfile-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Triagem de Dependências Frontend (npm audit).",
+      "pontos": 60,
+      "sha256": "cf6d63fc3b786235409db2d0fef9285a721415b3b712d7d1412ea168a5bcda88"
+    },
+    {
+      "id": "devsec-186-npm-audit-lockfile-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Triagem de Dependências Frontend (npm audit).",
+      "pontos": 80,
+      "sha256": "41282139af7007baa48f548cb1a8aa46b209f43d42caf4bdf2aed409e5f06e1f"
+    },
+    {
+      "id": "devsec-186-npm-audit-lockfile-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Triagem de Dependências Frontend (npm audit).",
+      "pontos": 100,
+      "sha256": "74defc11a6071eabf8ed03d6715eb1f2ad030414a5f09eeb5ded2f46cd445994"
+    }
+  ],
+  "conteudo": "# DEVSEC 186 — Triagem de Dependências Frontend (npm audit)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAnalise um relatório npm audit fictício para priorizar atualizações críticas e evitar regressões de bibliotecas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/npm-audit`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/npm-audit`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

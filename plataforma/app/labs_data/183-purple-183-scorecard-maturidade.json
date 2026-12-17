@@ -1,0 +1,69 @@
+{
+  "ordem": 183,
+  "id": "purple-183-scorecard-maturidade",
+  "codigo": "PURPLE 183",
+  "trilha_id": "trilha-purple-controles",
+  "equipe": "purple",
+  "titulo": "PURPLE 183 — Scorecard de Maturidade de Detecção (Red vs Blue)",
+  "resumo": "Calcule o percentual de técnicas MITRE detectadas, bloqueadas ou sem telemetria produzindo um scorecard de maturidade.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/mitre-matrix",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/mitre-matrix ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/purple/mitre-matrix.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Cruzar /purple/mitre-matrix com /purple/telemetria.",
+      "parametros": "curl -s http://web-labs:8085/purple/mitre-matrix | jq '.tecnicas | length'"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Consolidar percentual de cobertura por técnica.",
+      "parametros": "python3 -m json.tool"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-183-scorecard-maturidade-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Scorecard de Maturidade de Detecção (Red vs Blue).",
+      "pontos": 90,
+      "sha256": "26fc1ca5f4ebeeb7aa0a3ffb0e5f93d5e48425fd07aea3a75ac81d911c860a0c"
+    },
+    {
+      "id": "purple-183-scorecard-maturidade-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Scorecard de Maturidade de Detecção (Red vs Blue).",
+      "pontos": 110,
+      "sha256": "248f7eaa32c919d30dae0d224b836b7f27327d563149e50ef7bb775a08b327ce"
+    },
+    {
+      "id": "purple-183-scorecard-maturidade-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Scorecard de Maturidade de Detecção (Red vs Blue).",
+      "pontos": 140,
+      "sha256": "92489aabce5109b36c657362d4f08b01431a85f0e770abf9d6ffc01a8257125d"
+    }
+  ],
+  "conteudo": "# PURPLE 183 — Scorecard de Maturidade de Detecção (Red vs Blue)\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nCalcule o percentual de técnicas MITRE detectadas, bloqueadas ou sem telemetria produzindo um scorecard de maturidade.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/mitre-matrix`\n- **Endereço no Terminal Web:** `http://web-labs:8085/purple/mitre-matrix`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

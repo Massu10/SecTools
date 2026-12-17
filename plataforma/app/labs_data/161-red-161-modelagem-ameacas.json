@@ -1,0 +1,69 @@
+{
+  "ordem": 161,
+  "id": "red-161-modelagem-ameacas",
+  "codigo": "RED 161",
+  "trilha_id": "trilha-red-metodologia",
+  "equipe": "red",
+  "titulo": "RED 161 — Modelagem de Ameaças (STRIDE) na Intranet",
+  "resumo": "Aplique o modelo STRIDE aos serviços internos da intranet identificando riscos de spoofing, divulgação de informação e negação.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/api/v1/catalogo",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/api/v1/catalogo ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/api/v1/catalogo.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Mapear serviços e ativos críticos para a matriz STRIDE.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/catalogo | jq ."
+    },
+    {
+      "ferramenta": "curl",
+      "uso": "Conferir cabeçalhos e exposição em /headers-audit/.",
+      "parametros": "curl -sI http://web-labs:8085/headers-audit/"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-161-modelagem-ameacas-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Modelagem de Ameaças (STRIDE) na Intranet.",
+      "pontos": 80,
+      "sha256": "609975b51d06758564aed7d179d909c184d5497060039bded88d8ada129d8148"
+    },
+    {
+      "id": "red-161-modelagem-ameacas-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Modelagem de Ameaças (STRIDE) na Intranet.",
+      "pontos": 100,
+      "sha256": "d3b4518ea23c7e98586db0bf1044a3030b023040590ab1ae3b4f42ddd563de77"
+    },
+    {
+      "id": "red-161-modelagem-ameacas-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Modelagem de Ameaças (STRIDE) na Intranet.",
+      "pontos": 120,
+      "sha256": "41ed9b066334f6be4c1b73e537202094e43e32412b8b49356295f7aadd2d2035"
+    }
+  ],
+  "conteudo": "# RED 161 — Modelagem de Ameaças (STRIDE) na Intranet\n\n## Cenário (Red Team · Offensive)\n\nAplique o modelo STRIDE aos serviços internos da intranet identificando riscos de spoofing, divulgação de informação e negação.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/api/v1/catalogo`\n- **Endereço no Terminal Web:** `http://web-labs:8085/api/v1/catalogo`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

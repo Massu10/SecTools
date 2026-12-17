@@ -1,0 +1,69 @@
+{
+  "ordem": 204,
+  "id": "osint-204-subdominio-legado",
+  "codigo": "OSINT 204",
+  "trilha_id": "trilha-osint-investigacao",
+  "equipe": "osint",
+  "titulo": "OSINT 204 — Rastreando o Subdomínio Legado-Financeiro",
+  "resumo": "Cruze Certificate Transparency com notas de contratos para mapear riscos de ativos legados com certificados vencidos.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/osint/cert-transparency",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/osint/cert-transparency ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/osint/cert-transparency.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Conferir o emissor e validade de legado-financeiro.amanhecer.local.",
+      "parametros": "curl -s http://web-labs:8085/osint/cert-transparency | jq '.certificados[] | select(.cn | contains(\"legado\"))'"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Confirmar menções em /osint/notas-contratos.",
+      "parametros": "curl -s http://web-labs:8085/osint/notas-contratos | grep -i legado"
+    }
+  ],
+  "flags": [
+    {
+      "id": "osint-204-subdominio-legado-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Rastreando o Subdomínio Legado-Financeiro.",
+      "pontos": 70,
+      "sha256": "1224b631685e2ed9f3d1ba66493b2711a8570badcb0123be972f6c782f11e9ad"
+    },
+    {
+      "id": "osint-204-subdominio-legado-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Rastreando o Subdomínio Legado-Financeiro.",
+      "pontos": 90,
+      "sha256": "d61e1efc62c93679185889b60e7744caa3ebbd5aea4eb093cbea0e692cd2108e"
+    },
+    {
+      "id": "osint-204-subdominio-legado-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Rastreando o Subdomínio Legado-Financeiro.",
+      "pontos": 110,
+      "sha256": "a0046cdbc6a1e02e7a5fdf96a378825a5bc12f1f01c8a7b7f57b6ba23a8691e2"
+    }
+  ],
+  "conteudo": "# OSINT 204 — Rastreando o Subdomínio Legado-Financeiro\n\n## Cenário (OSINT · Investigação & Mistério)\n\nCruze Certificate Transparency com notas de contratos para mapear riscos de ativos legados com certificados vencidos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/cert-transparency`\n- **Endereço no Terminal Web:** `http://web-labs:8085/osint/cert-transparency`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

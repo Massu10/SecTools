@@ -1,0 +1,69 @@
+{
+  "ordem": 210,
+  "id": "crypto-210-kdf-sal-resistencia",
+  "codigo": "CRYPTO 210",
+  "trilha_id": "trilha-crypto-cifras",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 210 — Hashes Rápidos vs KDFs Lentos com Sal (scrypt/Argon2)",
+  "resumo": "Compare MD5, SHA-256 e scrypt no terminal Python entendendo na prática o papel do salt contra rainbow tables.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/hash-lab",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/hash-lab ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/crypto/hash-lab.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Consultar a tabela comparativa de KDFs em /crypto/hash-lab.",
+      "parametros": "curl -s http://web-labs:8085/crypto/hash-lab | jq ."
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Gerar digest SHA-256 e derivação hashlib.scrypt com sal.",
+      "parametros": "python3 -c \"import hashlib; print(hashlib.sha256(b'amanhecer-crypto-integrity-v3').hexdigest())\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-210-kdf-sal-resistencia-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Hashes Rápidos vs KDFs Lentos com Sal (scrypt/Argon2).",
+      "pontos": 50,
+      "sha256": "776172ace0e8f7d055f62297c4116a7dd4a7ff423d1cc7180639681f1ad86961"
+    },
+    {
+      "id": "crypto-210-kdf-sal-resistencia-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Hashes Rápidos vs KDFs Lentos com Sal (scrypt/Argon2).",
+      "pontos": 65,
+      "sha256": "fa919636c1f54fc517c1ba270d7cab3f5f53ec1ec09c57b9ad35f5b473b2dd8b"
+    },
+    {
+      "id": "crypto-210-kdf-sal-resistencia-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Hashes Rápidos vs KDFs Lentos com Sal (scrypt/Argon2).",
+      "pontos": 85,
+      "sha256": "8fd2b75504fb511b3e903af38ead32560e7024bda91b2f6079a2f346d2514dcd"
+    }
+  ],
+  "conteudo": "# CRYPTO 210 — Hashes Rápidos vs KDFs Lentos com Sal (scrypt/Argon2)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nCompare MD5, SHA-256 e scrypt no terminal Python entendendo na prática o papel do salt contra rainbow tables.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/hash-lab`\n- **Endereço no Terminal Web:** `http://web-labs:8085/crypto/hash-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

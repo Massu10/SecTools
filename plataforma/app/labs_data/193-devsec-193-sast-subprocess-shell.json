@@ -1,0 +1,69 @@
+{
+  "ordem": 193,
+  "id": "devsec-193-sast-subprocess-shell",
+  "codigo": "DEVSEC 193",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 193 — Correção de Achados SAST (Hardcoded Secret & Shell)",
+  "resumo": "Interprete os alertas SAST-01 e SAST-02 propondo refatorações seguras em Python sem shell=True nem segredos fixos.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/sast-report",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/sast-report ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/sast-report.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Consultar detalhes dos achados SAST-01 a SAST-03.",
+      "parametros": "curl -s http://web-labs:8085/devsec/sast-report | jq '.achados[]'"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Validar estrutura JSON do relatório SAST.",
+      "parametros": "python3 -m json.tool"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-193-sast-subprocess-shell-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Correção de Achados SAST (Hardcoded Secret & Shell).",
+      "pontos": 80,
+      "sha256": "9b5f334712ef29b3e10a243625dfd11e332bcf11bb048882e566aee8fce2b354"
+    },
+    {
+      "id": "devsec-193-sast-subprocess-shell-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Correção de Achados SAST (Hardcoded Secret & Shell).",
+      "pontos": 100,
+      "sha256": "a7d509f6ce3151876f96e1870d1ff583a5c6f9861255ac1dd0cf429b714bc66f"
+    },
+    {
+      "id": "devsec-193-sast-subprocess-shell-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Correção de Achados SAST (Hardcoded Secret & Shell).",
+      "pontos": 130,
+      "sha256": "045c4d573f10c89ebf4b2f24644535d5dcaaab946a99d264b812e1c2a43477de"
+    }
+  ],
+  "conteudo": "# DEVSEC 193 — Correção de Achados SAST (Hardcoded Secret & Shell)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nInterprete os alertas SAST-01 e SAST-02 propondo refatorações seguras em Python sem shell=True nem segredos fixos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/sast-report`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/sast-report`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

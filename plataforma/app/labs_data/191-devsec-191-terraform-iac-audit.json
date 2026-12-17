@@ -1,0 +1,69 @@
+{
+  "ordem": 191,
+  "id": "devsec-191-terraform-iac-audit",
+  "codigo": "DEVSEC 191",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 191 — Auditoria de Plano Terraform (Buckets & Firewall)",
+  "resumo": "Inspecione um plano Terraform JSON simulado detectando storage público sem criptografia e SSH aberto para 0.0.0.0/0.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/terraform-plan",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/terraform-plan ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/devsec/terraform-plan.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Listar todos os recursos e níveis de risco do plano IaC.",
+      "parametros": "curl -s http://web-labs:8085/devsec/terraform-plan | jq '.recursos[]'"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Filtrar recursos com risco diferente de OK.",
+      "parametros": "curl -s http://web-labs:8085/devsec/terraform-plan | jq '.recursos[] | select(.risco != \"OK\")'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-191-terraform-iac-audit-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Auditoria de Plano Terraform (Buckets & Firewall).",
+      "pontos": 80,
+      "sha256": "ae666fe3c95d4c55ee549bdc7e36dddfed22a5215ee8c213738c85bbafd96084"
+    },
+    {
+      "id": "devsec-191-terraform-iac-audit-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Auditoria de Plano Terraform (Buckets & Firewall).",
+      "pontos": 100,
+      "sha256": "8a31d8c197604b7cc9e08b45180910fb041937815fabefc5444021756b56fc3e"
+    },
+    {
+      "id": "devsec-191-terraform-iac-audit-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Auditoria de Plano Terraform (Buckets & Firewall).",
+      "pontos": 130,
+      "sha256": "88d4355f400f6502f82433420bba92d83c6902445b8f7fc4436e5f9a16bf1c37"
+    }
+  ],
+  "conteudo": "# DEVSEC 191 — Auditoria de Plano Terraform (Buckets & Firewall)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nInspecione um plano Terraform JSON simulado detectando storage público sem criptografia e SSH aberto para 0.0.0.0/0.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/terraform-plan`\n- **Endereço no Terminal Web:** `http://web-labs:8085/devsec/terraform-plan`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

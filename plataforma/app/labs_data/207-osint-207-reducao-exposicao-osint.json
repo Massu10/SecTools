@@ -1,0 +1,69 @@
+{
+  "ordem": 207,
+  "id": "osint-207-reducao-exposicao-osint",
+  "codigo": "OSINT 207",
+  "trilha_id": "trilha-osint-investigacao",
+  "equipe": "osint",
+  "titulo": "OSINT 207 — Plano Defensivo de Redução de Superfície OSINT",
+  "resumo": "Compile todas as informações expostas sem necessidade na intranet (EXIF, comentários HTML, CT, fórum) em um plano de mitigação.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/osint/dossie-aurora",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/osint/dossie-aurora ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/osint/dossie-aurora.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Revisar todas as rotas /osint/ identificando vazamentos evitáveis.",
+      "parametros": "curl -s http://web-labs:8085/osint/dossie-aurora"
+    },
+    {
+      "ferramenta": "exiftool",
+      "uso": "Limpeza automatizada de metadados antes da publicação.",
+      "parametros": "exiftool -all= arquivo.pdf"
+    }
+  ],
+  "flags": [
+    {
+      "id": "osint-207-reducao-exposicao-osint-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Plano Defensivo de Redução de Superfície OSINT.",
+      "pontos": 70,
+      "sha256": "cf659e8c9323c9d8514f0482455bf5399c0678668b6dbf64bf43335352d9ef8d"
+    },
+    {
+      "id": "osint-207-reducao-exposicao-osint-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Plano Defensivo de Redução de Superfície OSINT.",
+      "pontos": 90,
+      "sha256": "e74d6fab678275fbad420e5dfe4b56b876333b281dc3b7e3e3e7b3d951e6ee4d"
+    },
+    {
+      "id": "osint-207-reducao-exposicao-osint-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Plano Defensivo de Redução de Superfície OSINT.",
+      "pontos": 110,
+      "sha256": "e187fdc961c37212388e8f05d29f21b5939ebd174972877025919448ce747045"
+    }
+  ],
+  "conteudo": "# OSINT 207 — Plano Defensivo de Redução de Superfície OSINT\n\n## Cenário (OSINT · Investigação & Mistério)\n\nCompile todas as informações expostas sem necessidade na intranet (EXIF, comentários HTML, CT, fórum) em um plano de mitigação.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/dossie-aurora`\n- **Endereço no Terminal Web:** `http://web-labs:8085/osint/dossie-aurora`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

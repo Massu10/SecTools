@@ -1,0 +1,69 @@
+{
+  "ordem": 164,
+  "id": "red-164-reteste-validacao",
+  "codigo": "RED 164",
+  "trilha_id": "trilha-red-metodologia",
+  "equipe": "red",
+  "titulo": "RED 164 — Plano de Reteste & Validação de Correções",
+  "resumo": "Estruture um roteiro objetivo de reteste comparando respostas antes e depois das medidas de hardening propostas.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/headers-audit/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/headers-audit/ ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/headers-audit/.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Verificar o estado atual de cabeçalhos e rotas de backup.",
+      "parametros": "curl -sI http://web-labs:8085/headers-audit/"
+    },
+    {
+      "ferramenta": "diff",
+      "uso": "Comparar baseline inicial com o estado corrigido.",
+      "parametros": "diff -u baseline.txt reteste.txt"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-164-reteste-validacao-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Plano de Reteste & Validação de Correções.",
+      "pontos": 80,
+      "sha256": "f339348b9d68effa6de17fe16490fb7ddd3d00d74fb271b472650a79f18643e3"
+    },
+    {
+      "id": "red-164-reteste-validacao-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Plano de Reteste & Validação de Correções.",
+      "pontos": 100,
+      "sha256": "79d7a291615859416dc0be77a44051ea29b95957966f66c8d5a96417b1672433"
+    },
+    {
+      "id": "red-164-reteste-validacao-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Plano de Reteste & Validação de Correções.",
+      "pontos": 120,
+      "sha256": "8c60037d36c8cf1da668b5d95db3e59aab01526700c1acb3f621af0f39fe9807"
+    }
+  ],
+  "conteudo": "# RED 164 — Plano de Reteste & Validação de Correções\n\n## Cenário (Red Team · Offensive)\n\nEstruture um roteiro objetivo de reteste comparando respostas antes e depois das medidas de hardening propostas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço no Terminal Web:** `http://web-labs:8085/headers-audit/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

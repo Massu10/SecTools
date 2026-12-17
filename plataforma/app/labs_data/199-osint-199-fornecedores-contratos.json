@@ -1,0 +1,69 @@
+{
+  "ordem": 199,
+  "id": "osint-199-fornecedores-contratos",
+  "codigo": "OSINT 199",
+  "trilha_id": "trilha-osint-dossies",
+  "equipe": "osint",
+  "titulo": "OSINT 199 — Mapeamento de Terceiros & Contratos Públicos",
+  "resumo": "Cruze o registro de contratos fictícios com o fórum interno para identificar domínios parceiros e responsáveis técnicos.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/osint/notas-contratos",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/osint/notas-contratos ou execute comandos na aba Terminal Web apontando para http://web-labs:8085/osint/notas-contratos.",
+    "Correlacione os campos retornados pelo endpoint local com as evidências das demais rotas da intranet.",
+    "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Ler o registro de fornecedores fictícios.",
+      "parametros": "curl -s http://web-labs:8085/osint/notas-contratos"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Correlacionar fornecedores e domínios parceiros.",
+      "parametros": "curl -s http://web-labs:8085/osint/notas-contratos | grep -iE '(Fornecedor|Dominio)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "osint-199-fornecedores-contratos-etapa1",
+      "titulo": "Etapa 1 — Coleta & Inspeção",
+      "descricao": "Flag da etapa inicial de Mapeamento de Terceiros & Contratos Públicos.",
+      "pontos": 50,
+      "sha256": "679b294eea8904c658ca8d3c86cc2979ce81562aeb516c065ee88e805c605852"
+    },
+    {
+      "id": "osint-199-fornecedores-contratos-etapa2",
+      "titulo": "Etapa 2 — Correlação Técnica",
+      "descricao": "Flag da análise técnica intermediária de Mapeamento de Terceiros & Contratos Públicos.",
+      "pontos": 65,
+      "sha256": "6d407f56b20c2ee12ebabb4d59bdb973189932a6f1bba1746adf90566e070194"
+    },
+    {
+      "id": "osint-199-fornecedores-contratos-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Mitigação",
+      "descricao": "Flag final consolidando Mapeamento de Terceiros & Contratos Públicos.",
+      "pontos": 85,
+      "sha256": "4ed3886a6f34ae7d56a27f56f142f73d31a11686d1ef2ff45b5d02fdf28c4762"
+    }
+  ],
+  "conteudo": "# OSINT 199 — Mapeamento de Terceiros & Contratos Públicos\n\n## Cenário (OSINT · Investigação & Mistério)\n\nCruze o registro de contratos fictícios com o fórum interno para identificar domínios parceiros e responsáveis técnicos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/notas-contratos`\n- **Endereço no Terminal Web:** `http://web-labs:8085/osint/notas-contratos`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **Terminal Web**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
+  "gabarito": ""
+}

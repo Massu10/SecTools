@@ -580,6 +580,172 @@ ROTAS_TEXTO: dict[str, tuple[str, str]] = {
         "    return base64.b64decode(bruto).decode('utf-8')\n"
         "# Exercicio: descubra o valor retornado apenas lendo e decodificando as partes.\n",
     ),
+    # ===== Novas rotas de expansão (Red 06, Blue 07, Purple, DevSecOps, OSINT, Crypto) =====
+    "/purple/alertas-siem": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "siem": "Amanhecer-SIEM-Lab",
+                "alertas": [
+                    {"id": "AL-101", "severidade": "HIGH", "mitre": "T1595.002", "regra": "Varredura de portas interna", "status": "true_positive", "latencia_s": 12},
+                    {"id": "AL-102", "severidade": "MEDIUM", "mitre": "T1083", "regra": "Leitura em /backup-publico/", "status": "true_positive", "latencia_s": 28},
+                    {"id": "AL-103", "severidade": "LOW", "mitre": "T1592", "regra": "Healthcheck agendado", "status": "false_positive", "latencia_s": 5},
+                    {"id": "AL-104", "severidade": "CRITICAL", "mitre": "T1566.001", "regra": "E-mail DMARC fail com anexo", "status": "true_positive", "latencia_s": 9},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/purple/playbooks": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "playbooks": [
+                    {"id": "PB-01", "nome": "Contencao de Credencial Exposta", "etapas": ["Revogar token", "Forcar troca de senha", "Auditar sessoes ativas", "Notificar responsavel"]},
+                    {"id": "PB-02", "nome": "Resposta a Exposicao Web", "etapas": ["Bloquear rota no proxy", "Remover artefato publico", "Coletar logs de acesso", "Validar patch"]},
+                ]
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/devsec/k8s-manifest": (
+        "text/plain; charset=utf-8",
+        "# Manifesto Kubernetes ficticio para auditoria de seguranca\n"
+        "apiVersion: apps/v1\n"
+        "kind: Deployment\n"
+        "metadata:\n"
+        "  name: portal-interno\n"
+        "spec:\n"
+        "  template:\n"
+        "    spec:\n"
+        "      containers:\n"
+        "        - name: api\n"
+        "          image: amanhecer/api:latest\n"
+        "          securityContext:\n"
+        "            runAsRoot: true\n"
+        "            allowPrivilegeEscalation: true\n"
+        "            readOnlyRootFilesystem: false\n"
+        "# Correcoes: runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, resources.limits definidos.\n",
+    ),
+    "/devsec/terraform-plan": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "iac_simulado": "terraform-amanhecer-lab",
+                "recursos": [
+                    {"tipo": "storage_bucket", "nome": "relatorios-internos", "acl": "public-read", "criptografia": False, "risco": "CRITICAL"},
+                    {"tipo": "security_group", "nome": "sg-admin", "ingress_cidr": "0.0.0.0/0", "porta": 22, "risco": "HIGH"},
+                    {"tipo": "db_instance", "nome": "mongo-lab", "publicly_accessible": False, "backup_retencao_dias": 7, "risco": "OK"},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/devsec/npm-audit": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "lockfile": "package-lock-ficticio.json",
+                "resumo": {"critical": 1, "high": 2, "moderate": 1, "low": 0},
+                "vulnerabilidades": [
+                    {"pacote": "demo-template-engine", "versao": "1.2.0", "severidade": "critical", "fix": ">= 2.0.1"},
+                    {"pacote": "old-http-proxy", "versao": "0.8.4", "severidade": "high", "fix": ">= 1.4.0"},
+                    {"pacote": "tiny-qs-parser", "versao": "0.3.1", "severidade": "high", "fix": ">= 0.9.2"},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/osint/forum-interno": (
+        "text/html; charset=utf-8",
+        "<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>OSINT — Fórum Interno Fictício</title></head>"
+        "<body style='background:#0b0718;color:#ece7fb;font-family:sans-serif;padding:24px'>"
+        "<h1>Fórum de Projetos — Intranet Amanhecer</h1>"
+        "<article><h3>Post #41 — @lprado_ops (12/12/2026 22:14)</h3><p>Subi o espelho de homologação em <code>homolog-sul.amanhecer.local</code> usando o alias <code>srv-b2</code>.</p></article>"
+        "<article><h3>Post #42 — @corvo-azul (13/12/2026 08:05)</h3><p>Lembrem de remover o rascunho do contrato do fornecedor <code>NuvemSul LTDA</code> antes do fechamento.</p></article>"
+        "<!-- Pista OSINT: cruzar @corvo-azul com /osint/perfis e /osint/cert-transparency --></body></html>",
+    ),
+    "/osint/cert-transparency": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "fonte": "Certificate-Transparency-Simulado",
+                "certificados": [
+                    {"cn": "intranet.amanhecer.local", "emitido_em": "2026-01-15", "emissor": "Amanhecer Internal CA"},
+                    {"cn": "aurora-homolog.amanhecer.local", "emitido_em": "2026-12-08", "emissor": "Amanhecer Internal CA"},
+                    {"cn": "homolog-sul.amanhecer.local", "emitido_em": "2026-12-12", "emissor": "Amanhecer Internal CA"},
+                    {"cn": "legado-financeiro.amanhecer.local", "emitido_em": "2024-05-01", "emissor": "Legacy Lab CA", "expirado": True},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/osint/notas-contratos": (
+        "text/plain; charset=utf-8",
+        "REGISTRO DE FORNECEDORES FICTICIOS — AMANHECER LABS\n"
+        "Contrato #2026-09 | Fornecedor: NuvemSul LTDA | Responsavel tecnico: @lprado_ops | Dominio parceiro: nuvemsul.local\n"
+        "Contrato #2026-11 | Fornecedor: CorreioSeguro SA | Servico: Relay SMTP | Dominio SPF autorizado: 172.29.0.30\n"
+        "Observacao: revisar permissoes do subdominio legado-financeiro.amanhecer.local.\n",
+    ),
+    "/crypto/hash-lab": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "comparacao_kdf": [
+                    {"algoritmo": "MD5 (sem sal)", "tempo_relativo": "1x (muito rapido)", "recomendado_para_senha": False},
+                    {"algoritmo": "SHA-256 (sem sal)", "tempo_relativo": "3x (rapido)", "recomendado_para_senha": False},
+                    {"algoritmo": "scrypt / Argon2id (com sal)", "tempo_relativo": "100000x (lento e resistente)", "recomendado_para_senha": True},
+                ],
+                "amostra_sal_hex": "a1b2c3d4e5f60718",
+                "mensagem_integridade": "amanhecer-crypto-integrity-v3",
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/crypto/jwt-lab": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "aviso": "Token 100% didatico para decodificacao de header e payload Base64URL.",
+                "token_demo": (
+                    base64.urlsafe_b64encode(b'{"alg":"HS256","typ":"JWT","kid":"lab-key-01"}').decode().rstrip("=")
+                    + "."
+                    + base64.urlsafe_b64encode(
+                        b'{"sub":"auditor_crypto","scope":"read:lab","exp":1900000000,"iss":"amanhecer.local"}'
+                    ).decode().rstrip("=")
+                    + ".assinatura_didatica_nao_confiavel"
+                ),
+                "boas_praticas": ["Validar alg em allowlist no servidor", "Rejeitar alg=none", "Usar segredo >= 256 bits ou RS256/EdDSA"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/crypto/lsb-meta": (
+        "text/plain; charset=utf-8",
+        "# Laboratorio conceitual de Esteganografia LSB (Least Significant Bit)\n"
+        "Bytes de exemplo (8 pixels): 11001010 11001011 11001010 11001010 11001010 11001010 11001010 11001011\n"
+        "LSB extraidos (8 bits): 01000001 -> ASCII 'A' (0x41)\n"
+        "Sequencia didatica (4 bytes em LSB): 01001100 01000001 01000010 00110011 -> 'LAB3'\n",
+    ),
+    "/crypto/elf-strings": (
+        "text/plain; charset=utf-8",
+        "# Saida simulada de 'readelf -h' e 'strings -n 6' em binario didatico ELF x86_64\n"
+        "Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00\n"
+        "Class:   ELF64\n"
+        "Machine: Advanced Micro Devices X86-64\n"
+        "Strings relevantes:\n"
+        "  /lib64/ld-linux-x86-64.so.2\n"
+        "  AMANHECER_CHECK_TOKEN_V3\n"
+        "  Uso: ./validador_lab <chave>\n"
+        "  Acesso autorizado no laboratorio!\n",
+    ),
 }
 
 EMAILS_SIMULADOS: list[dict[str, Any]] = [
