@@ -6,6 +6,7 @@ trocado e encerrado pelo botão da plataforma (sem comandos manuais).
 
 from __future__ import annotations
 
+import shlex
 import threading
 from typing import Any
 
@@ -397,3 +398,86 @@ def controlar_lab_unico(
             }
         finally:
             client.close()
+
+
+def executar_comando_atacante(
+    lab_id: str,
+    comando: str,
+    cwd: str = "/tmp/lab",
+    timeout_sec: int = 15,
+) -> dict[str, Any]:
+    """Executa um comando shell isolado dentro de amanhecer-lab01-atacante apenas quando o lab está Online."""
+    cmd_clean = (comando or "").strip()
+    if not cmd_clean:
+        raise ValueError("Digite um comando para executar.")
+
+    ativo = obter_lab_ativo()
+    if ativo.get("lab_id") != lab_id:
+        raise RuntimeError("Inicie este laboratório primeiro pelo botão 'Iniciar Lab' para usar o Terminal Web.")
+
+    safe_cwd = (cwd or "/tmp/lab").strip() or "/tmp/lab"
+    if not safe_cwd.startswith("/"):
+        safe_cwd = "/tmp/lab"
+
+    marker = "__AMANHECER_CWD_9F3A__"
+    script = (
+        "export ALVO=alvo-rede WEB_ALVO=http://web-labs:8085 WL=/labs/comum/wordlist-lab.txt; "
+        "mkdir -p /tmp/lab; "
+        f"cd {shlex.quote(safe_cwd)} 2>/dev/null || cd /tmp/lab; "
+        f"{cmd_clean}\n"
+        "__ec=$?\n"
+        f"printf '\\n{marker}%s\\n' \"$PWD\"\n"
+        "exit $__ec\n"
+    )
+
+    client = _obter_cliente()
+    try:
+        try:
+            container = client.containers.get("amanhecer-lab01-atacante")
+            container.reload()
+        except NotFound:
+            raise RuntimeError("Container atacante não está ativo. Clique em 'Iniciar Lab'.")
+
+        if container.status != "running":
+            raise RuntimeError("Container atacante está em standby. Clique em 'Iniciar Lab'.")
+
+        exec_res = container.exec_run(
+            cmd=["timeout", "-k", "2", str(timeout_sec), "bash", "-c", script],
+            demux=True,
+        )
+        exit_code = int(exec_res.exit_code or 0)
+        out_raw, err_raw = exec_res.output if isinstance(exec_res.output, tuple) else (exec_res.output, b"")
+        stdout = (out_raw or b"").decode("utf-8", errors="replace")
+        stderr = (err_raw or b"").decode("utf-8", errors="replace")
+
+        novo_cwd = safe_cwd
+        if marker in stdout:
+            partes = stdout.rsplit(marker, 1)
+            stdout = partes[0].rstrip("\r\n")
+            cand = partes[1].strip().splitlines()[0].strip() if partes[1].strip() else safe_cwd
+            if cand.startswith("/"):
+                novo_cwd = cand
+
+        if exit_code == 124:
+            aviso = f"[timeout {timeout_sec}s] Comando interrompido automaticamente (use -w 2 no nc ou -c 3 no ping)."
+            stderr = f"{stderr}\n{aviso}".strip() if stderr else aviso
+
+        max_chars = 24000
+        truncado = False
+        if len(stdout) > max_chars:
+            stdout = stdout[:max_chars] + "\n... [saída truncada em 24 KB]"
+            truncado = True
+        if len(stderr) > max_chars:
+            stderr = stderr[:max_chars] + "\n... [stderr truncado em 24 KB]"
+            truncado = True
+
+        return {
+            "ok": exit_code == 0,
+            "exit_code": exit_code,
+            "stdout": stdout,
+            "stderr": stderr,
+            "cwd": novo_cwd,
+            "truncado": truncado,
+        }
+    finally:
+        client.close()
