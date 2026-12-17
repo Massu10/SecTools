@@ -1,0 +1,65 @@
+{
+  "ordem": 36,
+  "id": "lab-36-operacao-amanhecer",
+  "codigo": "LAB 36",
+  "trilha_id": "trilha-caixa-preta",
+  "titulo": "LAB 36 — Operação Amanhecer — Desafio Final",
+  "resumo": "O desafio definitivo da Amanhecer Labs: correlacione rede, web, metadados, logs, hashes e hardening em uma operação completa.",
+  "modo": "Caixa-Preta",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Fase 1 — Descoberta & Acesso aos Artefatos' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Fase 2 — Correlação Multi-Domínio'.",
+    "Relacione os achados finais de 'Fase 3 — Flag Final da Amanhecer Labs' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "Toolkit Completo Kali",
+      "uso": "Combine descoberta de rede, inspeção HTTP, forense de arquivos, análise .pcap e auditoria defensiva.",
+      "parametros": "nmap -sV | curl -i | exiftool | tshark -r | hashid -m | grep -rn"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-36-operacao-amanhecer-etapa1",
+      "titulo": "Etapa 1 — Fase 1 — Descoberta & Acesso aos Artefatos",
+      "descricao": "Flag obtida ao concluir a etapa de fase 1 — descoberta & acesso aos artefatos.",
+      "pontos": 100,
+      "sha256": "6d84fd5f98b49acca54e5ea082c42fd30a12b7fc4babef60cdf241e9064fc5a9"
+    },
+    {
+      "id": "lab-36-operacao-amanhecer-etapa2",
+      "titulo": "Etapa 2 — Fase 2 — Correlação Multi-Domínio",
+      "descricao": "Flag obtida ao concluir a etapa de fase 2 — correlação multi-domínio.",
+      "pontos": 140,
+      "sha256": "20b9e94c7733a1b6885139338e68c2c58b8aa27d9f7abb4723c4836d007749da"
+    },
+    {
+      "id": "lab-36-operacao-amanhecer-etapa3",
+      "titulo": "Etapa 3 — Fase 3 — Flag Final da Amanhecer Labs",
+      "descricao": "Flag final do laboratório ao concluir fase 3 — flag final da amanhecer labs.",
+      "pontos": 160,
+      "sha256": "ccf9ac148cbf386be2c931130188d7696d7f55751396be7380ae246caf7baa54"
+    }
+  ],
+  "conteudo": "# LAB 36 — Operação Amanhecer — Desafio Final\n\n## Visão Geral\n\nO desafio definitivo da Amanhecer Labs: correlacione rede, web, metadados, logs, hashes e hardening em uma operação completa.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Fase 1 — Descoberta & Acesso aos Artefatos\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em fase 1 — descoberta & acesso aos artefatos.\n\n### Etapa 2 — Fase 2 — Correlação Multi-Domínio\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar fase 2 — correlação multi-domínio.\n\n### Etapa 3 — Fase 3 — Flag Final da Amanhecer Labs\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para fase 3 — flag final da amanhecer labs.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

@@ -26,7 +26,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.db import UserRepository
-from app.docker_control import controlar_containers, status_containers
+from app.docker_control import (
+    OutroLabAtivoError,
+    controlar_lab_unico,
+    obter_lab_ativo,
+    status_containers,
+)
 from app.labs_catalog import carregar_catalogo, mapa_flags_todos_labs, obter_lab_por_id
 
 
@@ -105,6 +110,7 @@ class UsuarioPayload(BaseModel):
 
 class ControleLabPayload(BaseModel):
     acao: str = Field(..., pattern="^(iniciar|parar|reiniciar)$")
+    forcar_troca: bool = False
 
 
 class SubmeterFlagPayload(BaseModel):
@@ -195,6 +201,7 @@ def api_status() -> dict[str, Any]:
     return {
         "host": LAB_TARGET_HOST,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
+        "lab_ativo": obter_lab_ativo(),
         "servicos": servicos,
         "banco": repo_usuarios.status(),
     }
@@ -248,11 +255,13 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
     como_rodar = lab.get("como_rodar", {})
     portas = como_rodar.get("portas", [])
     containers = como_rodar.get("containers", [])
+    docker_st = status_containers(containers, lab_id=lab_id)
     servicos = [
         {
             "porta": item["porta"],
             "nome": item["nome"],
-            "ativo": _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
+            "ativo": docker_st.get("este_lab_ativo", False)
+            and _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
         }
         for item in portas
     ]
@@ -260,7 +269,7 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
         "lab_id": lab_id,
         "host": LAB_TARGET_HOST,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
-        "docker": status_containers(containers),
+        "docker": docker_st,
         "servicos": servicos,
     }
 
@@ -273,7 +282,22 @@ def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any
     como_rodar = lab.get("como_rodar", {})
     containers = como_rodar.get("containers", [])
     try:
-        resultado = controlar_containers(containers, payload.acao)
+        resultado = controlar_lab_unico(
+            lab_id=lab_id,
+            titulo=lab.get("titulo", lab_id),
+            nomes=containers,
+            acao=payload.acao,
+            forcar_troca=payload.forcar_troca,
+        )
+    except OutroLabAtivoError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "mensagem": str(exc),
+                "lab_ativo_id": exc.lab_ativo_id,
+                "lab_ativo_titulo": exc.lab_ativo_titulo,
+            },
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
@@ -282,12 +306,14 @@ def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any
     if payload.acao in ("iniciar", "reiniciar"):
         time.sleep(0.9)
 
+    docker_st = status_containers(containers, lab_id=lab_id)
     portas = como_rodar.get("portas", [])
     servicos = [
         {
             "porta": item["porta"],
             "nome": item["nome"],
-            "ativo": _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
+            "ativo": docker_st.get("este_lab_ativo", False)
+            and _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
         }
         for item in portas
     ]
@@ -295,7 +321,7 @@ def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any
         "lab_id": lab_id,
         "acao": payload.acao,
         "host": LAB_TARGET_HOST,
-        "docker": status_containers(containers),
+        "docker": docker_st,
         "servicos": servicos,
         "resultado": resultado,
     }

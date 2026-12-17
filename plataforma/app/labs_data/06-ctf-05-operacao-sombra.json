@@ -1,7 +1,7 @@
 {
-  "ordem": 6,
+  "ordem": 31,
   "id": "ctf-05-operacao-sombra",
-  "codigo": "CTF 05",
+  "codigo": "LAB 31",
   "trilha_id": "trilha-caixa-preta",
   "titulo": "CTF 05 — Operação Sombra",
   "resumo": "Cenário caixa-preta reunindo reconhecimento, enumeração, correlação de pistas e relatório defensivo final.",

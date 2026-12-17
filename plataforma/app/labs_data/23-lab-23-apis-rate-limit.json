@@ -1,0 +1,70 @@
+{
+  "ordem": 23,
+  "id": "lab-23-apis-rate-limit",
+  "codigo": "LAB 23",
+  "trilha_id": "trilha-appsec-web",
+  "titulo": "LAB 23 — APIs REST, Rate Limiting & Exposição de Dados",
+  "resumo": "Audite endpoints REST quanto a excesso de dados retornados (over-exposure) e ausência de limitação de taxa.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Auditoria de campos expostos em JSON' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Verificação de políticas de rate limit'.",
+    "Relacione os achados finais de 'Sanitização de schemas de resposta' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Inspecionar campos sensíveis em respostas JSON e cabeçalhos X-RateLimit.",
+      "parametros": "curl -s http://ALVO:8080/api/status | jq keys"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Verificar se campos internos como hashes ou tokens estão corretamente filtrados.",
+      "parametros": "curl -s URL | jq '.usuarios[0]'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-23-apis-rate-limit-etapa1",
+      "titulo": "Etapa 1 — Auditoria de campos expostos em JSON",
+      "descricao": "Flag obtida ao concluir a etapa de auditoria de campos expostos em json.",
+      "pontos": 70,
+      "sha256": "17d7cc7f5ac33309607e61167cfeb0050a6ef7de88894096f9ce8fbd4fd2c2bd"
+    },
+    {
+      "id": "lab-23-apis-rate-limit-etapa2",
+      "titulo": "Etapa 2 — Verificação de políticas de rate limit",
+      "descricao": "Flag obtida ao concluir a etapa de verificação de políticas de rate limit.",
+      "pontos": 100,
+      "sha256": "5dd1fe1543deb37b034e3f8dcadfe7b767cfa3c4d7bb65a071cee2ae70714b4c"
+    },
+    {
+      "id": "lab-23-apis-rate-limit-etapa3",
+      "titulo": "Etapa 3 — Sanitização de schemas de resposta",
+      "descricao": "Flag final do laboratório ao concluir sanitização de schemas de resposta.",
+      "pontos": 110,
+      "sha256": "0f2938fd94a07bf75eea6f161e43adf482e33e8cf48a32676edc252ab830276d"
+    }
+  ],
+  "conteudo": "# LAB 23 — APIs REST, Rate Limiting & Exposição de Dados\n\n## Visão Geral\n\nAudite endpoints REST quanto a excesso de dados retornados (over-exposure) e ausência de limitação de taxa.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Auditoria de campos expostos em JSON\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em auditoria de campos expostos em json.\n\n### Etapa 2 — Verificação de políticas de rate limit\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar verificação de políticas de rate limit.\n\n### Etapa 3 — Sanitização de schemas de resposta\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para sanitização de schemas de resposta.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

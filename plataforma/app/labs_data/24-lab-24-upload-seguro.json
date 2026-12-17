@@ -1,0 +1,70 @@
+{
+  "ordem": 24,
+  "id": "lab-24-upload-seguro",
+  "codigo": "LAB 24",
+  "trilha_id": "trilha-appsec-web",
+  "titulo": "LAB 24 — Upload Seguro de Arquivos & Sanitização",
+  "resumo": "Revise validações de extensão, MIME type, magic bytes, limite de tamanho e isolamento de armazenamento em uploads.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Verificação de MIME vs magic bytes' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Auditoria de permissões de pasta de upload'.",
+    "Relacione os achados finais de 'Lista de controles para upload seguro' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "file",
+      "uso": "Comparar a extensão declarada com os magic bytes reais do arquivo.",
+      "parametros": "file --mime-type arquivo"
+    },
+    {
+      "ferramenta": "sha256sum",
+      "uso": "Gerar digest de integridade para rastrear arquivos armazenados.",
+      "parametros": "sha256sum arquivo"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-24-upload-seguro-etapa1",
+      "titulo": "Etapa 1 — Verificação de MIME vs magic bytes",
+      "descricao": "Flag obtida ao concluir a etapa de verificação de mime vs magic bytes.",
+      "pontos": 70,
+      "sha256": "3d0ad2f1b7e7bd35a30ca79a233247eed84f8bf7ec18cc4ad97cf6c906d3d8ea"
+    },
+    {
+      "id": "lab-24-upload-seguro-etapa2",
+      "titulo": "Etapa 2 — Auditoria de permissões de pasta de upload",
+      "descricao": "Flag obtida ao concluir a etapa de auditoria de permissões de pasta de upload.",
+      "pontos": 100,
+      "sha256": "65afeaab57bb2133254cb1146b13830e3cc3adc638f864f4dc2f46e62ce60673"
+    },
+    {
+      "id": "lab-24-upload-seguro-etapa3",
+      "titulo": "Etapa 3 — Lista de controles para upload seguro",
+      "descricao": "Flag final do laboratório ao concluir lista de controles para upload seguro.",
+      "pontos": 120,
+      "sha256": "79a08fadd43ecc9e519b49e324fdfbc4ac5a83ae87dc3928dee1c56b624338ec"
+    }
+  ],
+  "conteudo": "# LAB 24 — Upload Seguro de Arquivos & Sanitização\n\n## Visão Geral\n\nRevise validações de extensão, MIME type, magic bytes, limite de tamanho e isolamento de armazenamento em uploads.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Verificação de MIME vs magic bytes\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em verificação de mime vs magic bytes.\n\n### Etapa 2 — Auditoria de permissões de pasta de upload\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar auditoria de permissões de pasta de upload.\n\n### Etapa 3 — Lista de controles para upload seguro\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para lista de controles para upload seguro.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

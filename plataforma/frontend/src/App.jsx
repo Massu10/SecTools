@@ -113,6 +113,17 @@ export default function App() {
 
   const labAtual = labs.find((l) => l.id === ctfAtualId) || null;
   const ativos = (statusData.servicos || []).filter((s) => s.ativo).length;
+  const labAtivo = statusData.lab_ativo || { lab_id: null, titulo: null };
+
+  function atualizarLabAtivo(dockerInfo) {
+    setStatusData((prev) => ({
+      ...prev,
+      lab_ativo: {
+        lab_id: dockerInfo?.lab_ativo_id || null,
+        titulo: dockerInfo?.lab_ativo_titulo || null,
+      },
+    }));
+  }
 
   return (
     <div className={`app-shell ${sidebarOpen ? "" : "sidebar-collapsed"}`}>
@@ -121,6 +132,7 @@ export default function App() {
         usuarioAtivo={usuarioAtivo}
         view={view}
         ctfAtualId={ctfAtualId}
+        labAtivo={labAtivo}
         labs={labs}
         totalUsuarios={usuarios.length}
         statusResumo={{ ativos, total: (statusData.servicos || []).length }}
@@ -166,6 +178,7 @@ export default function App() {
               usuarioAtivo={usuarioAtivo}
               trilhas={trilhas}
               labs={labs}
+              labAtivo={labAtivo}
               bancoStatus={statusData.banco}
               onSelectLab={(id) => {
                 setCtfAtualId(id);
@@ -191,6 +204,11 @@ export default function App() {
                 setCtfAtualId(null);
                 setView("home");
               }}
+              onGoLab={(id) => {
+                setCtfAtualId(id);
+                setView("ctf");
+              }}
+              onLabAtivoChange={atualizarLabAtivo}
               onRefreshUser={atualizarUsuarioELista}
             />
           )}

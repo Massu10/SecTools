@@ -1,0 +1,70 @@
+{
+  "ordem": 16,
+  "id": "lab-16-servicos-udp",
+  "codigo": "LAB 16",
+  "trilha_id": "trilha-redes-pacotes",
+  "titulo": "LAB 16 — Serviços UDP & Diagnósticos de Rede",
+  "resumo": "Compreenda as diferenças entre TCP e UDP, timeouts de resposta e riscos de serviços de diagnóstico sem autenticação.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Teste de disponibilidade UDP' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Coleta de diagnóstico sem autenticação'.",
+    "Relacione os achados finais de 'Restrição de serviços UDP por firewall' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "nc -u",
+      "uso": "Enviar datagramas UDP e aguardar respostas de diagnóstico no laboratório.",
+      "parametros": "printf 'STATUS\\n' | nc -u -w 2 ALVO 9090"
+    },
+    {
+      "ferramenta": "nmap -sU",
+      "uso": "Identificar portas UDP abertas ou filtradas no alvo isolado.",
+      "parametros": "nmap -sU -p 53,123,9090 ALVO"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-16-servicos-udp-etapa1",
+      "titulo": "Etapa 1 — Teste de disponibilidade UDP",
+      "descricao": "Flag obtida ao concluir a etapa de teste de disponibilidade udp.",
+      "pontos": 50,
+      "sha256": "f6b933d751787aa37fd45f569449adde47e49fb855bdf94de01c638eda8c6cc7"
+    },
+    {
+      "id": "lab-16-servicos-udp-etapa2",
+      "titulo": "Etapa 2 — Coleta de diagnóstico sem autenticação",
+      "descricao": "Flag obtida ao concluir a etapa de coleta de diagnóstico sem autenticação.",
+      "pontos": 75,
+      "sha256": "79ea1bdfb27ddd296c9145c51094d8074f4cd66627ca942874539fc80075d008"
+    },
+    {
+      "id": "lab-16-servicos-udp-etapa3",
+      "titulo": "Etapa 3 — Restrição de serviços UDP por firewall",
+      "descricao": "Flag final do laboratório ao concluir restrição de serviços udp por firewall.",
+      "pontos": 85,
+      "sha256": "2aefb8d01bd2720a4e812e3d7ecae43fac954a3280a6e5100bf6fee357bec171"
+    }
+  ],
+  "conteudo": "# LAB 16 — Serviços UDP & Diagnósticos de Rede\n\n## Visão Geral\n\nCompreenda as diferenças entre TCP e UDP, timeouts de resposta e riscos de serviços de diagnóstico sem autenticação.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Teste de disponibilidade UDP\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em teste de disponibilidade udp.\n\n### Etapa 2 — Coleta de diagnóstico sem autenticação\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar coleta de diagnóstico sem autenticação.\n\n### Etapa 3 — Restrição de serviços UDP por firewall\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para restrição de serviços udp por firewall.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

@@ -1,0 +1,70 @@
+{
+  "ordem": 18,
+  "id": "lab-18-protocolos-legados",
+  "codigo": "LAB 18",
+  "trilha_id": "trilha-redes-pacotes",
+  "titulo": "LAB 18 — Auditoria de Protocolos Legados",
+  "resumo": "Identifique serviços antigos em texto claro (como FTP/Telnet simulados) e planeje a migração segura para SFTP/SSH.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Descoberta de serviço legado' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Evidência de dados em texto claro'.",
+    "Relacione os achados finais de 'Plano de migração para SSH/SFTP' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "nc",
+      "uso": "Validar banners de serviços legados ativos no ambiente de testes.",
+      "parametros": "nc -nv ALVO PORTA"
+    },
+    {
+      "ferramenta": "tshark",
+      "uso": "Confirmar exposição de credenciais ou comandos em texto claro na captura.",
+      "parametros": "tshark -r cap.pcap -Y 'ftp || telnet'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-18-protocolos-legados-etapa1",
+      "titulo": "Etapa 1 — Descoberta de serviço legado",
+      "descricao": "Flag obtida ao concluir a etapa de descoberta de serviço legado.",
+      "pontos": 60,
+      "sha256": "dcf225f6dcae715b7fbba55e5c49a247b38214746f668459b68372de0dfbebb8"
+    },
+    {
+      "id": "lab-18-protocolos-legados-etapa2",
+      "titulo": "Etapa 2 — Evidência de dados em texto claro",
+      "descricao": "Flag obtida ao concluir a etapa de evidência de dados em texto claro.",
+      "pontos": 80,
+      "sha256": "bfcebb895d22ff26eee2683ebd07d2e566e218613b65d421a9b253fa68dfd5f8"
+    },
+    {
+      "id": "lab-18-protocolos-legados-etapa3",
+      "titulo": "Etapa 3 — Plano de migração para SSH/SFTP",
+      "descricao": "Flag final do laboratório ao concluir plano de migração para ssh/sftp.",
+      "pontos": 90,
+      "sha256": "4d6579af004a34732d938ba1ce223c38cd58281e7e29488dafaac7bca379ec38"
+    }
+  ],
+  "conteudo": "# LAB 18 — Auditoria de Protocolos Legados\n\n## Visão Geral\n\nIdentifique serviços antigos em texto claro (como FTP/Telnet simulados) e planeje a migração segura para SFTP/SSH.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Descoberta de serviço legado\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em descoberta de serviço legado.\n\n### Etapa 2 — Evidência de dados em texto claro\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar evidência de dados em texto claro.\n\n### Etapa 3 — Plano de migração para SSH/SFTP\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para plano de migração para ssh/sftp.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

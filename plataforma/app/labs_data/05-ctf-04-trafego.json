@@ -1,7 +1,7 @@
 {
-  "ordem": 5,
+  "ordem": 9,
   "id": "ctf-04-trafego",
-  "codigo": "CTF 04",
+  "codigo": "LAB 09",
   "trilha_id": "trilha-investigacao",
   "titulo": "CTF 04 — Tráfego na Rede Interna",
   "resumo": "Inspeção de capturas .pcap com tshark/tcpdump e identificação de dados trafegando sem criptografia.",

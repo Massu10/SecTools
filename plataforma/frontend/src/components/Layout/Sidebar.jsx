@@ -38,6 +38,7 @@ export default function Sidebar({
   usuarioAtivo,
   view,
   ctfAtualId,
+  labAtivo,
   labs,
   totalUsuarios,
   statusResumo,
@@ -46,7 +47,11 @@ export default function Sidebar({
   onToggleSidebar,
   onLogout,
 }) {
+  const [filtroLab, setFiltroLab] = useState("");
   const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
+  const labsFiltrados = filtroLab.trim()
+    ? labs.filter((l) => l.titulo.toLowerCase().includes(filtroLab.trim().toLowerCase()))
+    : labs;
 
   return (
     <aside className={`sidebar ${open ? "is-open" : "is-hidden"}`} aria-hidden={!open}>
@@ -72,6 +77,21 @@ export default function Sidebar({
       </div>
 
       <div className="sidebar-scroll">
+        {labAtivo?.lab_id && (
+          <button
+            type="button"
+            className="nav-btn active"
+            style={{ borderColor: "rgba(52, 211, 153, 0.65)", marginBottom: 4 }}
+            onClick={() => onSelectLab(labAtivo.lab_id)}
+          >
+            <span className="nav-btn-left">
+              <span className="status-dot online" />
+              <span>{labAtivo.titulo || labAtivo.lab_id}</span>
+            </span>
+            <span className="badge ok">Ativo</span>
+          </button>
+        )}
+
         <SidebarGroup title="Principal" defaultOpen={true}>
           <button
             className={`nav-btn ${view === "home" ? "active" : ""}`}
@@ -114,10 +134,18 @@ export default function Sidebar({
         <SidebarGroup
           title="Labs & CTFs"
           count={`${concluidos.size}/${labs.length}`}
-          defaultOpen={true}
+          defaultOpen={false}
         >
-          {labs.map((lab) => {
+          <input
+            type="text"
+            placeholder="Filtrar lab..."
+            value={filtroLab}
+            onChange={(e) => setFiltroLab(e.target.value)}
+            style={{ padding: "6px 9px", fontSize: "0.8rem", marginBottom: 4 }}
+          />
+          {labsFiltrados.map((lab) => {
             const done = concluidos.has(lab.id);
+            const rodando = labAtivo?.lab_id === lab.id;
             const totalF = (lab.flags || []).length;
             const capSet = new Set(usuarioAtivo?.flags_capturadas?.[lab.id] || []);
             const capF = (lab.flags || []).filter((f) => capSet.has(f.id)).length;
@@ -131,11 +159,17 @@ export default function Sidebar({
                 onClick={() => onSelectLab(lab.id)}
               >
                 <span className="nav-btn-left">
-                  {done ? <CheckCircle2 size={15} color="#34d399" /> : <BookOpen size={15} />}
+                  {rodando ? (
+                    <span className="status-dot online" />
+                  ) : done ? (
+                    <CheckCircle2 size={15} color="#34d399" />
+                  ) : (
+                    <BookOpen size={15} />
+                  )}
                   <span>{label}</span>
                 </span>
-                <span className={`badge ${done ? "ok" : totalF > 0 ? "accent" : ""}`}>
-                  {done ? "OK" : totalF > 0 ? `${capF}/${totalF}` : lab.modo}
+                <span className={`badge ${rodando || done ? "ok" : totalF > 0 ? "accent" : ""}`}>
+                  {rodando ? "ON" : done ? "OK" : totalF > 0 ? `${capF}/${totalF}` : lab.modo}
                 </span>
               </button>
             );

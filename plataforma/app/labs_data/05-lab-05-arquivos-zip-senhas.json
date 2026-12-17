@@ -1,0 +1,70 @@
+{
+  "ordem": 5,
+  "id": "lab-05-arquivos-zip-senhas",
+  "codigo": "LAB 05",
+  "trilha_id": "trilha-fundamentos",
+  "titulo": "LAB 05 — Arquivos Compactados & Políticas de Senha",
+  "resumo": "Entenda por que backups compactados com senhas previsíveis falham diante de auditorias offline e como aplicar AES-256.",
+  "modo": "Iniciante",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Inspeção de arquivo compactado' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Avaliação de entropia de senha'.",
+    "Relacione os achados finais de 'Migração para frases-senha e AES-256' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "file / unzip",
+      "uso": "Verificar o formato e método de compressão/criptografia de arquivos compactados.",
+      "parametros": "file arquivo.zip | unzip -l arquivo.zip"
+    },
+    {
+      "ferramenta": "zip2john + john",
+      "uso": "Avaliar a resistência de senhas sintéticas em arquivos ZIP no ambiente de treino.",
+      "parametros": "zip2john arquivo.zip > zip.hash | john --wordlist=WL zip.hash"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-05-arquivos-zip-senhas-etapa1",
+      "titulo": "Etapa 1 — Inspeção de arquivo compactado",
+      "descricao": "Flag obtida ao concluir a etapa de inspeção de arquivo compactado.",
+      "pontos": 30,
+      "sha256": "9d92f028441ca10ea599f8a3684dd547d545783159bf16f5be007ff778790a0b"
+    },
+    {
+      "id": "lab-05-arquivos-zip-senhas-etapa2",
+      "titulo": "Etapa 2 — Avaliação de entropia de senha",
+      "descricao": "Flag obtida ao concluir a etapa de avaliação de entropia de senha.",
+      "pontos": 45,
+      "sha256": "d30b5b13974289ef6b92e67c1271d2ef21d11f77bdd90abecc9af8a9b5a3ed3e"
+    },
+    {
+      "id": "lab-05-arquivos-zip-senhas-etapa3",
+      "titulo": "Etapa 3 — Migração para frases-senha e AES-256",
+      "descricao": "Flag final do laboratório ao concluir migração para frases-senha e aes-256.",
+      "pontos": 55,
+      "sha256": "8524210db2eb643af8c4c6d120961d98558500ab743ee36a23d146cacf850bfe"
+    }
+  ],
+  "conteudo": "# LAB 05 — Arquivos Compactados & Políticas de Senha\n\n## Visão Geral\n\nEntenda por que backups compactados com senhas previsíveis falham diante de auditorias offline e como aplicar AES-256.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Inspeção de arquivo compactado\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em inspeção de arquivo compactado.\n\n### Etapa 2 — Avaliação de entropia de senha\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar avaliação de entropia de senha.\n\n### Etapa 3 — Migração para frases-senha e AES-256\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para migração para frases-senha e aes-256.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}
