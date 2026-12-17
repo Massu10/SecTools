@@ -1,0 +1,68 @@
+{
+  "ordem": 93,
+  "id": "ctf-mail-93-checklist-intranet",
+  "codigo": "LAB 93",
+  "trilha_id": "trilha-email-local",
+  "titulo": "LAB 93 — Auditoria a Partir de Comunicado Interno",
+  "resumo": "Leia o checklist de publicação no e-mail #5 e audite cada item na intranet local para descobrir o que ainda está exposto.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/webmail/msg/5",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl -I",
+      "uso": "Checar se CSP, HSTS e HttpOnly foram aplicados nas rotas citadas.",
+      "parametros": "curl -sI http://web-labs:8085/headers-audit/"
+    },
+    {
+      "ferramenta": "curl",
+      "uso": "Validar se /backup-publico/ e /app.js.map ainda estão acessíveis.",
+      "parametros": "curl -s -o /dev/null -w '%{http_code}\\n' http://web-labs:8085/app.js.map"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-mail-93-checklist-intranet-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 40,
+      "sha256": "ac5de6da43f09dde3d9ef0b5005f6a79e931b23df6381469aea75b65c03d87a2"
+    },
+    {
+      "id": "ctf-mail-93-checklist-intranet-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 60,
+      "sha256": "bd6412ef6932cda22b6d0f4f02b36fd86a015070e4a0fb34c12a37d34d0e9fa4"
+    },
+    {
+      "id": "ctf-mail-93-checklist-intranet-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Auditoria a Partir de Comunicado Interno.",
+      "pontos": 65,
+      "sha256": "c8369be1c0c68b9a636c53c921bd93f3837bd18d0a85be7ba898ab75df12b5be"
+    }
+  ],
+  "conteudo": "# LAB 93 — Auditoria a Partir de Comunicado Interno\n\n## Objetivo do Cenário\n\nLeia o checklist de publicação no e-mail #5 e audite cada item na intranet local para descobrir o que ainda está exposto.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/5`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/5`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

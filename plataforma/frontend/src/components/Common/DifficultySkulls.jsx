@@ -12,13 +12,16 @@ const CORES_NIVEL = {
 export function resolverNivelDificuldade({ trilhaId, modo, nivel }) {
   const mapaTrilha = {
     "trilha-fundamentos": 1,
-    "trilha-investigacao": 2,
     "trilha-web-inspecao": 2,
+    "trilha-investigacao": 2,
+    "trilha-email-local": 2,
     "trilha-redes-pacotes": 3,
     "trilha-web-headers-apis": 3,
+    "trilha-kali-arsenal": 3,
     "trilha-appsec-web": 4,
     "trilha-web-forense": 4,
     "trilha-linux-forense": 5,
+    "trilha-automacao-scripts": 5,
     "trilha-caixa-preta": 6,
     "trilha-web-operacoes": 6,
   };

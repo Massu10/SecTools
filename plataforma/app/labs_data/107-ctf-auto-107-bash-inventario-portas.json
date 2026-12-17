@@ -1,0 +1,70 @@
+{
+  "ordem": 107,
+  "id": "ctf-auto-107-bash-inventario-portas",
+  "codigo": "LAB 107",
+  "trilha_id": "trilha-automacao-scripts",
+  "titulo": "LAB 107 — Shell Script: Inventário Automatizado de Portas Locais",
+  "resumo": "Monte um script Bash que verifique uma lista de portas autorizadas no alvo isolado usando nc -zv, compare com a baseline permitida e alerte portas fora do padrão.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente Docker isolado (alvo-rede / 172.29.0.20) e o terminal atacante.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "bash + nc -zv",
+      "uso": "Iterar por uma lista de portas com timeout curto e registrar portas abertas.",
+      "parametros": "for p in 2121 8080 9001 9002 4444; do nc -zv -w 1 alvo-rede $p; done"
+    },
+    {
+      "ferramenta": "comm / diff",
+      "uso": "Comparar portas detectadas contra arquivo baseline_portas.txt.",
+      "parametros": "comm -23 detectadas.txt permitidas.txt"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-auto-107-bash-inventario-portas-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 85,
+      "sha256": "d8ed54e4c860aa7600db712cd4471b89f9abe10637c683e84e4858d79af5521c"
+    },
+    {
+      "id": "ctf-auto-107-bash-inventario-portas-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 120,
+      "sha256": "3fff0c0eddc704e7aeb2009cb15a5c858055899f24ed9733f6419deea9ab3a8b"
+    },
+    {
+      "id": "ctf-auto-107-bash-inventario-portas-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Shell Script: Inventário Automatizado de Portas Locais.",
+      "pontos": 140,
+      "sha256": "b31f308b5b5c18d96261d530411fc029d728ef643dbdb2a9a37829178638cd16"
+    }
+  ],
+  "conteudo": "# LAB 107 — Shell Script: Inventário Automatizado de Portas Locais\n\n## Objetivo do Cenário\n\nMonte um script Bash que verifique uma lista de portas autorizadas no alvo isolado usando nc -zv, compare com a baseline permitida e alerte portas fora do padrão.\n\n- **Alvo na rede isolada:** `alvo-rede` (`172.29.0.20`)\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

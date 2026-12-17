@@ -1,0 +1,68 @@
+{
+  "ordem": 98,
+  "id": "ctf-kali-98-curl-jq-apis",
+  "codigo": "LAB 98",
+  "trilha_id": "trilha-kali-arsenal",
+  "titulo": "LAB 98 — Auditoria de APIs REST com cURL & jq",
+  "resumo": "Combine curl e jq para inspecionar respostas JSON, testar métodos HTTP (GET/HEAD/OPTIONS) e mapear endpoints da API.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/api-docs/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Consultar cabeçalhos, métodos suportados e payloads da API local.",
+      "parametros": "curl -i -X OPTIONS http://web-labs:8085/api/v1/status"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Extrair e filtrar campos específicos de documentos JSON no terminal.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/catalogo | jq '.ativos[].rota'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-kali-98-curl-jq-apis-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 55,
+      "sha256": "a7697bdfdb6cd7ca3bf409b8ad231c1a808f5d2d568d72ffadff06e949b2a990"
+    },
+    {
+      "id": "ctf-kali-98-curl-jq-apis-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 75,
+      "sha256": "7506c78b1b1a7d91286f12524038cc12ed11ae8ebd99746ad218a5848a511ba1"
+    },
+    {
+      "id": "ctf-kali-98-curl-jq-apis-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Auditoria de APIs REST com cURL & jq.",
+      "pontos": 90,
+      "sha256": "54b6897e169bda88bbe62a385d67734df6f18c6da4cbc3f74ae0c0d78ba9d7b3"
+    }
+  ],
+  "conteudo": "# LAB 98 — Auditoria de APIs REST com cURL & jq\n\n## Objetivo do Cenário\n\nCombine curl e jq para inspecionar respostas JSON, testar métodos HTTP (GET/HEAD/OPTIONS) e mapear endpoints da API.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/api-docs/`\n- **Endereço no container atacante:** `http://web-labs:8085/api-docs/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

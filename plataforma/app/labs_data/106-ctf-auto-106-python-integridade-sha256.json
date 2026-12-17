@@ -1,0 +1,70 @@
+{
+  "ordem": 106,
+  "id": "ctf-auto-106-python-integridade-sha256",
+  "codigo": "LAB 106",
+  "trilha_id": "trilha-automacao-scripts",
+  "titulo": "LAB 106 — Script Python: Monitor de Integridade por SHA-256",
+  "resumo": "Escreva um script Python (hashlib + pathlib) que gere uma linha de base JSON de hashes SHA-256 de uma pasta e detecte arquivos modificados, adicionados ou removidos.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente Docker isolado (alvo-rede / 172.29.0.20) e o terminal atacante.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "python3 (hashlib)",
+      "uso": "Calcular SHA-256 em blocos para gerar e comparar manifestos de integridade.",
+      "parametros": "hashlib.sha256(path.read_bytes()).hexdigest()"
+    },
+    {
+      "ferramenta": "diff / baseline",
+      "uso": "Comparar o snapshot atual contra baseline.json e reportar divergências.",
+      "parametros": "python3 monitor_integridade.py --gerar | --verificar"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-auto-106-python-integridade-sha256-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 85,
+      "sha256": "32f25150385ea25c5d1479bd25c01519af5953770264a06fa95f203ad4dcd943"
+    },
+    {
+      "id": "ctf-auto-106-python-integridade-sha256-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 115,
+      "sha256": "92cf10fdb3552cc2b86e5a185ebf1e36e33fcd9c6ababb4a633565dd1c2a5e39"
+    },
+    {
+      "id": "ctf-auto-106-python-integridade-sha256-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Script Python: Monitor de Integridade por SHA-256.",
+      "pontos": 135,
+      "sha256": "b5b55beb2a9c25379854bb02ecf3d4d36c0df6076f2d6b800e89b107ab4eb005"
+    }
+  ],
+  "conteudo": "# LAB 106 — Script Python: Monitor de Integridade por SHA-256\n\n## Objetivo do Cenário\n\nEscreva um script Python (hashlib + pathlib) que gere uma linha de base JSON de hashes SHA-256 de uma pasta e detecte arquivos modificados, adicionados ou removidos.\n\n- **Alvo na rede isolada:** `alvo-rede` (`172.29.0.20`)\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

@@ -1,0 +1,68 @@
+{
+  "ordem": 110,
+  "id": "ctf-auto-110-pipeline-auditoria-completa",
+  "codigo": "LAB 110",
+  "trilha_id": "trilha-automacao-scripts",
+  "titulo": "LAB 110 — Projeto Final de Automação: Pipeline Defensivo Completo",
+  "resumo": "Unifique tudo em um script Python/Bash orquestrador que audita cabeçalhos HTTP, caixa de e-mail (.eml), endpoints /api/v1/* e logs JSON da intranet, gerando um relatório consolidado em Markdown.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "python3 + argparse",
+      "uso": "Estruturar uma CLI limpa com subcomandos (--web, --mail, --logs, --relatorio).",
+      "parametros": "python3 auditor_amanhecer.py --alvo http://web-labs:8085 --saida relatorio.md"
+    },
+    {
+      "ferramenta": "Relatório",
+      "uso": "Classificar achados por severidade (Alta/Média/Baixa) e recomendação de correção.",
+      "parametros": "Checklist consolidado em Markdown/JSON"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-auto-110-pipeline-auditoria-completa-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 100,
+      "sha256": "7ed157aa73522d90076ad518a25f52855abdfeb298217a7a8f145a4d6fcd1228"
+    },
+    {
+      "id": "ctf-auto-110-pipeline-auditoria-completa-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 140,
+      "sha256": "71b00bd397a00044e5c433042b550823b1d9cd97a33b325b97c3daf111563750"
+    },
+    {
+      "id": "ctf-auto-110-pipeline-auditoria-completa-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Projeto Final de Automação: Pipeline Defensivo Completo.",
+      "pontos": 160,
+      "sha256": "94a3b9d67ecae48e4f21bea3b964c45f2c4f70d73dac0316960e9cd6eb3ffcb0"
+    }
+  ],
+  "conteudo": "# LAB 110 — Projeto Final de Automação: Pipeline Defensivo Completo\n\n## Objetivo do Cenário\n\nUnifique tudo em um script Python/Bash orquestrador que audita cabeçalhos HTTP, caixa de e-mail (.eml), endpoints /api/v1/* e logs JSON da intranet, gerando um relatório consolidado em Markdown.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/`\n- **Endereço no container atacante:** `http://web-labs:8085/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

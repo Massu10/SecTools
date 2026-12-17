@@ -1,0 +1,68 @@
+{
+  "ordem": 103,
+  "id": "ctf-auto-103-bash-log-parser",
+  "codigo": "LAB 103",
+  "trilha_id": "trilha-automacao-scripts",
+  "titulo": "LAB 103 — Script Bash: Parser de Logs HTTP & Detecção de 401",
+  "resumo": "Escreva um script Shell (.sh) que baixe /logs-acesso.txt da intranet local, conte ocorrências por status/IP e destaque acessos 401.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/logs-acesso.txt",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "bash + curl + awk",
+      "uso": "Automatizar coleta e agregação de logs HTTP em um script reutilizável.",
+      "parametros": "curl -s http://web-labs:8085/logs-acesso.txt | awk '{print $9, $7}' | sort | uniq -c"
+    },
+    {
+      "ferramenta": "chmod +x",
+      "uso": "Tornar seu script executável e usar set -euo pipefail por segurança.",
+      "parametros": "chmod +x auditar_logs.sh && ./auditar_logs.sh"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-auto-103-bash-log-parser-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 75,
+      "sha256": "a0e35905fe50c88fce904f308a3c1d053d6360f05098a0fed8dd786e8d64a2f7"
+    },
+    {
+      "id": "ctf-auto-103-bash-log-parser-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 105,
+      "sha256": "0a260a8aae62914e3de76f5724632910c267f40a4762151c0a282d5b96a07f6e"
+    },
+    {
+      "id": "ctf-auto-103-bash-log-parser-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Script Bash: Parser de Logs HTTP & Detecção de 401.",
+      "pontos": 120,
+      "sha256": "c1c9b2b24e1c91133b0f582a5d00f90d757897b7a3a8407b27c052b15e49b475"
+    }
+  ],
+  "conteudo": "# LAB 103 — Script Bash: Parser de Logs HTTP & Detecção de 401\n\n## Objetivo do Cenário\n\nEscreva um script Shell (.sh) que baixe /logs-acesso.txt da intranet local, conte ocorrências por status/IP e destaque acessos 401.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/logs-acesso.txt`\n- **Endereço no container atacante:** `http://web-labs:8085/logs-acesso.txt`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

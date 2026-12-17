@@ -1,0 +1,70 @@
+{
+  "ordem": 102,
+  "id": "ctf-kali-102-hydra-defesa-bloqueio",
+  "codigo": "LAB 102",
+  "trilha_id": "trilha-kali-arsenal",
+  "titulo": "LAB 102 — Políticas de Bloqueio, Rate Limit & Defesa contra Força Bruta",
+  "resumo": "Compreenda como ferramentas de teste de autenticação (como Hydra) operam em auditorias autorizadas e como defender com lockout, MFA e fail2ban.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente Docker isolado (alvo-rede / 172.29.0.20) e o terminal atacante.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "Logs & fail2ban",
+      "uso": "Analisar tentativas repetidas de 401/falha de login e configurar bloqueio automático.",
+      "parametros": "grep '401' access.log | awk '{print $1}' | sort | uniq -c"
+    },
+    {
+      "ferramenta": "Boas práticas",
+      "uso": "MFA, senhas longas, bloqueio progressivo (rate limiting) e alertas no SIEM.",
+      "parametros": "fail2ban-client status (em hosts Linux com SSH/HTTP)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-kali-102-hydra-defesa-bloqueio-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 60,
+      "sha256": "a02d886814bba8d0d8b395c3ebfdfacde4934f0b682fcc2d040b8898672b7be2"
+    },
+    {
+      "id": "ctf-kali-102-hydra-defesa-bloqueio-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 85,
+      "sha256": "90e2d65a9b9b2536179863e3ebdb14c53c7903570ea9bcc6127e0f9ea252eef0"
+    },
+    {
+      "id": "ctf-kali-102-hydra-defesa-bloqueio-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Políticas de Bloqueio, Rate Limit & Defesa contra Força Bruta.",
+      "pontos": 95,
+      "sha256": "2ad9848071b7322782bd39da3d585396dc60bae5eef0797acb3f5dc121c14736"
+    }
+  ],
+  "conteudo": "# LAB 102 — Políticas de Bloqueio, Rate Limit & Defesa contra Força Bruta\n\n## Objetivo do Cenário\n\nCompreenda como ferramentas de teste de autenticação (como Hydra) operam em auditorias autorizadas e como defender com lockout, MFA e fail2ban.\n\n- **Alvo na rede isolada:** `alvo-rede` (`172.29.0.20`)\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

@@ -1,0 +1,68 @@
+{
+  "ordem": 94,
+  "id": "ctf-mail-94-triagem-caixa-completa",
+  "codigo": "LAB 94",
+  "trilha_id": "trilha-email-local",
+  "titulo": "LAB 94 — Triagem Completa da Caixa Postal",
+  "resumo": "Classifique todas as 6 mensagens da caixa de entrada interna entre legítimas e suspeitas, justificando por SPF/DKIM/DMARC.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/webmail/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + loop Bash",
+      "uso": "Baixar todos os 6 arquivos .eml da intranet local para triagem em lote.",
+      "parametros": "for i in 1 2 3 4 5 6; do curl -s http://web-labs:8085/webmail/raw/$i.eml -o msg$i.eml; done"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Listar o veredito Authentication-Results de todas as mensagens.",
+      "parametros": "grep -H '^Authentication-Results:' msg*.eml"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-mail-94-triagem-caixa-completa-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 45,
+      "sha256": "7daa825965a8db211b4ec1bf1e7d9a85aa7698e63f8c29e17a21fdacd5d3fd2e"
+    },
+    {
+      "id": "ctf-mail-94-triagem-caixa-completa-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 60,
+      "sha256": "d1542d1c94a8dbc42e5606c98deb297c11da44b93631d86738deefb4948d0537"
+    },
+    {
+      "id": "ctf-mail-94-triagem-caixa-completa-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Triagem Completa da Caixa Postal.",
+      "pontos": 70,
+      "sha256": "91a39b2c4131989ccbf9d2f22dc5e94f115bb23c800f0e7e3615a9df404321e0"
+    }
+  ],
+  "conteudo": "# LAB 94 — Triagem Completa da Caixa Postal\n\n## Objetivo do Cenário\n\nClassifique todas as 6 mensagens da caixa de entrada interna entre legítimas e suspeitas, justificando por SPF/DKIM/DMARC.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}
