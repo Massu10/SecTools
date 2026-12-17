@@ -1,0 +1,73 @@
+{
+  "ordem": 82,
+  "id": "ctf-web-82-op-cronos",
+  "codigo": "CTF 82",
+  "trilha_id": "trilha-web-operacoes",
+  "titulo": "CTF 82 — Operação Cronos — Linha do Tempo Web",
+  "resumo": "Reconstrua a evolução da aplicação interna usando changelog, feeds XML e logs históricos.",
+  "modo": "Caixa-Preta",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/changelog/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/changelog/ no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/changelog/.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/changelog/ | curl -I http://web-labs:8085/changelog/ | curl -X OPTIONS -i http://web-labs:8085/changelog/"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/changelog/ → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-82-op-cronos-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /changelog/.",
+      "pontos": 90,
+      "sha256": "e809564c262ae7118ca45762f7c86eb824daf544a8a9d29d8d72b451363200dd"
+    },
+    {
+      "id": "ctf-web-82-op-cronos-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 130,
+      "sha256": "e74af65728283309c288f8e38e9f706b3514f3926e96de90389cc8cebab30a81"
+    },
+    {
+      "id": "ctf-web-82-op-cronos-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário Operação Cronos — Linha do Tempo Web na rede interna.",
+      "pontos": 150,
+      "sha256": "fec25f913c5f6c5705c53555cb37c0ddb20e49ef79454bafb32b2b257ef264eb"
+    }
+  ],
+  "conteudo": "# CTF 82 — Operação Cronos — Linha do Tempo Web\n\n## Cenário na Rede Interna\n\nReconstrua a evolução da aplicação interna usando changelog, feeds XML e logs históricos.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/changelog/`\n- **Endereço no container atacante:** `http://web-labs:8085/changelog/`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/changelog/` (ou via `curl -i http://web-labs:8085/changelog/`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

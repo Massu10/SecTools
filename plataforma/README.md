@@ -5,6 +5,7 @@ Plataforma web em **React + FastAPI + MongoDB** empacotada integralmente com **D
 - **Plataforma Web (`amanhecer-plataforma`):** React com tema roxo neon + ciano elétrico, sidebar retrátil (Hide/Show), autenticação (login, cadastro e recuperação de senha), organização por lab com **controle 1-clique dos containers** (Iniciar / Reiniciar / Parar), validação de flags SHA-256, dicas/comandos Kali por lab, gabarito e ranking com pódio Top 3 + Top 10 (`http://127.0.0.1:8000`).
 - **MongoDB (`amanhecer-mongodb`):** persistência das contas, flags capturadas, labs concluídos e pontuação.
 - **Alvo do Lab 01 (`amanhecer-lab01-alvo`):** servidor multisserviço isolado (`alvo-rede` / `172.29.0.20`).
+- **Servidor Web Interno (`amanhecer-web-labs`):** páginas HTML, cabeçalhos, cookies, `robots.txt` e APIs fictícias exclusivamente na rede local (`http://127.0.0.1:8085` / `web-labs:8085`) para os 50 CTFs web.
 - **Container Atacante (`amanhecer-lab01-atacante`):** ambiente Linux pronto com `nc`, `john`, `hashcat`, `curl` e wordlist do laboratório (`172.29.0.10`).
 
 ## Requisitos

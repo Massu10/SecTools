@@ -1,0 +1,73 @@
+{
+  "ordem": 37,
+  "id": "ctf-web-37-comentarios-html",
+  "codigo": "CTF 37",
+  "trilha_id": "trilha-web-inspecao",
+  "titulo": "CTF 37 — Comentários HTML Esquecidos",
+  "resumo": "Inspecione o código-fonte da intranet interna em busca de comentários deixados pela equipe de desenvolvimento.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/portal-avisos/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/portal-avisos/ no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/portal-avisos/.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/portal-avisos/ | curl -I http://web-labs:8085/portal-avisos/ | curl -X OPTIONS -i http://web-labs:8085/portal-avisos/"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/portal-avisos/ → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-37-comentarios-html-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /portal-avisos/.",
+      "pontos": 30,
+      "sha256": "bbf70f244ce2a911099bb3011e86ba1e7401b12f0f03c27814d53677a0029d8c"
+    },
+    {
+      "id": "ctf-web-37-comentarios-html-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 40,
+      "sha256": "1a23e07ddb503dba78afd62f643f019acd4fbee5f160e4d4d0a9cc12dc431c6c"
+    },
+    {
+      "id": "ctf-web-37-comentarios-html-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário Comentários HTML Esquecidos na rede interna.",
+      "pontos": 50,
+      "sha256": "c2b10a2a61afa93b92abff5d1f2934469d43d15ef6954ab0b09176954c4b441a"
+    }
+  ],
+  "conteudo": "# CTF 37 — Comentários HTML Esquecidos\n\n## Cenário na Rede Interna\n\nInspecione o código-fonte da intranet interna em busca de comentários deixados pela equipe de desenvolvimento.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/portal-avisos/`\n- **Endereço no container atacante:** `http://web-labs:8085/portal-avisos/`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/portal-avisos/` (ou via `curl -i http://web-labs:8085/portal-avisos/`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

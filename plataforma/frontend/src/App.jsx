@@ -131,9 +131,7 @@ export default function App() {
         open={sidebarOpen}
         usuarioAtivo={usuarioAtivo}
         view={view}
-        ctfAtualId={ctfAtualId}
         labAtivo={labAtivo}
-        labs={labs}
         totalUsuarios={usuarios.length}
         statusResumo={{ ativos, total: (statusData.servicos || []).length }}
         onSelectView={(v) => {

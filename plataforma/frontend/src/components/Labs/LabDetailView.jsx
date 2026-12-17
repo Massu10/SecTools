@@ -16,6 +16,7 @@ import {
   Square,
   RotateCw,
   Container,
+  ExternalLink,
 } from "lucide-react";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
@@ -192,6 +193,18 @@ export default function LabDetailView({
           <div className="row">
             {labOnline ? (
               <>
+                {comoRodar.url_local && (
+                  <a
+                    href={comoRodar.url_local}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-cyan btn-sm"
+                    style={{ textDecoration: "none" }}
+                  >
+                    <ExternalLink size={14} />
+                    Abrir Página do Lab
+                  </a>
+                )}
                 <button
                   type="button"
                   className="btn btn-sec btn-sm"

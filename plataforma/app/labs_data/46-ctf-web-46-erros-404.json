@@ -1,0 +1,73 @@
+{
+  "ordem": 46,
+  "id": "ctf-web-46-erros-404",
+  "codigo": "CTF 46",
+  "trilha_id": "trilha-web-inspecao",
+  "titulo": "CTF 46 — Análise de Páginas de Erro (404)",
+  "resumo": "Compare respostas 200 e 404 para avaliar se mensagens de erro revelam caminhos ou versões internas.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/lab/erro-404-auditoria",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Interno do CTF (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/lab/erro-404-auditoria no navegador (F12 → Network/Elements) ou consulte com curl -i http://web-labs:8085/lab/erro-404-auditoria.",
+    "Verifique também arquivos complementares da intranet: /robots.txt, /sitemap.xml, /.well-known/security.txt e /api/v1/status.",
+    "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
+      "parametros": "curl -i http://web-labs:8085/lab/erro-404-auditoria | curl -I http://web-labs:8085/lab/erro-404-auditoria | curl -X OPTIONS -i http://web-labs:8085/lab/erro-404-auditoria"
+    },
+    {
+      "ferramenta": "DevTools do Navegador (F12)",
+      "uso": "Inspecionar DOM, comentários HTML, aba Network (Headers/Cookies) e respostas JSON.",
+      "parametros": "Abrir http://127.0.0.1:8085/lab/erro-404-auditoria → F12 → Elements / Network / Application (Cookies)"
+    },
+    {
+      "ferramenta": "jq / grep",
+      "uso": "Filtrar campos JSON de endpoints /api/ e buscar termos no HTML ou logs HTTP.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/status | jq . | grep -iE 'TODO|hint|v0'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-web-46-erros-404-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
+      "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/erro-404-auditoria.",
+      "pontos": 40,
+      "sha256": "c9272db84e60c44be947d6456be7cde642632898a77c416262af25a83f552f59"
+    },
+    {
+      "id": "ctf-web-46-erros-404-etapa2",
+      "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
+      "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
+      "pontos": 50,
+      "sha256": "8a6cbc8a14570589b6ce9afad077ef1212284a8040c6c4bd6bf8980ed3751ed4"
+    },
+    {
+      "id": "ctf-web-46-erros-404-etapa3",
+      "titulo": "Etapa 3 — Auditoria Concluída",
+      "descricao": "Flag final do cenário Análise de Páginas de Erro (404) na rede interna.",
+      "pontos": 60,
+      "sha256": "7cedd7a898699ea9a35296573b916348fca1181e9b6aff0e4918956810be7993"
+    }
+  ],
+  "conteudo": "# CTF 46 — Análise de Páginas de Erro (404)\n\n## Cenário na Rede Interna\n\nCompare respostas 200 e 404 para avaliar se mensagens de erro revelam caminhos ou versões internas.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/erro-404-auditoria`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/erro-404-auditoria`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/erro-404-auditoria` (ou via `curl -i http://web-labs:8085/lab/erro-404-auditoria`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
+  "gabarito": ""
+}

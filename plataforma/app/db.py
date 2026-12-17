@@ -184,6 +184,26 @@ class UserRepository:
         usuarios.sort(key=lambda u: (-int(u.get("pontos", 0)), str(u.get("nome", "")).lower()))
         return [self._sanitizar(u) for u in usuarios if u]
 
+    def listar_ranking(self) -> list[dict[str, Any]]:
+        """Retorna dados públicos do ranking: apenas nick (apelido), nível e pontuação (sem e-mail nem nome)."""
+        brutos = self.listar()
+        saida: list[dict[str, Any]] = []
+        for u in brutos:
+            flags_map = u.get("flags_capturadas", {})
+            total_flags = sum(len(v) for v in flags_map.values() if isinstance(v, list))
+            saida.append(
+                {
+                    "id": u.get("id", ""),
+                    "apelido": u.get("apelido", ""),
+                    "nivel": u.get("nivel", "Iniciante"),
+                    "pontos": int(u.get("pontos", 0)),
+                    "total_flags": total_flags,
+                    "labs_concluidos": u.get("labs_concluidos", []),
+                    "trilhas_concluidas": u.get("trilhas_concluidas", []),
+                }
+            )
+        return saida
+
     def obter(self, user_id: str) -> dict[str, Any] | None:
         return self._sanitizar(self._obter_bruto_por_id(user_id))
 
@@ -210,10 +230,11 @@ class UserRepository:
             "apelido": apelido_clean,
             "apelido_lower": apelido_clean.lower(),
             "email": email_norm,
-            "nivel": nivel.strip() or "Iniciante",
+            "nivel": "Iniciante",
             "pontos": 0,
             "flags_capturadas": {},
             "labs_concluidos": [],
+            "trilhas_concluidas": [],
             "senha_hash": hash_senha(senha) if senha else "",
             "session_token": token,
             "reset_code": "",
@@ -319,13 +340,30 @@ class UserRepository:
         )
         return True
 
-    # --- Flags & Conclusão Automática ---
+    @staticmethod
+    def _calcular_nivel_por_trilhas(qtd_concluidas: int, total_trilhas: int) -> str:
+        if total_trilhas > 0 and qtd_concluidas >= total_trilhas:
+            return "Mestre Amanhecer"
+        if qtd_concluidas >= 8:
+            return "Especialista"
+        if qtd_concluidas >= 6:
+            return "Avançado"
+        if qtd_concluidas >= 4:
+            return "Intermediário+"
+        if qtd_concluidas >= 2:
+            return "Intermediário"
+        if qtd_concluidas >= 1:
+            return "Básico"
+        return "Iniciante"
+
+    # --- Flags, Trilhas & Nível Automático ---
     def registrar_flag(
         self,
         user_id: str,
         lab_id: str,
         flag_id: str,
         mapa_flags: dict[str, list[dict[str, Any]]],
+        mapa_trilhas: dict[str, list[str]] | None = None,
     ) -> dict[str, Any] | None:
         usuario = self._obter_bruto_por_id(user_id)
         if not usuario:
@@ -349,11 +387,23 @@ class UserRepository:
             if all(d["id"] in obtidas for d in defs):
                 labs_concluidos.append(lid)
 
+        labs_ok_set = set(labs_concluidos)
+        trilhas_concluidas: list[str] = []
+        if mapa_trilhas:
+            for tid, lab_ids in mapa_trilhas.items():
+                if lab_ids and all(lid in labs_ok_set for lid in lab_ids):
+                    trilhas_concluidas.append(tid)
+
+        total_trilhas = len(mapa_trilhas) if mapa_trilhas else 0
+        novo_nivel = self._calcular_nivel_por_trilhas(len(trilhas_concluidas), total_trilhas)
+
         atualizado = self._atualizar_campos(
             user_id,
             {
                 "flags_capturadas": capturadas,
                 "labs_concluidos": sorted(labs_concluidos),
+                "trilhas_concluidas": sorted(trilhas_concluidas),
+                "nivel": novo_nivel,
                 "pontos": total_pontos,
             },
         )
@@ -361,4 +411,5 @@ class UserRepository:
             "usuario": self._sanitizar(atualizado),
             "ja_capturada": ja_capturada,
             "lab_concluido": lab_id in labs_concluidos,
+            "nivel_atual": novo_nivel,
         }
