@@ -11,7 +11,6 @@ import {
   ChevronsUpDown,
   Crosshair,
   Shield,
-  Layers,
   ArrowRightLeft,
 } from "lucide-react";
 import DifficultySkulls from "../Common/DifficultySkulls";
@@ -31,9 +30,9 @@ function carregarAbertas() {
 function carregarEquipe() {
   try {
     const raw = localStorage.getItem(TEAM_STORAGE_KEY);
-    return raw === "red" || raw === "blue" ? raw : "todas";
+    return raw === "blue" ? "blue" : "red";
   } catch {
-    return "todas";
+    return "red";
   }
 }
 
@@ -69,12 +68,7 @@ export default function TracksView({
   const feitosRed = labsRed.filter((l) => concluidos.has(l.id)).length;
   const feitosBlue = labsBlue.filter((l) => concluidos.has(l.id)).length;
 
-  const trilhasVisiveis =
-    equipeFiltro === "red"
-      ? trilhasRed
-      : equipeFiltro === "blue"
-        ? trilhasBlue
-        : trilhas;
+  const trilhasVisiveis = equipeFiltro === "blue" ? trilhasBlue : trilhasRed;
 
   function selecionarEquipe(valor) {
     setEquipeFiltro(valor);
@@ -372,32 +366,8 @@ export default function TracksView({
 
       {labErro && <div className="alert error">{labErro}</div>}
 
-      {/* Seletor de Divisão: Todas | Red Team (Offensive) | Blue Team (Defensive) */}
+      {/* Seletor de Divisão: Red Team (Offensive) | Blue Team (Defensive) */}
       <div className="team-switcher" role="tablist" aria-label="Divisão Red Team e Blue Team">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={equipeFiltro === "todas"}
-          className={`team-tab all ${equipeFiltro === "todas" ? "active" : ""}`}
-          onClick={() => selecionarEquipe("todas")}
-        >
-          <div className="team-tab-top">
-            <span className="team-tab-icon">
-              <Layers size={18} />
-            </span>
-            <div>
-              <strong className="team-tab-title">Todas as Trilhas</strong>
-              <small className="team-tab-sub">Visão completa da plataforma</small>
-            </div>
-          </div>
-          <div className="team-tab-meta">
-            <span>{trilhas.length} trilhas</span>
-            <span>
-              {concluidos.size}/{labs.length} labs
-            </span>
-          </div>
-        </button>
-
         <button
           type="button"
           role="tab"
@@ -458,7 +428,7 @@ export default function TracksView({
         </button>
       </div>
 
-      {(equipeFiltro === "todas" || equipeFiltro === "red") && trilhasRed.length > 0 && (
+      {equipeFiltro === "red" && trilhasRed.length > 0 && (
         <div className="team-section">
           <div className="team-section-header red">
             <div className="row" style={{ gap: 10 }}>
@@ -479,7 +449,7 @@ export default function TracksView({
         </div>
       )}
 
-      {(equipeFiltro === "todas" || equipeFiltro === "blue") && trilhasBlue.length > 0 && (
+      {equipeFiltro === "blue" && trilhasBlue.length > 0 && (
         <div className="team-section">
           <div className="team-section-header blue">
             <div className="row" style={{ gap: 10 }}>
