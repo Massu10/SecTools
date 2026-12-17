@@ -137,6 +137,74 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 6 · Especialista",
         "cor": "#34d399",
     },
+    # ================= PURPLE TEAM — MITRE & DETECÇÃO =================
+    {
+        "id": "trilha-purple-mitre",
+        "equipe": "purple",
+        "titulo": "Purple 01 — Simulação & Detecção MITRE ATT&CK",
+        "descricao": "Una visão ofensiva e defensiva no mesmo cenário: observe técnicas mapeadas no MITRE ATT&CK e valide alertas e telemetria SOC.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#c084fc",
+    },
+    {
+        "id": "trilha-purple-controles",
+        "equipe": "purple",
+        "titulo": "Purple 02 — Validação de Controles & Exercício Conjunto",
+        "descricao": "Teste efetividade de regras Sigma/SIEM, gap analysis de logs, hardening comparativo e tabletop exercises.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#a855f7",
+    },
+    # ================= DEVSECOPS — CONTAINERS & CI/CD =================
+    {
+        "id": "trilha-devsec-containers",
+        "equipe": "devsecops",
+        "titulo": "DevSec 01 — Segredos em Git, Dockerfiles & Containers",
+        "descricao": "Audite Dockerfiles, detecte segredos em histórico Git e .env, revise docker-compose e analise relatórios SAST locais.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#10b981",
+    },
+    {
+        "id": "trilha-devsec-cicd",
+        "equipe": "devsecops",
+        "titulo": "DevSec 02 — Pipelines CI/CD, SBOM & Supply Chain",
+        "descricao": "Aplique menor privilégio em pipelines, gere inventários SBOM, valide assinaturas SHA-256 e revise políticas IaC.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#34d399",
+    },
+    # ================= OSINT — INVESTIGAÇÃO & MISTÉRIO =================
+    {
+        "id": "trilha-osint-dossies",
+        "equipe": "osint",
+        "titulo": "OSINT 01 — Dossiês, Metadados & Rastreamento na Intranet",
+        "descricao": "Investigue histórias de mistério na intranet fictícia conectando diretórios internos, metadados, changelogs e registros locais.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#fb923c",
+    },
+    {
+        "id": "trilha-osint-investigacao",
+        "equipe": "osint",
+        "titulo": "OSINT 02 — Correlação de Perfis, DNS/WHOIS & Caso Arquivado",
+        "descricao": "Correlacione registros WHOIS/SPF, pivotamento de nicknames, pistas temporais e vazamentos fictícios em casos investigativos.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#f59e0b",
+    },
+    # ================= CRYPTO & ESTEGO — CTF CLÁSSICO =================
+    {
+        "id": "trilha-crypto-cifras",
+        "equipe": "crypto",
+        "titulo": "Crypto 01 — Encodings, Cifras & Análise de Arquivos",
+        "descricao": "Decodifique camadas Base64/Base32/Hex, analise cifras clássicas, operações XOR e inspecione certificados X.509 com OpenSSL.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#f472b6",
+    },
+    {
+        "id": "trilha-crypto-estego",
+        "equipe": "crypto",
+        "titulo": "Crypto 02 — Esteganografia, Binários & Reversa Básica",
+        "descricao": "Identifique magic bytes, arquivos concatenados, strings ocultas, deofuscação de scripts Python/Shell e assinaturas HMAC.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#ec4899",
+    },
 ]
 
 
@@ -183,7 +251,7 @@ def trilhas_desbloqueadas_para_usuario(labs_concluidos: list[str] | set[str]) ->
     mapa = mapa_trilhas_labs()
     status: dict[str, dict[str, Any]] = {}
 
-    for equipe in ("red", "blue"):
+    for equipe in ("red", "blue", "purple", "devsecops", "osint", "crypto"):
         grupo = [t for t in TRILHAS if t.get("equipe", "red") == equipe]
         anterior_desbloqueada = True
         anterior_concluida = True

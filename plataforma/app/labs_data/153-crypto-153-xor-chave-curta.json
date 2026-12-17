@@ -1,0 +1,69 @@
+{
+  "ordem": 153,
+  "id": "crypto-153-xor-chave-curta",
+  "codigo": "CRYPTO 153",
+  "trilha_id": "trilha-crypto-cifras",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 153 — Operações XOR & Reuso de Chave Curta",
+  "resumo": "Entenda a reversibilidade do operador XOR e recupere o texto claro quando uma chave curta é reutilizada.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/xor-lab",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/xor-lab no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/xor-lab.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Obter os vetores hexadecimais do desafio XOR.",
+      "parametros": "curl -s http://web-labs:8085/crypto/xor-lab"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Aplicar XOR byte a byte usando bytes.fromhex().",
+      "parametros": "python3 -c \"b=bytes.fromhex('1a2b'); print([x^0x42 for x in b])\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-153-xor-chave-curta-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Operações XOR & Reuso de Chave Curta.",
+      "pontos": 50,
+      "sha256": "910165fb1135ce563c842b7b4f1dad49e6173eddab96c514f4f3170658e91e61"
+    },
+    {
+      "id": "crypto-153-xor-chave-curta-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Operações XOR & Reuso de Chave Curta.",
+      "pontos": 65,
+      "sha256": "3b48624aa65a62dc7f34af31947772835cbc0f0942394f2c14dbea6e797e8cf8"
+    },
+    {
+      "id": "crypto-153-xor-chave-curta-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Operações XOR & Reuso de Chave Curta.",
+      "pontos": 85,
+      "sha256": "a6d3abd59510102b3ceb79ec5d885868f26294d471e3ace3ea8fb42417484adb"
+    }
+  ],
+  "conteudo": "# CRYPTO 153 — Operações XOR & Reuso de Chave Curta\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nEntenda a reversibilidade do operador XOR e recupere o texto claro quando uma chave curta é reutilizada.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/xor-lab`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/xor-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

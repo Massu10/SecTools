@@ -1,0 +1,69 @@
+{
+  "ordem": 160,
+  "id": "crypto-160-enigma-amanhecer-boss",
+  "codigo": "CRYPTO 160",
+  "trilha_id": "trilha-crypto-estego",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 160 — Desafio Enigma Amanhecer: Cripto + Estego",
+  "resumo": "Chefão da divisão Crypto & Estego: desmonte magic bytes, deofusque o decodificador e valide a assinatura HMAC final.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/reversa-script",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/reversa-script no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/reversa-script.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "python3 + openssl",
+      "uso": "Combinar deofuscação estática, decodificação e validação HMAC.",
+      "parametros": "openssl dgst -sha256"
+    },
+    {
+      "ferramenta": "strings / xxd",
+      "uso": "Inspecionar cabeçalhos e trilhas binárias do desafio final.",
+      "parametros": "xxd -l 64 artefato.bin"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-160-enigma-amanhecer-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Desafio Enigma Amanhecer: Cripto + Estego.",
+      "pontos": 100,
+      "sha256": "c6bc81948331160b94d8949fa170ea668b9e5c751b1938f1a20fa1b454d06553"
+    },
+    {
+      "id": "crypto-160-enigma-amanhecer-boss-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Desafio Enigma Amanhecer: Cripto + Estego.",
+      "pontos": 125,
+      "sha256": "e784c47d116dd0e148624c79f1b25a7c681f99efef2a21f7aa795ae2941da362"
+    },
+    {
+      "id": "crypto-160-enigma-amanhecer-boss-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Desafio Enigma Amanhecer: Cripto + Estego.",
+      "pontos": 160,
+      "sha256": "06958105a9823bee13fd6e46f2fab5f6cfff8ddb3eca37ca81f8df3cbf400d40"
+    }
+  ],
+  "conteudo": "# CRYPTO 160 — Desafio Enigma Amanhecer: Cripto + Estego\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nChefão da divisão Crypto & Estego: desmonte magic bytes, deofusque o decodificador e valide a assinatura HMAC final.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/reversa-script`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/reversa-script`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

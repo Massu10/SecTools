@@ -302,11 +302,283 @@ ROTAS_TEXTO: dict[str, tuple[str, str]] = {
                     "/backup-publico/",
                     "/metrics",
                     "/api/v1/status",
+                    "/purple/mitre-matrix",
+                    "/devsec/dockerfile-audit",
+                    "/osint/perfis",
+                    "/crypto/encodings",
                 ]
             },
             ensure_ascii=False,
             indent=2,
         ),
+    ),
+    # ===== Rotas Purple Team (MITRE ATT&CK & Detecção) =====
+    "/purple/mitre-matrix": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "ambiente": "amanhecer-purple-lab",
+                "tecnicas": [
+                    {"id": "T1595", "nome": "Active Scanning", "evidencia_rota": "/logs-acesso.txt", "controle": "Rate limit + alerta de rajada 404"},
+                    {"id": "T1592", "nome": "Gather Victim Host Information", "evidencia_rota": "/headers-audit/", "controle": "Ocultar Server/X-Powered-By"},
+                    {"id": "T1566", "nome": "Phishing (Simulado)", "evidencia_rota": "/webmail/raw/2.eml", "controle": "DMARC p=reject + SPF -all"},
+                    {"id": "T1083", "nome": "File and Directory Discovery", "evidencia_rota": "/backup-publico/", "controle": "Desabilitar autoindex e remover backups"},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/purple/regras-deteccao": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "regras_sigma_didaticas": [
+                    {"id": "SIG-001", "titulo": "Rajada de HTTP 404 em Intranet", "condicao": "status == 404 and count_1m >= 15", "mitre": "T1595.003", "status": "ativa"},
+                    {"id": "SIG-002", "titulo": "Acesso a Diretorio de Backup Exposto", "condicao": "path contains '/backup-publico/'", "mitre": "T1083", "status": "ativa"},
+                    {"id": "SIG-003", "titulo": "Falha Repetida em Conta de Servico", "condicao": "conta == 'svc_monitor' and status == 401", "mitre": "T1110", "status": "gap_ajustar_limiar"},
+                ]
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/purple/telemetria": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "janela": "2026-12-17T02:00Z/03:00Z",
+                "cobertura_percentual": 75,
+                "fontes_ativas": ["nginx_access", "webmail_auth", "metrics_http"],
+                "gaps_identificados": ["Ausencia de log para leitura de /app.js.map", "Falta correlacao de User-Agent automatizado"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/purple/tabletop": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "cenario": "Operacao Purple — Exposicao de Artefatos + E-mail Spoofado",
+                "fases": [
+                    {"fase": 1, "red": "Descoberta de /backup-publico/ e cabecalhos verbosos", "blue": "Alerta SIG-002 disparado em 40s"},
+                    {"fase": 2, "red": "Analise de contas citadas no diretorio interno", "blue": "Monitoramento de falhas 401 em svc_monitor"},
+                    {"fase": 3, "red": "Envio de simulacao DMARC fail no webmail", "blue": "Quarentena automatica via p=reject"},
+                ],
+                "acoes_pos_incidente": ["Remover autoindex", "Rotacionar conta svc_monitor", "Publicar headers CSP/HSTS"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    # ===== Rotas DevSecOps (Dockerfiles, Git Secrets, CI/CD, SBOM) =====
+    "/devsec/dockerfile-audit": (
+        "text/plain; charset=utf-8",
+        "# Dockerfile ficticio para auditoria DevSecOps\n"
+        "FROM python:latest\n"
+        "WORKDIR /app\n"
+        "ENV APP_ENV=staging\n"
+        "ENV DEMO_API_KEY=LAB_SYNTHETIC_KEY_ROTATE_ME\n"
+        "COPY . /app\n"
+        "RUN pip install -r requirements.txt\n"
+        "EXPOSE 8080\n"
+        "# Achados esperados: tag :latest, segredo em ENV, ausencia de USER nao-root e pip sem --no-cache-dir\n"
+        "CMD [\"python\", \"app.py\"]\n",
+    ),
+    "/devsec/git-secrets": (
+        "text/plain; charset=utf-8",
+        "commit 9a8b7c6 (HEAD -> dev) chore: remove .env do tracking\n"
+        "commit 4d5e6f1 feat: adiciona integracao de teste\n"
+        "+ DB_URL=postgres://labuser:SYNTHETIC_DEMO_PASS_2026@127.0.0.1:5432/app\n"
+        "+ WEBHOOK_SECRET=amanhecer_synthetic_secret_9911\n"
+        "# Licao defensiva: remover do ultimo commit nao apaga o historico Git; e preciso rotacionar credenciais e usar .gitignore + gitleaks.\n",
+    ),
+    "/devsec/compose-review": (
+        "text/plain; charset=utf-8",
+        "# docker-compose.yml ficticio para revisao defensiva\n"
+        "services:\n"
+        "  web-demo:\n"
+        "    image: nginx:latest\n"
+        "    privileged: true\n"
+        "    ports:\n"
+        "      - \"0.0.0.0:8088:80\"\n"
+        "    volumes:\n"
+        "      - /var/run/docker.sock:/var/run/docker.sock\n"
+        "# Correcoes: remover privileged, vincular em 127.0.0.1, fixar versao da imagem e remover docker.sock desnecessario.\n",
+    ),
+    "/devsec/sast-report": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "ferramenta": "Amanhecer-SAST-Simulado",
+                "achados": [
+                    {"id": "SAST-01", "severidade": "CRITICAL", "arquivo": "src/auth.py:42", "regra": "hardcoded-secret", "correcao": "Ler via variavel de ambiente segura"},
+                    {"id": "SAST-02", "severidade": "HIGH", "arquivo": "src/export.py:19", "regra": "subprocess-shell-true", "correcao": "Usar lista de argumentos sem shell=True"},
+                    {"id": "SAST-03", "severidade": "MEDIUM", "arquivo": "src/web.py:88", "regra": "missing-cookie-httponly", "correcao": "Ativar HttpOnly, Secure e SameSite=Lax"},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/devsec/pipeline-yaml": (
+        "text/plain; charset=utf-8",
+        "name: CI-Auditoria-Ficticia\n"
+        "on: [push]\n"
+        "permissions: write-all\n"
+        "jobs:\n"
+        "  build:\n"
+        "    runs-on: ubuntu-latest\n"
+        "    steps:\n"
+        "      - uses: actions/checkout@main\n"
+        "      - name: Debug perigoso\n"
+        "        run: echo \"Token carregado (nunca imprimir secrets em CI)\"\n"
+        "# Correcoes: permissions: { contents: read }, fixar action por commit SHA completo e habilitar scan SAST/SBOM.\n",
+    ),
+    "/devsec/sbom-json": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "formato": "CycloneDX-Simulado-1.5",
+                "componentes": [
+                    {"nome": "fastapi", "versao": "0.115.0", "licenca": "MIT", "cve": None},
+                    {"nome": "legacy-xml-parser", "versao": "1.0.2", "licenca": "MIT", "cve": "CVE-2026-0001-DEMO", "acao": "Atualizar para >= 2.1.0"},
+                    {"nome": "mini-jwt", "versao": "0.4.0", "licenca": "Apache-2.0", "cve": "CVE-2026-0042-DEMO", "acao": "Forcar validacao estrita de alg"},
+                ],
+                "manifesto_sha256": {
+                    "release-amanhecer-v3.tar.gz": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    # ===== Rotas OSINT (Perfis, Metadados, Dossiê Aurora, DNS/WHOIS, Vazamento Sintético) =====
+    "/osint/perfis": (
+        "text/html; charset=utf-8",
+        "<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>OSINT — Perfis Fictícios</title></head>"
+        "<body style='background:#0b0718;color:#ece7fb;font-family:sans-serif;padding:24px'>"
+        "<h1>Diretório Aberto — Equipe Fictícia Amanhecer</h1>"
+        "<ul>"
+        "<li><b>Clara Mendes</b> (@claram_sec) — Analista AppSec · Projeto: <code>Aurora</code> · Filial: Curitiba (UTC-3)</li>"
+        "<li><b>Lucas Prado</b> (@lprado_ops) — Infraestrutura · Projeto: <code>Relatórios Legados</code> · Ramal 4022</li>"
+        "<li><b>Marina Costa</b> (@mcosta_ir) — Resposta a Incidentes · Codinome interno: <code>corvo-azul</code></li>"
+        "</ul><!-- Pista OSINT: conferir /osint/dossie-aurora e /osint/metadados --></body></html>",
+    ),
+    "/osint/metadados": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "arquivos": [
+                    {"arquivo": "relatorio_aurora_v2.pdf", "autor": "clara.mendes", "software": "LibreOffice 24.2", "criado_em": "2026-12-10T14:22:00-03:00", "tag_interna": "confidencial-aurora"},
+                    {"arquivo": "foto_rack_cpd.jpg", "camera": "DemoPhone X", "gps_ficticio": "-25.4284, -49.2733 (Curitiba-PR)", "comentario_exif": "Rack B2 - subdominio cpd-sul.amanhecer.local"},
+                ]
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/osint/dossie-aurora": (
+        "text/plain; charset=utf-8",
+        "DOSSIE PROJETO AURORA (FICTICIO — AMBIENTE DE TREINO)\n"
+        "2026-12-08: Abertura do subdominio aurora-homolog.amanhecer.local\n"
+        "2026-12-10: Upload de relatorio_aurora_v2.pdf com metadados de autor preservados\n"
+        "2026-12-15: Nota no changelog cita migracao da conta svc_monitor para o servidor cpd-sul.amanhecer.local\n"
+        "2026-12-17: Auditoria OSINT acionada para mapear exposicoes publicas na intranet.\n",
+    ),
+    "/osint/dns-whois": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "dominio": "amanhecer.local",
+                "whois_ficticio": {"registrante": "Amanhecer Labs Educacional", "criado": "2024-01-10", "contato_tech": "dns-admin@amanhecer.local"},
+                "registros": [
+                    {"tipo": "A", "host": "intranet.amanhecer.local", "valor": "172.29.0.30"},
+                    {"tipo": "A", "host": "aurora-homolog.amanhecer.local", "valor": "172.29.0.30"},
+                    {"tipo": "A", "host": "cpd-sul.amanhecer.local", "valor": "172.29.0.20"},
+                    {"tipo": "TXT", "host": "amanhecer.local", "valor": "v=spf1 ip4:172.29.0.30 -all"},
+                    {"tipo": "TXT", "host": "_dmarc.amanhecer.local", "valor": "v=DMARC1; p=reject; rua=mailto:dmarc@amanhecer.local"},
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/osint/vazamento-simulado": (
+        "text/plain; charset=utf-8",
+        "# Amostra 100% sintetica de correlacao defensiva (sem credenciais reais)\n"
+        "svc_monitor@amanhecer.local | origem=forum_ficticio_2025 | status=SENHA_REUTILIZADA_RESET_OBRIGATORIO\n"
+        "lucas.prado@amanhecer.local | origem=newsletter_ficticia | status=APENAS_EMAIL_EXPOSTO\n"
+        "clara.mendes@amanhecer.local | origem=nenhum | status=LIMPO\n",
+    ),
+    # ===== Rotas Crypto & Estego =====
+    "/crypto/encodings": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "camada_base64": "QW1hbmhlY2VyIExhYnMgLSBDYW1hZGEgQmFzZTY0IE9L",
+                "camada_hex": "43525950544f5f4845585f4445434f444544",
+                "camada_base32": "IFGUC3TIMVRWK4RAJVQXG5DFOI======",
+                "dica": "Use base64 -d, base32 -d e xxd -r -p no Terminal Web.",
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/crypto/cifras": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "rot13": "Pvsengb ebg13 qrfpbqsvpnqb pbz fhpfrffb",
+                "cesar_shift_3": "Vhjxudqfd hf gdgrv frphfd shod foduhcd",
+                "vigenere_dica": "Chave curta sintetica: LUA",
+                "vigenere_texto": "LGAXBYPMB",
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/crypto/xor-lab": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "descricao": "Texto claro submetido a XOR com chave de 1 byte (0x2A)",
+                "cipher_hex": "6b474b44424f494f5875726578",
+                "chave_exemplo_hex": "2a",
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/crypto/certificados": (
+        "text/plain; charset=utf-8",
+        "# Metadados didaticos de certificado X.509 e HMAC-SHA256\n"
+        "Subject: CN=intranet.amanhecer.local, O=Amanhecer Labs, C=BR\n"
+        "Issuer: CN=Amanhecer Internal Root CA\n"
+        "SAN: DNS:intranet.amanhecer.local, DNS:web-labs\n"
+        "Signature Algorithm: sha256WithRSAEncryption\n"
+        "HMAC_DEMO_MSG: amanhecer-integridade-ok\n"
+        "HMAC_DEMO_KEY: chave_lab_hmac\n",
+    ),
+    "/crypto/estego-lab": (
+        "text/plain; charset=utf-8",
+        "MAGIC BYTES REFERENCE (TREINO ESTEGANOGRAFIA)\n"
+        "PNG: 89 50 4E 47 0D 0A 1A 0A\n"
+        "ZIP: 50 4B 03 04\n"
+        "PDF: 25 50 44 46\n"
+        "ELF: 7F 45 4C 46\n"
+        "Amostra hex concatenada (PNG header + comentario ASCII): 89504e470d0a1a0a0000000d414d414e48454345525f45535445474f\n",
+    ),
+    "/crypto/reversa-script": (
+        "text/plain; charset=utf-8",
+        "# Script didatico ofuscado (analise estatica recomendada)\n"
+        "import base64\n"
+        "PARTES = ['QW1hbmhl', 'Y2VyX1JldmVyc2Ff', 'T0s=']\n"
+        "def reconstruir():\n"
+        "    bruto = ''.join(PARTES)\n"
+        "    return base64.b64decode(bruto).decode('utf-8')\n"
+        "# Exercicio: descubra o valor retornado apenas lendo e decodificando as partes.\n",
     ),
 }
 

@@ -1,0 +1,69 @@
+{
+  "ordem": 127,
+  "id": "purple-127-gap-analysis-logs",
+  "codigo": "PURPLE 127",
+  "trilha_id": "trilha-purple-controles",
+  "equipe": "purple",
+  "titulo": "PURPLE 127 — Gap Analysis de Logs & Cobertura de Detecção",
+  "resumo": "Identifique pontos cegos onde ações relevantes não geram telemetria suficiente e proponha enriquecimento de logs estruturados.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/telemetria",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/telemetria no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/purple/telemetria.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Comparar eventos registrados vs eventos esperados na telemetria.",
+      "parametros": "curl -s http://web-labs:8085/purple/telemetria | jq ."
+    },
+    {
+      "ferramenta": "awk / sort",
+      "uso": "Contabilizar categorias de eventos presentes nos logs.",
+      "parametros": "curl -s http://web-labs:8085/logs-acesso.txt | awk '{print $6,$7}' | sort | uniq -c"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-127-gap-analysis-logs-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Gap Analysis de Logs & Cobertura de Detecção.",
+      "pontos": 90,
+      "sha256": "bb96d49219dac4962a6b56f23ba3de0c58592233f805b71697bbe2d23786bddf"
+    },
+    {
+      "id": "purple-127-gap-analysis-logs-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Gap Analysis de Logs & Cobertura de Detecção.",
+      "pontos": 110,
+      "sha256": "9e6ff2db0c859a16a7dcaf2f5b3ef426c29ad9385f81f4c015dd15e25e486554"
+    },
+    {
+      "id": "purple-127-gap-analysis-logs-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Gap Analysis de Logs & Cobertura de Detecção.",
+      "pontos": 140,
+      "sha256": "71795384cdd799cbb1d7d3b150440032cab5c521e0eb86f73beb706eeb21ef1d"
+    }
+  ],
+  "conteudo": "# PURPLE 127 — Gap Analysis de Logs & Cobertura de Detecção\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nIdentifique pontos cegos onde ações relevantes não geram telemetria suficiente e proponha enriquecimento de logs estruturados.\n\n- **Página na rede local:** `http://127.0.0.1:8085/purple/telemetria`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/purple/telemetria`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

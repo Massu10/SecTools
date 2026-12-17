@@ -1,0 +1,69 @@
+{
+  "ordem": 148,
+  "id": "osint-148-geolocalizacao-pistas",
+  "codigo": "OSINT 148",
+  "trilha_id": "trilha-osint-investigacao",
+  "equipe": "osint",
+  "titulo": "OSINT 148 — Geolocalização Conceitual por Pistas Textuais",
+  "resumo": "Deduza cidade, fuso horário e filial fictícia analisando coordenadas EXIF, idiomas de cabeçalho e horários de postagem.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/osint/metadados",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/osint/metadados no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/osint/metadados.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Extrair timestamps, fusos e coordenadas GPS sintéticas.",
+      "parametros": "curl -s http://web-labs:8085/osint/metadados | jq '.arquivos[]'"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Converter coordenadas ou comparar deslocamento UTC.",
+      "parametros": "python3 -c \"print('UTC-3')\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "osint-148-geolocalizacao-pistas-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Geolocalização Conceitual por Pistas Textuais.",
+      "pontos": 70,
+      "sha256": "901012674f97ad67fb3d001abd2cdf318b7e288a73f137864ecbcff550417f2a"
+    },
+    {
+      "id": "osint-148-geolocalizacao-pistas-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Geolocalização Conceitual por Pistas Textuais.",
+      "pontos": 90,
+      "sha256": "e551df2578578fc89d741b43ed005f3a98d89cd99d42c2d3f53e7dc0b4a2dd7a"
+    },
+    {
+      "id": "osint-148-geolocalizacao-pistas-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Geolocalização Conceitual por Pistas Textuais.",
+      "pontos": 110,
+      "sha256": "d680a0434d361305cf6725bacae85af8542b455be0e2c4b589080e56a061c5f9"
+    }
+  ],
+  "conteudo": "# OSINT 148 — Geolocalização Conceitual por Pistas Textuais\n\n## Cenário (OSINT · Investigação & Mistério)\n\nDeduza cidade, fuso horário e filial fictícia analisando coordenadas EXIF, idiomas de cabeçalho e horários de postagem.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/metadados`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/osint/metadados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

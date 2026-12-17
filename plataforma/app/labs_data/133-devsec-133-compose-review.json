@@ -1,0 +1,69 @@
+{
+  "ordem": 133,
+  "id": "devsec-133-compose-review",
+  "codigo": "DEVSEC 133",
+  "trilha_id": "trilha-devsec-containers",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 133 — Revisão de docker-compose.yml & Portas Expostas",
+  "resumo": "Audite um arquivo docker-compose fictício encontrando binds em 0.0.0.0, modo privileged e volumes críticos montados em escrita.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/compose-review",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/compose-review no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/compose-review.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Obter o docker-compose.yml de auditoria.",
+      "parametros": "curl -s http://web-labs:8085/devsec/compose-review"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Destacar portas, privileged, volumes e variáveis de ambiente.",
+      "parametros": "curl -s http://web-labs:8085/devsec/compose-review | grep -nE '(privileged|ports|volumes|0\\.0\\.0\\.0)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-133-compose-review-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Revisão de docker-compose.yml & Portas Expostas.",
+      "pontos": 60,
+      "sha256": "fac67948d166ac245e5208843c2762a3e101227c1af31c79a47bf1a98f675e64"
+    },
+    {
+      "id": "devsec-133-compose-review-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Revisão de docker-compose.yml & Portas Expostas.",
+      "pontos": 80,
+      "sha256": "c7713c18301c62a0063d2e0845e33fb2123cca18117d467c9ff3f9c604a7081f"
+    },
+    {
+      "id": "devsec-133-compose-review-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Revisão de docker-compose.yml & Portas Expostas.",
+      "pontos": 100,
+      "sha256": "33eea29c4ab9c8dabe620eed4e2adf36bce5db2613b952bd06aab4bd3257acc8"
+    }
+  ],
+  "conteudo": "# DEVSEC 133 — Revisão de docker-compose.yml & Portas Expostas\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAudite um arquivo docker-compose fictício encontrando binds em 0.0.0.0, modo privileged e volumes críticos montados em escrita.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/compose-review`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/compose-review`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

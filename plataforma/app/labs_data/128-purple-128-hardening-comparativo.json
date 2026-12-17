@@ -1,0 +1,69 @@
+{
+  "ordem": 128,
+  "id": "purple-128-hardening-comparativo",
+  "codigo": "PURPLE 128",
+  "trilha_id": "trilha-purple-controles",
+  "equipe": "purple",
+  "titulo": "PURPLE 128 — Validação de Hardening Web (Antes vs Depois)",
+  "resumo": "Compare endpoints legados sem proteção com rotas endurecidas e valide objetivamente cada melhoria de segurança.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/headers-audit/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/headers-audit/ no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/headers-audit/.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Comparar cabeçalhos entre /headers-audit/ e /api/v1/auditoria.",
+      "parametros": "curl -sI http://web-labs:8085/headers-audit/"
+    },
+    {
+      "ferramenta": "diff",
+      "uso": "Evidenciar diferenças de política entre duas respostas salvas.",
+      "parametros": "diff -u antes.txt depois.txt"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-128-hardening-comparativo-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Validação de Hardening Web (Antes vs Depois).",
+      "pontos": 90,
+      "sha256": "80332129fa27fc14b63707460be24b9ab22d7051d33b5052f64d86f6cd90fa6d"
+    },
+    {
+      "id": "purple-128-hardening-comparativo-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Validação de Hardening Web (Antes vs Depois).",
+      "pontos": 110,
+      "sha256": "08445179f4af2924e9387d6938e7388b597fb5d24b4a40dc835c137a7d19c786"
+    },
+    {
+      "id": "purple-128-hardening-comparativo-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Validação de Hardening Web (Antes vs Depois).",
+      "pontos": 140,
+      "sha256": "10920cf87195c2bf0fd04a729116007e61b597c4e1787f67b9922768ee65e3f9"
+    }
+  ],
+  "conteudo": "# PURPLE 128 — Validação de Hardening Web (Antes vs Depois)\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nCompare endpoints legados sem proteção com rotas endurecidas e valide objetivamente cada melhoria de segurança.\n\n- **Página na rede local:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/headers-audit/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

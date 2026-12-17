@@ -342,13 +342,13 @@ class UserRepository:
     def _calcular_nivel_por_trilhas(qtd_concluidas: int, total_trilhas: int) -> str:
         if total_trilhas > 0 and qtd_concluidas >= total_trilhas:
             return "Mestre Amanhecer"
-        if qtd_concluidas >= 12:
+        if qtd_concluidas >= 18:
             return "Especialista"
-        if qtd_concluidas >= 9:
+        if qtd_concluidas >= 13:
             return "Avançado"
-        if qtd_concluidas >= 6:
+        if qtd_concluidas >= 8:
             return "Intermediário+"
-        if qtd_concluidas >= 3:
+        if qtd_concluidas >= 4:
             return "Intermediário"
         if qtd_concluidas >= 1:
             return "Básico"

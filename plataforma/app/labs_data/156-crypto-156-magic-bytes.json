@@ -1,0 +1,69 @@
+{
+  "ordem": 156,
+  "id": "crypto-156-magic-bytes",
+  "codigo": "CRYPTO 156",
+  "trilha_id": "trilha-crypto-estego",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 156 — Assinaturas Magic Bytes & Arquivos Concatenados",
+  "resumo": "Reconheça cabeçalhos binários (PNG, PDF, ZIP, ELF) ignorando extensões falsas e separe payloads anexados no final de arquivos.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/estego-lab",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/estego-lab no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/estego-lab.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "file / xxd",
+      "uso": "Inspecionar magic bytes reais independente da extensão.",
+      "parametros": "file amostra.bin && xxd amostra.bin | head"
+    },
+    {
+      "ferramenta": "binwalk",
+      "uso": "Detectar assinaturas de arquivos embutidos/concatenados (Kali).",
+      "parametros": "binwalk amostra.bin"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-156-magic-bytes-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Assinaturas Magic Bytes & Arquivos Concatenados.",
+      "pontos": 80,
+      "sha256": "cd18d6e1c87f67eb53e17ef708d1042c71cfe418b5ee90e860ff538952025bf2"
+    },
+    {
+      "id": "crypto-156-magic-bytes-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Assinaturas Magic Bytes & Arquivos Concatenados.",
+      "pontos": 100,
+      "sha256": "19a87653fbc0f3ac8bfabd70b7bdf275ec8740e953e5618c098f5f2563061818"
+    },
+    {
+      "id": "crypto-156-magic-bytes-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Assinaturas Magic Bytes & Arquivos Concatenados.",
+      "pontos": 130,
+      "sha256": "e1482222e584341c936cbf9c57d4e5f6c1c1d9900673ededc188c81f77e36f35"
+    }
+  ],
+  "conteudo": "# CRYPTO 156 — Assinaturas Magic Bytes & Arquivos Concatenados\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nReconheça cabeçalhos binários (PNG, PDF, ZIP, ELF) ignorando extensões falsas e separe payloads anexados no final de arquivos.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/estego-lab`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/estego-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

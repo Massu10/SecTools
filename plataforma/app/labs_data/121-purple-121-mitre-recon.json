@@ -1,0 +1,69 @@
+{
+  "ordem": 121,
+  "id": "purple-121-mitre-recon",
+  "codigo": "PURPLE 121",
+  "trilha_id": "trilha-purple-mitre",
+  "equipe": "purple",
+  "titulo": "PURPLE 121 — Mapeamento MITRE ATT&CK (T1595 Reconhecimento)",
+  "resumo": "Observe padrões de varredura ativa na intranet e mapeie cada evento para a técnica T1595 do MITRE ATT&CK e sua regra de detecção.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/mitre-matrix",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/mitre-matrix no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/purple/mitre-matrix.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Consultar a matriz MITRE sintética e os eventos de telemetria locais.",
+      "parametros": "curl -s http://web-labs:8085/purple/mitre-matrix | jq ."
+    },
+    {
+      "ferramenta": "grep / awk",
+      "uso": "Correlacionar IPs e caminhos varridos nos logs internos.",
+      "parametros": "curl -s http://web-labs:8085/logs-acesso.txt | grep -E '404|403'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-121-mitre-recon-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Mapeamento MITRE ATT&CK (T1595 Reconhecimento).",
+      "pontos": 70,
+      "sha256": "291a62854b8d90a14bfd78f52b1db3675368d597ed9fca07a5249ad6e9279c8b"
+    },
+    {
+      "id": "purple-121-mitre-recon-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Mapeamento MITRE ATT&CK (T1595 Reconhecimento).",
+      "pontos": 90,
+      "sha256": "92214baaf7ba17ef17e5d881367e676846555f1e72a94f4605c530f0b525ac15"
+    },
+    {
+      "id": "purple-121-mitre-recon-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Mapeamento MITRE ATT&CK (T1595 Reconhecimento).",
+      "pontos": 110,
+      "sha256": "8298b23f592dc8ba271377c66ac021d72e909e30208d477dd768e5884034b1db"
+    }
+  ],
+  "conteudo": "# PURPLE 121 — Mapeamento MITRE ATT&CK (T1595 Reconhecimento)\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nObserve padrões de varredura ativa na intranet e mapeie cada evento para a técnica T1595 do MITRE ATT&CK e sua regra de detecção.\n\n- **Página na rede local:** `http://127.0.0.1:8085/purple/mitre-matrix`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/purple/mitre-matrix`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

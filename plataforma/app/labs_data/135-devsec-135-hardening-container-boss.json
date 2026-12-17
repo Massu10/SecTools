@@ -1,0 +1,69 @@
+{
+  "ordem": 135,
+  "id": "devsec-135-hardening-container-boss",
+  "codigo": "DEVSEC 135",
+  "trilha_id": "trilha-devsec-containers",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 135 — Hardening de Container Isolado",
+  "resumo": "Chefão da trilha DevSec 01: combine auditoria de Dockerfile, .env e Compose em um checklist de produção endurecida.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/dockerfile-audit",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/dockerfile-audit no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/dockerfile-audit.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Inspecionar todos os artefatos /devsec/ em sequência.",
+      "parametros": "curl -s http://web-labs:8085/devsec/dockerfile-audit"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Validar ausência de segredos e presença de usuário não-root.",
+      "parametros": "grep -iE '(USER|SECRET|privileged)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-135-hardening-container-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Hardening de Container Isolado.",
+      "pontos": 70,
+      "sha256": "89510266c7fab189cba79d4df04307c484c457259a1961c798978f2f29505c02"
+    },
+    {
+      "id": "devsec-135-hardening-container-boss-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Hardening de Container Isolado.",
+      "pontos": 95,
+      "sha256": "e890b6983c63b7f954ec70551b9517d4de8516f5b73834a1cc55ab2e8353c14b"
+    },
+    {
+      "id": "devsec-135-hardening-container-boss-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Hardening de Container Isolado.",
+      "pontos": 125,
+      "sha256": "910a73a763886921844728b4d811421931b791756cb0a57b7d759a44fb73583f"
+    }
+  ],
+  "conteudo": "# DEVSEC 135 — Hardening de Container Isolado\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nChefão da trilha DevSec 01: combine auditoria de Dockerfile, .env e Compose em um checklist de produção endurecida.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/dockerfile-audit`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/dockerfile-audit`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

@@ -597,6 +597,30 @@ body {
   background: rgba(56, 189, 248, 0.15);
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
 }
+.badge.team-purple {
+  color: #e9d5ff;
+  border-color: rgba(192, 132, 252, 0.68);
+  background: rgba(168, 85, 247, 0.18);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.22);
+}
+.badge.team-devsecops {
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.15);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+}
+.badge.team-osint {
+  color: #fdba74;
+  border-color: rgba(251, 146, 60, 0.65);
+  background: rgba(251, 146, 60, 0.15);
+  box-shadow: 0 0 10px rgba(251, 146, 60, 0.2);
+}
+.badge.team-crypto {
+  color: #f9a8d4;
+  border-color: rgba(244, 114, 182, 0.65);
+  background: rgba(244, 114, 182, 0.15);
+  box-shadow: 0 0 10px rgba(244, 114, 182, 0.2);
+}
 
 .btn {
   font-family: inherit;
@@ -1202,11 +1226,11 @@ th { color: var(--muted); font-weight: 600; }
   color: var(--neon-cyan);
 }
 
-/* --- Divisão Red Team (Offensive) & Blue Team (Defensive) --- */
+/* --- Divisões de Cibersegurança (6 Divisões) --- */
 .team-switcher {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
   margin-bottom: 18px;
 }
 
@@ -1356,6 +1380,64 @@ th { color: var(--muted); font-weight: 600; }
 .track-card.team-blue .progress-fill {
   background: linear-gradient(90deg, #0284c7, #22d3ee, #34d399);
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+}
+
+/* Purple Team */
+.team-tab.purple .team-tab-icon { color: #c084fc; border-color: rgba(168, 85, 247, 0.55); background: rgba(168, 85, 247, 0.15); }
+.team-tab.purple:hover, .team-tab.purple.active {
+  border-color: rgba(192, 132, 252, 0.8);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(16, 11, 32, 0.94));
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.28);
+}
+.team-tab.purple.active .team-tab-meta { color: #e9d5ff; }
+.team-section-header.purple { border-color: rgba(192, 132, 252, 0.45); background: linear-gradient(90deg, rgba(168, 85, 247, 0.18), rgba(16, 11, 32, 0.9)); color: #c084fc; }
+.team-section-header.purple h3 { color: #e9d5ff; }
+.track-card.team-purple { border-left: 3px solid rgba(192, 132, 252, 0.72); }
+.track-card.team-purple .progress-fill { background: linear-gradient(90deg, #9333ea, #c084fc, #22d3ee); }
+
+/* DevSecOps */
+.team-tab.devsecops .team-tab-icon { color: #34d399; border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.14); }
+.team-tab.devsecops:hover, .team-tab.devsecops.active {
+  border-color: rgba(52, 211, 153, 0.8);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 11, 32, 0.94));
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.24);
+}
+.team-tab.devsecops.active .team-tab-meta { color: #6ee7b7; }
+.team-section-header.devsecops { border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(16, 11, 32, 0.9)); color: #34d399; }
+.team-section-header.devsecops h3 { color: #6ee7b7; }
+.track-card.team-devsecops { border-left: 3px solid rgba(16, 185, 129, 0.72); }
+.track-card.team-devsecops .progress-fill { background: linear-gradient(90deg, #059669, #34d399, #22d3ee); }
+
+/* OSINT */
+.team-tab.osint .team-tab-icon { color: #fb923c; border-color: rgba(251, 146, 60, 0.55); background: rgba(251, 146, 60, 0.14); }
+.team-tab.osint:hover, .team-tab.osint.active {
+  border-color: rgba(251, 146, 60, 0.82);
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.2), rgba(16, 11, 32, 0.94));
+  box-shadow: 0 0 24px rgba(251, 146, 60, 0.24);
+}
+.team-tab.osint.active .team-tab-meta { color: #fdba74; }
+.team-section-header.osint { border-color: rgba(251, 146, 60, 0.45); background: linear-gradient(90deg, rgba(251, 146, 60, 0.16), rgba(16, 11, 32, 0.9)); color: #fb923c; }
+.team-section-header.osint h3 { color: #fdba74; }
+.track-card.team-osint { border-left: 3px solid rgba(251, 146, 60, 0.72); }
+.track-card.team-osint .progress-fill { background: linear-gradient(90deg, #ea580c, #fb923c, #fbbf24); }
+
+/* Crypto & Estego */
+.team-tab.crypto .team-tab-icon { color: #f472b6; border-color: rgba(244, 114, 182, 0.55); background: rgba(244, 114, 182, 0.14); }
+.team-tab.crypto:hover, .team-tab.crypto.active {
+  border-color: rgba(244, 114, 182, 0.82);
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.2), rgba(16, 11, 32, 0.94));
+  box-shadow: 0 0 24px rgba(244, 114, 182, 0.24);
+}
+.team-tab.crypto.active .team-tab-meta { color: #f9a8d4; }
+.team-section-header.crypto { border-color: rgba(244, 114, 182, 0.45); background: linear-gradient(90deg, rgba(244, 114, 182, 0.16), rgba(16, 11, 32, 0.9)); color: #f472b6; }
+.team-section-header.crypto h3 { color: #f9a8d4; }
+.track-card.team-crypto { border-left: 3px solid rgba(244, 114, 182, 0.72); }
+.track-card.team-crypto .progress-fill { background: linear-gradient(90deg, #db2777, #f472b6, #c084fc); }
+
+@media (max-width: 980px) {
+  .team-switcher {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 780px) {

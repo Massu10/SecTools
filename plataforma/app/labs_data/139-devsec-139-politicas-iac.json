@@ -1,0 +1,69 @@
+{
+  "ordem": 139,
+  "id": "devsec-139-politicas-iac",
+  "codigo": "DEVSEC 139",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 139 — Políticas de Infraestrutura como Código (IaC)",
+  "resumo": "Revise definições declarativas de rede e armazenamento simuladas aplicando princípio do menor privilégio e criptografia em repouso.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/pipeline-yaml",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/pipeline-yaml no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/pipeline-yaml.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Consultar a configuração IaC e política de pipeline.",
+      "parametros": "curl -s http://web-labs:8085/devsec/pipeline-yaml"
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Validar automaticamente regras de compliance em YAML/JSON.",
+      "parametros": "python3 -c \"import json, urllib.request; print('ok')\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-139-politicas-iac-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Políticas de Infraestrutura como Código (IaC).",
+      "pontos": 80,
+      "sha256": "d3bdd17b20be02a01cfab06473659e100f71141850e18f59e2830ae6b068b683"
+    },
+    {
+      "id": "devsec-139-politicas-iac-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Políticas de Infraestrutura como Código (IaC).",
+      "pontos": 100,
+      "sha256": "39a03d3a2bd5caf164de446616a5b1bdfc15b6cc0317ddc40bff4edf56f71c01"
+    },
+    {
+      "id": "devsec-139-politicas-iac-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Políticas de Infraestrutura como Código (IaC).",
+      "pontos": 130,
+      "sha256": "c62fabebd61a4e2c26bfbed5ba5af204c8abd42875b86d2983225894a49f1cd5"
+    }
+  ],
+  "conteudo": "# DEVSEC 139 — Políticas de Infraestrutura como Código (IaC)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nRevise definições declarativas de rede e armazenamento simuladas aplicando princípio do menor privilégio e criptografia em repouso.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/pipeline-yaml`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/pipeline-yaml`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

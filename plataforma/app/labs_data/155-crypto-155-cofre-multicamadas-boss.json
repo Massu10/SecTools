@@ -1,0 +1,69 @@
+{
+  "ordem": 155,
+  "id": "crypto-155-cofre-multicamadas-boss",
+  "codigo": "CRYPTO 155",
+  "trilha_id": "trilha-crypto-cifras",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 155 — Cofre Criptográfico Multicamadas",
+  "resumo": "Chefão da trilha Crypto 01: encadeie decodificação Hex, Base64, cifra de César e XOR para abrir o cofre sintético.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/cifras",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/cifras no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/cifras.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "python3",
+      "uso": "Criar um decodificador em pipeline encadeando todas as camadas.",
+      "parametros": "python3 --version"
+    },
+    {
+      "ferramenta": "base64 / xxd",
+      "uso": "Validar cada etapa intermediária do cofre.",
+      "parametros": "xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-155-cofre-multicamadas-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Cofre Criptográfico Multicamadas.",
+      "pontos": 65,
+      "sha256": "701555c73ab6b7d143f247d785488d5eb5a8bb3dd834f04cc0b92b6079f53279"
+    },
+    {
+      "id": "crypto-155-cofre-multicamadas-boss-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Cofre Criptográfico Multicamadas.",
+      "pontos": 85,
+      "sha256": "ee90e0935dbfc32064c3b67e3a07d4b2a5b9d183cdb58fe070147ddcbee3abcf"
+    },
+    {
+      "id": "crypto-155-cofre-multicamadas-boss-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Cofre Criptográfico Multicamadas.",
+      "pontos": 115,
+      "sha256": "b82b6abbb270d96e8de26631e94677096ec97bfe87067703184369d48c4f1a9c"
+    }
+  ],
+  "conteudo": "# CRYPTO 155 — Cofre Criptográfico Multicamadas\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nChefão da trilha Crypto 01: encadeie decodificação Hex, Base64, cifra de César e XOR para abrir o cofre sintético.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/cifras`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/cifras`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

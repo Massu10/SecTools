@@ -1,0 +1,69 @@
+{
+  "ordem": 123,
+  "id": "purple-123-enumeracao-telemetria",
+  "codigo": "PURPLE 123",
+  "trilha_id": "trilha-purple-mitre",
+  "equipe": "purple",
+  "titulo": "PURPLE 123 — Emulação de Enumeração Web & Telemetria SOC",
+  "resumo": "Compare o rastro deixado por descoberta de diretórios com a telemetria capturada pelo SOC local para ajustar limiares de alerta.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/telemetria",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/telemetria no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/purple/telemetria.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Consultar o painel de telemetria e logs de enumeração simulada.",
+      "parametros": "curl -s http://web-labs:8085/purple/telemetria"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Filtrar eventos por código HTTP e frequência por minuto.",
+      "parametros": "curl -s http://web-labs:8085/api/v1/logs-json | jq '.eventos[] | select(.status==404)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-123-enumeracao-telemetria-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Emulação de Enumeração Web & Telemetria SOC.",
+      "pontos": 70,
+      "sha256": "deb41035dacc83d8cdace35a618a8aa5c21bb509a96273b6371bce1611a28869"
+    },
+    {
+      "id": "purple-123-enumeracao-telemetria-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Emulação de Enumeração Web & Telemetria SOC.",
+      "pontos": 90,
+      "sha256": "2f126ecf23b7784dd64d065ed1d614c4c066cc29771674b9034e644063ef9808"
+    },
+    {
+      "id": "purple-123-enumeracao-telemetria-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Emulação de Enumeração Web & Telemetria SOC.",
+      "pontos": 110,
+      "sha256": "196344a05c6622b298052031c59563f797d1ece6afd20763e0c0176682d9ca0c"
+    }
+  ],
+  "conteudo": "# PURPLE 123 — Emulação de Enumeração Web & Telemetria SOC\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nCompare o rastro deixado por descoberta de diretórios com a telemetria capturada pelo SOC local para ajustar limiares de alerta.\n\n- **Página na rede local:** `http://127.0.0.1:8085/purple/telemetria`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/purple/telemetria`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

@@ -1,0 +1,69 @@
+{
+  "ordem": 137,
+  "id": "devsec-137-sbom-cves",
+  "codigo": "DEVSEC 137",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 137 — Inventário SBOM (CycloneDX/SPDX) & CVEs",
+  "resumo": "Inspecione um SBOM JSON local para mapear componentes transitivos, licenças e pacotes afetados por alertas de vulnerabilidade.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/sbom-json",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/sbom-json no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/sbom-json.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Listar componentes e alertas do SBOM local.",
+      "parametros": "curl -s http://web-labs:8085/devsec/sbom-json | jq '.componentes[]'"
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Filtrar apenas componentes com status vulneravel.",
+      "parametros": "curl -s http://web-labs:8085/devsec/sbom-json | jq '.componentes[] | select(.cve != null)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-137-sbom-cves-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Inventário SBOM (CycloneDX/SPDX) & CVEs.",
+      "pontos": 80,
+      "sha256": "8df1db586e6223f5794be800aa0a317f2763058cac8626d537e027c1cb95d133"
+    },
+    {
+      "id": "devsec-137-sbom-cves-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Inventário SBOM (CycloneDX/SPDX) & CVEs.",
+      "pontos": 100,
+      "sha256": "4de5aea6d9f175646ddad5a25ed0af3ed462cd0eb12a5d2901445ea497000aa2"
+    },
+    {
+      "id": "devsec-137-sbom-cves-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Inventário SBOM (CycloneDX/SPDX) & CVEs.",
+      "pontos": 130,
+      "sha256": "99ed5f6ed88c72a93f6a7fadf5d8de1ce98a89e73716d7cc362ad5a11b9330c4"
+    }
+  ],
+  "conteudo": "# DEVSEC 137 — Inventário SBOM (CycloneDX/SPDX) & CVEs\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nInspecione um SBOM JSON local para mapear componentes transitivos, licenças e pacotes afetados por alertas de vulnerabilidade.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

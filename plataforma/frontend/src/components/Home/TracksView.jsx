@@ -13,9 +13,23 @@ import {
   Shield,
   ArrowRightLeft,
   Lock,
+  Sparkles,
+  Boxes,
+  Search,
+  KeyRound,
 } from "lucide-react";
 import DifficultySkulls from "../Common/DifficultySkulls";
 import { calcularProgressoTrilhas } from "../../utils/progression";
+import { DIVISIONS, DIVISION_IDS, getDivisionMeta } from "../../utils/divisions";
+
+function DivisionIcon({ id, size = 16 }) {
+  if (id === "blue") return <Shield size={size} />;
+  if (id === "purple") return <Sparkles size={size} />;
+  if (id === "devsecops") return <Boxes size={size} />;
+  if (id === "osint") return <Search size={size} />;
+  if (id === "crypto") return <KeyRound size={size} />;
+  return <Crosshair size={size} />;
+}
 
 const STORAGE_KEY = "amanhecer_trilhas_abertas";
 const TEAM_STORAGE_KEY = "amanhecer_equipe_filtro";
@@ -32,7 +46,7 @@ function carregarAbertas() {
 function carregarEquipe() {
   try {
     const raw = localStorage.getItem(TEAM_STORAGE_KEY);
-    return raw === "blue" ? "blue" : "red";
+    return DIVISION_IDS.includes(raw) ? raw : "red";
   } catch {
     return "red";
   }
@@ -63,14 +77,18 @@ export default function TracksView({
     return acc + (l.flags || []).filter((f) => cap.has(f.id)).length;
   }, 0);
 
-  const trilhasRed = trilhas.filter((t) => (t.equipe || "red") === "red");
-  const trilhasBlue = trilhas.filter((t) => t.equipe === "blue");
-  const labsRed = labs.filter((l) => (l.equipe || "red") === "red");
-  const labsBlue = labs.filter((l) => l.equipe === "blue");
-  const feitosRed = labsRed.filter((l) => concluidos.has(l.id)).length;
-  const feitosBlue = labsBlue.filter((l) => concluidos.has(l.id)).length;
+  const statsPorDivisao = {};
+  DIVISIONS.forEach((div) => {
+    const ts = trilhas.filter((t) => (t.equipe || "red") === div.id);
+    const ls = labs.filter((l) => (l.equipe || "red") === div.id);
+    const feitos = ls.filter((l) => concluidos.has(l.id)).length;
+    statsPorDivisao[div.id] = { trilhas: ts, labs: ls, feitos };
+  });
 
-  const trilhasVisiveis = equipeFiltro === "blue" ? trilhasBlue : trilhasRed;
+  const divisaoAtual = getDivisionMeta(equipeFiltro);
+  const trilhasVisiveis = statsPorDivisao[divisaoAtual.id]?.trilhas || [];
+  const labsDivisaoAtual = statsPorDivisao[divisaoAtual.id]?.labs || [];
+  const feitosDivisaoAtual = statsPorDivisao[divisaoAtual.id]?.feitos || 0;
   const progressoTrilhas = calcularProgressoTrilhas(trilhas, labs, concluidos);
   const trilhasDesbloqueadasVisiveis = trilhasVisiveis.filter(
     (t) => progressoTrilhas[t.id]?.desbloqueada !== false
@@ -109,7 +127,8 @@ export default function TracksView({
   }
 
   function renderTrilhaCard(trilha) {
-    const equipe = trilha.equipe === "blue" ? "blue" : "red";
+    const equipe = trilha.equipe || "red";
+    const divMeta = getDivisionMeta(equipe);
     const labsTrilha = labs.filter((l) => l.trilha_id === trilha.id);
     const info = progressoTrilhas[trilha.id] || {
       desbloqueada: true,
@@ -147,16 +166,10 @@ export default function TracksView({
             </span>
             <div>
               <div className="row" style={{ gap: 8, marginBottom: 6 }}>
-                <span className={`badge ${equipe === "blue" ? "team-blue" : "team-red"}`}>
-                  {equipe === "blue" ? (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <Shield size={11} /> BLUE TEAM
-                    </span>
-                  ) : (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <Crosshair size={11} /> RED TEAM
-                    </span>
-                  )}
+                <span className={`badge team-${equipe}`}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    <DivisionIcon id={equipe} size={11} /> {divMeta.short}
+                  </span>
                 </span>
                 <span style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{trilha.nivel}</span>
               </div>
@@ -218,7 +231,7 @@ export default function TracksView({
                       <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
                         <span
                           className={`badge ${
-                            rodando || done ? "ok" : equipe === "blue" ? "team-blue" : "team-red"
+                            rodando || done ? "ok" : `team-${equipe}`
                           }`}
                         >
                           {rodando ? (
@@ -334,9 +347,8 @@ export default function TracksView({
               : "Bem-vindo à Amanhecer Labs"}
           </h1>
           <p>
-            Escolha entre as divisões <strong>Red Team (Offensive)</strong> e{" "}
-            <strong>Blue Team (Defensive)</strong>, inicie o ambiente com 1 clique e valide suas
-            flags.
+            Escolha uma das <strong>6 divisões de cibersegurança</strong>, inicie o lab com 1 clique
+            e desbloqueie as próximas trilhas conforme avança.
           </p>
           <div className="row" style={{ marginTop: 14 }}>
             <span className="badge neon">
@@ -410,55 +422,38 @@ export default function TracksView({
 
       {labErro && <div className="alert error">{labErro}</div>}
 
-      {/* Seletor de Divisão: Red Team (Offensive) | Blue Team (Defensive) */}
-      <div className="team-switcher" role="tablist" aria-label="Divisão Red Team e Blue Team">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={equipeFiltro === "red"}
-          className={`team-tab red ${equipeFiltro === "red" ? "active" : ""}`}
-          onClick={() => selecionarEquipe("red")}
-        >
-          <div className="team-tab-top">
-            <span className="team-tab-icon">
-              <Crosshair size={18} />
-            </span>
-            <div>
-              <strong className="team-tab-title">Red Team · Offensive</strong>
-              <small className="team-tab-sub">Recon, Kali, AppSec, Metodologia &amp; Caixa-Preta</small>
-            </div>
-          </div>
-          <div className="team-tab-meta">
-            <span>{trilhasRed.length} trilhas</span>
-            <span>
-              {feitosRed}/{labsRed.length} labs
-            </span>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={equipeFiltro === "blue"}
-          className={`team-tab blue ${equipeFiltro === "blue" ? "active" : ""}`}
-          onClick={() => selecionarEquipe("blue")}
-        >
-          <div className="team-tab-top">
-            <span className="team-tab-icon">
-              <Shield size={18} />
-            </span>
-            <div>
-              <strong className="team-tab-title">Blue Team · Defensive</strong>
-              <small className="team-tab-sub">Logs, E-mail, Pacotes, Forense, Automação &amp; SOC</small>
-            </div>
-          </div>
-          <div className="team-tab-meta">
-            <span>{trilhasBlue.length} trilhas</span>
-            <span>
-              {feitosBlue}/{labsBlue.length} labs
-            </span>
-          </div>
-        </button>
+      {/* Seletor das 6 Divisões de Cibersegurança */}
+      <div className="team-switcher" role="tablist" aria-label="Divisões de Cibersegurança">
+        {DIVISIONS.map((div) => {
+          const st = statsPorDivisao[div.id] || { trilhas: [], labs: [], feitos: 0 };
+          const isSelected = divisaoAtual.id === div.id;
+          return (
+            <button
+              key={div.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              className={`team-tab ${div.id} ${isSelected ? "active" : ""}`}
+              onClick={() => selecionarEquipe(div.id)}
+            >
+              <div className="team-tab-top">
+                <span className="team-tab-icon">
+                  <DivisionIcon id={div.id} size={18} />
+                </span>
+                <div>
+                  <strong className="team-tab-title">{div.title}</strong>
+                  <small className="team-tab-sub">{div.subtitle}</small>
+                </div>
+              </div>
+              <div className="team-tab-meta">
+                <span>{st.trilhas.length} trilhas</span>
+                <span>
+                  {st.feitos}/{st.labs.length} labs
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
@@ -472,45 +467,21 @@ export default function TracksView({
         </button>
       </div>
 
-      {equipeFiltro === "red" && trilhasRed.length > 0 && (
+      {trilhasVisiveis.length > 0 && (
         <div className="team-section">
-          <div className="team-section-header red">
+          <div className={`team-section-header ${divisaoAtual.id}`}>
             <div className="row" style={{ gap: 10 }}>
-              <Crosshair size={18} />
+              <DivisionIcon id={divisaoAtual.id} size={18} />
               <div>
-                <h3>Red Team — Offensive Security</h3>
-                <small>
-                  Segurança ofensiva ética: reconhecimento, enumeração, arsenal Kali, AppSec e
-                  operações caixa-preta.
-                </small>
+                <h3>{divisaoAtual.sectionTitle}</h3>
+                <small>{divisaoAtual.sectionDesc}</small>
               </div>
             </div>
-            <span className="badge team-red">
-              {trilhasRed.length} trilhas • {feitosRed}/{labsRed.length} labs
+            <span className={`badge team-${divisaoAtual.id}`}>
+              {trilhasVisiveis.length} trilhas • {feitosDivisaoAtual}/{labsDivisaoAtual.length} labs
             </span>
           </div>
-          {trilhasRed.map(renderTrilhaCard)}
-        </div>
-      )}
-
-      {equipeFiltro === "blue" && trilhasBlue.length > 0 && (
-        <div className="team-section">
-          <div className="team-section-header blue">
-            <div className="row" style={{ gap: 10 }}>
-              <Shield size={18} />
-              <div>
-                <h3>Blue Team — Defensive Security</h3>
-                <small>
-                  Segurança defensiva: análise de e-mails, monitoramento de rede, forense web/Linux,
-                  scripts de automação e SOC/DFIR.
-                </small>
-              </div>
-            </div>
-            <span className="badge team-blue">
-              {trilhasBlue.length} trilhas • {feitosBlue}/{labsBlue.length} labs
-            </span>
-          </div>
-          {trilhasBlue.map(renderTrilhaCard)}
+          {trilhasVisiveis.map(renderTrilhaCard)}
         </div>
       )}
     </section>

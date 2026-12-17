@@ -1,0 +1,69 @@
+{
+  "ordem": 136,
+  "id": "devsec-136-pipeline-cicd",
+  "codigo": "DEVSEC 136",
+  "trilha_id": "trilha-devsec-cicd",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 136 — Auditoria de Pipeline CI/CD & Permissões Mínimas",
+  "resumo": "Avalie um workflow YAML simulado encontrando permissões excessivas (write-all), ações sem commit SHA fixado e segredos em logs.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec/pipeline-yaml",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/devsec/pipeline-yaml no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/devsec/pipeline-yaml.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Baixar o workflow YAML de auditoria.",
+      "parametros": "curl -s http://web-labs:8085/devsec/pipeline-yaml"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Procurar permissions, uses sem SHA e echo de segredos.",
+      "parametros": "curl -s http://web-labs:8085/devsec/pipeline-yaml | grep -nE '(permissions|uses:|secrets\\.)'"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-136-pipeline-cicd-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Auditoria de Pipeline CI/CD & Permissões Mínimas.",
+      "pontos": 80,
+      "sha256": "ddd943d842d35fb002492655994dcadf29c9d7cdfb3fe7f9a6426a1a8119cc28"
+    },
+    {
+      "id": "devsec-136-pipeline-cicd-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Auditoria de Pipeline CI/CD & Permissões Mínimas.",
+      "pontos": 100,
+      "sha256": "61604f44e048fdc40a450e9900bcafacb7be7ac0d116feba28c2fc54b4afcb70"
+    },
+    {
+      "id": "devsec-136-pipeline-cicd-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Auditoria de Pipeline CI/CD & Permissões Mínimas.",
+      "pontos": 130,
+      "sha256": "322e9fe501064caa1f6f72d34236e82ba3a7137b28ad88595be2ffcc6c32823c"
+    }
+  ],
+  "conteudo": "# DEVSEC 136 — Auditoria de Pipeline CI/CD & Permissões Mínimas\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAvalie um workflow YAML simulado encontrando permissões excessivas (write-all), ações sem commit SHA fixado e segredos em logs.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/pipeline-yaml`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/devsec/pipeline-yaml`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

@@ -1,0 +1,69 @@
+{
+  "ordem": 154,
+  "id": "crypto-154-certificados-openssl",
+  "codigo": "CRYPTO 154",
+  "trilha_id": "trilha-crypto-cifras",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 154 — Inspeção de Certificados X.509 & Chaves PEM (OpenSSL)",
+  "resumo": "Inspecione campos Subject, Issuer, SAN, algoritmo de assinatura e validade de certificados sintéticos usando OpenSSL.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto/certificados",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/crypto/certificados no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/crypto/certificados.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "openssl",
+      "uso": "Ler detalhes completos de um certificado PEM.",
+      "parametros": "openssl x509 -in cert.pem -text -noout"
+    },
+    {
+      "ferramenta": "curl",
+      "uso": "Baixar o bloco de certificados e chaves públicas de treino.",
+      "parametros": "curl -s http://web-labs:8085/crypto/certificados"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-154-certificados-openssl-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Inspeção de Certificados X.509 & Chaves PEM (OpenSSL).",
+      "pontos": 50,
+      "sha256": "f87fbf423e5a13fb87285719907da764a3d2b986b3068701e73c826fc0083c35"
+    },
+    {
+      "id": "crypto-154-certificados-openssl-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Inspeção de Certificados X.509 & Chaves PEM (OpenSSL).",
+      "pontos": 65,
+      "sha256": "3606ffd10be8547b494cdd29f931bd7eee4bb6ec4d6d084855f87debc9c22e30"
+    },
+    {
+      "id": "crypto-154-certificados-openssl-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Inspeção de Certificados X.509 & Chaves PEM (OpenSSL).",
+      "pontos": 85,
+      "sha256": "5fd17278afd7f4382dc3bb07b9274cf5750e17df390d81927d76f64404f5dc19"
+    }
+  ],
+  "conteudo": "# CRYPTO 154 — Inspeção de Certificados X.509 & Chaves PEM (OpenSSL)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nInspecione campos Subject, Issuer, SAN, algoritmo de assinatura e validade de certificados sintéticos usando OpenSSL.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/certificados`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/crypto/certificados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}

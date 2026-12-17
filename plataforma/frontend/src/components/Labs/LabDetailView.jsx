@@ -19,10 +19,24 @@ import {
   ExternalLink,
   Crosshair,
   Shield,
+  Sparkles,
+  Boxes,
+  Search,
+  KeyRound,
 } from "lucide-react";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
 import DifficultySkulls from "../Common/DifficultySkulls";
+import { getDivisionMeta } from "../../utils/divisions";
+
+function DivisionBadgeIcon({ id }) {
+  if (id === "blue") return <Shield size={11} />;
+  if (id === "purple") return <Sparkles size={11} />;
+  if (id === "devsecops") return <Boxes size={11} />;
+  if (id === "osint") return <Search size={11} />;
+  if (id === "crypto") return <KeyRound size={11} />;
+  return <Crosshair size={11} />;
+}
 
 export default function LabDetailView({
   lab,
@@ -153,16 +167,10 @@ export default function LabDetailView({
             <button className="btn btn-sec btn-sm" onClick={onBack}>
               <ArrowLeft size={14} /> Todos os Labs
             </button>
-            <span className={`badge ${lab.equipe === "blue" ? "team-blue" : "team-red"}`}>
-              {lab.equipe === "blue" ? (
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                  <Shield size={11} /> Blue Team · Defensive
-                </span>
-              ) : (
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                  <Crosshair size={11} /> Red Team · Offensive
-                </span>
-              )}
+            <span className={`badge team-${lab.equipe || "red"}`}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <DivisionBadgeIcon id={lab.equipe || "red"} /> {getDivisionMeta(lab.equipe).badgeLabel}
+              </span>
             </span>
             <span className="badge neon">{lab.codigo || lab.modo}</span>
             <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={17} showLabel />

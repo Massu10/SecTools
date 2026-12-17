@@ -1,0 +1,69 @@
+{
+  "ordem": 130,
+  "id": "purple-130-operacao-purple-boss",
+  "codigo": "PURPLE 130",
+  "trilha_id": "trilha-purple-controles",
+  "equipe": "purple",
+  "titulo": "PURPLE 130 — Operação Purple Final: Ataque Ético & Defesa",
+  "resumo": "Chefão da divisão Purple Team: correlacione todo o ecossistema local em uma matriz final de risco, detecção e mitigação.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple/tabletop",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Com o lab online, abra http://127.0.0.1:8085/purple/tabletop no navegador ou inspecione via Terminal Web com curl em http://web-labs:8085/purple/tabletop.",
+    "Correlacione os detalhes estruturados retornados pela rota local com os demais artefatos da intranet.",
+    "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Consolidar dados de /purple/mitre-matrix, /purple/regras-deteccao e /purple/tabletop.",
+      "parametros": "curl -s http://web-labs:8085/purple/tabletop | jq ."
+    },
+    {
+      "ferramenta": "python3",
+      "uso": "Automatizar o relatório de cobertura Red vs Blue.",
+      "parametros": "python3 -m json.tool"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-130-operacao-purple-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta & Reconhecimento",
+      "descricao": "Flag da etapa inicial de Operação Purple Final: Ataque Ético & Defesa.",
+      "pontos": 100,
+      "sha256": "b26443f72f63c730ddc47039249922a74249563dbd103c00572d520d4781d15b"
+    },
+    {
+      "id": "purple-130-operacao-purple-boss-etapa2",
+      "titulo": "Etapa 2 — Análise & Correlação",
+      "descricao": "Flag da análise técnica intermediária de Operação Purple Final: Ataque Ético & Defesa.",
+      "pontos": 130,
+      "sha256": "e76767dd1e916bc19b930b2180ac41ead96a883be18aafecfde2b08254569f81"
+    },
+    {
+      "id": "purple-130-operacao-purple-boss-etapa3",
+      "titulo": "Etapa 3 — Conclusão da Missão",
+      "descricao": "Flag final consolidando Operação Purple Final: Ataque Ético & Defesa.",
+      "pontos": 170,
+      "sha256": "b9763ae7bd7cc3d5f2b3fb0f84fc6383f0aae99be1a681aeb25dfa13adcc02ab"
+    }
+  ],
+  "conteudo": "# PURPLE 130 — Operação Purple Final: Ataque Ético & Defesa\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nChefão da divisão Purple Team: correlacione todo o ecossistema local em uma matriz final de risco, detecção e mitigação.\n\n- **Página na rede local:** `http://127.0.0.1:8085/purple/tabletop`\n- **Endereço no Terminal Web / container atacante:** `http://web-labs:8085/purple/tabletop`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize o **Terminal Web** integrado ou as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
+  "gabarito": ""
+}
