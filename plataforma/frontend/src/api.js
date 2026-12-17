@@ -47,6 +47,11 @@ export const api = {
   catalogo: () => request("/api/catalogo"),
   status: () => request("/api/status"),
   statusLab: (labId) => request(`/api/labs/${labId}/status`),
+  controlarLab: (labId, acao) =>
+    request(`/api/labs/${labId}/controle`, {
+      method: "POST",
+      body: JSON.stringify({ acao }),
+    }),
   analisarHashes: (texto) =>
     request("/api/analisar-hashes", { method: "POST", body: JSON.stringify({ texto }) }),
 

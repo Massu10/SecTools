@@ -27,7 +27,13 @@
         "porta": 8080,
         "nome": "Servidor HTTP do Lab (TCP)"
       }
-    ]
+    ],
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash"
   },
   "dicas": [
     "Leia os cabeçalhos HTTP e o código-fonte da página inicial antes de buscar diretórios extras.",
