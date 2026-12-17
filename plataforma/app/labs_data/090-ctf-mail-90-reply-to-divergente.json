@@ -1,0 +1,68 @@
+{
+  "ordem": 90,
+  "id": "ctf-mail-90-reply-to-divergente",
+  "codigo": "LAB 90",
+  "trilha_id": "trilha-email-local",
+  "titulo": "LAB 90 — Links Disfarçados & Reply-To Divergente",
+  "resumo": "Identifique sinais clássicos de engenharia social: urgência artificial, Reply-To externo e domínio falso no link.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/webmail/msg/2",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Inspecionar o corpo bruto e cabeçalho Reply-To sem clicar em links suspeitos.",
+      "parametros": "curl -s http://web-labs:8085/webmail/raw/2.eml"
+    },
+    {
+      "ferramenta": "grep -oE",
+      "uso": "Extrair URLs do texto de um .eml para análise segura em texto puro.",
+      "parametros": "grep -oE 'https?://[^ ]+' 2.eml"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-mail-90-reply-to-divergente-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 40,
+      "sha256": "c6ee5ac8a3b37e132466cd59513d6221bf5f323050cd1adc489c892cc77b1bea"
+    },
+    {
+      "id": "ctf-mail-90-reply-to-divergente-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 50,
+      "sha256": "3800155b7971dbd7eba395c0b97409efce918fcdb7ca4fbf89f4155f6f7e651a"
+    },
+    {
+      "id": "ctf-mail-90-reply-to-divergente-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Links Disfarçados & Reply-To Divergente.",
+      "pontos": 60,
+      "sha256": "5822709ec85b02cf24bb6d13ac4e98dd095c26d705d3ea72c994b12985c3aea8"
+    }
+  ],
+  "conteudo": "# LAB 90 — Links Disfarçados & Reply-To Divergente\n\n## Objetivo do Cenário\n\nIdentifique sinais clássicos de engenharia social: urgência artificial, Reply-To externo e domínio falso no link.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/2`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/2`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

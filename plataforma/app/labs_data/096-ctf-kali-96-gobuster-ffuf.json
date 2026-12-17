@@ -1,0 +1,68 @@
+{
+  "ordem": 96,
+  "id": "ctf-kali-96-gobuster-ffuf",
+  "codigo": "LAB 96",
+  "trilha_id": "trilha-kali-arsenal",
+  "titulo": "LAB 96 — Descoberta de Rotas com Gobuster & FFUF",
+  "resumo": "Use gobuster e ffuf no Kali contra o servidor web interno (web-labs:8085) filtrando por códigos HTTP e tamanho de resposta.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "gobuster",
+      "uso": "Enumerar diretórios e extensões no servidor web local do lab.",
+      "parametros": "gobuster dir -u http://web-labs:8085 -w /labs/comum/wordlist-lab.txt"
+    },
+    {
+      "ferramenta": "ffuf",
+      "uso": "Fuzzing rápido de caminhos filtrando respostas 404 (-fc 404).",
+      "parametros": "ffuf -u http://web-labs:8085/FUZZ -w /labs/comum/wordlist-lab.txt -fc 404"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-kali-96-gobuster-ffuf-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 50,
+      "sha256": "9e52adab3ef5c6f4328b4576d7e76c9f4eb6c98b29644baeeaa219b6de93c71b"
+    },
+    {
+      "id": "ctf-kali-96-gobuster-ffuf-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 75,
+      "sha256": "729690752d8c435da93907451b689a5779fab1abea56b03541f71323e83f677d"
+    },
+    {
+      "id": "ctf-kali-96-gobuster-ffuf-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Descoberta de Rotas com Gobuster & FFUF.",
+      "pontos": 85,
+      "sha256": "3424b0db375bd0ae05b9904e39142668e8cee6b42e6cdca78eb9c8c5455ea83b"
+    }
+  ],
+  "conteudo": "# LAB 96 — Descoberta de Rotas com Gobuster & FFUF\n\n## Objetivo do Cenário\n\nUse gobuster e ffuf no Kali contra o servidor web interno (web-labs:8085) filtrando por códigos HTTP e tamanho de resposta.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/`\n- **Endereço no container atacante:** `http://web-labs:8085/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

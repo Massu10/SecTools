@@ -30,6 +30,7 @@ PAGINAS_HTML: dict[str, dict[str, Any]] = {
         <p>Ambiente isolado na rede local para praticar inspeção de páginas web, cabeçalhos HTTP, cookies e APIs.</p>
         <!-- Nota de manutencao: verificar /portal-avisos/ e /api/v1/status -->
         <ul>
+          <li><a href="/webmail/">Amanhecer Mail — Webmail Interno Fictício</a></li>
           <li><a href="/portal-avisos/">Portal de Avisos Internos</a></li>
           <li><a href="/headers-audit/">Auditoria de Cabeçalhos HTTP</a></li>
           <li><a href="/cookies-demo/">Painel de Sessão & Cookies</a></li>
@@ -271,7 +272,136 @@ ROTAS_TEXTO: dict[str, tuple[str, str]] = {
             indent=2,
         ),
     ),
+    "/api/v1/logs-json": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "eventos": [
+                    {"ts": "2026-12-17T02:10:01Z", "ip": "172.29.0.10", "rota": "/portal-avisos/", "status": 200, "conta": "clara.mendes"},
+                    {"ts": "2026-12-17T02:11:14Z", "ip": "172.29.0.44", "rota": "/api/v0/legado", "status": 401, "conta": "svc_monitor"},
+                    {"ts": "2026-12-17T02:11:16Z", "ip": "172.29.0.44", "rota": "/api/v0/legado", "status": 401, "conta": "svc_monitor"},
+                    {"ts": "2026-12-17T02:11:19Z", "ip": "172.29.0.44", "rota": "/api/v0/legado", "status": 401, "conta": "svc_monitor"},
+                    {"ts": "2026-12-17T02:13:05Z", "ip": "172.29.0.10", "rota": "/backup-publico/", "status": 200, "conta": "lucas.prado"},
+                    {"ts": "2026-12-17T02:14:22Z", "ip": "172.29.0.44", "rota": "/metrics", "status": 200, "conta": "anonimo"},
+                ]
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/api/v1/servicos": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "rotas_auditoria": [
+                    "/",
+                    "/portal-avisos/",
+                    "/headers-audit/",
+                    "/cookies-demo/",
+                    "/webmail/",
+                    "/backup-publico/",
+                    "/metrics",
+                    "/api/v1/status",
+                ]
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
 }
+
+EMAILS_SIMULADOS: list[dict[str, Any]] = [
+    {
+        "id": 1,
+        "de": "ti-avisos@amanhecer.local",
+        "return_path": "ti-avisos@amanhecer.local",
+        "reply_to": "ti-avisos@amanhecer.local",
+        "para": "equipe@amanhecer.local",
+        "assunto": "[Legítimo] Janela de manutenção do servidor de relatórios",
+        "data": "Thu, 17 Dec 2026 08:00:00 -0300",
+        "auth_results": "mx.amanhecer.local; spf=pass smtp.mailfrom=amanhecer.local; dkim=pass header.d=amanhecer.local; dmarc=pass (p=REJECT)",
+        "received": "from mail.amanhecer.local (172.29.0.30) by mx.amanhecer.local with ESMTPS",
+        "corpo": "Olá equipe,\n\nA manutenção preventiva da intranet interna ocorrerá hoje às 22h.\nNenhuma ação de senha é necessária.\n\nAtenciosamente,\nTI Amanhecer",
+    },
+    {
+        "id": 2,
+        "de": "suporte-ti@amanhecer.local",
+        "return_path": "bounce@externo-ficticio.invalid",
+        "reply_to": "coleta@externo-ficticio.invalid",
+        "para": "clara.mendes@amanhecer.local",
+        "assunto": "URGENTE: Sua conta será suspensa em 15 minutos",
+        "data": "Thu, 17 Dec 2026 08:14:22 -0300",
+        "auth_results": "mx.amanhecer.local; spf=fail (sender IP not authorized); dkim=none; dmarc=fail (p=NONE)",
+        "received": "from unknown-relay.invalid (198.51.100.77) by mx.amanhecer.local with SMTP",
+        "corpo": "Prezado(a),\n\nIdentificamos atividade irregular. Confirme sua senha imediatamente em http://amanhecer-login.invalid/verificar\n(Exemplo sintético para treino de identificação de phishing, SPF/DKIM/DMARC e Reply-To divergente.)",
+    },
+    {
+        "id": 3,
+        "de": "financeiro@parceiro-ficticio.invalid",
+        "return_path": "billing@parceiro-ficticio.invalid",
+        "reply_to": "pagamentos@outro-dominio.invalid",
+        "para": "financeiro@amanhecer.local",
+        "assunto": "Fatura #9082 em anexo — boleto_atualizado.pdf.exe",
+        "data": "Thu, 17 Dec 2026 08:30:10 -0300",
+        "auth_results": "mx.amanhecer.local; spf=softfail; dkim=fail (body hash did not verify); dmarc=fail",
+        "received": "from relay2.invalid (203.0.113.54) by mx.amanhecer.local with SMTP",
+        "corpo": "Segue fatura atualizada com extensão dupla suspeita (exemplo didático).\nIndicadores: extensão dupla .pdf.exe, DKIM inválido e domínio de Reply-To divergente.",
+    },
+    {
+        "id": 4,
+        "de": "monitoramento@amanhecer.local",
+        "return_path": "monitoramento@amanhecer.local",
+        "reply_to": "secops@amanhecer.local",
+        "para": "secops@amanhecer.local",
+        "assunto": "[Alerta] Tentativas repetidas na conta legada svc_monitor",
+        "data": "Thu, 17 Dec 2026 09:02:45 -0300",
+        "auth_results": "mx.amanhecer.local; spf=pass; dkim=pass; dmarc=pass (p=REJECT)",
+        "received": "from monitor.amanhecer.local (172.29.0.30) by mx.amanhecer.local with ESMTPS",
+        "corpo": "Foram registradas múltiplas respostas HTTP 401 na rota /api/v0/legado usando svc_monitor.\nConsulte /api/v1/logs-json e /metrics para correlacionar o incidente.",
+    },
+    {
+        "id": 5,
+        "de": "rh@amanhecer.local",
+        "return_path": "rh@amanhecer.local",
+        "reply_to": "rh@amanhecer.local",
+        "para": "lucas.prado@amanhecer.local",
+        "assunto": "Checklist de publicação segura na Intranet",
+        "data": "Thu, 17 Dec 2026 09:20:00 -0300",
+        "auth_results": "mx.amanhecer.local; spf=pass; dkim=pass; dmarc=pass",
+        "received": "from mail.amanhecer.local (172.29.0.30) by mx.amanhecer.local with ESMTPS",
+        "corpo": "Lembrete antes de subir novas páginas:\n1) Remover /backup-publico/ e /app.js.map\n2) Ativar CSP, HSTS e HttpOnly nos cookies\n3) Limpar metadados EXIF dos arquivos.",
+    },
+    {
+        "id": 6,
+        "de": "auditoria@amanhecer.local",
+        "return_path": "auditoria@amanhecer.local",
+        "reply_to": "auditoria@amanhecer.local",
+        "para": "equipe-sec@amanhecer.local",
+        "assunto": "Resumo de DNS — Registros SPF, DKIM e DMARC do domínio amanhecer.local",
+        "data": "Thu, 17 Dec 2026 09:45:00 -0300",
+        "auth_results": "mx.amanhecer.local; spf=pass; dkim=pass; dmarc=pass (p=REJECT)",
+        "received": "from mail.amanhecer.local (172.29.0.30) by mx.amanhecer.local with ESMTPS",
+        "corpo": "Política alvo do domínio fictício:\n- SPF: v=spf1 ip4:172.29.0.30 -all\n- DMARC: v=DMARC1; p=reject; rua=mailto:dmarc@amanhecer.local\nUse este e-mail como referência para auditar as mensagens suspeitas da caixa postal.",
+    },
+]
+
+
+def _render_eml(m: dict[str, Any]) -> str:
+    return (
+        f"Received: {m['received']}\r\n"
+        f"Authentication-Results: {m['auth_results']}\r\n"
+        f"From: {m['de']}\r\n"
+        f"Return-Path: <{m['return_path']}>\r\n"
+        f"Reply-To: {m['reply_to']}\r\n"
+        f"To: {m['para']}\r\n"
+        f"Date: {m['data']}\r\n"
+        f"Subject: {m['assunto']}\r\n"
+        f"Message-ID: <msg-{m['id']}@amanhecer.local>\r\n"
+        f"MIME-Version: 1.0\r\n"
+        f"Content-Type: text/plain; charset=utf-8\r\n"
+        f"\r\n"
+        f"{m['corpo']}\r\n"
+    )
 
 
 def _render_html(titulo: str, corpo: str) -> bytes:
@@ -323,6 +453,48 @@ class WebLabHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0]
+        if path in ("/webmail", "/webmail/"):
+            itens_html = "".join(
+                f"<li><strong>#{m['id']}</strong> — <a href='/webmail/msg/{m['id']}'>{m['assunto']}</a> "
+                f"<small>(De: <code>{m['de']}</code> | <a href='/webmail/raw/{m['id']}.eml'>baixar .eml</a>)</small></li>"
+                for m in EMAILS_SIMULADOS
+            )
+            corpo = (
+                "<h1>Amanhecer Mail — Caixa de Entrada Interna (Simulada)</h1>"
+                "<p>Ambiente de e-mail isolado na rede local para análise de cabeçalhos RFC-5322, SPF, DKIM, DMARC e identificação defensiva de phishing.</p>"
+                f"<ul>{itens_html}</ul>"
+            )
+            self._responder(200, "text/html; charset=utf-8", _render_html("Amanhecer Mail — Webmail Lab", corpo), {"Server": "Amanhecer-WebMail/1.0"})
+            return
+
+        if path.startswith("/webmail/msg/"):
+            try:
+                mid = int(path.rstrip("/").split("/")[-1])
+            except ValueError:
+                mid = -1
+            msg = next((m for m in EMAILS_SIMULADOS if m["id"] == mid), None)
+            if msg:
+                corpo = (
+                    f"<h1>{msg['assunto']}</h1>"
+                    f"<p><b>De:</b> <code>{msg['de']}</code> · <b>Return-Path:</b> <code>{msg['return_path']}</code> · <b>Reply-To:</b> <code>{msg['reply_to']}</code></p>"
+                    f"<p><b>Authentication-Results:</b> <code>{msg['auth_results']}</code></p>"
+                    f"<p><b>Received:</b> <code>{msg['received']}</code></p>"
+                    f"<pre style='background:#0b0718;padding:14px;border-radius:8px;white-space:pre-wrap;'>{msg['corpo']}</pre>"
+                    f"<p><a href='/webmail/raw/{msg['id']}.eml'>Ver arquivo bruto (.eml)</a> · <a href='/webmail/'>← Caixa de Entrada</a></p>"
+                )
+                self._responder(200, "text/html; charset=utf-8", _render_html(f"E-mail #{mid}", corpo), {"Server": "Amanhecer-WebMail/1.0"})
+                return
+
+        if path.startswith("/webmail/raw/") and path.endswith(".eml"):
+            try:
+                mid = int(path.split("/")[-1].replace(".eml", ""))
+            except ValueError:
+                mid = -1
+            msg = next((m for m in EMAILS_SIMULADOS if m["id"] == mid), None)
+            if msg:
+                self._responder(200, "message/rfc822; charset=utf-8", _render_eml(msg).encode("utf-8"), {"Server": "Amanhecer-WebMail/1.0"})
+                return
+
         if path in ROTAS_TEXTO:
             ctype, txt = ROTAS_TEXTO[path]
             self._responder(200, ctype, txt.encode("utf-8"), {"Server": "Amanhecer-WebLab/2.1"})

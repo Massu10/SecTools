@@ -1,0 +1,68 @@
+{
+  "ordem": 88,
+  "id": "ctf-mail-88-spoofing-spf",
+  "codigo": "LAB 88",
+  "trilha_id": "trilha-email-local",
+  "titulo": "LAB 88 — Detecção de Spoofing & Falha SPF",
+  "resumo": "Compare o domínio exibido em From com o Return-Path e o resultado spf=fail em uma mensagem suspeita da caixa local.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/webmail/msg/2",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Extrair Return-Path e Authentication-Results do e-mail #2.",
+      "parametros": "curl -s http://web-labs:8085/webmail/raw/2.eml | grep -iE 'From|Return-Path|spf'"
+    },
+    {
+      "ferramenta": "dig",
+      "uso": "Consultar a sintaxe de um registro TXT SPF (v=spf1 ... -all) como defesa.",
+      "parametros": "dig +short TXT dominio"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-mail-88-spoofing-spf-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 35,
+      "sha256": "cf5db61cbf32f368c467f58b49be9791ecef410857d2cd84a6a68cdb0fac1b2b"
+    },
+    {
+      "id": "ctf-mail-88-spoofing-spf-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 50,
+      "sha256": "ca6b3d0054d186da45673f05eb2c7517abec964acdf64da026dbb1170aac8c29"
+    },
+    {
+      "id": "ctf-mail-88-spoofing-spf-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Detecção de Spoofing & Falha SPF.",
+      "pontos": 55,
+      "sha256": "24e94958f8cff0aff840d19f74e7bfa44c2809445d712c42b0c4f2c1bd7df5c5"
+    }
+  ],
+  "conteudo": "# LAB 88 — Detecção de Spoofing & Falha SPF\n\n## Objetivo do Cenário\n\nCompare o domínio exibido em From com o Return-Path e o resultado spf=fail em uma mensagem suspeita da caixa local.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/2`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/2`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

@@ -15,73 +15,100 @@ from typing import Any
 LABS_DATA_DIR = Path(__file__).resolve().parent / "labs_data"
 
 TRILHAS: list[dict[str, Any]] = [
+    # --- NÍVEL 1 · INICIANTE (1 caveira) ---
     {
         "id": "trilha-fundamentos",
-        "titulo": "Trilha 1 — Fundamentos de Rede & Hashes",
+        "titulo": "Trilha 01 — Fundamentos de Rede, Netcat & Hashes",
         "descricao": "Primeiros passos em ambiente isolado: portas TCP, banners, HTTP manual, arquivos protegidos e formatos de hash.",
         "nivel": "Nível 1 · Iniciante",
-        "cor": "#b84dff",
-    },
-    {
-        "id": "trilha-investigacao",
-        "titulo": "Trilha 2 — Web, Metadados & Logs",
-        "descricao": "Higiene de publicação web, revisão de metadados EXIF, triagem de logs e análise inicial de tráfego.",
-        "nivel": "Nível 2 · Básico",
         "cor": "#22d3ee",
     },
-    {
-        "id": "trilha-redes-pacotes",
-        "titulo": "Trilha 3 — Redes, DNS & Análise de Pacotes",
-        "descricao": "Diagnóstico DNS, reconstrução de fluxos TCP/UDP, validação TLS, segmentação e revisão de protocolos legados.",
-        "nivel": "Nível 3 · Intermediário",
-        "cor": "#a78bfa",
-    },
-    {
-        "id": "trilha-appsec-web",
-        "titulo": "Trilha 4 — Segurança de Aplicações Web",
-        "descricao": "Cabeçalhos HTTP de segurança, sessões e JWT, controle de acesso, validação de entradas, APIs e uploads seguros.",
-        "nivel": "Nível 4 · Intermediário+",
-        "cor": "#f472b6",
-    },
-    {
-        "id": "trilha-linux-forense",
-        "titulo": "Trilha 5 — Linux, Forense & Resposta a Incidentes",
-        "descricao": "Permissões POSIX, auditoria de processos/serviços, integridade por hashes, cron, linha do tempo e hardening SSH.",
-        "nivel": "Nível 5 · Avançado",
-        "cor": "#34d399",
-    },
-    {
-        "id": "trilha-caixa-preta",
-        "titulo": "Trilha 6 — Operações Caixa-Preta & Arquitetura Defensiva",
-        "descricao": "Desafios completos sem roteiro fixo para consolidar metodologia de investigação, correlação e mitigação.",
-        "nivel": "Nível 6 · Especialista",
-        "cor": "#fbbf24",
-    },
+    # --- NÍVEL 2 · BÁSICO (2 caveiras) ---
     {
         "id": "trilha-web-inspecao",
-        "titulo": "Trilha 7 — Páginas Web na Rede Interna: Inspeção & HTML",
+        "titulo": "Trilha 02 — Páginas Web na Rede Interna: Inspeção & HTML",
         "descricao": "Analise páginas web hospedadas exclusivamente na rede local (127.0.0.1:8085): comentários HTML, robots.txt, sitemaps, backups e sourcemaps.",
         "nivel": "Nível 2 · Básico",
         "cor": "#38bdf8",
     },
     {
+        "id": "trilha-investigacao",
+        "titulo": "Trilha 03 — Web, Metadados & Logs",
+        "descricao": "Higiene de publicação web, revisão de metadados EXIF, triagem de logs e análise inicial de tráfego.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#38bdf8",
+    },
+    {
+        "id": "trilha-email-local",
+        "titulo": "Trilha 04 — E-mail Interno, Webmail & Phishing Defensivo",
+        "descricao": "Investigue uma caixa de entrada simulada na rede local (/webmail/): cabeçalhos RFC-5322, arquivos .eml, SPF, DKIM, DMARC e links suspeitos.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#38bdf8",
+    },
+    # --- NÍVEL 3 · INTERMEDIÁRIO (3 caveiras) ---
+    {
+        "id": "trilha-redes-pacotes",
+        "titulo": "Trilha 05 — Redes, DNS & Análise de Pacotes",
+        "descricao": "Diagnóstico DNS, reconstrução de fluxos TCP/UDP com tshark/tcpdump, validação TLS, segmentação e protocolos legados.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#b84dff",
+    },
+    {
         "id": "trilha-web-headers-apis",
-        "titulo": "Trilha 8 — Páginas Web na Rede Interna: Headers, Cookies & APIs",
+        "titulo": "Trilha 06 — Páginas Web na Rede Interna: Headers, Cookies & APIs",
         "descricao": "Audite cabeçalhos de segurança (CSP, HSTS, CORS), cookies, tokens JWT e endpoints JSON locais na intranet isolada.",
         "nivel": "Nível 3 · Intermediário",
-        "cor": "#c084fc",
+        "cor": "#b84dff",
+    },
+    {
+        "id": "trilha-kali-arsenal",
+        "titulo": "Trilha 07 — Ferramentas Essenciais do Kali na Prática",
+        "descricao": "Domine o kit real de auditoria do Kali em alvos locais: nmap NSE, gobuster/ffuf, nikto, whatweb, curl+jq, openssl, enum4linux e políticas de bloqueio.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#b84dff",
+    },
+    # --- NÍVEL 4 · INTERMEDIÁRIO+ (4 caveiras) ---
+    {
+        "id": "trilha-appsec-web",
+        "titulo": "Trilha 08 — Segurança de Aplicações Web (OWASP & APIs)",
+        "descricao": "Cabeçalhos HTTP de segurança, sessões e JWT, controle de acesso, validação de entradas, rate limiting e uploads seguros.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#e879f9",
     },
     {
         "id": "trilha-web-forense",
-        "titulo": "Trilha 9 — Forense Web, OSINT Local & Investigação Corporativa",
+        "titulo": "Trilha 09 — Forense Web, OSINT Local & Investigação Corporativa",
         "descricao": "Investigue portais fictícios da intranet, changelogs, métricas, logs HTTP, diretórios internos e feeds XML na rede local.",
         "nivel": "Nível 4 · Intermediário+",
-        "cor": "#f472b6",
+        "cor": "#e879f9",
+    },
+    # --- NÍVEL 5 · AVANÇADO (5 caveiras) ---
+    {
+        "id": "trilha-linux-forense",
+        "titulo": "Trilha 10 — Linux, Forense & Resposta a Incidentes",
+        "descricao": "Permissões POSIX, auditoria de processos/serviços, integridade por hashes, cron, linha do tempo e hardening SSH.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#fb7185",
+    },
+    {
+        "id": "trilha-automacao-scripts",
+        "titulo": "Trilha 11 — Automação Defensiva com Python & Shell Script",
+        "descricao": "Crie seus próprios scripts em Bash e Python para auditar cabeçalhos HTTP, parsear logs JSON/.eml, validar hashes SHA-256 e gerar relatórios.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#fb7185",
+    },
+    # --- NÍVEL 6 · ESPECIALISTA / CAIXA-PRETA (6 caveiras) ---
+    {
+        "id": "trilha-caixa-preta",
+        "titulo": "Trilha 12 — Operações Caixa-Preta: Rede & Infraestrutura",
+        "descricao": "Desafios completos sem roteiro fixo para consolidar metodologia de investigação, correlação e mitigação.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#fbbf24",
     },
     {
         "id": "trilha-web-operacoes",
-        "titulo": "Trilha 10 — Operações Web & Rede Avançadas (Caixa-Preta)",
-        "descricao": "12 operações finais combinando inspeção de páginas web internas, APIs, cabeçalhos, logs e hardening completo.",
+        "titulo": "Trilha 13 — Operações Caixa-Preta: Web, E-mail & Intranet",
+        "descricao": "12 operações finais combinando páginas web internas, webmail, APIs, cabeçalhos, logs e hardening completo.",
         "nivel": "Nível 6 · Especialista",
         "cor": "#fbbf24",
     },

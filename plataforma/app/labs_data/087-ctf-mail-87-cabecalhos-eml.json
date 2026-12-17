@@ -1,0 +1,68 @@
+{
+  "ordem": 87,
+  "id": "ctf-mail-87-cabecalhos-eml",
+  "codigo": "LAB 87",
+  "trilha_id": "trilha-email-local",
+  "titulo": "LAB 87 — Análise de Cabeçalhos RFC-5322 (.eml)",
+  "resumo": "Inspecione um e-mail legítimo da intranet interna e identifique os campos Received, Message-ID, From e Return-Path.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/webmail/msg/1",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web / Webmail Interno (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl (Kali)",
+      "uso": "Baixar o arquivo bruto .eml do webmail interno para inspeção no terminal.",
+      "parametros": "curl -s http://web-labs:8085/webmail/raw/1.eml"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Filtrar cabeçalhos críticos de roteamento e autenticação no .eml.",
+      "parametros": "grep -iE '^(From|Return-Path|Received|Authentication-Results):' 1.eml"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-mail-87-cabecalhos-eml-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 30,
+      "sha256": "2564a9794c3ba7dead5175a304c8838d73abf64f24d3f35a303f81dbf92b47e5"
+    },
+    {
+      "id": "ctf-mail-87-cabecalhos-eml-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 45,
+      "sha256": "6cb75a5746fd1ec7566650c67393f1d8940d4f725b21bb0bd5eddb3da0f34858"
+    },
+    {
+      "id": "ctf-mail-87-cabecalhos-eml-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Análise de Cabeçalhos RFC-5322 (.eml).",
+      "pontos": 55,
+      "sha256": "ecfb0c9473878d348e5cb8cebb703e9937d29e5ea43dbbb53e88060c25228a6f"
+    }
+  ],
+  "conteudo": "# LAB 87 — Análise de Cabeçalhos RFC-5322 (.eml)\n\n## Objetivo do Cenário\n\nInspecione um e-mail legítimo da intranet interna e identifique os campos Received, Message-ID, From e Return-Path.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/1`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/1`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}

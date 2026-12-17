@@ -1,0 +1,70 @@
+{
+  "ordem": 95,
+  "id": "ctf-kali-95-nmap-nse",
+  "codigo": "LAB 95",
+  "trilha_id": "trilha-kali-arsenal",
+  "titulo": "LAB 95 — Nmap Avançado & Scripts NSE de Auditoria",
+  "resumo": "Domine varreduras de versão (-sV), detecção de banners e scripts NSE seguros (default/safe) no alvo isolado.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente Docker isolado (alvo-rede / 172.29.0.20) e o terminal atacante.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
+    "Consulte a tabela de ferramentas do Kali / Python / Bash logo abaixo para ver os parâmetros recomendados.",
+    "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "nmap",
+      "uso": "Executar varredura de portas, versões e scripts seguros NSE no alvo do lab.",
+      "parametros": "nmap -sV -sC -p 2121,8080,9001,9002,4444 alvo-rede"
+    },
+    {
+      "ferramenta": "nmap --script",
+      "uso": "Rodar scripts específicos de inspeção HTTP (http-headers, http-title).",
+      "parametros": "nmap -p 8080 --script=http-headers,http-title alvo-rede"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ctf-kali-95-nmap-nse-etapa1",
+      "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
+      "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
+      "pontos": 50,
+      "sha256": "389e959aeea3fed72744ab8d63fdd9a9fbce1bca0c6b76c1b56ac0eab1917d4c"
+    },
+    {
+      "id": "ctf-kali-95-nmap-nse-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica / Script Validado",
+      "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
+      "pontos": 70,
+      "sha256": "0f0950649380757b4aa09ddc189a8b81a09a3db5a25d68b1a4ebfeacdfeddcf2"
+    },
+    {
+      "id": "ctf-kali-95-nmap-nse-etapa3",
+      "titulo": "Etapa 3 — Conclusão & Hardening",
+      "descricao": "Flag final do laboratório Nmap Avançado & Scripts NSE de Auditoria.",
+      "pontos": 80,
+      "sha256": "f4a6b18dd8582f0da2f33e3ce334e3fac54f92b9fd51686228404c2a19d78a7e"
+    }
+  ],
+  "conteudo": "# LAB 95 — Nmap Avançado & Scripts NSE de Auditoria\n\n## Objetivo do Cenário\n\nDomine varreduras de versão (-sV), detecção de banners e scripts NSE seguros (default/safe) no alvo isolado.\n\n- **Alvo na rede isolada:** `alvo-rede` (`172.29.0.20`)\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
+  "gabarito": ""
+}
