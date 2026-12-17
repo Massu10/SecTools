@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   Compass,
-  Users,
+  Trophy,
   Shield,
   Activity,
   LogOut,
@@ -90,8 +90,8 @@ export default function Sidebar({
             onClick={() => onSelectView("usuarios")}
           >
             <span className="nav-btn-left">
-              <Users size={16} />
-              <span>Usuários & Ranking</span>
+              <Trophy size={16} />
+              <span>Ranking</span>
             </span>
             <span className="badge">{totalUsuarios}</span>
           </button>
