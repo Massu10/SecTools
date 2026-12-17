@@ -1,0 +1,70 @@
+{
+  "ordem": 22,
+  "id": "lab-22-validacao-entradas",
+  "codigo": "LAB 22",
+  "trilha_id": "trilha-appsec-web",
+  "titulo": "LAB 22 — Validação de Entradas & Prevenção de Injeção",
+  "resumo": "Analise como entradas não sanitizadas afetam consultas e templates, reforçando queries parametrizadas e escape contextual.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Identificação de validação fraca' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Análise de mensagens de erro verbosas'.",
+    "Relacione os achados finais de 'Adoção de queries parametrizadas' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Observar códigos de erro e mensagens verbosas retornadas pela aplicação.",
+      "parametros": "curl -i 'http://ALVO:8080/busca?q=teste'"
+    },
+    {
+      "ferramenta": "grep",
+      "uso": "Revisar código-fonte de treino em busca de concatenação insegura de strings.",
+      "parametros": "grep -rn 'SELECT ' app/"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-22-validacao-entradas-etapa1",
+      "titulo": "Etapa 1 — Identificação de validação fraca",
+      "descricao": "Flag obtida ao concluir a etapa de identificação de validação fraca.",
+      "pontos": 70,
+      "sha256": "1c2cdec9a03492dc190bdf1ac1d9a56801105836e2b26c301471cfd6ff1cea98"
+    },
+    {
+      "id": "lab-22-validacao-entradas-etapa2",
+      "titulo": "Etapa 2 — Análise de mensagens de erro verbosas",
+      "descricao": "Flag obtida ao concluir a etapa de análise de mensagens de erro verbosas.",
+      "pontos": 95,
+      "sha256": "850157a9cadc53affed9ace4f6ad7c8672cdb0ed5d39f3ec6cbc9381de145e56"
+    },
+    {
+      "id": "lab-22-validacao-entradas-etapa3",
+      "titulo": "Etapa 3 — Adoção de queries parametrizadas",
+      "descricao": "Flag final do laboratório ao concluir adoção de queries parametrizadas.",
+      "pontos": 105,
+      "sha256": "5cdfffa9c2ed5f864658d49ac6b877d950d515aabaec87e11d23ae5a897848c7"
+    }
+  ],
+  "conteudo": "# LAB 22 — Validação de Entradas & Prevenção de Injeção\n\n## Visão Geral\n\nAnalise como entradas não sanitizadas afetam consultas e templates, reforçando queries parametrizadas e escape contextual.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Identificação de validação fraca\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em identificação de validação fraca.\n\n### Etapa 2 — Análise de mensagens de erro verbosas\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar análise de mensagens de erro verbosas.\n\n### Etapa 3 — Adoção de queries parametrizadas\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para adoção de queries parametrizadas.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

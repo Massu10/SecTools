@@ -20,7 +20,14 @@ import {
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
 
-export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser }) {
+export default function LabDetailView({
+  lab,
+  usuarioAtivo,
+  onBack,
+  onGoLab,
+  onLabAtivoChange,
+  onRefreshUser,
+}) {
   const [subtab, setSubtab] = useState("roteiro");
   const [gabaritoVisivel, setGabaritoVisivel] = useState(false);
 
@@ -48,6 +55,7 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
     try {
       const data = await api.statusLab(lab.id);
       setLabStatus(data);
+      onLabAtivoChange?.(data.docker);
     } catch {
       setLabStatus(null);
     } finally {
@@ -64,20 +72,24 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
     carregarStatusLab();
   }, [lab.id]);
 
-  async function executarAcaoLab(acao) {
-    setAcaoEmCurso(acao);
+  async function executarAcaoLab(acao, forcarTroca = false) {
+    setAcaoEmCurso(forcarTroca ? "trocar" : acao);
     setMsgAmbiente({ tipo: "", texto: "" });
     try {
-      const res = await api.controlarLab(lab.id, acao);
+      const res = await api.controlarLab(lab.id, acao, forcarTroca);
       setLabStatus(res);
+      onLabAtivoChange?.(res.docker);
       const msgs = {
-        iniciar: "Ambiente do lab iniciado e pronto para uso!",
+        iniciar: forcarTroca
+          ? "Lab anterior encerrado e este laboratório iniciado!"
+          : "Ambiente do lab iniciado e pronto para uso!",
         reiniciar: "Ambiente reiniciado com sucesso!",
-        parar: "Ambiente do lab parado.",
+        parar: "Ambiente do lab parado. Você já pode iniciar outro laboratório.",
       };
       setMsgAmbiente({ tipo: "success", texto: msgs[acao] || "Ação concluída." });
     } catch (err) {
       setMsgAmbiente({ tipo: "error", texto: err.message });
+      await carregarStatusLab();
     } finally {
       setAcaoEmCurso("");
     }
@@ -118,7 +130,8 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
 
   const comoRodar = lab.como_rodar || { resumo: "", portas: [], containers: [] };
   const dockerInfo = labStatus?.docker || {};
-  const labOnline = Boolean(dockerInfo.todos_ativos);
+  const labOnline = Boolean(dockerInfo.este_lab_ativo);
+  const outroAtivo = Boolean(dockerInfo.outro_lab_ativo);
   const dockerDisponivel = Boolean(dockerInfo.disponivel);
 
   return (
@@ -152,35 +165,31 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
         <h1 style={{ marginBottom: 6 }}>{lab.titulo}</h1>
         <p style={{ marginTop: 0, color: "var(--muted)", marginBottom: 14 }}>{lab.resumo}</p>
 
-        {/* Barra de controle 1-clique do ambiente Docker */}
+        {/* Barra de controle 1-clique (apenas 1 lab ativo por vez) */}
         <div className={`lab-control-bar ${labOnline ? "online" : ""}`}>
           <div className="lab-control-info">
             <div className="row" style={{ gap: 8 }}>
               <span className={`status-dot ${labOnline ? "online" : "offline"}`} />
               <strong>
-                {labOnline ? "Ambiente Online" : "Ambiente Parado"}
+                {labOnline
+                  ? "Este Lab está Online"
+                  : outroAtivo
+                    ? `Outro lab ativo: ${dockerInfo.lab_ativo_titulo}`
+                    : "Ambiente Parado"}
               </strong>
               <span className="badge">
                 Alvo: {comoRodar.alvo_ip || labStatus?.host || "alvo-rede"}
               </span>
             </div>
             <small style={{ color: "var(--muted)", display: "block", marginTop: 4 }}>
-              Controle os containers deste laboratório com um único clique — sem digitar comandos.
+              {outroAtivo
+                ? "Apenas 1 laboratório pode rodar por vez. Pare o lab ativo ou clique em Trocar para iniciar este."
+                : "Apenas 1 laboratório roda por vez — clique no botão para iniciar ou encerrar este ambiente."}
             </small>
           </div>
 
           <div className="row">
-            {!labOnline ? (
-              <button
-                type="button"
-                className="btn btn-cyan"
-                disabled={Boolean(acaoEmCurso) || (labStatus && !dockerDisponivel)}
-                onClick={() => executarAcaoLab("iniciar")}
-              >
-                <Play size={15} />
-                {acaoEmCurso === "iniciar" ? "Iniciando..." : "Iniciar Lab"}
-              </button>
-            ) : (
+            {labOnline ? (
               <>
                 <button
                   type="button"
@@ -201,6 +210,35 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
                   {acaoEmCurso === "parar" ? "Parando..." : "Parar Lab"}
                 </button>
               </>
+            ) : outroAtivo ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-sec btn-sm"
+                  onClick={() => onGoLab?.(dockerInfo.lab_ativo_id)}
+                >
+                  Ir para lab ativo
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-cyan btn-sm"
+                  disabled={Boolean(acaoEmCurso) || !dockerDisponivel}
+                  onClick={() => executarAcaoLab("iniciar", true)}
+                >
+                  <Play size={14} />
+                  {acaoEmCurso === "trocar" ? "Trocando..." : "Parar outro e Iniciar este"}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-cyan"
+                disabled={Boolean(acaoEmCurso) || (labStatus && !dockerDisponivel)}
+                onClick={() => executarAcaoLab("iniciar")}
+              >
+                <Play size={15} />
+                {acaoEmCurso === "iniciar" ? "Iniciando..." : "Iniciar Lab"}
+              </button>
             )}
           </div>
         </div>

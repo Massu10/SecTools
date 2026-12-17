@@ -1,0 +1,70 @@
+{
+  "ordem": 26,
+  "id": "lab-26-processos-servicos",
+  "codigo": "LAB 26",
+  "trilha_id": "trilha-linux-forense",
+  "titulo": "LAB 26 — Análise de Processos, Portas & Serviços",
+  "resumo": "Correlacione processos em execução, sockets abertos e serviços ativos para identificar anomalias em hosts Linux.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Inventário de processos em execução' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Correlação PID x porta aberta'.",
+    "Relacione os achados finais de 'Desativação de serviços desnecessários' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ps aux",
+      "uso": "Listar todos os processos em execução, usuários donos e linha de comando.",
+      "parametros": "ps auxf (visão em árvore de processos)"
+    },
+    {
+      "ferramenta": "ss / lsof",
+      "uso": "Relacionar portas abertas aos PIDs responsáveis em execução.",
+      "parametros": "ss -tulpn | lsof -i -P -n"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-26-processos-servicos-etapa1",
+      "titulo": "Etapa 1 — Inventário de processos em execução",
+      "descricao": "Flag obtida ao concluir a etapa de inventário de processos em execução.",
+      "pontos": 80,
+      "sha256": "bc9be3a77f419d85590b2d188f04b3d96072387a083da324d84909802c303596"
+    },
+    {
+      "id": "lab-26-processos-servicos-etapa2",
+      "titulo": "Etapa 2 — Correlação PID x porta aberta",
+      "descricao": "Flag obtida ao concluir a etapa de correlação pid x porta aberta.",
+      "pontos": 110,
+      "sha256": "70815fe6346848c2c3fbbe2d11842a141a80a041e9299a3c699f1a9c15bf5b0a"
+    },
+    {
+      "id": "lab-26-processos-servicos-etapa3",
+      "titulo": "Etapa 3 — Desativação de serviços desnecessários",
+      "descricao": "Flag final do laboratório ao concluir desativação de serviços desnecessários.",
+      "pontos": 120,
+      "sha256": "c3128a6faa759a954c00b85744b3aca3ae48970cae2ab5ad0fa68a8b4080ebd1"
+    }
+  ],
+  "conteudo": "# LAB 26 — Análise de Processos, Portas & Serviços\n\n## Visão Geral\n\nCorrelacione processos em execução, sockets abertos e serviços ativos para identificar anomalias em hosts Linux.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Inventário de processos em execução\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em inventário de processos em execução.\n\n### Etapa 2 — Correlação PID x porta aberta\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar correlação pid x porta aberta.\n\n### Etapa 3 — Desativação de serviços desnecessários\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para desativação de serviços desnecessários.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

@@ -26,6 +26,7 @@ export default function TracksView({
   usuarioAtivo,
   trilhas,
   labs,
+  labAtivo,
   bancoStatus,
   onSelectLab,
   onGoUsers,
@@ -158,6 +159,7 @@ export default function TracksView({
                 <div className="lab-grid">
                   {labsTrilha.map((lab) => {
                     const done = concluidos.has(lab.id);
+                    const rodando = labAtivo?.lab_id === lab.id;
                     const totalF = (lab.flags || []).length;
                     const capSet = new Set(flagsPorLab[lab.id] || []);
                     const capF = (lab.flags || []).filter((f) => capSet.has(f.id)).length;
@@ -166,8 +168,10 @@ export default function TracksView({
                       <div className="lab-tile" key={lab.id}>
                         <div>
                           <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
-                            <span className={`badge ${done ? "ok" : "neon"}`}>
-                              {done ? (
+                            <span className={`badge ${rodando || done ? "ok" : "neon"}`}>
+                              {rodando ? (
+                                "● Rodando"
+                              ) : done ? (
                                 <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                                   <CheckCircle2 size={11} /> Concluído
                                 </span>

@@ -1,0 +1,70 @@
+{
+  "ordem": 32,
+  "id": "lab-32-operacao-eclipse",
+  "codigo": "LAB 32",
+  "trilha_id": "trilha-caixa-preta",
+  "titulo": "LAB 32 — Operação Eclipse — Auditoria de Perímetro",
+  "resumo": "Desafio caixa-preta focado em descoberta de superfície externa, serviços expostos e priorização de riscos.",
+  "modo": "Caixa-Preta",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Mapeamento de perímetro (Caixa-Preta)' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Correlação de serviços expostos'.",
+    "Relacione os achados finais de 'Relatório de priorização de riscos' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "nmap / nc",
+      "uso": "Enumeração completa de portas TCP/UDP e identificação de banners.",
+      "parametros": "nmap -sV -p- ALVO | nc -nv ALVO PORTA"
+    },
+    {
+      "ferramenta": "curl",
+      "uso": "Inspeção de cabeçalhos e rotas públicas do perímetro.",
+      "parametros": "curl -i http://ALVO:8080/"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-32-operacao-eclipse-etapa1",
+      "titulo": "Etapa 1 — Mapeamento de perímetro (Caixa-Preta)",
+      "descricao": "Flag obtida ao concluir a etapa de mapeamento de perímetro (caixa-preta).",
+      "pontos": 80,
+      "sha256": "37cf1309104bca280877bf2b2079299b3003ec648f6ec1859236e2e2b2a8245f"
+    },
+    {
+      "id": "lab-32-operacao-eclipse-etapa2",
+      "titulo": "Etapa 2 — Correlação de serviços expostos",
+      "descricao": "Flag obtida ao concluir a etapa de correlação de serviços expostos.",
+      "pontos": 110,
+      "sha256": "c918080da09ce75f1fa2674e8b5df1ec5f2c42661decb9bf7e12d90070e9008e"
+    },
+    {
+      "id": "lab-32-operacao-eclipse-etapa3",
+      "titulo": "Etapa 3 — Relatório de priorização de riscos",
+      "descricao": "Flag final do laboratório ao concluir relatório de priorização de riscos.",
+      "pontos": 130,
+      "sha256": "4d8340c84f7f00761594287ff03ec5dc8cdff4ed67e6381adb45417cb10ccb69"
+    }
+  ],
+  "conteudo": "# LAB 32 — Operação Eclipse — Auditoria de Perímetro\n\n## Visão Geral\n\nDesafio caixa-preta focado em descoberta de superfície externa, serviços expostos e priorização de riscos.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Mapeamento de perímetro (Caixa-Preta)\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em mapeamento de perímetro (caixa-preta).\n\n### Etapa 2 — Correlação de serviços expostos\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar correlação de serviços expostos.\n\n### Etapa 3 — Relatório de priorização de riscos\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para relatório de priorização de riscos.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

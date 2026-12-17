@@ -1,7 +1,7 @@
 {
-  "ordem": 3,
+  "ordem": 7,
   "id": "ctf-02-mensagens",
-  "codigo": "CTF 02",
+  "codigo": "LAB 07",
   "trilha_id": "trilha-investigacao",
   "titulo": "CTF 02 — Mensagens Interceptadas",
   "resumo": "Enumeração de caminhos web, arquivos temporários esquecidos e análise de metadados com exiftool e strings.",

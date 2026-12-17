@@ -20,7 +20,14 @@ async function request(path, options = {}) {
   const res = await fetch(path, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.detail || data.erro || "Erro na requisição.");
+    const detalhe =
+      typeof data.detail === "object" && data.detail !== null
+        ? data.detail.mensagem || JSON.stringify(data.detail)
+        : data.detail;
+    const err = new Error(detalhe || data.erro || "Erro na requisição.");
+    err.status = res.status;
+    err.payload = data.detail;
+    throw err;
   }
   return data;
 }
@@ -47,10 +54,10 @@ export const api = {
   catalogo: () => request("/api/catalogo"),
   status: () => request("/api/status"),
   statusLab: (labId) => request(`/api/labs/${labId}/status`),
-  controlarLab: (labId, acao) =>
+  controlarLab: (labId, acao, forcarTroca = false) =>
     request(`/api/labs/${labId}/controle`, {
       method: "POST",
-      body: JSON.stringify({ acao }),
+      body: JSON.stringify({ acao, forcar_troca: forcarTroca }),
     }),
 
   // CRUD Usuários & Validação de Flags

@@ -1,0 +1,70 @@
+{
+  "ordem": 3,
+  "id": "lab-03-banners-tcp",
+  "codigo": "LAB 03",
+  "trilha_id": "trilha-fundamentos",
+  "titulo": "LAB 03 — Banners & Portas TCP",
+  "resumo": "Identifique portas abertas e interprete banners de serviços para entender quais informações vazam no primeiro contato.",
+  "modo": "Iniciante",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Mapeamento de portas TCP' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Análise de banners informativos'.",
+    "Relacione os achados finais de 'Relatório de redução de superfície' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "nc (Netcat)",
+      "uso": "Conectar manualmente a portas TCP para capturar banners de boas-vindas.",
+      "parametros": "-nv ALVO PORTA | -zv -w 2 ALVO PORTAS"
+    },
+    {
+      "ferramenta": "nmap",
+      "uso": "Descobrir portas abertas e versões de serviços no alvo isolado.",
+      "parametros": "-p- (todas portas), -sV (versão), -Pn (sem ping)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-03-banners-tcp-etapa1",
+      "titulo": "Etapa 1 — Mapeamento de portas TCP",
+      "descricao": "Flag obtida ao concluir a etapa de mapeamento de portas tcp.",
+      "pontos": 30,
+      "sha256": "c0b188ef154c0e3125d34827920160d1953a2b0d26cb7568f9baa70c97902501"
+    },
+    {
+      "id": "lab-03-banners-tcp-etapa2",
+      "titulo": "Etapa 2 — Análise de banners informativos",
+      "descricao": "Flag obtida ao concluir a etapa de análise de banners informativos.",
+      "pontos": 40,
+      "sha256": "8084169b9c47db326680a65b971147a82f216be0400e390b250a010d5c1f8708"
+    },
+    {
+      "id": "lab-03-banners-tcp-etapa3",
+      "titulo": "Etapa 3 — Relatório de redução de superfície",
+      "descricao": "Flag final do laboratório ao concluir relatório de redução de superfície.",
+      "pontos": 40,
+      "sha256": "ab5c0bb90b1619e725a4a8b1a5f4286a0aeee059d1c2037a0400cfc1e3b6d103"
+    }
+  ],
+  "conteudo": "# LAB 03 — Banners & Portas TCP\n\n## Visão Geral\n\nIdentifique portas abertas e interprete banners de serviços para entender quais informações vazam no primeiro contato.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Mapeamento de portas TCP\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em mapeamento de portas tcp.\n\n### Etapa 2 — Análise de banners informativos\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar análise de banners informativos.\n\n### Etapa 3 — Relatório de redução de superfície\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para relatório de redução de superfície.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

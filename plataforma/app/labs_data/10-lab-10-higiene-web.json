@@ -1,0 +1,70 @@
+{
+  "ordem": 10,
+  "id": "lab-10-higiene-web",
+  "codigo": "LAB 10",
+  "trilha_id": "trilha-investigacao",
+  "titulo": "LAB 10 — Higiene de Publicação Web",
+  "resumo": "Localize arquivos temporários, robots.txt e diretórios sem listagem protegida que expõem dados internos em servidores web.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Análise de robots.txt e índices' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Descoberta de backups temporários'.",
+    "Relacione os achados finais de 'Hardening de publicação web' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Verificar robots.txt, sitemap.xml e arquivos de configuração esquecidos.",
+      "parametros": "curl -i http://ALVO:8080/robots.txt"
+    },
+    {
+      "ferramenta": "gobuster / ffuf",
+      "uso": "Validar diretórios ocultos no ambiente isolado com wordlist sintética.",
+      "parametros": "gobuster dir -u URL -w WL | ffuf -u URL/FUZZ -w WL"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-10-higiene-web-etapa1",
+      "titulo": "Etapa 1 — Análise de robots.txt e índices",
+      "descricao": "Flag obtida ao concluir a etapa de análise de robots.txt e índices.",
+      "pontos": 40,
+      "sha256": "ca44608c68fbb024616f27f4304221f1b5dd9f27415250bc94c1d0bb010dcec8"
+    },
+    {
+      "id": "lab-10-higiene-web-etapa2",
+      "titulo": "Etapa 2 — Descoberta de backups temporários",
+      "descricao": "Flag obtida ao concluir a etapa de descoberta de backups temporários.",
+      "pontos": 50,
+      "sha256": "842123fe38e8504af16888e542f175e77f02bee94b7459e62b4672a9eea6d3d3"
+    },
+    {
+      "id": "lab-10-higiene-web-etapa3",
+      "titulo": "Etapa 3 — Hardening de publicação web",
+      "descricao": "Flag final do laboratório ao concluir hardening de publicação web.",
+      "pontos": 60,
+      "sha256": "6e63c0ac48dbd1c88662f684f96a5f0f43776ccfb9459128b1da35c8410128c7"
+    }
+  ],
+  "conteudo": "# LAB 10 — Higiene de Publicação Web\n\n## Visão Geral\n\nLocalize arquivos temporários, robots.txt e diretórios sem listagem protegida que expõem dados internos em servidores web.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Análise de robots.txt e índices\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em análise de robots.txt e índices.\n\n### Etapa 2 — Descoberta de backups temporários\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar descoberta de backups temporários.\n\n### Etapa 3 — Hardening de publicação web\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para hardening de publicação web.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

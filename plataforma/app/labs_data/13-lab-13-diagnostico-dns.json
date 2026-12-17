@@ -1,0 +1,70 @@
+{
+  "ordem": 13,
+  "id": "lab-13-diagnostico-dns",
+  "codigo": "LAB 13",
+  "trilha_id": "trilha-redes-pacotes",
+  "titulo": "LAB 13 — Diagnóstico DNS & Registros Internos",
+  "resumo": "Consulte registros A, AAAA, TXT, MX e NS em ambiente de laboratório para compreender exposição de infraestrutura interna.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Consulta de registros A e MX' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Leitura de registros TXT informativos'.",
+    "Relacione os achados finais de 'Boas práticas de Split-Horizon DNS' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "dig",
+      "uso": "Consultar registros DNS específicos e inspecionar respostas detalhadas.",
+      "parametros": "dig @SERVIDOR dominio TXT | dig +short dominio A"
+    },
+    {
+      "ferramenta": "host / nslookup",
+      "uso": "Validar resolução direta e reversa de nomes internos no laboratório.",
+      "parametros": "host -a dominio | nslookup -type=TXT dominio"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-13-diagnostico-dns-etapa1",
+      "titulo": "Etapa 1 — Consulta de registros A e MX",
+      "descricao": "Flag obtida ao concluir a etapa de consulta de registros a e mx.",
+      "pontos": 45,
+      "sha256": "72785aa2f342bc336b5d3ef5dcf7b050bfcd91752f16943b1ccf477db8b78de4"
+    },
+    {
+      "id": "lab-13-diagnostico-dns-etapa2",
+      "titulo": "Etapa 2 — Leitura de registros TXT informativos",
+      "descricao": "Flag obtida ao concluir a etapa de leitura de registros txt informativos.",
+      "pontos": 65,
+      "sha256": "ece6ab64754c779d487381fa8fa837c994a1f604e254ec37db01a8df6e9c29f2"
+    },
+    {
+      "id": "lab-13-diagnostico-dns-etapa3",
+      "titulo": "Etapa 3 — Boas práticas de Split-Horizon DNS",
+      "descricao": "Flag final do laboratório ao concluir boas práticas de split-horizon dns.",
+      "pontos": 70,
+      "sha256": "1ecf9b23dd03eb06eeb908d23039b2620f869a8a061f0e831dbc5a6269f7f248"
+    }
+  ],
+  "conteudo": "# LAB 13 — Diagnóstico DNS & Registros Internos\n\n## Visão Geral\n\nConsulte registros A, AAAA, TXT, MX e NS em ambiente de laboratório para compreender exposição de infraestrutura interna.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Consulta de registros A e MX\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em consulta de registros a e mx.\n\n### Etapa 2 — Leitura de registros TXT informativos\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar leitura de registros txt informativos.\n\n### Etapa 3 — Boas práticas de Split-Horizon DNS\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para boas práticas de split-horizon dns.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

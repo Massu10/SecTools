@@ -1,0 +1,70 @@
+{
+  "ordem": 21,
+  "id": "lab-21-controle-acesso",
+  "codigo": "LAB 21",
+  "trilha_id": "trilha-appsec-web",
+  "titulo": "LAB 21 — Controle de Acesso & Autorização",
+  "resumo": "Entenda a diferença entre autenticação e autorização, verificando falhas conceituais de escopo e papéis (RBAC).",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Mapeamento de rotas autenticadas' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Revisão de escopo por perfil (RBAC)'.",
+    "Relacione os achados finais de 'Validação server-side de propriedade' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl -H Authorization",
+      "uso": "Comparar respostas de rotas protegidas com e sem credenciais válidas.",
+      "parametros": "curl -i -H 'Authorization: Bearer TOKEN' http://ALVO:8080/api/..."
+    },
+    {
+      "ferramenta": "jq",
+      "uso": "Formatar e comparar payloads JSON retornados por diferentes perfis.",
+      "parametros": "curl -s URL | jq ."
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-21-controle-acesso-etapa1",
+      "titulo": "Etapa 1 — Mapeamento de rotas autenticadas",
+      "descricao": "Flag obtida ao concluir a etapa de mapeamento de rotas autenticadas.",
+      "pontos": 65,
+      "sha256": "2836804ee016c026a24b7ad1d241bfa9f39d04a1b3236f1ea93e229e53cb97a6"
+    },
+    {
+      "id": "lab-21-controle-acesso-etapa2",
+      "titulo": "Etapa 2 — Revisão de escopo por perfil (RBAC)",
+      "descricao": "Flag obtida ao concluir a etapa de revisão de escopo por perfil (rbac).",
+      "pontos": 90,
+      "sha256": "f295d61da25efba9fb5d166fbade00a48b3f4d5de56897498a4cf3d803c08287"
+    },
+    {
+      "id": "lab-21-controle-acesso-etapa3",
+      "titulo": "Etapa 3 — Validação server-side de propriedade",
+      "descricao": "Flag final do laboratório ao concluir validação server-side de propriedade.",
+      "pontos": 105,
+      "sha256": "e6e2c5ccae5b7fc7f32825a3783f688270219f207e4186cf1061b58e57d87fb9"
+    }
+  ],
+  "conteudo": "# LAB 21 — Controle de Acesso & Autorização\n\n## Visão Geral\n\nEntenda a diferença entre autenticação e autorização, verificando falhas conceituais de escopo e papéis (RBAC).\n\n## Etapas do Laboratório\n\n### Etapa 1 — Mapeamento de rotas autenticadas\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em mapeamento de rotas autenticadas.\n\n### Etapa 2 — Revisão de escopo por perfil (RBAC)\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar revisão de escopo por perfil (rbac).\n\n### Etapa 3 — Validação server-side de propriedade\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para validação server-side de propriedade.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

@@ -1,0 +1,70 @@
+{
+  "ordem": 11,
+  "id": "lab-11-forense-metadados",
+  "codigo": "LAB 11",
+  "trilha_id": "trilha-investigacao",
+  "titulo": "LAB 11 — Forense de Documentos & Metadados EXIF",
+  "resumo": "Extraia autoria, caminhos locais, comentários e datas ocultas em imagens e documentos PDF antes de publicá-los.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Identificação de tipo real do arquivo' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Extração de tags EXIF e comentários'.",
+    "Relacione os achados finais de 'Sanitização de metadados' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "exiftool",
+      "uso": "Ler e também limpar metadados de imagens, PDFs e arquivos de escritório.",
+      "parametros": "exiftool arquivo | exiftool -all= arquivo (remove metadados)"
+    },
+    {
+      "ferramenta": "strings / file",
+      "uso": "Inspecionar cabeçalhos mágicos e cadeias legíveis embutidas em binários.",
+      "parametros": "file arquivo | strings -n 6 arquivo"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-11-forense-metadados-etapa1",
+      "titulo": "Etapa 1 — Identificação de tipo real do arquivo",
+      "descricao": "Flag obtida ao concluir a etapa de identificação de tipo real do arquivo.",
+      "pontos": 40,
+      "sha256": "9cf8375cbc956b85a857872d3b7ebc7f5f3937550851828173b277a9cc11ed8a"
+    },
+    {
+      "id": "lab-11-forense-metadados-etapa2",
+      "titulo": "Etapa 2 — Extração de tags EXIF e comentários",
+      "descricao": "Flag obtida ao concluir a etapa de extração de tags exif e comentários.",
+      "pontos": 55,
+      "sha256": "86c93a8553fa1e9be75432017842872f0bd151fcf975abd1a1ac08b6fd1dcad7"
+    },
+    {
+      "id": "lab-11-forense-metadados-etapa3",
+      "titulo": "Etapa 3 — Sanitização de metadados",
+      "descricao": "Flag final do laboratório ao concluir sanitização de metadados.",
+      "pontos": 65,
+      "sha256": "d29074b07fe0b136051076fde95b6184d0e5938b4357677c2933f0e4f2ff91d5"
+    }
+  ],
+  "conteudo": "# LAB 11 — Forense de Documentos & Metadados EXIF\n\n## Visão Geral\n\nExtraia autoria, caminhos locais, comentários e datas ocultas em imagens e documentos PDF antes de publicá-los.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Identificação de tipo real do arquivo\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em identificação de tipo real do arquivo.\n\n### Etapa 2 — Extração de tags EXIF e comentários\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar extração de tags exif e comentários.\n\n### Etapa 3 — Sanitização de metadados\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para sanitização de metadados.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

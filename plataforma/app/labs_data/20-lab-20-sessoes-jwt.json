@@ -1,0 +1,70 @@
+{
+  "ordem": 20,
+  "id": "lab-20-sessoes-jwt",
+  "codigo": "LAB 20",
+  "trilha_id": "trilha-appsec-web",
+  "titulo": "LAB 20 — Sessões, Cookies & Tokens JWT",
+  "resumo": "Verifique atributos HttpOnly, Secure, SameSite em cookies e inspecione a estrutura (Header/Payload) e expiração de JWTs.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece pela etapa 'Revisão de flags de cookies' verificando os serviços ativos no alvo isolado.",
+    "Consulte a tabela de ferramentas do Kali abaixo para conduzir 'Inspeção de claims e expiração JWT'.",
+    "Relacione os achados finais de 'Boas práticas de rotação e assinatura' com as medidas de proteção correspondentes."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl -c / -b",
+      "uso": "Inspecionar cookies recebidos via Set-Cookie e flags de segurança.",
+      "parametros": "curl -i http://ALVO:8080/ | grep -i set-cookie"
+    },
+    {
+      "ferramenta": "base64 -d",
+      "uso": "Decodificar cabeçalho e payload de um JWT para conferir expiração e algoritmo.",
+      "parametros": "echo 'PAYLOAD' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-20-sessoes-jwt-etapa1",
+      "titulo": "Etapa 1 — Revisão de flags de cookies",
+      "descricao": "Flag obtida ao concluir a etapa de revisão de flags de cookies.",
+      "pontos": 60,
+      "sha256": "f861696f34d13702c18a2c83014e2234150135917ce21f8b1b2f3e4ce884f0aa"
+    },
+    {
+      "id": "lab-20-sessoes-jwt-etapa2",
+      "titulo": "Etapa 2 — Inspeção de claims e expiração JWT",
+      "descricao": "Flag obtida ao concluir a etapa de inspeção de claims e expiração jwt.",
+      "pontos": 90,
+      "sha256": "521e9edaf96f9fe6a988684b5bdd0e17e8d354c3b111ff4230d71f6420b72325"
+    },
+    {
+      "id": "lab-20-sessoes-jwt-etapa3",
+      "titulo": "Etapa 3 — Boas práticas de rotação e assinatura",
+      "descricao": "Flag final do laboratório ao concluir boas práticas de rotação e assinatura.",
+      "pontos": 100,
+      "sha256": "a76449e27fc304171fbea9f0ca68203461982ddf77717a971453c5007e929616"
+    }
+  ],
+  "conteudo": "# LAB 20 — Sessões, Cookies & Tokens JWT\n\n## Visão Geral\n\nVerifique atributos HttpOnly, Secure, SameSite em cookies e inspecione a estrutura (Header/Payload) e expiração de JWTs.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Revisão de flags de cookies\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em revisão de flags de cookies.\n\n### Etapa 2 — Inspeção de claims e expiração JWT\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar inspeção de claims e expiração jwt.\n\n### Etapa 3 — Boas práticas de rotação e assinatura\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para boas práticas de rotação e assinatura.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
+  "gabarito": ""
+}

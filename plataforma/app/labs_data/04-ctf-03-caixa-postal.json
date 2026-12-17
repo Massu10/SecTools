@@ -1,7 +1,7 @@
 {
-  "ordem": 4,
+  "ordem": 8,
   "id": "ctf-03-caixa-postal",
-  "codigo": "CTF 03",
+  "codigo": "LAB 08",
   "trilha_id": "trilha-investigacao",
   "titulo": "CTF 03 — A Caixa Postal Fantasma",
   "resumo": "Triagem de registros de acesso, identificação de contas legadas e análise de controle de acesso.",
