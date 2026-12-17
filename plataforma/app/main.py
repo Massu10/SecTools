@@ -147,6 +147,13 @@ class SubmeterFlagPayload(BaseModel):
     lab_id: str = Field(..., min_length=2, max_length=64)
     flag_id: str = Field(..., min_length=2, max_length=64)
     valor: str = Field(..., min_length=1, max_length=256)
+    tempo_segundos: int | None = Field(default=None, ge=0, le=86400)
+
+
+class RegistrarAjudaPayload(BaseModel):
+    lab_id: str = Field(..., min_length=2, max_length=64)
+    tipo: str = Field(..., pattern="^(dica|gabarito)$")
+    indice: int | None = Field(default=None, ge=0, le=50)
 
 
 def _checar_porta_local(porta: int, host: str = "127.0.0.1", timeout: float = 0.25) -> bool:
@@ -450,6 +457,14 @@ def api_terminal_lab(
         raise HTTPException(status_code=503, detail=f"Erro ao executar comando no container atacante: {exc}")
 
 
+@app.post("/api/usuarios/{user_id}/registrar-ajuda")
+def api_registrar_ajuda(user_id: str, payload: RegistrarAjudaPayload) -> dict[str, Any]:
+    usuario = repo_usuarios.registrar_ajuda(user_id, payload.lab_id, payload.tipo, payload.indice)
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {"ok": True, "usuario": usuario}
+
+
 @app.post("/api/usuarios/{user_id}/submeter-flag")
 def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, Any]:
     usuario_atual = repo_usuarios.obter(user_id)
@@ -487,6 +502,7 @@ def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, A
         payload.flag_id,
         mapa_flags,
         mapa_trilhas=mapa_trilhas_labs(),
+        tempo_segundos=payload.tempo_segundos,
     )
     if not res:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
@@ -497,24 +513,29 @@ def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, A
         ranking_online.enviar_progresso(res["usuario"], assincrono=True)
         post_planilha = True
 
-    pontos = 0 if res["ja_capturada"] else int(flag_def.get("pontos", 0))
+    pontos_flag = int(res.get("pontos_flag", 0))
+    bonus = int(res.get("bonus_sem_spoiler", 0))
+    pontos_totais_ganhos = 0 if res["ja_capturada"] else (pontos_flag + bonus)
     if res["ja_capturada"]:
         msg = "Flag válida! Você já havia capturado esta flag anteriormente."
     elif res["acabou_de_concluir"]:
+        extra_bonus = f" + {bonus} pts de Bônus Sem Spoiler!" if bonus > 0 else ""
         msg = (
-            f"Flag correta (+{pontos} pts)! Lab concluído — pontuação enviada para o ranking online!"
+            f"Flag correta (+{pontos_flag} pts{extra_bonus})! Lab concluído — pontuação enviada para o ranking online!"
             if post_planilha
-            else f"Flag correta (+{pontos} pts)! Todas as flags capturadas — laboratório concluído!"
+            else f"Flag correta (+{pontos_flag} pts{extra_bonus})! Todas as flags capturadas — laboratório concluído!"
         )
     else:
-        msg = f"Flag correta! +{pontos} pontos adicionados ao seu perfil."
+        msg = f"Flag correta! +{pontos_flag} pontos adicionados ao seu perfil."
 
     return {
         "correta": True,
         "ja_capturada": res["ja_capturada"],
         "lab_concluido": res["lab_concluido"],
         "enviado_ranking_online": post_planilha,
-        "pontos_ganhos": pontos,
+        "pontos_ganhos": pontos_totais_ganhos,
+        "bonus_sem_spoiler": bonus,
+        "sem_spoiler": res.get("sem_spoiler", False),
         "mensagem": msg,
         "usuario": res["usuario"],
     }

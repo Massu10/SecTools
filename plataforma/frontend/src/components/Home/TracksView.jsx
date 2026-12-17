@@ -17,10 +17,29 @@ import {
   Boxes,
   Search,
   KeyRound,
+  Crown,
+  X,
 } from "lucide-react";
 import DifficultySkulls from "../Common/DifficultySkulls";
 import { calcularProgressoTrilhas } from "../../utils/progression";
 import { DIVISIONS, DIVISION_IDS, getDivisionMeta } from "../../utils/divisions";
+
+const KALI_TOOLS_FILTER = [
+  "nmap",
+  "curl",
+  "nc",
+  "john",
+  "hashcat",
+  "tshark",
+  "python",
+  "openssl",
+  "exiftool",
+  "jq",
+  "grep",
+  "git",
+  "docker",
+  "strings",
+];
 
 function DivisionIcon({ id, size = 16 }) {
   if (id === "blue") return <Shield size={size} />;
@@ -67,6 +86,8 @@ export default function TracksView({
 }) {
   const [abertas, setAbertas] = useState(carregarAbertas);
   const [equipeFiltro, setEquipeFiltro] = useState(carregarEquipe);
+  const [buscaTexto, setBuscaTexto] = useState("");
+  const [toolFiltro, setToolFiltro] = useState("");
 
   const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
   const flagsPorLab = usuarioAtivo?.flags_capturadas || {};
@@ -126,19 +147,37 @@ export default function TracksView({
     });
   }
 
+  const filtroAtivo = Boolean(buscaTexto.trim() || toolFiltro);
+
+  function labCombinaFiltro(lab) {
+    if (toolFiltro) {
+      const tools = lab.ferramentas || [];
+      const blob = `${lab.titulo} ${lab.resumo}`.toLowerCase();
+      if (!tools.includes(toolFiltro) && !blob.includes(toolFiltro)) return false;
+    }
+    const q = buscaTexto.trim().toLowerCase();
+    if (q) {
+      const blob = `${lab.codigo} ${lab.titulo} ${lab.resumo} ${(lab.ferramentas || []).join(" ")}`.toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  }
+
   function renderTrilhaCard(trilha) {
     const equipe = trilha.equipe || "red";
     const divMeta = getDivisionMeta(equipe);
-    const labsTrilha = labs.filter((l) => l.trilha_id === trilha.id);
+    const todosLabsTrilha = labs.filter((l) => l.trilha_id === trilha.id);
+    const labsTrilha = filtroAtivo ? todosLabsTrilha.filter(labCombinaFiltro) : todosLabsTrilha;
+    if (filtroAtivo && labsTrilha.length === 0) return null;
     const info = progressoTrilhas[trilha.id] || {
       desbloqueada: true,
       concluida: false,
       feitos: 0,
-      total: labsTrilha.length,
+      total: todosLabsTrilha.length,
       pct: 0,
     };
     const { desbloqueada, feitos, pct } = info;
-    const isOpen = desbloqueada && Boolean(abertas[trilha.id]);
+    const isOpen = desbloqueada && (filtroAtivo || Boolean(abertas[trilha.id]));
 
     return (
       <div
@@ -201,7 +240,7 @@ export default function TracksView({
               </span>
             ) : (
               <span className={`badge ${pct === 100 ? "ok" : "accent"}`}>
-                {feitos}/{labsTrilha.length} concluído(s)
+                {feitos}/{todosLabsTrilha.length} concluído(s)
               </span>
             )}
           </div>
@@ -249,8 +288,13 @@ export default function TracksView({
                           {capF}/{totalF} • {lab.pontos} pts
                         </span>
                       </div>
-                      <div style={{ marginBottom: 6 }}>
+                      <div className="row" style={{ gap: 6, marginBottom: 6 }}>
                         <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={15} />
+                        {lab.is_boss && (
+                          <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                            <Crown size={10} /> BOSS
+                          </span>
+                        )}
                       </div>
                       <h4>{lab.titulo}</h4>
                       <p>{lab.resumo}</p>
@@ -454,6 +498,48 @@ export default function TracksView({
             </button>
           );
         })}
+      </div>
+
+      {/* Barra de busca e filtro por ferramenta do Kali */}
+      <div className="kali-filter-bar">
+        <div className="kali-search-row">
+          <div className="kali-search-input-wrap">
+            <Search size={15} color="var(--muted)" />
+            <input
+              type="text"
+              value={buscaTexto}
+              onChange={(e) => setBuscaTexto(e.target.value)}
+              placeholder={`Buscar lab ou ferramenta em ${divisaoAtual.short} (ex: nmap, .eml, docker, xor)...`}
+            />
+            {filtroAtivo && (
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ width: 26, height: 26 }}
+                onClick={() => {
+                  setBuscaTexto("");
+                  setToolFiltro("");
+                }}
+                title="Limpar filtros"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="kali-chips-row">
+          <span style={{ fontSize: "0.74rem", color: "var(--muted)" }}>Ferramentas:</span>
+          {KALI_TOOLS_FILTER.map((tool) => (
+            <button
+              key={tool}
+              type="button"
+              className={`kali-chip ${toolFiltro === tool ? "active" : ""}`}
+              onClick={() => setToolFiltro((prev) => (prev === tool ? "" : tool))}
+            >
+              {tool}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>

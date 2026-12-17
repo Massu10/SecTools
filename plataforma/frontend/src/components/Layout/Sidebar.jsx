@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Compass,
   Trophy,
+  Award,
   Activity,
   LogOut,
   PanelLeftClose,
@@ -39,6 +40,7 @@ export default function Sidebar({
   labAtivo,
   labAcaoId,
   totalUsuarios,
+  medalhasResumo,
   onSelectView,
   onSelectLab,
   onStopActiveLab,
@@ -118,6 +120,19 @@ export default function Sidebar({
               <span>Ranking</span>
             </span>
             <span className="badge">{totalUsuarios}</span>
+          </button>
+
+          <button
+            className={`nav-btn ${view === "perfil" ? "active" : ""}`}
+            onClick={() => onSelectView("perfil")}
+          >
+            <span className="nav-btn-left">
+              <Award size={16} />
+              <span>Conquistas &amp; Portfólio</span>
+            </span>
+            <span className="badge accent">
+              {medalhasResumo ? `${medalhasResumo.desbloqueadas}/${medalhasResumo.total}` : "0/16"}
+            </span>
           </button>
         </SidebarGroup>
 

@@ -77,9 +77,19 @@ export const api = {
     request(`/api/usuarios/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   excluirUsuario: (id) =>
     request(`/api/usuarios/${id}`, { method: "DELETE" }),
-  submeterFlag: (userId, labId, flagId, valor) =>
+  submeterFlag: (userId, labId, flagId, valor, tempoSegundos = null) =>
     request(`/api/usuarios/${userId}/submeter-flag`, {
       method: "POST",
-      body: JSON.stringify({ lab_id: labId, flag_id: flagId, valor }),
+      body: JSON.stringify({
+        lab_id: labId,
+        flag_id: flagId,
+        valor,
+        ...(tempoSegundos ? { tempo_segundos: tempoSegundos } : {}),
+      }),
+    }),
+  registrarAjuda: (userId, labId, tipo, indice = null) =>
+    request(`/api/usuarios/${userId}/registrar-ajuda`, {
+      method: "POST",
+      body: JSON.stringify({ lab_id: labId, tipo, indice }),
     }),
 };

@@ -8,9 +8,11 @@ import ForgotPasswordPage from "./components/Auth/ForgotPasswordPage";
 import Sidebar from "./components/Layout/Sidebar";
 import TracksView from "./components/Home/TracksView";
 import RankingView from "./components/Users/RankingView";
+import ProfileView from "./components/Users/ProfileView";
 import LabDetailView from "./components/Labs/LabDetailView";
 import StatusView from "./components/Tools/StatusView";
 import { verificarAcessoLabUI } from "./utils/progression";
+import { calcularMedalhas } from "./utils/achievements";
 
 export default function App() {
   const [authScreen, setAuthScreen] = useState("login");
@@ -133,6 +135,7 @@ export default function App() {
   const labAtual = labs.find((l) => l.id === ctfAtualId) || null;
   const ativos = (statusData.servicos || []).filter((s) => s.ativo).length;
   const labAtivo = statusData.lab_ativo || { lab_id: null, titulo: null };
+  const medalhasResumo = calcularMedalhas(usuarioAtivo, trilhas, labs);
 
   function atualizarLabAtivo(dockerInfo) {
     setStatusData((prev) => ({
@@ -202,6 +205,7 @@ export default function App() {
         labAtivo={labAtivo}
         labAcaoId={labAcaoId}
         totalUsuarios={usuarios.length}
+        medalhasResumo={medalhasResumo}
         onSelectView={(v) => {
           if (v === "usuarios") {
             abrirRanking();
@@ -263,6 +267,14 @@ export default function App() {
               totalLabs={labs.length}
               rankingMeta={rankingMeta}
               onRefresh={buscarRankingOnlineAgora}
+            />
+          )}
+
+          {view === "perfil" && (
+            <ProfileView
+              usuarioAtivo={usuarioAtivo}
+              trilhas={trilhas}
+              labs={labs}
             />
           )}
 
