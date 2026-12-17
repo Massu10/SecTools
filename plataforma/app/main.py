@@ -18,6 +18,7 @@ import os
 import re
 import socket
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.db import UserRepository
+from app.docker_control import controlar_containers, status_containers
 from app.labs_catalog import carregar_catalogo, mapa_flags_todos_labs, obter_lab_por_id
 
 
@@ -103,6 +105,10 @@ class UsuarioPayload(BaseModel):
     email: str = Field(default="", max_length=120)
     nivel: str = Field(default="Iniciante", max_length=24)
     senha: str | None = Field(default=None, max_length=128)
+
+
+class ControleLabPayload(BaseModel):
+    acao: str = Field(..., pattern="^(iniciar|parar|reiniciar)$")
 
 
 class SubmeterFlagPayload(BaseModel):
@@ -353,7 +359,9 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
     lab = obter_lab_por_id(lab_id)
     if not lab:
         raise HTTPException(status_code=404, detail="Laboratório não encontrado")
-    portas = lab.get("como_rodar", {}).get("portas", [])
+    como_rodar = lab.get("como_rodar", {})
+    portas = como_rodar.get("portas", [])
+    containers = como_rodar.get("containers", [])
     servicos = [
         {
             "porta": item["porta"],
@@ -366,7 +374,44 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
         "lab_id": lab_id,
         "host": LAB_TARGET_HOST,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
+        "docker": status_containers(containers),
         "servicos": servicos,
+    }
+
+
+@app.post("/api/labs/{lab_id}/controle")
+def api_controlar_lab(lab_id: str, payload: ControleLabPayload) -> dict[str, Any]:
+    lab = obter_lab_por_id(lab_id)
+    if not lab:
+        raise HTTPException(status_code=404, detail="Laboratório não encontrado")
+    como_rodar = lab.get("como_rodar", {})
+    containers = como_rodar.get("containers", [])
+    try:
+        resultado = controlar_containers(containers, payload.acao)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Não foi possível controlar o Docker: {exc}")
+
+    if payload.acao in ("iniciar", "reiniciar"):
+        time.sleep(0.9)
+
+    portas = como_rodar.get("portas", [])
+    servicos = [
+        {
+            "porta": item["porta"],
+            "nome": item["nome"],
+            "ativo": _checar_porta_local(item["porta"], host=LAB_TARGET_HOST),
+        }
+        for item in portas
+    ]
+    return {
+        "lab_id": lab_id,
+        "acao": payload.acao,
+        "host": LAB_TARGET_HOST,
+        "docker": status_containers(containers),
+        "servicos": servicos,
+        "resultado": resultado,
     }
 
 

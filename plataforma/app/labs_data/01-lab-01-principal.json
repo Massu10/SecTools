@@ -47,7 +47,13 @@
         "porta": 4444,
         "nome": "Console de Auditoria (TCP)"
       }
-    ]
+    ],
+    "containers": [
+      "amanhecer-lab01-alvo",
+      "amanhecer-lab01-atacante"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash"
   },
   "dicas": [
     "Comece verificando quais portas TCP estão respondendo no alvo e leia o banner inicial na porta 2121/tcp.",

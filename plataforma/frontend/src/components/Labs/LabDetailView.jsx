@@ -12,6 +12,10 @@ import {
   BookOpen,
   Lightbulb,
   ShieldCheck,
+  Play,
+  Square,
+  RotateCw,
+  Container,
 } from "lucide-react";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
@@ -25,10 +29,12 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
   const [feedbacks, setFeedbacks] = useState({});
   const [enviandoId, setEnviandoId] = useState("");
 
-  // Estado da aba Como Rodar
+  // Estado do ambiente Docker do lab (1 clique)
   const [labStatus, setLabStatus] = useState(null);
   const [loadingStatus, setLoadingStatus] = useState(false);
-  const [copiadoIdx, setCopiadoIdx] = useState(-1);
+  const [acaoEmCurso, setAcaoEmCurso] = useState("");
+  const [msgAmbiente, setMsgAmbiente] = useState({ tipo: "", texto: "" });
+  const [copiadoTerminal, setCopiadoTerminal] = useState(false);
 
   const flagsDef = lab.flags || [];
   const capturadasSet = new Set(usuarioAtivo?.flags_capturadas?.[lab.id] || []);
@@ -36,14 +42,6 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
   const totalCapturadas = flagsDef.filter((f) => capturadasSet.has(f.id)).length;
   const concluido = Boolean(usuarioAtivo?.labs_concluidos?.includes(lab.id));
   const pctFlags = totalFlags > 0 ? Math.round((totalCapturadas / totalFlags) * 100) : 0;
-
-  useEffect(() => {
-    setSubtab("roteiro");
-    setGabaritoVisivel(false);
-    setInputsFlag({});
-    setFeedbacks({});
-    setLabStatus(null);
-  }, [lab.id]);
 
   async function carregarStatusLab() {
     setLoadingStatus(true);
@@ -58,10 +56,32 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
   }
 
   useEffect(() => {
-    if (subtab === "rodar" && !labStatus) {
-      carregarStatusLab();
+    setSubtab("roteiro");
+    setGabaritoVisivel(false);
+    setInputsFlag({});
+    setFeedbacks({});
+    setMsgAmbiente({ tipo: "", texto: "" });
+    carregarStatusLab();
+  }, [lab.id]);
+
+  async function executarAcaoLab(acao) {
+    setAcaoEmCurso(acao);
+    setMsgAmbiente({ tipo: "", texto: "" });
+    try {
+      const res = await api.controlarLab(lab.id, acao);
+      setLabStatus(res);
+      const msgs = {
+        iniciar: "Ambiente do lab iniciado e pronto para uso!",
+        reiniciar: "Ambiente reiniciado com sucesso!",
+        parar: "Ambiente do lab parado.",
+      };
+      setMsgAmbiente({ tipo: "success", texto: msgs[acao] || "Ação concluída." });
+    } catch (err) {
+      setMsgAmbiente({ tipo: "error", texto: err.message });
+    } finally {
+      setAcaoEmCurso("");
     }
-  }, [subtab, lab.id]);
+  }
 
   async function enviarFlag(e, flagId) {
     e.preventDefault();
@@ -90,13 +110,16 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
     }
   }
 
-  function copiarComando(texto, idx) {
+  function copiarTerminal(texto) {
     navigator.clipboard?.writeText(texto);
-    setCopiadoIdx(idx);
-    setTimeout(() => setCopiadoIdx(-1), 1600);
+    setCopiadoTerminal(true);
+    setTimeout(() => setCopiadoTerminal(false), 1600);
   }
 
-  const comoRodar = lab.como_rodar || { resumo: "", comandos: [], portas: [] };
+  const comoRodar = lab.como_rodar || { resumo: "", portas: [], containers: [] };
+  const dockerInfo = labStatus?.docker || {};
+  const labOnline = Boolean(dockerInfo.todos_ativos);
+  const dockerDisponivel = Boolean(dockerInfo.disponivel);
 
   return (
     <section>
@@ -127,7 +150,66 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
         </div>
 
         <h1 style={{ marginBottom: 6 }}>{lab.titulo}</h1>
-        <p style={{ marginTop: 0, color: "var(--muted)", marginBottom: 16 }}>{lab.resumo}</p>
+        <p style={{ marginTop: 0, color: "var(--muted)", marginBottom: 14 }}>{lab.resumo}</p>
+
+        {/* Barra de controle 1-clique do ambiente Docker */}
+        <div className={`lab-control-bar ${labOnline ? "online" : ""}`}>
+          <div className="lab-control-info">
+            <div className="row" style={{ gap: 8 }}>
+              <span className={`status-dot ${labOnline ? "online" : "offline"}`} />
+              <strong>
+                {labOnline ? "Ambiente Online" : "Ambiente Parado"}
+              </strong>
+              <span className="badge">
+                Alvo: {comoRodar.alvo_ip || labStatus?.host || "alvo-rede"}
+              </span>
+            </div>
+            <small style={{ color: "var(--muted)", display: "block", marginTop: 4 }}>
+              Controle os containers deste laboratório com um único clique — sem digitar comandos.
+            </small>
+          </div>
+
+          <div className="row">
+            {!labOnline ? (
+              <button
+                type="button"
+                className="btn btn-cyan"
+                disabled={Boolean(acaoEmCurso) || (labStatus && !dockerDisponivel)}
+                onClick={() => executarAcaoLab("iniciar")}
+              >
+                <Play size={15} />
+                {acaoEmCurso === "iniciar" ? "Iniciando..." : "Iniciar Lab"}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-sec btn-sm"
+                  disabled={Boolean(acaoEmCurso)}
+                  onClick={() => executarAcaoLab("reiniciar")}
+                >
+                  <RotateCw size={14} />
+                  {acaoEmCurso === "reiniciar" ? "Reiniciando..." : "Reiniciar"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  disabled={Boolean(acaoEmCurso)}
+                  onClick={() => executarAcaoLab("parar")}
+                >
+                  <Square size={14} />
+                  {acaoEmCurso === "parar" ? "Parando..." : "Parar Lab"}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {msgAmbiente.texto && (
+          <div className={`alert ${msgAmbiente.tipo}`} style={{ marginBottom: 14 }}>
+            {msgAmbiente.texto}
+          </div>
+        )}
 
         {totalFlags > 0 && (
           <div className="progress-bar" style={{ marginTop: 0, marginBottom: 18 }}>
@@ -146,7 +228,7 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
             className={`subtab ${subtab === "rodar" ? "active" : ""}`}
             onClick={() => setSubtab("rodar")}
           >
-            <Terminal size={14} /> Como Rodar
+            <Container size={14} /> Ambiente & Portas
           </button>
           <button
             className={`subtab ${subtab === "flags" ? "active" : ""}`}
@@ -178,34 +260,11 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
           <div dangerouslySetInnerHTML={{ __html: renderMarkdown(lab.conteudo) }} />
         )}
 
-        {/* Aba 2: Como Rodar */}
+        {/* Aba 2: Ambiente & Portas */}
         {subtab === "rodar" && (
           <div>
-            <p style={{ marginTop: 0, color: "var(--muted)" }}>{comoRodar.resumo}</p>
-
-            {(comoRodar.comandos || []).map((cmd, idx) => (
-              <div className="cmd-block" key={idx}>
-                <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-                  <strong style={{ fontSize: "0.86rem", color: "var(--neon-cyan)" }}>
-                    {cmd.titulo}
-                  </strong>
-                  <button
-                    type="button"
-                    className="btn btn-sec btn-sm"
-                    onClick={() => copiarComando(cmd.codigo, idx)}
-                  >
-                    {copiadoIdx === idx ? <Check size={13} /> : <Copy size={13} />}
-                    {copiadoIdx === idx ? "Copiado" : "Copiar"}
-                  </button>
-                </div>
-                <pre style={{ margin: 0 }}>
-                  <code>{cmd.codigo}</code>
-                </pre>
-              </div>
-            ))}
-
-            <div className="row" style={{ justifyContent: "space-between", marginTop: 18 }}>
-              <h3 style={{ margin: 0 }}>Portas deste laboratório</h3>
+            <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
+              <h3 style={{ margin: 0 }}>Containers deste Lab</h3>
               <button
                 type="button"
                 className="btn btn-sec btn-sm"
@@ -213,11 +272,34 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
                 disabled={loadingStatus}
               >
                 <RefreshCw size={13} />
-                {loadingStatus ? "Verificando..." : "Verificar portas"}
+                {loadingStatus ? "Atualizando..." : "Atualizar status"}
               </button>
             </div>
 
-            <div className="status-grid">
+            {!dockerDisponivel && labStatus && (
+              <div className="alert error" style={{ marginBottom: 12 }}>
+                {dockerInfo.detalhe || "Controle Docker indisponível fora do container da plataforma."}
+              </div>
+            )}
+
+            <div className="status-grid" style={{ marginBottom: 18 }}>
+              {(dockerInfo.containers || []).map((c) => (
+                <div className="status-item" key={c.nome}>
+                  <div>
+                    <strong>{c.nome}</strong>
+                    <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+                      Estado: {c.status}
+                    </div>
+                  </div>
+                  <span className={`badge ${c.ativo ? "ok" : "danger"}`}>
+                    {c.ativo ? "Online" : "Parado"}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <h3>Portas ativas do alvo</h3>
+            <div className="status-grid" style={{ marginBottom: 18 }}>
               {(labStatus?.servicos || comoRodar.portas || []).map((s) => (
                 <div className="status-item" key={s.porta}>
                   <div>
@@ -236,6 +318,27 @@ export default function LabDetailView({ lab, usuarioAtivo, onBack, onRefreshUser
                 </div>
               ))}
             </div>
+
+            {comoRodar.terminal_atacante && (
+              <div className="cmd-block">
+                <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
+                  <strong style={{ fontSize: "0.85rem", color: "var(--neon-cyan)", display: "flex", alignItems: "center", gap: 6 }}>
+                    <Terminal size={14} /> Abrir shell do terminal atacante (opcional)
+                  </strong>
+                  <button
+                    type="button"
+                    className="btn btn-sec btn-sm"
+                    onClick={() => copiarTerminal(comoRodar.terminal_atacante)}
+                  >
+                    {copiadoTerminal ? <Check size={13} /> : <Copy size={13} />}
+                    {copiadoTerminal ? "Copiado" : "Copiar"}
+                  </button>
+                </div>
+                <pre style={{ margin: 0 }}>
+                  <code>{comoRodar.terminal_atacante}</code>
+                </pre>
+              </div>
+            )}
           </div>
         )}
 
