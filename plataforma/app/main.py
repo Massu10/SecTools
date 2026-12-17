@@ -27,7 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.db import UserRepository
-from app.labs_catalog import LABS_CATALOGO, carregar_catalogo, mapa_flags_todos_labs
+from app.labs_catalog import carregar_catalogo, mapa_flags_todos_labs, obter_lab_por_id
 
 
 def _resolver_data_dir() -> Path:
@@ -40,31 +40,14 @@ def _resolver_data_dir() -> Path:
     return Path.home() / ".local" / "share" / "amanhecer-labs"
 
 
-def _resolver_caminhos() -> tuple[Path, Path, Path]:
-    """Resolve static/, labs/ e data/ tanto em Python normal quanto em .exe (PyInstaller)."""
+def _resolver_caminhos() -> tuple[Path, Path]:
     data_dir = _resolver_data_dir()
-    if getattr(sys, "frozen", False):
-        bundle_dir = Path(getattr(sys, "_MEIPASS"))
-        exe_dir = Path(sys.executable).resolve().parent
-        static_dir = bundle_dir / "static"
-        candidatos_labs = [
-            exe_dir / "labs",
-            exe_dir.parent / "labs",
-            exe_dir.parent.parent / "labs",
-            bundle_dir / "labs",
-        ]
-        labs_dir = next((p for p in candidatos_labs if p.exists()), bundle_dir / "labs")
-        return static_dir, labs_dir, data_dir
-
     plataforma_dir = Path(__file__).resolve().parent.parent
-    repo_dir = plataforma_dir.parent
     static_dir = plataforma_dir / "static"
-    labs_env = os.getenv("SECTOOLS_LABS_DIR")
-    labs_dir = Path(labs_env).resolve() if labs_env else (repo_dir / "labs")
-    return static_dir, labs_dir, data_dir
+    return static_dir, data_dir
 
 
-STATIC_DIR, LABS_DIR, DATA_DIR = _resolver_caminhos()
+STATIC_DIR, DATA_DIR = _resolver_caminhos()
 repo_usuarios = UserRepository(data_dir=DATA_DIR)
 
 app = FastAPI(
@@ -293,7 +276,7 @@ def api_reset_password(payload: ResetPasswordPayload) -> dict[str, Any]:
 # --- Catálogo, Status e Analisador ---
 @app.get("/api/catalogo")
 def api_catalogo() -> dict[str, Any]:
-    return carregar_catalogo(LABS_DIR)
+    return carregar_catalogo()
 
 
 @app.get("/api/status")
@@ -367,7 +350,7 @@ def api_excluir_usuario(user_id: str) -> dict[str, Any]:
 
 @app.get("/api/labs/{lab_id}/status")
 def api_status_lab(lab_id: str) -> dict[str, Any]:
-    lab = next((item for item in LABS_CATALOGO if item["id"] == lab_id), None)
+    lab = obter_lab_por_id(lab_id)
     if not lab:
         raise HTTPException(status_code=404, detail="Laboratório não encontrado")
     portas = lab.get("como_rodar", {}).get("portas", [])
@@ -389,7 +372,7 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
 
 @app.post("/api/usuarios/{user_id}/submeter-flag")
 def api_submeter_flag(user_id: str, payload: SubmeterFlagPayload) -> dict[str, Any]:
-    mapa_flags = mapa_flags_todos_labs(LABS_DIR)
+    mapa_flags = mapa_flags_todos_labs()
     defs_lab = mapa_flags.get(payload.lab_id)
     if defs_lab is None:
         raise HTTPException(status_code=404, detail="Laboratório não encontrado no catálogo")

@@ -59,12 +59,9 @@ services:
     environment:
       MONGO_URI: mongodb://mongodb:27017
       MONGO_DB: amanhecer_labs
-      SECTOOLS_LABS_DIR: /labs
       LAB_TARGET_HOST: alvo-rede
     ports:
       - "127.0.0.1:8000:8000"
-    volumes:
-      - ../labs:/labs:ro
     networks:
       - amanhecer_net
 

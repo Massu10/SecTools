@@ -1,0 +1,40 @@
+{
+  "ordem": 6,
+  "id": "ctf-05-operacao-sombra",
+  "codigo": "CTF 05",
+  "trilha_id": "trilha-caixa-preta",
+  "titulo": "CTF 05 — Operação Sombra",
+  "resumo": "Cenário caixa-preta reunindo reconhecimento, enumeração, correlação de pistas e relatório defensivo final.",
+  "modo": "Caixa-Preta",
+  "como_rodar": {
+    "resumo": "Este cenário utiliza o mesmo ambiente Docker isolado da plataforma. Suba os containers e trabalhe a partir do terminal atacante.",
+    "comandos": [
+      {
+        "titulo": "1. Subir os containers da Amanhecer Labs",
+        "codigo": "cd plataforma\ndocker compose up --build -d"
+      },
+      {
+        "titulo": "2. Abrir o shell atacante",
+        "codigo": "docker exec -it amanhecer-lab01-atacante bash"
+      }
+    ],
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Siga a ordem de metodologia: reconhecimento de portas, enumeração de serviços e coleta de artefatos.",
+    "Correlacione contas, rotas e metadados encontrados em cada etapa para avançar no cenário.",
+    "Ao concluir, revise cada falha descoberta e a respectiva recomendação defensiva."
+  ],
+  "flags": [],
+  "conteudo": "# CTF 05 (Caixa-Preta) — Operação Sombra\n\n## Contexto da história\n\nNeste último cenário da trilha, não há passo a passo pré-definido. Você recebe apenas o endereço IP do ambiente isolado do laboratório e precisa conduzir uma investigação completa do início ao fim, aplicando a metodologia praticada nos cenários 01 a 04.\n\n## Regras do desafio caixa-preta\n\n- Trabalhe apenas dentro do ambiente isolado do laboratório (`$ALVO`).\n- Registre suas anotações em um caderno de investigação (serviços encontrados, arquivos analisados, hipóteses e conclusões).\n- Ao finalizar, produza um breve relatório técnico listando cada falha identificada e a respectiva recomendação defensiva.\n\n## Metodologia sugerida (sem roteiro fixo)\n\n1. **Reconhecimento:** Mapeie portas, protocolos e serviços ativos no alvo.\n2. **Enumeração:** Investigue banners, respostas HTTP, arquivos disponíveis e metadados.\n3. **Correlação:** Conecte as pistas encontradas em documentos, logs e capturas de rede para avançar pelas camadas do ambiente.\n4. **Relatório final:** Valide o marco final do cenário (`<conceptual_placeholder>`) e documente como cada elo da cadeia poderia ser corrigido em um sistema real.\n",
+  "gabarito": ""
+}

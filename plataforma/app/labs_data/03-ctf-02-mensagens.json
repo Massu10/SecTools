@@ -1,0 +1,40 @@
+{
+  "ordem": 3,
+  "id": "ctf-02-mensagens",
+  "codigo": "CTF 02",
+  "trilha_id": "trilha-investigacao",
+  "titulo": "CTF 02 — Mensagens Interceptadas",
+  "resumo": "Enumeração de caminhos web, arquivos temporários esquecidos e análise de metadados com exiftool e strings.",
+  "modo": "Guiado",
+  "como_rodar": {
+    "resumo": "Este cenário utiliza o mesmo ambiente Docker isolado da plataforma. Suba os containers e trabalhe a partir do terminal atacante.",
+    "comandos": [
+      {
+        "titulo": "1. Subir os containers da Amanhecer Labs",
+        "codigo": "cd plataforma\ndocker compose up --build -d"
+      },
+      {
+        "titulo": "2. Abrir o shell atacante",
+        "codigo": "docker exec -it amanhecer-lab01-atacante bash"
+      }
+    ],
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Leia os cabeçalhos HTTP e o código-fonte da página inicial antes de buscar diretórios extras.",
+    "Verifique arquivos comuns de orientação como robots.txt ou pastas de rascunho/backup.",
+    "Inspecione arquivos baixados com file, strings e exiftool para localizar metadados fora do conteúdo visível."
+  ],
+  "flags": [],
+  "conteudo": "# CTF 02 (Guiado) — Mensagens Interceptadas\n\n## Contexto da história\n\nUm portal interno de avisos de uma redação fictícia recebeu arquivos de mídia e rascunhos temporários antes de ser colocado em manutenção. A equipe de auditoria precisa verificar se diretórios ocultos e metadados de arquivos deixaram informações internas acessíveis.\n\n## Objetivos de aprendizado\n\n1. **Higiene de publicação web:** Compreender como arquivos temporários, diretórios sem controle de acesso e rotas não listadas podem expor conteúdo interno em servidores HTTP.\n2. **Revisão de metadados:** Entender como imagens, documentos e arquivos de texto podem carregar informações de autoria, caminhos locais ou comentários embutidos.\n3. **Visão defensiva:** Aplicar práticas de limpeza de metadados antes da publicação, bloqueio de listagem de diretórios e remoção de rascunhos de produção.\n\n## Etapas conceituais\n\n### Etapa 1 — Inspeção do portal HTTP\nConsulte a página principal e os cabeçalhos HTTP retornados pelo serviço web do laboratório usando `curl`. Observe como cabeçalhos de resposta, comentários no HTML e arquivos como `robots.txt` ajudam a mapear a estrutura da aplicação.\n\n### Etapa 2 — Descoberta de caminhos e rascunhos\nValide quais rotas secundárias ou arquivos de backup ficaram acessíveis no servidor de testes. O objetivo é perceber por que depender apenas de \"não colocar o link no menu\" não protege recursos internos.\n\n### Etapa 3 — Análise de metadados e conteúdo embutido\nBaixe o arquivo de mídia ou documento encontrado e inspecione seus metadados com `exiftool`, `file` e `strings`. Observe quais pistas contextuais aparecem fora do conteúdo visual principal.\n\n### Etapa 4 — Registro de evidências e mitigação\nConsolide as descobertas do cenário (`<conceptual_placeholder>`) e liste as recomendações de correção:\n- Remover arquivos de rascunho e backups de pastas públicas.\n- Limpar metadados de arquivos antes de publicá-los.\n- Configurar controle de acesso explícito em rotas administrativas ou internas.\n",
+  "gabarito": ""
+}
