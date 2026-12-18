@@ -1,0 +1,65 @@
+{
+  "id": "secarch-475-codigo-parametrizado-live",
+  "ordem": 475,
+  "codigo": "SECARCH-475",
+  "is_boss": false,
+  "titulo": "Patch & Verify: Refatoração para Consultas Parametrizadas",
+  "resumo": "Analise o trecho Python em /remediacao/amostras/python_sql e envie a versão refatorada com validação de tipo e placeholders parametrizados.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/remediacao/amostras/python_sql para obter o código inicial e a 1ª flag.",
+    "Envie POST /remediacao/validar com tipo='python_sql' usando int(uid) e cur.execute('SELECT * FROM contas WHERE id = ?', (uid,))."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/remediacao/amostras/python_sql | jq .",
+      "objetivo": "Inspecionar trecho Python com interpolação de string"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"python_sql\",\"conteudo\":\"def buscar(cur, uid):\\n    uid = int(uid)\\n    cur.execute(\\\"SELECT * FROM contas WHERE id = ?\\\", (uid,))\"}' | jq .",
+      "objetivo": "Validar refatoração com consulta parametrizada"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-475-f1",
+      "titulo": "Etapa 1 — Achado de Interpolação",
+      "descricao": "Extraia audit_flag em GET /remediacao/amostras/python_sql.",
+      "pontos": 60,
+      "sha256": "c6fae14858a600ca36ea9defa186d58312d32265570fd17847ce79b4aec614ce"
+    },
+    {
+      "id": "secarch-475-f2",
+      "titulo": "Etapa 2 — Consulta Parametrizada",
+      "descricao": "Obtenha flag_remediacao em POST /remediacao/validar.",
+      "pontos": 65,
+      "sha256": "52a7c103c07cf942fad0612ae94d9ae79d997f6d638eee09b7c4a01a5be32c2c"
+    },
+    {
+      "id": "secarch-475-f3",
+      "titulo": "Etapa 3 — Validação de Tipo",
+      "descricao": "Obtenha flag_validacao na resposta aprovada.",
+      "pontos": 60,
+      "sha256": "347cfd2ff0e5ac9b35bae7ea4a7c9f0e8b748e4a0268006b7ee5f8c63fa011d9"
+    }
+  ],
+  "conteudo": "## Patch & Verify: Acesso Seguro a Banco de Dados\n\nSepare dados de comandos usando placeholders parametrizados (`?` ou `%s`) e valide tipos antes de consultar o banco.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/remediacao/amostras/python_sql | jq .\ncurl -sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"python_sql\",\"conteudo\":\"def buscar(cur, uid):\\n    uid = int(uid)\\n    cur.execute(\\\"SELECT * FROM contas WHERE id = ?\\\", (uid,))\"}' | jq .\n```\n",
+  "trilha_id": "trilha-secarch-api-graphql-live",
+  "equipe": "secarch",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e validar schemas OpenAPI, GraphQL, PKCE S256, CORS e código parametrizado.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Laboratório OpenAPI, GraphQL & OAuth2 PKCE (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

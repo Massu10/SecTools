@@ -23,15 +23,17 @@ export default function LabControlBar({
   const [copiadoIp, setCopiadoIp] = useState(false);
   const hostKali = labStatus?.host_kali || "127.0.0.1";
   const destinoKali =
-    comoRodar?.alvo_host === "siem-lab"
-      ? `${hostKali}:8087`
-      : comoRodar?.alvo_host === "linux-box"
-        ? `${hostKali}:2222`
-        : comoRodar?.alvo_host === "app-interativo"
-          ? `${hostKali}:8086`
-          : comoRodar?.alvo_host === "web-labs"
-            ? `${hostKali}:8085`
-            : hostKali;
+    comoRodar?.alvo_host === "cloud-api-lab"
+      ? `${hostKali}:8089`
+      : comoRodar?.alvo_host === "siem-lab"
+        ? `${hostKali}:8087`
+        : comoRodar?.alvo_host === "linux-box"
+          ? `${hostKali}:2222`
+          : comoRodar?.alvo_host === "app-interativo"
+            ? `${hostKali}:8086`
+            : comoRodar?.alvo_host === "web-labs"
+              ? `${hostKali}:8085`
+              : hostKali;
   const carregando = Boolean(acaoEmCurso);
 
   function copiarDestino() {
@@ -49,7 +51,9 @@ export default function LabControlBar({
             {carregando
               ? acaoEmCurso === "parar"
                 ? "Encerrando container..."
-                : "Subindo container do Lab..."
+                : acaoEmCurso === "resetar"
+                  ? "Recriando container limpo..."
+                  : "Subindo container do Lab..."
               : labOnline
                 ? "Este Lab está Online"
                 : outroAtivo
@@ -103,6 +107,20 @@ export default function LabControlBar({
                 <PxRefresh size={15} />
               )}
               {acaoEmCurso === "reiniciar" ? "Reiniciando..." : "Reiniciar"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sec btn-sm"
+              disabled={carregando}
+              onClick={() => onExecutarAcao("resetar")}
+              title="Recria o container do zero a partir da imagem original (limpa qualquer alteração local)"
+            >
+              {acaoEmCurso === "resetar" ? (
+                <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+              ) : (
+                <PxRefresh size={15} />
+              )}
+              {acaoEmCurso === "resetar" ? "Resetando..." : "Resetar Limpo"}
             </button>
             <button
               type="button"

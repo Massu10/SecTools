@@ -6,3 +6,5 @@ recuperar-redmi/.venv/
 recuperar-redmi/rom/
 recuperar-redmi/instalacao.log
 __pycache__/
+.pytest_cache/
+.vscode/

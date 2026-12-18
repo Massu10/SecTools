@@ -80,6 +80,17 @@ CONTAINER_SPECS: dict[str, dict[str, Any]] = {
         "tty": False,
         "stdin_open": False,
     },
+    "amanhecer-cloud-api-lab": {
+        "images": ["amanhecer-cloud-api-lab:latest", "plataforma-cloud-api-lab:latest"],
+        "hostname": "cloud-api-lab",
+        "ip": "172.29.0.70",
+        "ports": {
+            "8089/tcp": ("0.0.0.0", 8089),
+        },
+        "command": None,
+        "tty": False,
+        "stdin_open": False,
+    },
 }
 
 CONTAINERS_PERMITIDOS = set(CONTAINER_SPECS.keys())
@@ -245,6 +256,7 @@ def listar_status_todos_containers() -> list[dict[str, Any]]:
         "amanhecer-app-interativo",
         "amanhecer-linux-box",
         "amanhecer-siem-lab",
+        "amanhecer-cloud-api-lab",
     ]
     try:
         client = _obter_cliente()
@@ -420,6 +432,45 @@ def controlar_lab_unico(
                 "lab_ativo_id": _LAB_ATIVO["lab_id"],
                 "lab_ativo_titulo": _LAB_ATIVO["titulo"],
                 "todos_ativos": _LAB_ATIVO["lab_id"] == lab_id and all(r["ativo"] for r in resultados),
+                "containers": resultados,
+            }
+        finally:
+            client.close()
+
+
+def resetar_lab_limpo(lab_id: str, titulo: str, nomes: list[str]) -> dict[str, Any]:
+    """Remove e recria os containers do lab a partir da imagem original (estado limpo em 1 clique)."""
+    permitidos = _filtrar_permitidos(nomes)
+    if not permitidos:
+        raise ValueError("Este laboratório não possui containers gerenciáveis configurados.")
+
+    with _LOCK:
+        client = _obter_cliente()
+        try:
+            outros = [n for n in CONTAINERS_PERMITIDOS if n not in permitidos]
+            if outros:
+                _parar_lista(client, outros)
+
+            resultados: list[dict[str, Any]] = []
+            for nome in permitidos:
+                try:
+                    antigo = client.containers.get(nome)
+                    antigo.remove(force=True)
+                except NotFound:
+                    pass
+                novo = _obter_ou_criar_container(client, nome)
+                novo.start()
+                novo.reload()
+                resultados.append({"nome": nome, "status": novo.status, "ativo": novo.status == "running"})
+
+            _LAB_ATIVO["lab_id"] = lab_id
+            _LAB_ATIVO["titulo"] = titulo
+            _LAB_ATIVO["containers"] = permitidos
+            return {
+                "acao": "resetar",
+                "lab_ativo_id": lab_id,
+                "lab_ativo_titulo": titulo,
+                "todos_ativos": all(r["ativo"] for r in resultados),
                 "containers": resultados,
             }
         finally:

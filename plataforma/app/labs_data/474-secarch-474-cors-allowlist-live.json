@@ -1,0 +1,65 @@
+{
+  "id": "secarch-474-cors-allowlist-live",
+  "ordem": 474,
+  "codigo": "SECARCH-474",
+  "is_boss": false,
+  "titulo": "Patch & Verify: Política CORS Estrita (Allowlist HTTPS)",
+  "resumo": "Audite a configuração CORS permissiva em GET /api/cors/config e envie a política corrigida para https://app.amanhecer.local em POST /api/cors/remediar.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/api/cors/config para ver o achado inicial e a 1ª flag.",
+    "Envie POST /api/cors/remediar com origin='https://app.amanhecer.local', allow_credentials=true e methods=['GET','POST']."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/api/cors/config | jq .",
+      "objetivo": "Inspecionar configuração CORS atual"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/api/cors/remediar -H 'Content-Type: application/json' -d '{\"origin\":\"https://app.amanhecer.local\",\"allow_credentials\":true,\"methods\":[\"GET\",\"POST\"]}' | jq .",
+      "objetivo": "Validar política CORS com origem exata"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-474-f1",
+      "titulo": "Etapa 1 — CORS Wildcard Detectado",
+      "descricao": "Extraia AuditNote em GET /api/cors/config.",
+      "pontos": 55,
+      "sha256": "f830ff4473b520866cdb512de339d31749912c11f7a058e01fa6e08a4d9e813f"
+    },
+    {
+      "id": "secarch-474-f2",
+      "titulo": "Etapa 2 — Allowlist HTTPS Aprovada",
+      "descricao": "Obtenha flag_remediacao em POST /api/cors/remediar.",
+      "pontos": 65,
+      "sha256": "37ef2fdb8383e0935f9dee37e39f7aa64731cdb6cd34f529dde43a0505c229ef"
+    },
+    {
+      "id": "secarch-474-f3",
+      "titulo": "Etapa 3 — Preflight Blindado",
+      "descricao": "Obtenha flag_preflight na resposta aprovada.",
+      "pontos": 60,
+      "sha256": "c1b7d4158bc1159acdfd1319569ba166c3545ca87efa69b923f0529f1c608a5e"
+    }
+  ],
+  "conteudo": "## Política CORS Defensiva\n\nNunca combine `Access-Control-Allow-Origin: *` com `Access-Control-Allow-Credentials: true`. Restrinja a lista de origens HTTPS confiáveis e métodos explícitos.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/api/cors/config | jq .\ncurl -sS -X POST http://$ALVO:8089/api/cors/remediar -H 'Content-Type: application/json' -d '{\"origin\":\"https://app.amanhecer.local\",\"allow_credentials\":true,\"methods\":[\"GET\",\"POST\"]}' | jq .\n```\n",
+  "trilha_id": "trilha-secarch-api-graphql-live",
+  "equipe": "secarch",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e validar schemas OpenAPI, GraphQL, PKCE S256, CORS e código parametrizado.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Laboratório OpenAPI, GraphQL & OAuth2 PKCE (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

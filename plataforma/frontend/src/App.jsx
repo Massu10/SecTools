@@ -525,6 +525,7 @@ export default function App() {
               labs={labs}
               frameworksCatalogo={frameworksCatalogo}
               onRefreshUser={atualizarUsuarioELista}
+              onSelectLab={abrirLabSeguro}
               onGoExames={() => {
                 setCtfAtualId(null);
                 setView("exames");

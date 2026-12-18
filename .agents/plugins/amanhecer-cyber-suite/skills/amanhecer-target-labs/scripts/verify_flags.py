@@ -30,12 +30,14 @@ REDE_DIR = ROOT / "labs" / "01-netcat-hashes" / "servidor"
 INTER_DIR = ROOT / "labs" / "app-interativo"
 SIEM_DIR = ROOT / "labs" / "siem-lab"
 LINUX_DIR = ROOT / "labs" / "linux-box"
+CLOUD_API_DIR = ROOT / "labs" / "cloud-api-lab"
 sys.path.insert(0, str(ROOT / "plataforma"))
 sys.path.insert(0, str(WEB_DIR))
 sys.path.insert(0, str(REDE_DIR))
 sys.path.insert(0, str(INTER_DIR))
 sys.path.insert(0, str(SIEM_DIR))
 sys.path.insert(0, str(LINUX_DIR))
+sys.path.insert(0, str(CLOUD_API_DIR))
 
 
 def _sha256(valor: str) -> str:
@@ -68,6 +70,7 @@ def main() -> int:
         SIEM_DIR / "siem_server.py",
         LINUX_DIR / "linux_box_fixtures.py",
         LINUX_DIR / "entrypoint.py",
+        CLOUD_API_DIR / "cloud_api_server.py",
         ROOT / "plataforma" / "app" / "labs_catalog.py",
         ROOT / "plataforma" / "app" / "db.py",
         ROOT / "plataforma" / "app" / "main.py",
@@ -436,6 +439,77 @@ def main() -> int:
                 labs_verificados += 1
     finally:
         srv_l.shutdown()
+
+    # 7. Valida motor Cloud IAM / API / GraphQL / PKCE / Patch-and-Verify (labs 465..476 -> 36 flags)
+    import cloud_api_server  # noqa: E402
+    srv_c = ThreadingHTTPServer(("127.0.0.1", 0), cloud_api_server.CloudApiHandler)
+    pc = srv_c.server_address[1]
+    threading.Thread(target=srv_c.serve_forever, daemon=True).start()
+    try:
+        def cget(p: str) -> dict:
+            with urllib.request.urlopen(f"http://127.0.0.1:{pc}{p}", timeout=5) as r:
+                return json.loads(r.read().decode("utf-8"))
+
+        def cpost(p: str, body: dict) -> tuple[int, dict]:
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{pc}{p}",
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    return r.status, json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                return e.code, json.loads(e.read().decode("utf-8"))
+
+        iam_ok = {"Statement": [{"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": "arn:aws:s3:::amanhecer-relatorios/*", "Condition": {"Bool": {"aws:MultiFactorAuthPresent": True}}}]}
+        st_ok = {"acl": "private", "block_public_access": True, "encryption": "KMS", "versioning": True, "access_logging": True}
+        df_ok = "FROM python:3.12-slim\nWORKDIR /app\nUSER appuser\nHEALTHCHECK CMD true\nCMD [\"python\",\"app.py\"]"
+        k8s_ok = "securityContext:\n  runAsNonRoot: true\n  allowPrivilegeEscalation: false\n  readOnlyRootFilesystem: true\n  capabilities:\n    drop: [ALL]"
+        ng_ok = "server {\n  server_tokens off;\n  add_header Strict-Transport-Security max-age=31536000;\n  add_header Content-Security-Policy default-src self;\n  add_header X-Content-Type-Options nosniff;\n  add_header X-Frame-Options DENY;\n}"
+        cors_ok = {"origin": "https://app.amanhecer.local", "allow_credentials": True, "methods": ["GET", "POST"]}
+        sql_ok = "def buscar(cur, uid):\n    uid = int(uid)\n    cur.execute(\"SELECT * FROM contas WHERE id = ?\", (uid,))"
+        ver = "amanhecer-pkce-verifier-seguro-2026-secarch-473"
+        ch = base64.urlsafe_b64encode(hashlib.sha256(ver.encode("ascii")).digest()).rstrip(b"=").decode("ascii")
+
+        r465 = cpost("/cloud/iam/remediar", iam_ok)[1]
+        r466 = cpost("/cloud/storage/remediar", st_ok)[1]
+        r467 = cpost("/remediacao/validar", {"tipo": "dockerfile", "conteudo": df_ok})[1]
+        r468 = cpost("/remediacao/validar", {"tipo": "k8s", "conteudo": k8s_ok})[1]
+        r469 = cpost("/remediacao/validar", {"tipo": "nginx", "conteudo": ng_ok})[1]
+        r470 = cpost("/cloud/boss/validar", {"iam": iam_ok, "storage": st_ok, "k8s_yaml": k8s_ok})[1]
+        r471_ok = cpost("/api/v1/clientes/validar", {"nome": "Ana", "email": "ana@amanhecer.local", "plano": "basico"})[1]
+        r471_ex = cpost("/api/v1/clientes/validar", {"nome": "Ana", "email": "ana@amanhecer.local", "plano": "basico", "extra": 1})[1]
+        r472_1 = cpost("/api/graphql", {"query": "{ __schema { types { name } } }"})[1]
+        r472_2 = cpost("/api/graphql", {"query": "{ a { b { c { d } } } }"})[1]
+        r472_3 = cpost("/api/graphql", {"query": "{ perfil { operador } }"})[1]
+        r473 = cpost("/api/oauth/pkce-verify", {"code_verifier": ver, "code_challenge": ch, "state": "estado-unico-12345678", "nonce": "nonce-seguro-12345678"})[1]
+        r474 = cpost("/api/cors/remediar", cors_ok)[1]
+        r475 = cpost("/remediacao/validar", {"tipo": "python_sql", "conteudo": sql_ok})[1]
+        r476 = cpost("/secarch/boss/validar", {"cors": cors_ok, "codigo_python": sql_ok, "pkce": {"code_verifier": ver, "code_challenge": ch}})[1]
+
+        cloud_api_checks = [
+            ("cloud-465-iam-remediacao-live", (cget("/cloud/iam/policies")["AuditNote"], r465["flag_remediacao"], r465["flag_mfa"])),
+            ("cloud-466-storage-hardening-live", (cget("/cloud/storage/buckets")["AuditNote"], r466["flag_remediacao"], r466["flag_governanca"])),
+            ("cloud-467-patch-dockerfile-live", (cget("/remediacao/amostras/dockerfile")["audit_flag"], r467["flag_remediacao"], r467["flag_healthcheck"])),
+            ("cloud-468-patch-k8s-live", (cget("/remediacao/amostras/k8s")["audit_flag"], r468["flag_remediacao"], r468["flag_rootfs"])),
+            ("cloud-469-patch-nginx-headers-live", (cget("/remediacao/amostras/nginx")["audit_flag"], r469["flag_remediacao"], r469["flag_tokens"])),
+            ("cloud-470-remediacao-integrada-boss", (cget("/cloud/boss-info")["audit_checkpoint"], r470["flag_remediacao"], r470["flag_boss"])),
+            ("secarch-471-openapi-schema-live", (cget("/api/openapi.json")["info"]["x-audit-checkpoint"], r471_ok["flag_validacao"], r471_ex["flag_schema_estrito"])),
+            ("secarch-472-graphql-hardening-live", (r472_1["audit_note"], r472_2["flag_depth_limit"], r472_3["data"]["perfil"]["flag_consulta"])),
+            ("secarch-473-oauth2-pkce-s256-live", (cget("/api/oauth/pkce-info")["audit_checkpoint"], r473["flag_pkce"], r473["flag_state_nonce"])),
+            ("secarch-474-cors-allowlist-live", (cget("/api/cors/config")["AuditNote"], r474["flag_remediacao"], r474["flag_preflight"])),
+            ("secarch-475-codigo-parametrizado-live", (cget("/remediacao/amostras/python_sql")["audit_flag"], r475["flag_remediacao"], r475["flag_validacao"])),
+            ("secarch-476-portao-arquitetura-boss", (cget("/secarch/boss-info")["audit_checkpoint"], r476["flag_remediacao"], r476["flag_boss"])),
+        ]
+        for lid, vals in cloud_api_checks:
+            for fdef, val in zip(fmap[lid], vals):
+                if _sha256(val) != fdef["sha256"]:
+                    raise AssertionError(f"SHA-256 divergente em CloudApi {lid}/{fdef['id']}")
+                validadas += 1
+            labs_verificados += 1
+    finally:
+        srv_c.shutdown()
 
     print(f"[OK] {labs_verificados} labs alvo verificados | {validadas}/{validadas} flags validadas por SHA-256 ao vivo.")
     return 0

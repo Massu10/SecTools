@@ -277,3 +277,35 @@ def test_frameworks_exame_certificado_e_flashcards_srs(client: TestClient):
     assert rev.json()["pontos_ganhos"] == 5
     assert rev.json()["card"]["intervalo_dias"] == 1
 
+
+def test_plano_estudo_adaptativo_e_reset_lab(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    user, headers = _registrar_usuario(client, apelido="mentor_qa", email="mentor@amanhecer.local")
+    uid = user["id"]
+
+    plano = client.get(f"/api/usuarios/{uid}/plano-estudo?certificacao=BTL1", headers=headers)
+    assert plano.status_code == 200
+    body = plano.json()
+    assert body["certificacao_alvo"] == "BTL1"
+    assert len(body["certificacoes_prontidao"]) >= 8
+    assert len(body["pontos_fracos"]) >= 1
+    assert len(body["proximos_labs"]) >= 1
+    assert "distribuicao_notas" in body["analytics"]
+
+    # Testa endpoint de reset limpo (mockando Docker SDK)
+    monkeypatch.setattr(
+        main_mod,
+        "resetar_lab_limpo",
+        lambda lab_id, titulo, nomes: {"acao": "resetar", "lab_ativo_id": lab_id, "todos_ativos": True, "containers": []},
+    )
+    monkeypatch.setattr(
+        main_mod,
+        "status_containers",
+        lambda nomes, lab_id=None: {"disponivel": True, "todos_ativos": True, "este_lab_ativo": True, "containers": []},
+    )
+    cat = client.get("/api/catalogo").json()
+    lid = cat["labs"][0]["id"]
+    res = client.post(f"/api/labs/{lid}/resetar", headers=headers)
+    assert res.status_code == 200
+    assert res.json()["acao"] == "resetar"
+
+

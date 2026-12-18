@@ -34,6 +34,7 @@ const ALVO_OPTIONS = [
   { id: "app-interativo", label: "app-interativo" },
   { id: "siem-lab", label: "siem-lab" },
   { id: "linux-box", label: "linux-box" },
+  { id: "cloud-api-lab", label: "cloud-api-lab" },
 ];
 
 const FRAMEWORK_OPTIONS = [

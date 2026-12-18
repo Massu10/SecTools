@@ -1,0 +1,65 @@
+{
+  "id": "cloud-467-patch-dockerfile-live",
+  "ordem": 467,
+  "codigo": "CLOUD-467",
+  "is_boss": false,
+  "titulo": "Patch & Verify: Hardening de Dockerfile (Non-Root & Healthcheck)",
+  "resumo": "Analise a amostra de Dockerfile em /remediacao/amostras/dockerfile e envie a versão endurecida com tag fixa, USER não-root e HEALTHCHECK.",
+  "dicas": [
+    "Baixe a amostra em GET http://$ALVO:8089/remediacao/amostras/dockerfile.",
+    "Envie POST /remediacao/validar com tipo='dockerfile' contendo FROM python:3.12-slim, USER appuser e HEALTHCHECK."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/remediacao/amostras/dockerfile | jq .",
+      "objetivo": "Obter amostra do Dockerfile e a 1ª flag"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"dockerfile\",\"conteudo\":\"FROM python:3.12-slim\\nWORKDIR /app\\nUSER appuser\\nHEALTHCHECK CMD true\\nCMD [\\\"python\\\",\\\"app.py\\\"]\"}' | jq .",
+      "objetivo": "Validar Dockerfile corrigido ao vivo"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-467-f1",
+      "titulo": "Etapa 1 — Revisão do Dockerfile Base",
+      "descricao": "Extraia audit_flag em GET /remediacao/amostras/dockerfile.",
+      "pontos": 55,
+      "sha256": "8289bc59c16163d59d20f9dcf465d0775a0554aa0080abe2f6580af7ef7be951"
+    },
+    {
+      "id": "cloud-467-f2",
+      "titulo": "Etapa 2 — Container Non-Root Validado",
+      "descricao": "Obtenha flag_remediacao em POST /remediacao/validar.",
+      "pontos": 65,
+      "sha256": "45b188579a5d4c731395ce9284108949ad67c80c524bae46c85e2f8ce6023109"
+    },
+    {
+      "id": "cloud-467-f3",
+      "titulo": "Etapa 3 — Healthcheck Aprovado",
+      "descricao": "Obtenha flag_healthcheck na resposta aprovada.",
+      "pontos": 60,
+      "sha256": "c60d06c41043dedbccb71064a7119a779b31d2fc3f1e579ea7fbc031c0ba4a57"
+    }
+  ],
+  "conteudo": "## Patch & Verify: Dockerfile Seguro\n\n1. Inspecione `GET http://$ALVO:8089/remediacao/amostras/dockerfile`.\n2. Corrija a tag `:latest`, adicione `USER appuser` e `HEALTHCHECK` e submeta em `POST /remediacao/validar`.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/remediacao/amostras/dockerfile | jq .\ncurl -sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"dockerfile\",\"conteudo\":\"FROM python:3.12-slim\\nWORKDIR /app\\nUSER appuser\\nHEALTHCHECK CMD true\\nCMD [\\\"python\\\",\\\"app.py\\\"]\"}' | jq .\n```\n",
+  "trilha_id": "trilha-cloud-remediacao-live",
+  "equipe": "cloud",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e envie as correções defensivas via curl/jq.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Validador Cloud IAM, Storage & Patch-and-Verify (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

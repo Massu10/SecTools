@@ -60,6 +60,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ acao, forcar_troca: forcarTroca }),
     }),
+  resetarLab: (labId) =>
+    request(`/api/labs/${labId}/resetar`, { method: "POST" }),
   pararLabAtivo: () => request("/api/labs/parar-ativo", { method: "POST" }),
 
   // Usuários, Ranking Online & Validação de Flags
@@ -143,4 +145,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ card_id: cardId, qualidade }),
     }),
+  obterPlanoEstudo: (userId, certificacao = "") =>
+    request(
+      `/api/usuarios/${userId}/plano-estudo${
+        certificacao ? `?certificacao=${encodeURIComponent(certificacao)}` : ""
+      }`
+    ),
 };

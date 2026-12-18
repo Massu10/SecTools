@@ -47,8 +47,8 @@ try {
     $env:LAB_BIND_IP = '0.0.0.0'
 
     Write-Host '[info] Preparando imagens dos alvos (standby) e subindo Amanhecer Labs...' -ForegroundColor Cyan
-    docker compose build alvo-rede web-labs app-interativo linux-box siem-lab plataforma
-    docker compose create alvo-rede web-labs app-interativo linux-box siem-lab | Out-Null
+    docker compose build alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab plataforma
+    docker compose create alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab | Out-Null
     if ($Rebuild) {
         docker compose up --build -d mongodb plataforma
     } else {
