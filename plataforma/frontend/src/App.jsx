@@ -301,7 +301,10 @@ export default function App() {
     setView("home");
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    if (getToken()) {
+      await api.logout().catch(() => {});
+    }
     setToken("");
     setUsuarioAtivo(null);
     setCheatsheetOpen(false);

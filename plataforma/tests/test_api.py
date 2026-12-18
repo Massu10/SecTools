@@ -309,3 +309,85 @@ def test_plano_estudo_adaptativo_e_reset_lab(client: TestClient, monkeypatch: py
     assert res.json()["acao"] == "resetar"
 
 
+def test_sessoes_multiplas_expiracao_e_logout(client: TestClient):
+    user, headers_reg = _registrar_usuario(client, apelido="sess_qa", email="sess@amanhecer.local")
+    uid = user["id"]
+
+    # Segundo login gera sessão independente sem invalidar a primeira
+    login2 = client.post("/api/auth/login", json={"identificador": "sess_qa", "senha": "SenhaForte123!"})
+    assert login2.status_code == 200
+    tok2 = login2.json()["token"]
+    assert login2.json()["expira_em"]
+    headers_2 = {"Authorization": f"Bearer {tok2}"}
+
+    me1 = client.get("/api/auth/me", headers=headers_reg)
+    me2 = client.get("/api/auth/me", headers=headers_2)
+    assert me1.status_code == 200 and me2.status_code == 200
+    assert me1.json()["sessao"]["sessoes_ativas"] == 2
+    assert me1.json()["sessao"]["ttl_horas"] == 72
+
+    # Nenhum hash ou token de sessão deve vazar no payload sanitizado
+    assert "sessoes" not in me1.json()["usuario"]
+    assert "session_token" not in me1.json()["usuario"]
+
+    # Logout da sessão 1 invalida apenas a sessão 1
+    out1 = client.post("/api/auth/logout", headers=headers_reg)
+    assert out1.status_code == 200 and out1.json()["revogada"] is True
+    assert client.get("/api/auth/me", headers=headers_reg).status_code == 401
+    assert client.get("/api/auth/me", headers=headers_2).status_code == 200
+
+    # Sessão expirada retorna 401 e é podada automaticamente
+    raw_doc = main_mod.repo_usuarios._obter_bruto_por_id(uid)
+    sess_exp = list(raw_doc["sessoes"])
+    sess_exp[0]["expira_em"] = "2020-01-01T00:00:00+00:00"
+    main_mod.repo_usuarios._atualizar_campos(uid, {"sessoes": sess_exp})
+    assert client.get("/api/auth/me", headers=headers_2).status_code == 401
+    assert main_mod.repo_usuarios._obter_bruto_por_id(uid)["sessoes"] == []
+
+    # Novo login + logout-all invalida todas as sessões ativas
+    tok3 = client.post("/api/auth/login", json={"identificador": "sess_qa", "senha": "SenhaForte123!"}).json()["token"]
+    tok4 = client.post("/api/auth/login", json={"identificador": "sess_qa", "senha": "SenhaForte123!"}).json()["token"]
+    out_all = client.post("/api/auth/logout-all", headers={"Authorization": f"Bearer {tok3}"})
+    assert out_all.status_code == 200 and out_all.json()["sessoes_revogadas"] == 2
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {tok3}"}).status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {tok4}"}).status_code == 401
+
+
+def test_cyber_range_multi_container_e_status_por_no(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    cat = client.get("/api/catalogo").json()
+    ranges = [l for l in cat["labs"] if l.get("como_rodar", {}).get("multi_container")]
+    assert len(ranges) >= 6
+    boss_3nos = next(l for l in ranges if l["id"] == "purple-482-range-operacao-3nos-boss")
+    assert len(boss_3nos["como_rodar"]["containers"]) == 3
+    assert len(boss_3nos["como_rodar"]["portas"]) == 4
+
+    # Verifica que _verificar_servicos_lab sonda cada nó usando seu próprio alvo_host
+    hosts_sondados: list[tuple[str, int]] = []
+
+    def fake_probe(porta: int, host: str = "127.0.0.1", timeout: float = 0.25) -> bool:
+        hosts_sondados.append((host, porta))
+        return True
+
+    monkeypatch.setattr(main_mod, "_checar_porta_local", fake_probe)
+    monkeypatch.setattr(
+        main_mod,
+        "status_containers",
+        lambda nomes, lab_id=None: {
+            "disponivel": True,
+            "todos_ativos": True,
+            "este_lab_ativo": True,
+            "containers": [{"nome": n, "status": "online", "ativo": True} for n in nomes],
+        },
+    )
+    st = client.get("/api/labs/purple-482-range-operacao-3nos-boss/status")
+    assert st.status_code == 200
+    body = st.json()
+    assert body["multi_container"] is True
+    assert len(body["servicos"]) == 4
+    assert all(s["ativo"] is True and s.get("destino_kali") for s in body["servicos"])
+    portas_sondadas = {p for _, p in hosts_sondados}
+    assert portas_sondadas == {2222, 8088, 8087, 8089}
+
+
+
+

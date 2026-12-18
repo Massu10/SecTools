@@ -1454,10 +1454,11 @@ export const TRACK_ICON_MAP = {
   "trilha-blue-yara-artefatos": "yara",
   "trilha-blue-windows-memoria": "memory",
   "trilha-blue-siem-live": "siem",
-  // Purple Team — Escudo + Raio / Estratégia / Radar Detecção
+  // Purple Team — Escudo + Raio / Estratégia / Radar Detecção / Cyber Range
   "trilha-purple-mitre": "purple",
   "trilha-purple-controles": "strategy",
   "trilha-purple-engenharia-deteccao": "radar",
+  "trilha-purple-cyber-range": "radar",
   // DevSecOps — Containers / Pipeline / K8s / Linux SSH Live
   "trilha-devsec-containers": "devsecops",
   "trilha-devsec-cicd": "pipeline",

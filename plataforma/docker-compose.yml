@@ -137,6 +137,7 @@ services:
       SIEM_LAB_HOST: siem-lab
       CLOUD_API_HOST: cloud-api-lab
       HOST_KALI_IP: ${HOST_KALI_IP:-127.0.0.1}
+      SESSION_TTL_HORAS: ${SESSION_TTL_HORAS:-72}
       RANKING_ONLINE_URL: ${RANKING_ONLINE_URL:-}
       RANKING_SYNC_TOKEN: ${RANKING_SYNC_TOKEN:-}
     ports:

@@ -1,0 +1,86 @@
+{
+  "id": "purple-479-range-linux-siem",
+  "ordem": 479,
+  "codigo": "RANGE-479",
+  "is_boss": false,
+  "titulo": "Cyber Range (2 Nós): Servidor Linux SSH → Correlação Sysmon SIEM",
+  "resumo": "Suba linux-box (2222/8088) e siem-lab (8087) juntos: investigue auth.log via SSH, audite o manifesto HTTP e correlacione telemetria Sysmon no SIEM.",
+  "como_rodar": {
+    "resumo": "Os containers amanhecer-linux-box e amanhecer-siem-lab rodam lado a lado para investigação de endpoint e hunting centralizado.",
+    "alvo_host": "linux-box",
+    "containers": [
+      "amanhecer-linux-box",
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "Nó 1 · OpenSSH Defensivo (analista)",
+        "alvo_host": "linux-box",
+        "container": "amanhecer-linux-box"
+      },
+      {
+        "porta": 8088,
+        "nome": "Nó 1 · Manifesto HTTP Linux",
+        "alvo_host": "linux-box",
+        "container": "amanhecer-linux-box"
+      },
+      {
+        "porta": 8087,
+        "nome": "Nó 2 · Motor SIEM Live",
+        "alvo_host": "siem-lab",
+        "container": "amanhecer-siem-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "Conecte via ssh -p 2222 analista@linux-box (senha amanhecer2026) e leia /var/log/amanhecer/auth.log.",
+    "Consulte GET http://linux-box:8088/auditoria/servicos para confirmar o manifesto HTTP.",
+    "No Nó 2 (siem-lab:8087), baixe GET /api/logs/cenario-03-powershell-encoded e identifique a alert_tag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@linux-box 'cat /var/log/amanhecer/auth.log'",
+      "objetivo": "Nó 1: analisar falhas SSH no endpoint Linux"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://linux-box:8088/auditoria/servicos | jq .",
+      "objetivo": "Nó 1: inspecionar manifesto de serviços Linux"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://siem-lab:8087/api/logs/cenario-03-powershell-encoded | jq .",
+      "objetivo": "Nó 2: coletar telemetria Sysmon WINWORD -> powershell"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-479-f1",
+      "titulo": "Nó 1 — Spray SSH no auth.log (linux-box:2222)",
+      "descricao": "Extraia a flag em /var/log/amanhecer/auth.log via SSH.",
+      "pontos": 65,
+      "sha256": "049da8462aa6b6d538b4a051c705e17c0709dda8ec9bbc808ea8e98bdddc086e"
+    },
+    {
+      "id": "purple-479-f2",
+      "titulo": "Nó 1 — Manifesto HTTP Linux (linux-box:8088)",
+      "descricao": "Obtenha marcador_auditoria em GET /auditoria/servicos.",
+      "pontos": 60,
+      "sha256": "65f822b6bfa7fa8ff8fac5a08bd12db36d616819bfdc1523697d7e502c5b6116"
+    },
+    {
+      "id": "purple-479-f3",
+      "titulo": "Nó 2 — Hunting Sysmon no SIEM (siem-lab:8087)",
+      "descricao": "Extraia alert_tag em GET /api/logs/cenario-03-powershell-encoded.",
+      "pontos": 65,
+      "sha256": "42fb82bad35c818cf289b212fa1f2ff7cedeeaadf90eb92392a84452ad357e1c"
+    }
+  ],
+  "conteudo": "## Topologia 2 Nós: `linux-box:2222/8088` ⇄ `siem-lab:8087`\n\n1. **Endpoint (Nó 1):** colete evidências em `auth.log` e `/auditoria/servicos`.\n2. **Correlação (Nó 2):** inspecione logs Sysmon no motor SIEM.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@linux-box 'cat /var/log/amanhecer/auth.log'\ncurl -sS http://linux-box:8088/auditoria/servicos | jq .\ncurl -sS http://siem-lab:8087/api/logs/cenario-03-powershell-encoded | jq .\n```\n",
+  "trilha_id": "trilha-purple-cyber-range",
+  "equipe": "purple",
+  "modo": "Cyber Range"
+}

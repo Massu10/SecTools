@@ -31,20 +31,24 @@ Um único comando sobe a plataforma e prepara os **6 containers alvo** em **stan
 - **Python 3.12+** com `pip install -r plataforma/requirements-dev.txt` (inclui FastAPI, pytest e httpx).
 - **Node.js 20 ou 22+** com `npm install` dentro de `plataforma/frontend/`.
 
-## Comandos / instaladores já disponíveis
+## Comandos / instaladores disponíveis
 
 | Script | O que faz |
 |---|---|
+| `plataforma\instalar.ps1` | **Verificador e instalador assistido (Windows):** checa Docker CLI, Compose v2, daemon, Git, espaço em disco, portas (`8000`, `27017`, `2121`, `2222`, `4444`, `8080`, `8085`–`8089`, `9001`, `9002`) e opcionais Python/Node. Flags: `-ApenasVerificar`, `-Instalar` (via `winget`), `-IncluirDev`, `-Subir`, `-Sim`. |
 | `plataforma\subir.ps1` | **Lançador principal no Windows:** detecta o IP para o Kali, compila as imagens dos 6 alvos + plataforma, cria os 6 containers em standby e sobe `mongodb` + `plataforma` em `http://127.0.0.1:8000`. Suporta `-Rebuild` e `-Parar`. |
+| `plataforma/subir.sh` | **Lançador principal no Linux / macOS:** valida Docker/Compose/daemon, detecta IP para o Kali, prepara os 6 alvos em standby e sobe a stack. Suporta `--rebuild` (`-r`), `--atacante` (`-a`) e `--parar` (`-p`). |
 | `labs\01-netcat-hashes\subir-lab.ps1` / `.sh` | Subida standalone apenas do Lab 01 (verifica se o Docker está rodando, tem `-Modo Kali` e `-AbrirFirewall`). |
-
-> **Observação:** ainda **não existe** um instalador automático de pré-requisitos (que instale Docker Desktop/Python/Node sozinho) nem um script `plataforma/subir.sh` para Linux/macOS — nesses sistemas use os comandos `docker compose` abaixo.
 
 ## Como rodar
 
 ### Windows (PowerShell)
 
 ```powershell
+# 0. Verificar (ou instalar via winget) os pré-requisitos
+.\plataforma\instalar.ps1
+.\plataforma\instalar.ps1 -Instalar -IncluirDev   # opcional: inclui Python 3.12 + Node LTS + deps
+
 # 1. Subir plataforma + MongoDB e preparar os 6 alvos em standby
 .\plataforma\subir.ps1
 
@@ -58,23 +62,20 @@ docker compose -f plataforma/docker-compose.yml rm -sf alvo-rede web-labs app-in
 ### Linux / macOS
 
 ```bash
-cd plataforma
-docker compose build alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab plataforma
-docker compose create alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab
-docker compose up -d mongodb plataforma
-```
+chmod +x ./plataforma/subir.sh
 
-Para usar o container opcional de ferramentas (caso não tenha Kali Linux):
+# Subir plataforma + MongoDB e os 6 alvos em standby
+./plataforma/subir.sh
 
-```bash
-docker compose --profile atacante up -d atacante
-docker compose --profile atacante exec atacante bash
-```
+# Rebuild após atualizar o código
+./plataforma/subir.sh --rebuild
 
-Para encerrar tudo:
+# Incluir container opcional de ferramentas (para quem não usa Kali Linux)
+./plataforma/subir.sh --atacante
+docker compose -f plataforma/docker-compose.yml --profile atacante exec atacante bash
 
-```bash
-docker compose down
+# Encerrar toda a stack
+./plataforma/subir.sh --parar
 ```
 
 Depois acesse **http://127.0.0.1:8000**, crie seu perfil, escolha qualquer trilha/lab e clique em **Iniciar Lab** (e em **Status / Diagnóstico** para testar a conectividade Kali ↔ Host em 1 clique).
@@ -84,6 +85,7 @@ Depois acesse **http://127.0.0.1:8000**, crie seu perfil, escolha qualquer trilh
 - **Gamificação Arcade:** Missão Diária (2× XP), Desafio Semanal, Combo de acertos, **First Blood** (+50 XP), Streak + Heatmap de 12 semanas, títulos equipáveis, sons 8-bit, Modal de **Mission Debriefing (S/A/B/C)**, Speedrun de Bosses, Favoritos ★ e **Modo Leitura Limpa (CRT Off)**.
 - **Formação Completa:** Mapeamento **MITRE ATT&CK / OWASP / 9 Certificações de Mercado**, **Quizzes em 100% dos Bosses**, **Flashcards SRS (SM-2)** alimentados automaticamente por erros, **Exames Cronometrados** por carreira com **Certificado imprimível/PDF (`AMNH-...` SHA-256)** e verificador público.
 - **Inteligência & Portfólio:** **Mentor Adaptativo** (gaps + próximos labs recomendados por certificação), **Write-ups Markdown** por lab, **Dossiê Técnico exportável (HTML/PDF e README)** e **Backup/Restore JSON** anti-forja.
+- **Segurança de Sessão:** tokens armazenados com hash SHA-256, múltiplas sessões simultâneas (até 10 por conta), expiração automática configurável (`SESSION_TTL_HORAS`, padrão `72h`), `POST /api/auth/logout` e `POST /api/auth/logout-all` (redefinição de senha revoga todas as sessões).
 - **Usabilidade Kali ↔ Plataforma:** **Cheatsheet Drawer lateral** (atalho `?`, substitui `$ALVO` automaticamente), atalhos `/` e `Esc`, filtros por status/alvo/ferramenta/framework e **Resetar Limpo 1-Clique** de containers.
 
 ## Desenvolvimento, Testes & Validação (CI)
@@ -130,6 +132,8 @@ plataforma/
   Dockerfile              # Multi-stage: Node 22 (build React) -> Python 3.12 (FastAPI)
   docker-compose.yml      # Orquestra plataforma, MongoDB e os 6 alvos (+ profile atacante)
   subir.ps1               # Atalho PowerShell para Windows (standby, -Rebuild, -Parar)
+  subir.sh                # Atalho Bash para Linux/macOS (--rebuild, --atacante, --parar)
+  instalar.ps1            # Verificador e instalador assistido de pré-requisitos (Windows)
   requirements.txt        # Dependências Python de produção
   requirements-dev.txt    # Dependências de dev/testes (pytest, httpx)
   run.py                  # Ponto de entrada FastAPI (uvicorn)

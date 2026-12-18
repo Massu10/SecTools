@@ -35,6 +35,7 @@ const ALVO_OPTIONS = [
   { id: "siem-lab", label: "siem-lab" },
   { id: "linux-box", label: "linux-box" },
   { id: "cloud-api-lab", label: "cloud-api-lab" },
+  { id: "multi-container", label: "Range 2–3 nós" },
 ];
 
 const FRAMEWORK_OPTIONS = [

@@ -1,0 +1,80 @@
+{
+  "id": "purple-477-range-web-siem",
+  "ordem": 477,
+  "codigo": "RANGE-477",
+  "is_boss": false,
+  "titulo": "Cyber Range (2 Nós): Web Artefatos → Correlação SIEM SSH",
+  "resumo": "Suba web-labs (8085) e siem-lab (8087) juntos: extraia o evento DFIR JSONL no nó Web, valide uma regra precisa de força bruta SSH no SIEM e confirme a contenção do IP.",
+  "como_rodar": {
+    "resumo": "Ao clicar em Iniciar Range, os 2 containers (amanhecer-web-labs e amanhecer-siem-lab) sobem simultaneamente na rede 172.29.0.0/24.",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Nó 1 · Web Artefatos (DFIR JSONL)",
+        "alvo_host": "web-labs",
+        "container": "amanhecer-web-labs"
+      },
+      {
+        "porta": 8087,
+        "nome": "Nó 2 · Motor SIEM Live",
+        "alvo_host": "siem-lab",
+        "container": "amanhecer-siem-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "No Nó 1 (web-labs:8085), baixe /artefatos/evidencias-dfir.jsonl e filtre o event_id 7045 com jq.",
+    "No Nó 2 (siem-lab:8087), envie POST /api/validar-regra para cenario-01-bruteforce-ssh com filtros event_type='ssh_auth_fail' e src_ip='198.51.100.77'.",
+    "Finalize a contenção chamando GET /api/contencao/cenario-01-bruteforce-ssh?ioc=198.51.100.77."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://web-labs:8085/artefatos/evidencias-dfir.jsonl | jq 'select(.event_id == 7045)'",
+      "objetivo": "Nó 1: coletar evidência de serviço persistente no stream JSONL"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-01-bruteforce-ssh\",\"regra\":{\"filtros\":{\"event_type\":\"ssh_auth_fail\",\"src_ip\":\"198.51.100.77\"}}}' | jq .",
+      "objetivo": "Nó 2: validar regra defensiva SSH sem falsos positivos"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS 'http://siem-lab:8087/api/contencao/cenario-01-bruteforce-ssh?ioc=198.51.100.77' | jq .",
+      "objetivo": "Nó 2: confirmar bloqueio do IOC"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-477-f1",
+      "titulo": "Nó 1 — Coleta DFIR JSONL (web-labs:8085)",
+      "descricao": "Extraia a flag no evento 7045 de /artefatos/evidencias-dfir.jsonl.",
+      "pontos": 60,
+      "sha256": "0f01fbca19a382a171f5db2a11540d2d045c9103b852d6ceecfbb989a3ede7cc"
+    },
+    {
+      "id": "purple-477-f2",
+      "titulo": "Nó 2 — Regra SIEM SSH Aprovada (siem-lab:8087)",
+      "descricao": "Valide a regra em POST /api/validar-regra com Precision >= 90% e Recall 100%.",
+      "pontos": 70,
+      "sha256": "8304bb0def74812476c86d77141e9ef42f24169d6a46ee168639d70ab169808e"
+    },
+    {
+      "id": "purple-477-f3",
+      "titulo": "Nó 2 — Contenção do IP 198.51.100.77",
+      "descricao": "Confirme o IOC em GET /api/contencao/cenario-01-bruteforce-ssh.",
+      "pontos": 60,
+      "sha256": "6d730bd70908b30113a7f98912bf6d29a9939dce34ab2c4767f391ec3659d755"
+    }
+  ],
+  "conteudo": "## Topologia 2 Nós: `web-labs:8085` ⇄ `siem-lab:8087`\n\n1. **Coleta (Nó 1):** baixe o stream DFIR em `http://web-labs:8085/artefatos/evidencias-dfir.jsonl`.\n2. **Detecção & Contenção (Nó 2):** valide a regra SSH em `http://siem-lab:8087/api/validar-regra` e aplique o bloqueio do IOC.\n",
+  "gabarito": "```bash\ncurl -sS http://web-labs:8085/artefatos/evidencias-dfir.jsonl | jq 'select(.event_id == 7045)'\ncurl -sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-01-bruteforce-ssh\",\"regra\":{\"filtros\":{\"event_type\":\"ssh_auth_fail\",\"src_ip\":\"198.51.100.77\"}}}' | jq .\ncurl -sS 'http://siem-lab:8087/api/contencao/cenario-01-bruteforce-ssh?ioc=198.51.100.77' | jq .\n```\n",
+  "trilha_id": "trilha-purple-cyber-range",
+  "equipe": "purple",
+  "modo": "Cyber Range"
+}

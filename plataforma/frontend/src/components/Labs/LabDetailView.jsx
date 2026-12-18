@@ -45,6 +45,7 @@ function resolverComandoKali(cmd, destinoKali, hostKali) {
     .replace(/app-interativo:8086/g, `${hostKali}:8086`)
     .replace(/siem-lab:8087/g, `${hostKali}:8087`)
     .replace(/linux-box:2222/g, `${hostKali}:2222`)
+    .replace(/linux-box:8088/g, `${hostKali}:8088`)
     .replace(/cloud-api-lab:8089/g, `${hostKali}:8089`)
     .replace(/\b(?:alvo-rede|siem-lab|linux-box|cloud-api-lab)\b/g, hostKali)
     .replace(/\bALVO(?=:)/g, hostKali)

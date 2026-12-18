@@ -186,6 +186,11 @@ export default function TrackCard({
                           <RetroCrownIcon size={13} /> BOSS
                         </span>
                       )}
+                      {(lab.como_rodar?.multi_container || (lab.como_rodar?.containers || []).length > 1) && (
+                        <span className="badge range-badge">
+                          RANGE {(lab.como_rodar?.containers || []).length} NÓS
+                        </span>
+                      )}
                       {notaRank && (
                         <span
                           className={`badge debrief-rank-pill rank-${String(notaRank).toLowerCase()}`}
