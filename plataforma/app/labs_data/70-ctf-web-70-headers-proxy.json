@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/lab/proxy-headers",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-web-70-headers-proxy",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web Interno do CTF (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-web-70-headers-proxy"
+    },
     {
       "ferramenta": "curl (Kali)",
       "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
@@ -51,23 +54,23 @@
       "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
       "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/proxy-headers.",
       "pontos": 65,
-      "sha256": "099bb348fbf383cad9a9eadd1f83cfc7e396f9aa9bf9061dc910e5cd2a146afd"
+      "sha256": "c1cc07697dfa00162ee9c59f0ba018fbfcc2554a3f33257535ef585b1c9333ad"
     },
     {
       "id": "ctf-web-70-headers-proxy-etapa2",
       "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
       "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
       "pontos": 90,
-      "sha256": "5b17e0a66c00f1ed04ea280023d9a8eb6ede6e894a60c542b027c9f28a8d39f0"
+      "sha256": "79a8b2e21531ccb0ba5ec71441cdba7ac833c5a5933849b6d1db63e00c5a96ef"
     },
     {
       "id": "ctf-web-70-headers-proxy-etapa3",
       "titulo": "Etapa 3 — Auditoria Concluída",
       "descricao": "Flag final do cenário Cabeçalhos de Proxy Reverso & Roteamento na rede interna.",
       "pontos": 105,
-      "sha256": "3adc0762903ae14c1ff4c1262962840d9b52e679dfd162db70505584dcd85f47"
+      "sha256": "cc948de9df386daf84a866eb3082f1b02f21d1c20398e38fcc38fc2ba11c1617"
     }
   ],
   "conteudo": "# CTF 70 — Cabeçalhos de Proxy Reverso & Roteamento\n\n## Cenário na Rede Interna\n\nEstude como cabeçalhos X-Forwarded-For e X-Upstream-Host se comportam atrás de proxies reversos.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/proxy-headers`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/proxy-headers`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/proxy-headers` (ou via `curl -i http://web-labs:8085/lab/proxy-headers`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CTF 70\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-70-headers-proxy | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-70-headers-proxy | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-70-headers-proxy | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

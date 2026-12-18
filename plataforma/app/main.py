@@ -36,9 +36,12 @@ from app.docker_control import (
 )
 from app.labs_catalog import (
     carregar_catalogo,
+    listar_labs_boss,
     mapa_flags_todos_labs,
     mapa_trilhas_labs,
     obter_lab_por_id,
+    obter_missao_diaria,
+    obter_quiz_lab,
     verificar_acesso_lab,
 )
 from app.ranking_online import OnlineRankingClient
@@ -86,12 +89,16 @@ if ASSETS_DIR.exists():
 
 LAB_TARGET_HOST = os.getenv("LAB_TARGET_HOST", "127.0.0.1")
 WEB_LAB_HOST = os.getenv("WEB_LAB_HOST", "127.0.0.1")
+INTERACTIVE_LAB_HOST = os.getenv("INTERACTIVE_LAB_HOST", "127.0.0.1")
 HOST_KALI_IP = os.getenv("HOST_KALI_IP", "127.0.0.1")
 
 
 def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
-    if como_rodar.get("alvo_host") == "web-labs":
+    alvo = como_rodar.get("alvo_host")
+    if alvo == "web-labs":
         return WEB_LAB_HOST
+    if alvo == "app-interativo":
+        return INTERACTIVE_LAB_HOST
     return LAB_TARGET_HOST
 
 
@@ -158,6 +165,27 @@ class RegistrarAjudaPayload(BaseModel):
     lab_id: str = Field(..., min_length=2, max_length=64)
     tipo: str = Field(..., pattern="^(dica|gabarito)$")
     indice: int | None = Field(default=None, ge=0, le=50)
+
+
+class PreferenciasPayload(BaseModel):
+    titulo_equipado: str | None = Field(default=None, max_length=48)
+    modo_livre: bool | None = None
+    som_ativo: bool | None = None
+    ultimo_lab_id: str | None = Field(default=None, max_length=80)
+
+
+class WriteupPayload(BaseModel):
+    conteudo: str = Field(default="", max_length=16000)
+
+
+class ResponderQuizPayload(BaseModel):
+    lab_id: str = Field(..., min_length=2, max_length=64)
+    quiz_id: str = Field(..., min_length=2, max_length=64)
+    opcao_indice: int = Field(..., ge=0, le=10)
+
+
+class RestaurarBackupPayload(BaseModel):
+    progresso: dict[str, Any]
 
 
 def _checar_porta_local(porta: int, host: str = "127.0.0.1", timeout: float = 0.25) -> bool:
@@ -354,7 +382,8 @@ def api_controlar_lab(
     if payload.acao in ("iniciar", "reiniciar"):
         usuario = _extrair_usuario_autenticado(authorization)
         labs_ok = usuario.get("labs_concluidos", []) if usuario else []
-        permitido, motivo = verificar_acesso_lab(lab_id, labs_ok)
+        modo_livre = bool(usuario.get("modo_livre")) if usuario else False
+        permitido, motivo = verificar_acesso_lab(lab_id, labs_ok, modo_livre=modo_livre)
         if not permitido:
             raise HTTPException(status_code=403, detail=motivo)
     como_rodar = lab.get("como_rodar", {})
@@ -432,7 +461,11 @@ def api_submeter_flag(
     if not usuario_atual:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
 
-    permitido, motivo = verificar_acesso_lab(payload.lab_id, usuario_atual.get("labs_concluidos", []))
+    permitido, motivo = verificar_acesso_lab(
+        payload.lab_id,
+        usuario_atual.get("labs_concluidos", []),
+        modo_livre=bool(usuario_atual.get("modo_livre")),
+    )
     if not permitido:
         raise HTTPException(status_code=403, detail=motivo)
 
@@ -457,6 +490,7 @@ def api_submeter_flag(
             "mensagem": "Flag incorreta. Confira o formato exato e tente novamente.",
         }
 
+    missao = obter_missao_diaria()
     res = repo_usuarios.registrar_flag(
         user_id,
         payload.lab_id,
@@ -464,6 +498,7 @@ def api_submeter_flag(
         mapa_flags,
         mapa_trilhas=mapa_trilhas_labs(),
         tempo_segundos=payload.tempo_segundos,
+        missao_diaria_lab_id=missao["lab_id"] if missao else None,
     )
     if not res:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
@@ -476,15 +511,22 @@ def api_submeter_flag(
 
     pontos_flag = int(res.get("pontos_flag", 0))
     bonus = int(res.get("bonus_sem_spoiler", 0))
-    pontos_totais_ganhos = 0 if res["ja_capturada"] else (pontos_flag + bonus)
+    bonus_diario = int(res.get("bonus_missao_diaria", 0))
+    pontos_totais_ganhos = 0 if res["ja_capturada"] else (pontos_flag + bonus + bonus_diario)
     if res["ja_capturada"]:
         msg = "Flag válida! Você já havia capturado esta flag anteriormente."
     elif res["acabou_de_concluir"]:
-        extra_bonus = f" + {bonus} pts de Bônus Sem Spoiler!" if bonus > 0 else ""
+        extras = []
+        if bonus > 0:
+            label_b = "Bônus Sem Spoiler (+20%)" if res.get("sem_spoiler") else "Bônus 1 Dica (+10%)"
+            extras.append(f"+{bonus} pts ({label_b})")
+        if bonus_diario > 0:
+            extras.append(f"+{bonus_diario} pts (Missão do Dia 2×!)")
+        extra_str = f" {' · '.join(extras)}" if extras else ""
         msg = (
-            f"Flag correta (+{pontos_flag} pts{extra_bonus})! Lab concluído — pontuação enviada para o ranking online!"
+            f"Flag correta (+{pontos_flag} pts{extra_str})! Lab concluído — pontuação enviada para o ranking online!"
             if post_planilha
-            else f"Flag correta (+{pontos_flag} pts{extra_bonus})! Todas as flags capturadas — laboratório concluído!"
+            else f"Flag correta (+{pontos_flag} pts{extra_str})! Todas as flags capturadas — laboratório concluído!"
         )
     else:
         msg = f"Flag correta! +{pontos_flag} pontos adicionados ao seu perfil."
@@ -493,13 +535,134 @@ def api_submeter_flag(
         "correta": True,
         "ja_capturada": res["ja_capturada"],
         "lab_concluido": res["lab_concluido"],
+        "acabou_de_concluir": res.get("acabou_de_concluir", False),
         "enviado_ranking_online": post_planilha,
         "pontos_ganhos": pontos_totais_ganhos,
         "bonus_sem_spoiler": bonus,
+        "bonus_missao_diaria": bonus_diario,
         "sem_spoiler": res.get("sem_spoiler", False),
         "mensagem": msg,
         "usuario": res["usuario"],
     }
+
+
+@app.put("/api/usuarios/{user_id}/preferencias")
+def api_atualizar_preferencias(
+    user_id: str,
+    payload: PreferenciasPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    usuario = repo_usuarios.atualizar_preferencias(
+        user_id,
+        titulo_equipado=payload.titulo_equipado,
+        modo_livre=payload.modo_livre,
+        som_ativo=payload.som_ativo,
+        ultimo_lab_id=payload.ultimo_lab_id,
+    )
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {"ok": True, "usuario": usuario}
+
+
+@app.put("/api/usuarios/{user_id}/writeup/{lab_id}")
+def api_salvar_writeup(
+    user_id: str,
+    lab_id: str,
+    payload: WriteupPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    usuario = repo_usuarios.salvar_writeup(user_id, lab_id, payload.conteudo)
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {"ok": True, "usuario": usuario}
+
+
+@app.post("/api/usuarios/{user_id}/responder-quiz")
+def api_responder_quiz(
+    user_id: str,
+    payload: ResponderQuizPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    quizzes = obter_quiz_lab(payload.lab_id)
+    questao = next((q for q in quizzes if q["id"] == payload.quiz_id), None)
+    if not questao:
+        raise HTTPException(status_code=404, detail="Questão de quiz não encontrada para este laboratório.")
+    correta = int(questao.get("resposta_correta", -1)) == int(payload.opcao_indice)
+    if not correta:
+        return {
+            "correta": False,
+            "pontos_ganhos": 0,
+            "explicacao": "Resposta incorreta. Revise o conceito defensivo do roteiro e tente novamente.",
+        }
+    res = repo_usuarios.registrar_quiz(
+        user_id,
+        payload.lab_id,
+        payload.quiz_id,
+        mapa_flags_todos_labs(),
+        mapa_trilhas=mapa_trilhas_labs(),
+    )
+    if not res:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {
+        "correta": True,
+        "ja_respondido": res["ja_respondido"],
+        "pontos_ganhos": res["pontos_ganhos"],
+        "explicacao": questao.get("explicacao", "Correto! Conceito consolidado."),
+        "usuario": res["usuario"],
+    }
+
+
+@app.get("/api/usuarios/{user_id}/backup")
+def api_exportar_backup(
+    user_id: str,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    backup = repo_usuarios.exportar_backup(user_id)
+    if not backup:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return backup
+
+
+@app.post("/api/usuarios/{user_id}/restaurar-backup")
+def api_restaurar_backup(
+    user_id: str,
+    payload: RestaurarBackupPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    usuario = repo_usuarios.restaurar_backup(
+        user_id,
+        payload.progresso,
+        mapa_flags_todos_labs(),
+        mapa_trilhas=mapa_trilhas_labs(),
+    )
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {"ok": True, "mensagem": "Progresso restaurado e recalculado com sucesso!", "usuario": usuario}
+
+
+@app.get("/api/ranking/speedrun")
+def api_ranking_speedrun() -> dict[str, Any]:
+    return {"bosses": repo_usuarios.listar_speedrun_bosses(listar_labs_boss())}
 
 
 # --- Frontend React SPA ---

@@ -1,0 +1,73 @@
+{
+  "ordem": 362,
+  "id": "soceng-362-cultura-seguranca-boss",
+  "codigo": "SOCENG 06",
+  "trilha_id": "trilha-soceng-defesa-humana",
+  "equipe": "soceng",
+  "titulo": "SOCENG 06 (BOSS SocEng 01) — Programa Completo de Defesa Humana",
+  "resumo": "Chefão da SocEng 01: consolide protocolos anti-vishing, proteção contra smishing/quishing, verificação no helpdesk, segurança física e política de mídias removíveis.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/soceng/soceng-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Defesa contra Engenharia Social (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/soceng/soceng-boss (observe X-SocEng-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/soceng/soceng-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-SocEng-Boss em /soceng/soceng-boss.",
+      "parametros": "curl -sI http://$ALVO/soceng/soceng-boss | grep -i X-SocEng-Boss"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Capstone Defesa Humana) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/soceng/soceng-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/soceng/soceng-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/soceng/soceng-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "soceng-362-cultura-seguranca-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-SocEng-Boss da rota /soceng/soceng-boss.",
+      "pontos": 70,
+      "sha256": "a6985ac7ef45bc8d1c97eaafbc6acef3910378806bc40c9a230578b2ebbed1a1"
+    },
+    {
+      "id": "soceng-362-cultura-seguranca-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "550ebcfc3fbb83dfacaf85affa86cfc3a539a5c9550dc27cac3d91a0d6b3bf2a"
+    },
+    {
+      "id": "soceng-362-cultura-seguranca-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "5dd138f5874c60ce429b520bd929a27937cac118714f36b30105e57af483abb1"
+    }
+  ],
+  "conteudo": "# SOCENG 06 (BOSS SocEng 01) — Programa Completo de Defesa Humana\n\n## Contexto (Capstone Defesa Humana)\nChefão da SocEng 01: consolide protocolos anti-vishing, proteção contra smishing/quishing, verificação no helpdesk, segurança física e política de mídias removíveis.\n\n- **URL local:** `http://127.0.0.1:8085/soceng/soceng-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng/soceng-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/soceng/soceng-boss` para capturar o cabeçalho `X-SocEng-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — SOCENG 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SocEng-Boss):\ncurl -sI http://$ALVO/soceng/soceng-boss | grep -i X-SocEng-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/soceng/soceng-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng/soceng-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Callback verificado e dupla aprovação contra vishing\n- Links/QR protegidos por educação + MFA resistente a phishing\n- Validação forte de identidade em chamados de helpdesk\n- Acesso físico controlado e bloqueio USB por política\n",
+  "is_boss": true
+}

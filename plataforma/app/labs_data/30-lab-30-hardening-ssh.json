@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-30-hardening-ssh"
   },
   "dicas": [
     "Comece pela etapa 'Auditoria de sshd_config' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Checklist completo de hardening SSH' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-30-hardening-ssh"
+    },
     {
       "ferramenta": "sshd -T",
       "uso": "Exibir a configuração efetiva completa do daemon SSH para auditoria.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Auditoria de sshd_config",
       "descricao": "Flag obtida ao concluir a etapa de auditoria de sshd_config.",
       "pontos": 90,
-      "sha256": "0e315b9f5d07cf830f5643bc8600c60da295744d08bf07918807602174754a24"
+      "sha256": "8537029e28edb9bfd31bfb6f34328ba5db48c7880b3ff2dc62974029252d8ee8"
     },
     {
       "id": "lab-30-hardening-ssh-etapa2",
       "titulo": "Etapa 2 — Migração para chaves Ed25519",
       "descricao": "Flag obtida ao concluir a etapa de migração para chaves ed25519.",
       "pontos": 120,
-      "sha256": "78bf637758c50852c23fc1e5c413720489cc653192c062e7c84f6ac9d37ee5a5"
+      "sha256": "0de3fb1268add8f77769a066fb196c978f5d6979823f2d6bc7ac0abeedd10982"
     },
     {
       "id": "lab-30-hardening-ssh-etapa3",
       "titulo": "Etapa 3 — Checklist completo de hardening SSH",
       "descricao": "Flag final do laboratório ao concluir checklist completo de hardening ssh.",
       "pontos": 140,
-      "sha256": "c54af6f8bc3d42f944a3fa0d08d400d3af3880ac419d8ea6a0c6d36253708363"
+      "sha256": "411d588434a2d7d3f277be060f0a0aae48c560e2eb2db8ad3eb8fa91f06a16be"
     }
   ],
   "conteudo": "# LAB 30 — Hardening SSH, Chaves & Autenticação Forte\n\n## Visão Geral\n\nRevise configurações do servidor SSH para exigir chaves criptográficas, desabilitar login root por senha e limitar acessos.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Auditoria de sshd_config\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em auditoria de sshd_config.\n\n### Etapa 2 — Migração para chaves Ed25519\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar migração para chaves ed25519.\n\n### Etapa 3 — Checklist completo de hardening SSH\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para checklist completo de hardening ssh.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 30\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-30-hardening-ssh | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-30-hardening-ssh | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-30-hardening-ssh | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

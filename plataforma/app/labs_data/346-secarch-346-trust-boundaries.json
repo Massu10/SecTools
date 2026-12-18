@@ -1,0 +1,72 @@
+{
+  "ordem": 346,
+  "id": "secarch-346-trust-boundaries",
+  "codigo": "ARCH 02",
+  "trilha_id": "trilha-secarch-threat-modeling",
+  "equipe": "secarch",
+  "titulo": "ARCH 02 — Fronteiras de Confiança (Trust Boundaries) & Validação",
+  "resumo": "Revise a separação entre zonas pública, DMZ/API Gateway e serviços internos para impedir confiança implícita em dados que cruzam fronteiras.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch/trust-boundaries",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Security Architecture & Threat Modeling (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch/trust-boundaries (observe X-SecArch-Trust).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch/trust-boundaries com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-SecArch-Trust em /secarch/trust-boundaries.",
+      "parametros": "curl -sI http://$ALVO/secarch/trust-boundaries | grep -i X-SecArch-Trust"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Arquitetura Segura · Trust Boundaries) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/secarch/trust-boundaries | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch/trust-boundaries | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch/trust-boundaries | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-346-trust-boundaries-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-SecArch-Trust da rota /secarch/trust-boundaries.",
+      "pontos": 70,
+      "sha256": "0c3bfc40893d14db498dc8fb83c7b328a9145cc66f7d911f3d5fe2c0c13d70c3"
+    },
+    {
+      "id": "secarch-346-trust-boundaries-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "e1caf428387f2888b1122f8b781eea742c31209d64b4834b8eba6f08890a7996"
+    },
+    {
+      "id": "secarch-346-trust-boundaries-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "ca132449054ecaeee2d03a24282e5626a7ffa48555d39c292d4e7ea27ab019a2"
+    }
+  ],
+  "conteudo": "# ARCH 02 — Fronteiras de Confiança (Trust Boundaries) & Validação\n\n## Contexto (Arquitetura Segura · Trust Boundaries)\nRevise a separação entre zonas pública, DMZ/API Gateway e serviços internos para impedir confiança implícita em dados que cruzam fronteiras.\n\n- **URL local:** `http://127.0.0.1:8085/secarch/trust-boundaries`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch/trust-boundaries`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/secarch/trust-boundaries` para capturar o cabeçalho `X-SecArch-Trust`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — ARCH 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SecArch-Trust):\ncurl -sI http://$ALVO/secarch/trust-boundaries | grep -i X-SecArch-Trust\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/secarch/trust-boundaries | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch/trust-boundaries | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar toda travessia de fronteira de confiança como ponto obrigatório de autenticação, autorização e sanitização de entrada.\n"
+}

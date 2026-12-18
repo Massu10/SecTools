@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/lab/permissions-policy",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-web-72-permissions-policy",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web Interno do CTF (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-web-72-permissions-policy"
+    },
     {
       "ferramenta": "curl (Kali)",
       "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
@@ -51,23 +54,23 @@
       "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
       "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/permissions-policy.",
       "pontos": 70,
-      "sha256": "d297ff6682c273f917e193e9a17c25c0b0ae085760cccf0c65d386800defc3e4"
+      "sha256": "333d0db77688b4c4b1986a7954f1c10bd8e505f9e71fb35f5ce5602e4032909f"
     },
     {
       "id": "ctf-web-72-permissions-policy-etapa2",
       "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
       "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
       "pontos": 95,
-      "sha256": "f8698b278a7b22a1b076e6958c440de2e6eb20594c2f0f8ef6ea6731c9feafdd"
+      "sha256": "092f784d355d3b2f7a5d8db371f6d0ed738ddba16c4853234a05936146622167"
     },
     {
       "id": "ctf-web-72-permissions-policy-etapa3",
       "titulo": "Etapa 3 — Auditoria Concluída",
       "descricao": "Flag final do cenário Restrição de Recursos do Navegador na rede interna.",
       "pontos": 105,
-      "sha256": "f8e0114611045921a5d1a8937c494d62c4b38b9559c26565f70eb09557e9530b"
+      "sha256": "a01f92856ddda1753a5ea73cc83345deb12818d7abc53dbc056a74eeb2ed0acb"
     }
   ],
   "conteudo": "# CTF 72 — Restrição de Recursos do Navegador\n\n## Cenário na Rede Interna\n\nAudite a ausência de Permissions-Policy para bloquear APIs desnecessárias do navegador na intranet.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/permissions-policy`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/permissions-policy`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/permissions-policy` (ou via `curl -i http://web-labs:8085/lab/permissions-policy`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CTF 72\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-72-permissions-policy | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-72-permissions-policy | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-72-permissions-policy | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

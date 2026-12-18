@@ -1,0 +1,72 @@
+{
+  "ordem": 450,
+  "id": "web3-450-circuit-breaker-pause",
+  "codigo": "WEB3 10",
+  "trilha_id": "trilha-web3-governanca-monitoramento",
+  "equipe": "web3",
+  "titulo": "WEB3 10 — Circuit Breaker & Pausa de Emergência Governada",
+  "resumo": "Avalie o design de mecanismos de pausa de emergência (Pausable / limite de saída por janela) assegurando que a pausa contenha perdas sem permitir confisco arbitrário.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/web302/pause-guard",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Web3 02 — Monitoramento & Governança (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/web302/pause-guard (observe X-W302-PauseGuard).",
+    "Analise o JSON de auditoria em http://$ALVO/web302/pause-guard com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-W302-PauseGuard em /web302/pause-guard.",
+      "parametros": "curl -sI http://$ALVO/web302/pause-guard | grep -i X-W302-PauseGuard"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/web302/pause-guard | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/web302/pause-guard | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/web302/pause-guard | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "web3-450-circuit-breaker-pause-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-W302-PauseGuard da rota /web302/pause-guard.",
+      "pontos": 80,
+      "sha256": "e450d28382086418612736bbd2f526d5b61272723eedcc71e89521253252dd4b"
+    },
+    {
+      "id": "web3-450-circuit-breaker-pause-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "27fd99fb4a017f6695d854116a46bd3d2a0dc35f885fe0ce93e719fb8419b6bf"
+    },
+    {
+      "id": "web3-450-circuit-breaker-pause-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "3aa8901a5c12d471c949f7c4ee4456d839123d50d352f73c6d63f511c543cb56"
+    }
+  ],
+  "conteudo": "# WEB3 10 — Circuit Breaker & Pausa de Emergência Governada\n\n## Contexto (Web3 Security · Contenção & Circuit Breaker)\nAvalie o design de mecanismos de pausa de emergência (Pausable / limite de saída por janela) assegurando que a pausa contenha perdas sem permitir confisco arbitrário.\n\n- **URL local:** `http://127.0.0.1:8085/web302/pause-guard`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web302/pause-guard`\n\n## Pontos de Auditoria do Cenário\n- **Mecanismo contencao:** GuardianPause + RateLimitOutflow\n- **Propriedades seguranca:**\n  - `pausa_depositos_e_novos_emprestimos`: True\n  - `saque_emergencial_ou_retomada`: Exige governança completa / multisig com timelock\n  - `limite_saida_por_janela`: Teto automático de fluxo por hora\n  - `poder_confisco_fundos_guardian`: False\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/web302/pause-guard` para capturar o cabeçalho `X-W302-PauseGuard`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — WEB3 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-W302-PauseGuard):\ncurl -sI http://$ALVO/web302/pause-guard | grep -i X-W302-PauseGuard\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/web302/pause-guard | jq '.dados_auditoria'\ncurl -s http://$ALVO/web302/pause-guard | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web302/pause-guard | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Limitar o papel do guardião de emergência estritamente a pausar operações arriscadas ou reduzir limites, mantendo fundos dos usuários protegidos contra uso arbitrário.\n"
+}

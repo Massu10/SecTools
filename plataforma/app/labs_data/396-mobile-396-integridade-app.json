@@ -1,0 +1,72 @@
+{
+  "ordem": 396,
+  "id": "mobile-396-integridade-app",
+  "codigo": "MOB 10",
+  "trilha_id": "trilha-mobile-apis-resiliencia",
+  "equipe": "mobile",
+  "titulo": "MOB 10 — Atestação de Integridade do App no Backend",
+  "resumo": "Analise a verificação server-side de tokens de integridade (Play Integrity / App Attest) combinada com nonces únicos para proteger APIs sensíveis.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/mobile02/attestation",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Mobile 02 — Resiliência & MASVS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/mobile02/attestation (observe X-Mob02-Attest).",
+    "Analise o JSON de auditoria em http://$ALVO/mobile02/attestation com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Mob02-Attest em /mobile02/attestation.",
+      "parametros": "curl -sI http://$ALVO/mobile02/attestation | grep -i X-Mob02-Attest"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/mobile02/attestation | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/mobile02/attestation | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/mobile02/attestation | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mobile-396-integridade-app-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Mob02-Attest da rota /mobile02/attestation.",
+      "pontos": 80,
+      "sha256": "08d02c327e9bd52da3b72df8078a14236e062d654a60236117f72421e5dd8950"
+    },
+    {
+      "id": "mobile-396-integridade-app-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "79ff7362faedc60665fb85dc5d9892ad73226235f131d6e83b15c7af931e43fd"
+    },
+    {
+      "id": "mobile-396-integridade-app-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "52f132f5ba225d1d973e388ab1ace0193fb42dc7cf3038f20ecb1f4a797098c3"
+    }
+  ],
+  "conteudo": "# MOB 10 — Atestação de Integridade do App no Backend\n\n## Contexto (Mobile Security · Atestação de Integridade)\nAnalise a verificação server-side de tokens de integridade (Play Integrity / App Attest) combinada com nonces únicos para proteger APIs sensíveis.\n\n- **URL local:** `http://127.0.0.1:8085/mobile02/attestation`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile02/attestation`\n\n## Pontos de Auditoria do Cenário\n- **Provedores:**\n  - Google Play Integrity API\n  - Apple App Attest\n- **Fluxo validacao:**\n  - `nonce_gerado_servidor`: True\n  - `verificacao_assinatura_backend`: True\n  - `politica_degradacao_segura`: Exigir verificação adicional em risco elevado sem confiar em sinalização local\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/mobile02/attestation` para capturar o cabeçalho `X-Mob02-Attest`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — MOB 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mob02-Attest):\ncurl -sI http://$ALVO/mobile02/attestation | grep -i X-Mob02-Attest\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/mobile02/attestation | jq '.dados_auditoria'\ncurl -s http://$ALVO/mobile02/attestation | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile02/attestation | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Validar tokens de atestação exclusivamente no servidor usando desafio único (nonce) e tratar sinais de integridade como camada complementar de controle de risco.\n"
+}

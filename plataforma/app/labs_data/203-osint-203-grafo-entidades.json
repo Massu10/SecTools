@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/osint/perfis",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/osint-203-grafo-entidades",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/osint-203-grafo-entidades"
+    },
     {
       "ferramenta": "curl",
       "uso": "Coletar entidades em /osint/perfis, /osint/dns-whois e /osint/notas-contratos.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Construção de Grafo de Entidades (Pessoas × Hosts).",
       "pontos": 70,
-      "sha256": "59cd3e98d7d1ad68cfd6beda6d05ee3c4f85f361056eb99dad098ea1e6c31eab"
+      "sha256": "5e979617307f4a57385c4d0d2fe88ada7837f065ae5a5318f5d9b7eebecdde40"
     },
     {
       "id": "osint-203-grafo-entidades-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Construção de Grafo de Entidades (Pessoas × Hosts).",
       "pontos": 90,
-      "sha256": "c91db64ce06c79c0c0c4c2b1df4a865018d1b1696440ab785a019cd135ec8f82"
+      "sha256": "b9ed7b5688262f3f331a1bc462af8d40bde67e2aa523c550d565732552f21df8"
     },
     {
       "id": "osint-203-grafo-entidades-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Construção de Grafo de Entidades (Pessoas × Hosts).",
       "pontos": 110,
-      "sha256": "25d92be74de5bc8808b4ce76119c6f97bd9b03e99d5224d602fc4088b79d0838"
+      "sha256": "b0d2f1eb9e099fdcc26e45df7dfbc40bf35e785b9aaa619a53efc8b1f78f1d37"
     }
   ],
   "conteudo": "# OSINT 203 — Construção de Grafo de Entidades (Pessoas × Hosts)\n\n## Cenário (OSINT · Investigação & Mistério)\n\nRelacione pessoas, aliases, subdomínios e fornecedores da intranet em um mapa estruturado de vínculos investigativos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/perfis`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/osint/perfis`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — OSINT 203\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-203-grafo-entidades | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-203-grafo-entidades | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-203-grafo-entidades | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

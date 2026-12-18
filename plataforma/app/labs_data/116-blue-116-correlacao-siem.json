@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/api/v1/logs-json",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/blue-116-correlacao-siem",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/blue-116-correlacao-siem"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Filtrar eventos suspeitos por IP, conta e código HTTP no feed JSON local.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 90,
-      "sha256": "5eff7bc84a127d4a46fd604579290cc9f4c222cdd97afad2bb2d6cf1b20322ca"
+      "sha256": "e0a9cad66109c3c50f617ce2c06f6800c23f517f93ba3c9309049de366caf690"
     },
     {
       "id": "blue-116-correlacao-siem-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 125,
-      "sha256": "abfaf42c89ef0a32e976f070d782fdbcd9704417a183baa9c6a0195aaf858f40"
+      "sha256": "9e42fbed61886611dec1a4ce5dda5fc97c6536a65f343405e5c2e1456e9f8257"
     },
     {
       "id": "blue-116-correlacao-siem-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Correlação SIEM & Regras de Detecção.",
       "pontos": 145,
-      "sha256": "f377706d3220e29edacd561f20cc5f14e0b41b4834a2f448c3322423d0f42f3f"
+      "sha256": "f1b9409ea5f33eb26170b62f7fcee66cf5e74411aefa2da091dc69725897dfd4"
     }
   ],
   "conteudo": "# BLUE 116 — Correlação SIEM & Regras de Detecção\n\n## Cenário (Blue Team · Defensive)\n\nAnalise eventos estruturados em /api/v1/logs-json e defina lógica de detecção (estilo regra Sigma/SIEM) para alertar picos de 401 e acesso a rotas sensíveis.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/api/v1/logs-json`\n- **Endereço no container atacante:** `http://web-labs:8085/api/v1/logs-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — BLUE 116\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-116-correlacao-siem | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-116-correlacao-siem | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-116-correlacao-siem | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

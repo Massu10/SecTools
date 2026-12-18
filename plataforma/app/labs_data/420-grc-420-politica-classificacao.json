@@ -1,0 +1,72 @@
+{
+  "ordem": 420,
+  "id": "grc-420-politica-classificacao",
+  "codigo": "GRC 10",
+  "trilha_id": "trilha-grc-auditoria-continuidade",
+  "equipe": "grc",
+  "titulo": "GRC 10 — Classificação da Informação & Controles por Camada",
+  "resumo": "Defina critérios claros para rotulagem de informações (Pública, Interna, Confidencial, Restrita) e os controles obrigatórios de armazenamento e compartilhamento.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/grc02/data-class",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador GRC 02 — Auditoria Contínua & BCM (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/grc02/data-class (observe X-GRC02-DataClass).",
+    "Analise o JSON de auditoria em http://$ALVO/grc02/data-class com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-GRC02-DataClass em /grc02/data-class.",
+      "parametros": "curl -sI http://$ALVO/grc02/data-class | grep -i X-GRC02-DataClass"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/grc02/data-class | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/grc02/data-class | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/grc02/data-class | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-420-politica-classificacao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-GRC02-DataClass da rota /grc02/data-class.",
+      "pontos": 60,
+      "sha256": "9ecac9b56300a2b9e86a44ee0dee437b451197219f8ab521620c5597fc934065"
+    },
+    {
+      "id": "grc-420-politica-classificacao-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "689c2fb2e077e51783937555b68535ce4df7816ca2526c115e50a9f6428027b0"
+    },
+    {
+      "id": "grc-420-politica-classificacao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "04f6c770c60d77c4904bdd8e5e0ca235cf5f7725c29bfed10aa91380f5b6f3d4"
+    }
+  ],
+  "conteudo": "# GRC 10 — Classificação da Informação & Controles por Camada\n\n## Contexto (GRC · Classificação da Informação)\nDefina critérios claros para rotulagem de informações (Pública, Interna, Confidencial, Restrita) e os controles obrigatórios de armazenamento e compartilhamento.\n\n- **URL local:** `http://127.0.0.1:8085/grc02/data-class`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc02/data-class`\n\n## Pontos de Auditoria do Cenário\n- **Niveis corporativos:**\n  - `nivel=Pública, controles=Integridade de publicação oficial`\n  - `nivel=Interna, controles=Acesso autenticado corporativo`\n  - `nivel=Confidencial, controles=Criptografia + controle por grupo + DLP`\n  - `nivel=Restrita, controles=MFA forte, menor privilégio estrito, auditoria integral e proibição de exportação`\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/grc02/data-class` para capturar o cabeçalho `X-GRC02-DataClass`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — GRC 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC02-DataClass):\ncurl -sI http://$ALVO/grc02/data-class | grep -i X-GRC02-DataClass\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/grc02/data-class | jq '.dados_auditoria'\ncurl -s http://$ALVO/grc02/data-class | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc02/data-class | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Aplicar rótulos padronizados em documentos, repositórios e bancos, vinculando regras automatizadas de DLP a cada nível de classificação.\n"
+}

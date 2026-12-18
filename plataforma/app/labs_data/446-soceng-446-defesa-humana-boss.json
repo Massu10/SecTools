@@ -1,0 +1,88 @@
+{
+  "ordem": 446,
+  "id": "soceng-446-defesa-humana-boss",
+  "codigo": "SOCENG 12",
+  "trilha_id": "trilha-soceng-simulacoes-metricas",
+  "equipe": "soceng",
+  "titulo": "SOCENG 12 (BOSS SocEng 02) — Cultura de Segurança Madura",
+  "resumo": "Chefão da SocEng 02: consolide dupla verificação financeira, canal de reporte não punitivo, capacitação por papel, métricas construtivas e proteção em mensageiros.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/soceng02/soc02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SocEng 02 — Conscientização & Métricas (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/soceng02/soc02-boss (observe X-Soc02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/soceng02/soc02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Soc02-Boss em /soceng02/soc02-boss.",
+      "parametros": "curl -sI http://$ALVO/soceng02/soc02-boss | grep -i X-Soc02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/soceng02/soc02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/soceng02/soc02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/soceng02/soc02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "soceng-446-defesa-humana-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Soc02-Boss da rota /soceng02/soc02-boss.",
+      "pontos": 80,
+      "sha256": "43c8992b54912e7a8762d971d200230162e0bbe52f1d1fc8cc11243950abadfd"
+    },
+    {
+      "id": "soceng-446-defesa-humana-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "378a1dc7cd18b0202955b692fdb904ce88ba6855109e819c29cdc53c35060b49"
+    },
+    {
+      "id": "soceng-446-defesa-humana-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 130,
+      "sha256": "ec06638cd959c8a3b089a262a7a38c9fd68e1d83fb8b6f729d05ff124eb45478"
+    }
+  ],
+  "conteudo": "# SOCENG 12 (BOSS SocEng 02) — Cultura de Segurança Madura\n\n## Contexto (Capstone Human Security & Culture)\nChefão da SocEng 02: consolide dupla verificação financeira, canal de reporte não punitivo, capacitação por papel, métricas construtivas e proteção em mensageiros.\n\n- **URL local:** `http://127.0.0.1:8085/soceng02/soc02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng02/soc02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Programa corporativo maduro de defesa humana e resistência à engenharia social\n- **Pilares programa:**\n  - Processos críticos blindados por dupla aprovação e confirmação fora de banda\n  - Botão de reporte rápido com triagem ágil e cultura não punitiva\n  - Treinamentos contextuais por papel e métricas focadas em detecção rápida\n  - Mensageria corporativa endurecida com etiquetas externas e SSO\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/soceng02/soc02-boss` para capturar o cabeçalho `X-Soc02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — SOCENG 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Soc02-Boss):\ncurl -sI http://$ALVO/soceng02/soc02-boss | grep -i X-Soc02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/soceng02/soc02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/soceng02/soc02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng02/soc02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar a camada humana em conjunto com controles técnicos e processos resilientes, fortalecendo transparência, velocidade de reporte e apoio às equipes.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-soceng02-boss-1",
+      "pergunta": "Qual prática fortalece de forma mensurável a defesa organizacional contra engenharia social em processos financeiros e de suporte?",
+      "opcoes": [
+        "Punir publicamente colaboradores que clicam em simulações, desencorajando o reporte de incidentes reais",
+        "Combinar dupla aprovação e confirmação fora de banda (out-of-band) em pedidos críticos com botão de reporte ágil e cultura não punitiva",
+        "Confiar exclusivamente em treinamento anual em vídeo sem verificação técnica em fluxos de helpdesk",
+        "Remover etiquetas de e-mail externo para evitar poluição visual na caixa de entrada"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Controles processuais (dupla aprovação e verificação out-of-band via canal confiável) neutralizam pretexting e fraudes de CEO, enquanto cultura não punitiva acelera o tempo médio de reporte ao SOC.",
+      "pontos": 25
+    }
+  ]
+}

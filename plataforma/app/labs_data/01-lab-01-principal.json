@@ -100,5 +100,33 @@
       "uso": "Extrai o formato de hash de arquivos .zip e combina passwd + shadow para auditoria.",
       "parametros": "zip2john arquivo.zip > zip.hash | unshadow passwd.txt shadow.txt > linux.hash"
     }
+  ],
+  "quiz": [
+    {
+      "id": "quiz-red-01-kdf",
+      "pergunta": "No Lab 01, hashes MD5 simples são quebrados quase instantaneamente enquanto `$6$` (`sha512crypt`) leva muito mais tempo. Qual prática defensiva explica essa diferença?",
+      "opcoes": [
+        "MD5 possui chave secreta simétrica que acelera a verificação em GPU",
+        "Funções KDF lentas com salt por usuário e fator de custo (Argon2id, bcrypt, sha512crypt) encarecem ataques offline por tentativa e erro",
+        "O algoritmo sha512crypt impede qualquer leitura do arquivo /etc/shadow até mesmo pelo root",
+        "Hashes curtos são convertidos em texto claro automaticamente pelo protocolo TCP"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Armazenamento seguro de senhas exige funções adaptativas lentas com salt único (preferencialmente Argon2id ou bcrypt), inviabilizando dicionários e tabelas rainbow.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-red-01-banners",
+      "pergunta": "Ao auditar serviços TCP em rede isolada com Netcat, quais controles reduzem a exposição observada em banners e portas administrativas?",
+      "opcoes": [
+        "Permitir acesso irrestrito às portas 2121 e 4444 e incluir versão exata do sistema no banner",
+        "Desativar serviços desnecessários, restringir portas administrativas por firewall/allowlist e remover detalhes sensíveis dos banners",
+        "Substituir senhas do console por um PIN fixo de 4 dígitos em MD5",
+        "Mover todos os serviços administrativos para UDP sem autenticação"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Redução da superfície de ataque combina menor exposição de portas, segmentação de rede e minimização de informações reveladas em banners.",
+      "pontos": 25
+    }
   ]
 }

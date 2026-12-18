@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/cifras",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-211-vigenere-chave-curta",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-211-vigenere-chave-curta"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Ler o texto cifrado e a dica da chave em /crypto/cifras.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Decifrando Vigenère com Chave Curta Conhecida.",
       "pontos": 50,
-      "sha256": "749a2a7cba6a4a72af66df5b40c07038a55e3eb9acb98d6f6ba312f19a34a547"
+      "sha256": "d887737bc8d61a934638c55049dc2f8f001e78d316a1ad1493cbd4b3bd814d33"
     },
     {
       "id": "crypto-211-vigenere-chave-curta-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Decifrando Vigenère com Chave Curta Conhecida.",
       "pontos": 65,
-      "sha256": "c561d26d63e142f8cdf8037b96841c7289cd85d46e98e9f9cffe51eaacdfd7ef"
+      "sha256": "5a19cec70eb68ed337255eafad3dc6f1ad3c8b0237452404cd3daba337afb63b"
     },
     {
       "id": "crypto-211-vigenere-chave-curta-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Decifrando Vigenère com Chave Curta Conhecida.",
       "pontos": 85,
-      "sha256": "b1fb99d9fdd95d1ded7ded09744ad6b777490c55ba721a4ce20a7f4ed9d7479c"
+      "sha256": "d716cd57c9d9706e6ffd5acb84f9b4e92600d48ccd6ac4f85fe283951dd62463"
     }
   ],
   "conteudo": "# CRYPTO 211 — Decifrando Vigenère com Chave Curta Conhecida\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nImplemente a aritmética modular (mod 26) em Python para decifrar o bloco Vigenère disponível em /crypto/cifras.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/cifras`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/crypto/cifras`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 211\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-211-vigenere-chave-curta | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-211-vigenere-chave-curta | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-211-vigenere-chave-curta | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -1,0 +1,72 @@
+{
+  "ordem": 444,
+  "id": "soceng-444-metricas-cultura",
+  "codigo": "SOCENG 10",
+  "trilha_id": "trilha-soceng-simulacoes-metricas",
+  "equipe": "soceng",
+  "titulo": "SOCENG 10 — Métricas Construtivas de Cultura de Segurança",
+  "resumo": "Substitua métricas punitivas centradas apenas em taxa de clique por indicadores positivos como taxa de reporte legítimo, tempo médio até o primeiro aviso e aderência a verificação.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/soceng02/culture-kpis",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SocEng 02 — Conscientização & Métricas (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/soceng02/culture-kpis (observe X-Soc02-CultureKPI).",
+    "Analise o JSON de auditoria em http://$ALVO/soceng02/culture-kpis com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Soc02-CultureKPI em /soceng02/culture-kpis.",
+      "parametros": "curl -sI http://$ALVO/soceng02/culture-kpis | grep -i X-Soc02-CultureKPI"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/soceng02/culture-kpis | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/soceng02/culture-kpis | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/soceng02/culture-kpis | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "soceng-444-metricas-cultura-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Soc02-CultureKPI da rota /soceng02/culture-kpis.",
+      "pontos": 60,
+      "sha256": "53875b1cb19d40b6a7c53cc8b2e121ce5c2d8ea232f3f970add0defee33e3a4e"
+    },
+    {
+      "id": "soceng-444-metricas-cultura-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "dd0537fff1e43d7f45aa15f5ca20ddcb0a7203f09b1b5f24b243f2b3fb087a63"
+    },
+    {
+      "id": "soceng-444-metricas-cultura-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "d70c7558d89cc27736a3b8a072c3450b88ed467a5152e1832c82dfae91ede027"
+    }
+  ],
+  "conteudo": "# SOCENG 10 — Métricas Construtivas de Cultura de Segurança\n\n## Contexto (Human Defense · Métricas de Cultura)\nSubstitua métricas punitivas centradas apenas em taxa de clique por indicadores positivos como taxa de reporte legítimo, tempo médio até o primeiro aviso e aderência a verificação.\n\n- **URL local:** `http://127.0.0.1:8085/soceng02/culture-kpis`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng02/culture-kpis`\n\n## Pontos de Auditoria do Cenário\n- **Indicadores saudaveis:**\n  - `taxa_reporte_voluntario_pct`: 68.0\n  - `tempo_medio_primeiro_reporte_min`: 7\n  - `aderencia_confirmacao_oob_financeiro`: 100%\n  - `uso_ranking_punitivo`: False\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/soceng02/culture-kpis` para capturar o cabeçalho `X-Soc02-CultureKPI`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — SOCENG 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Soc02-CultureKPI):\ncurl -sI http://$ALVO/soceng02/culture-kpis | grep -i X-Soc02-CultureKPI\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/soceng02/culture-kpis | jq '.dados_auditoria'\ncurl -s http://$ALVO/soceng02/culture-kpis | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng02/culture-kpis | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Medir velocidade de detecção humana e volume de reportes genuínos em vez de expor colaboradores, utilizando os dados para melhorar controles técnicos e processos.\n"
+}

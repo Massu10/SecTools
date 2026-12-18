@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# IOT 01 — Hardening Wi-Fi: WPA3-SAE, PMF & VLAN para IoT\n\n## Contexto (Segurança Wireless (Wi-Fi))\nAudite a configuração de pontos de acesso corporativos identificando WPS ativo, WPA2 legado e dispositivos IoT na mesma rede dos servidores.\n\n- **URL local:** `http://127.0.0.1:8085/iot/wifi-audit`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot/wifi-audit`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/iot/wifi-audit` para capturar o cabeçalho `X-IoT-WiFi`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — IOT 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT-WiFi):\ncurl -sI http://$ALVO/iot/wifi-audit | grep -i X-IoT-WiFi\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/iot/wifi-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot/wifi-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Desativar WPS, migrar para WPA3-Enterprise/SAE com PMF obrigatório (802.11w) e isolar IoT em VLAN dedicada sem acesso à rede corporativa.\n"
+  "gabarito": "# Gabarito — IOT 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT-WiFi):\ncurl -sI http://$ALVO/iot/wifi-audit | grep -i X-IoT-WiFi\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/iot/wifi-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot/wifi-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Desativar WPS, migrar para WPA3-Enterprise/SAE com PMF obrigatório (802.11w) e isolar IoT em VLAN dedicada sem acesso à rede corporativa.\n",
+  "quiz": [
+    {
+      "id": "quiz-iot-315-1",
+      "pergunta": "Por que desativar WPS (Wi-Fi Protected Setup) e exigir WPA3-SAE com PMF (Protected Management Frames) melhora a segurança de redes sem fio?",
+      "opcoes": [
+        "Porque permite conexões abertas sem senha para visitantes",
+        "Elimina ataques ao PIN do WPS, substitui handshake vulnerável por SAE resistente a ataques offline e protege quadros de gerenciamento contra deautenticação forjada",
+        "Aumenta a potência do rádio Wi-Fi acima dos limites físicos da antena",
+        "Substitui a necessidade de segmentação de rede interna"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "WPA3-SAE previne captura offline de dicionário no handshake, enquanto PMF autentica quadros de gerenciamento (802.11w) e desligar WPS fecha um vetor clássico de PIN.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-iot-315-2",
+      "pergunta": "Por que dispositivos IoT devem operar em uma VLAN/SSID dedicada com regras restritivas em vez da mesma rede dos servidores corporativos?",
+      "opcoes": [
+        "Para garantir que câmeras e sensores acessem diretamente os controladores de domínio",
+        "Para conter falhas de firmware legado ou credenciais fracas de IoT, impedindo movimento lateral até servidores críticos",
+        "Porque dispositivos IoT não suportam endereços IPv4 privados",
+        "Para desabilitar completamente o protocolo ARP na rede inteira"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Microsegmentação e VLAN dedicada isolam dispositivos com ciclo de atualização limitado, reduzindo o impacto caso um equipamento IoT seja comprometido.",
+      "pontos": 25
+    }
+  ]
 }

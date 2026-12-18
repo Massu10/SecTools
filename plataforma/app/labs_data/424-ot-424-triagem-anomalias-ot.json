@@ -1,0 +1,72 @@
+{
+  "ordem": 424,
+  "id": "ot-424-triagem-anomalias-ot",
+  "codigo": "OT 08",
+  "trilha_id": "trilha-ot-resposta-resiliencia",
+  "equipe": "ot",
+  "titulo": "OT 08 — Triagem Passiva de Comandos Fora de Janela em OT",
+  "resumo": "Analise alertas coletados por sensores passivos (SPAN/TAP) em rede industrial para distinguir atividades normais de engenharia de comandos ocorridos fora da janela programada.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ot02/ot-anomalies",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador OT 02 — Resposta & Hardening Industrial (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ot02/ot-anomalies (observe X-OT02-Anomalies).",
+    "Analise o JSON de auditoria em http://$ALVO/ot02/ot-anomalies com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-OT02-Anomalies em /ot02/ot-anomalies.",
+      "parametros": "curl -sI http://$ALVO/ot02/ot-anomalies | grep -i X-OT02-Anomalies"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ot02/ot-anomalies | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ot02/ot-anomalies | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ot02/ot-anomalies | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-424-triagem-anomalias-ot-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OT02-Anomalies da rota /ot02/ot-anomalies.",
+      "pontos": 80,
+      "sha256": "68b632e587d4b3db442faa1c6a33cf73ac70b9914f0faca2dfdba9c6ac0aaac3"
+    },
+    {
+      "id": "ot-424-triagem-anomalias-ot-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "469e6fc7b0cbad41f7c24da992821ed04aa6bc85da6ac34ad617a89615d8485b"
+    },
+    {
+      "id": "ot-424-triagem-anomalias-ot-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "3e9407c0f447ddcd3ee1d63283c1ca96bbb0d18e71daa93fd129d2ab6a20653d"
+    }
+  ],
+  "conteudo": "# OT 08 — Triagem Passiva de Comandos Fora de Janela em OT\n\n## Contexto (OT Security · Monitoramento Passivo)\nAnalise alertas coletados por sensores passivos (SPAN/TAP) em rede industrial para distinguir atividades normais de engenharia de comandos ocorridos fora da janela programada.\n\n- **URL local:** `http://127.0.0.1:8085/ot02/ot-anomalies`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot02/ot-anomalies`\n\n## Pontos de Auditoria do Cenário\n- **Sensor passivo:** OT-IDS-TAP-PLANTA-A\n- **Evento sintetico:**\n  - `protocolo`: Modbus/TCP (monitoramento passivo)\n  - `origem`: ESTACAO-ENG-03\n  - `destino`: CLP-CALDEIRA-01\n  - `horario`: 02:40 UTC (fora da janela de manutenção aprovada)\n  - `acao_triagem`: Confirmar imediatamente com operador de turno e equipe de automação antes de qualquer mudança de rede\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ot02/ot-anomalies` para capturar o cabeçalho `X-OT02-Anomalies`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — OT 08\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT02-Anomalies):\ncurl -sI http://$ALVO/ot02/ot-anomalies | grep -i X-OT02-Anomalies\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ot02/ot-anomalies | jq '.dados_auditoria'\ncurl -s http://$ALVO/ot02/ot-anomalies | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot02/ot-anomalies | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Utilizar exclusivamente monitoramento passivo em redes OT e correlacionar comandos de alteração de lógica com janelas formais de mudança de planta.\n"
+}

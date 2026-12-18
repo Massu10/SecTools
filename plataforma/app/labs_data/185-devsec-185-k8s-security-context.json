@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/devsec/k8s-manifest",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/devsec-185-k8s-security-context",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/devsec-185-k8s-security-context"
+    },
     {
       "ferramenta": "curl",
       "uso": "Baixar o manifesto Kubernetes de auditoria.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Auditoria de Manifesto Kubernetes (SecurityContext).",
       "pontos": 60,
-      "sha256": "faa599e900130d856e03957b238de15c8eafb650926da1e57537b4bc1117b1dc"
+      "sha256": "d7000b7816530febc6ac745edd1e9673bb22de15b44f6907111ca17b3d7e7ce9"
     },
     {
       "id": "devsec-185-k8s-security-context-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Auditoria de Manifesto Kubernetes (SecurityContext).",
       "pontos": 80,
-      "sha256": "f59ab8b1ec53b71ce96c5fc773e1bad15a198de14ca0c6ec576f92c8915dd5a6"
+      "sha256": "30001f4218739240e7e8e20273ac56152adb5197a96c60e32b54263b264c9fd2"
     },
     {
       "id": "devsec-185-k8s-security-context-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Auditoria de Manifesto Kubernetes (SecurityContext).",
       "pontos": 100,
-      "sha256": "40d3a1bed11e5af2bb63792252371291a7169d978495ac9933e8ea64055e74d4"
+      "sha256": "3c4cb07f48f8eda0b560195a8a650c4c7fb32132dd7b8bcfa128a25f0815387f"
     }
   ],
   "conteudo": "# DEVSEC 185 — Auditoria de Manifesto Kubernetes (SecurityContext)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nRevise um Deployment Kubernetes fictício corrigindo runAsRoot, allowPrivilegeEscalation e sistema de arquivos gravável.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/k8s-manifest`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/k8s-manifest`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — DEVSEC 185\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-185-k8s-security-context | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-185-k8s-security-context | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-185-k8s-security-context | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

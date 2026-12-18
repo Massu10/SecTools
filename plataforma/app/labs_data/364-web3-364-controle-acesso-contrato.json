@@ -1,0 +1,72 @@
+{
+  "ordem": 364,
+  "id": "web3-364-controle-acesso-contrato",
+  "codigo": "WEB3 02",
+  "trilha_id": "trilha-web3-smart-contracts",
+  "equipe": "web3",
+  "titulo": "WEB3 02 — Controle de Acesso em Contratos & Proteção de Inicializadores",
+  "resumo": "Revise permissões administrativas, separação de papéis (RBAC) e proteção de funções initialize em contratos atualizáveis (proxies).",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/web3/contrato-rbac",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Web3 & Smart Contract Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/web3/contrato-rbac (observe X-Web3-Access).",
+    "Analise o JSON de auditoria em http://$ALVO/web3/contrato-rbac com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Web3-Access em /web3/contrato-rbac.",
+      "parametros": "curl -sI http://$ALVO/web3/contrato-rbac | grep -i X-Web3-Access"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Smart Contracts · Autorização & Proxies) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/web3/contrato-rbac | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/web3/contrato-rbac | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/web3/contrato-rbac | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "web3-364-controle-acesso-contrato-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Web3-Access da rota /web3/contrato-rbac.",
+      "pontos": 70,
+      "sha256": "536bf288a264225292a04873045f1757cac4c241fbafd585602c9f4af4cad905"
+    },
+    {
+      "id": "web3-364-controle-acesso-contrato-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "7268dea2aee86a83074be77ddfa217a72069e795e543bb7cb185cac15ecc26a7"
+    },
+    {
+      "id": "web3-364-controle-acesso-contrato-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "218965df91f2fa01486d4030e1644e17d8dc8a13821df3aa57353a44dd1d7d55"
+    }
+  ],
+  "conteudo": "# WEB3 02 — Controle de Acesso em Contratos & Proteção de Inicializadores\n\n## Contexto (Smart Contracts · Autorização & Proxies)\nRevise permissões administrativas, separação de papéis (RBAC) e proteção de funções initialize em contratos atualizáveis (proxies).\n\n- **URL local:** `http://127.0.0.1:8085/web3/contrato-rbac`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web3/contrato-rbac`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/web3/contrato-rbac` para capturar o cabeçalho `X-Web3-Access`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — WEB3 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Web3-Access):\ncurl -sI http://$ALVO/web3/contrato-rbac | grep -i X-Web3-Access\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/web3/contrato-rbac | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web3/contrato-rbac | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Proteger funções privilegiadas com RBAC explícito, transferência de propriedade em duas etapas e inicializadores selados.\n"
+}

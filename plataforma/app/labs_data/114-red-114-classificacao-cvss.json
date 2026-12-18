@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/headers-audit/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-114-classificacao-cvss",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-114-classificacao-cvss"
+    },
     {
       "ferramenta": "curl -I",
       "uso": "Coletar evidências técnicas de cada controle ausente para fundamentar a severidade.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 85,
-      "sha256": "4848373af5bd74d7eb32cde7cec1df5115ec6ea3534ec007db669cd28f698514"
+      "sha256": "faa908064f5c0ffd56087d8369996da0b3188c0513a8d9bc282983b8146c4fbc"
     },
     {
       "id": "red-114-classificacao-cvss-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 120,
-      "sha256": "e1b23cf61541c6732fffbe57d87eb63df1f3c4531cbf562dea1685f0d235562b"
+      "sha256": "44f2eeeb3786e6a64acb6075da4d09dc40229f494a0c2218f4c2c3aada7366ac"
     },
     {
       "id": "red-114-classificacao-cvss-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Classificação de Severidade & Priorização CVSS.",
       "pontos": 135,
-      "sha256": "281e53a11f03779195087a3816b02e219855e240023b9a31a04814c3286dabe4"
+      "sha256": "1e6aaea4de4a626000657b541b12ca242fcc415235afe72b1812943bfccd5fa4"
     }
   ],
   "conteudo": "# RED 114 — Classificação de Severidade & Priorização CVSS\n\n## Cenário (Red Team · Offensive)\n\nClassifique os achados da intranet (headers ausentes, cookies sem flags, API legada, backups públicos) por vetor de acesso, impacto e prioridade de correção.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço no container atacante:** `http://web-labs:8085/headers-audit/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 114\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-114-classificacao-cvss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-114-classificacao-cvss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-114-classificacao-cvss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

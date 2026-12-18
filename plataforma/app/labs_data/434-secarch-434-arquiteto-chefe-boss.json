@@ -1,0 +1,88 @@
+{
+  "ordem": 434,
+  "id": "secarch-434-arquiteto-chefe-boss",
+  "codigo": "ARCH 12",
+  "trilha_id": "trilha-secarch-cloud-resiliencia",
+  "equipe": "secarch",
+  "titulo": "ARCH 12 (BOSS SecArch 02) — Arquitetura Corporativa Resiliente",
+  "resumo": "Chefão da SecArch 02: integre ADRs com critérios de segurança, isolamento multi-tenant, identidade sem segredos estáticos, circuit breakers e observabilidade limpa.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch02/arch02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SecArch 02 — Multi-Tenant & Resiliência (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch02/arch02-boss (observe X-Arch02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch02/arch02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Arch02-Boss em /secarch02/arch02-boss.",
+      "parametros": "curl -sI http://$ALVO/secarch02/arch02-boss | grep -i X-Arch02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/secarch02/arch02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch02/arch02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch02/arch02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-434-arquiteto-chefe-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Arch02-Boss da rota /secarch02/arch02-boss.",
+      "pontos": 100,
+      "sha256": "8a87eab300cc2bc1bbbd0f01b015862a8a09ca16a267dad6de55a06d9028ff3c"
+    },
+    {
+      "id": "secarch-434-arquiteto-chefe-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "e187cd2bd3d224e076033e09e047840f36bece45294ab76a91962753f0fc14fd"
+    },
+    {
+      "id": "secarch-434-arquiteto-chefe-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "982602c962dae5ef78eb5b92c0ebbdfe2a9e0f61046a0e00bb60a8189898dd91"
+    }
+  ],
+  "conteudo": "# ARCH 12 (BOSS SecArch 02) — Arquitetura Corporativa Resiliente\n\n## Contexto (Capstone Cloud & Enterprise Architecture)\nChefão da SecArch 02: integre ADRs com critérios de segurança, isolamento multi-tenant, identidade sem segredos estáticos, circuit breakers e observabilidade limpa.\n\n- **URL local:** `http://127.0.0.1:8085/secarch02/arch02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch02/arch02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Parecer arquitetural definitivo de plataforma cloud resiliente e segura por design\n- **Pilares arquitetura:**\n  - Decisões registradas em ADRs com requisitos verificáveis de segurança\n  - Isolamento rigoroso entre tenants em computação, cache e dados\n  - Autenticação entre cargas via Workload Identity / OIDC sem segredos fixos\n  - Resiliência por design (circuit breaker, fail-closed) + logs estruturados e sanitizados\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/secarch02/arch02-boss` para capturar o cabeçalho `X-Arch02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — ARCH 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Arch02-Boss):\ncurl -sI http://$ALVO/secarch02/arch02-boss | grep -i X-Arch02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/secarch02/arch02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/secarch02/arch02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch02/arch02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Consolidar padrões arquiteturais reutilizáveis ('paved roads') para que equipes entreguem serviços resilientes e seguros por padrão.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-secarch02-boss-1",
+      "pergunta": "Qual combinação arquitetural elimina credenciais estáticas entre microserviços e evita falhas silenciosas de autorização sob pressão?",
+      "opcoes": [
+        "Chaves de API de longa duração gravadas em variáveis de ambiente compartilhadas + modo fail-open em caso de timeout do autorizador",
+        "Workload Identity / tokens OIDC de curta duração sem segredos fixos + decisões de autorização fail-closed documentadas em ADRs",
+        "Compartilhar o mesmo schema e chave de criptografia entre todos os tenants sem contexto de isolamento",
+        "Registrar payloads e headers Authorization integrais nos logs estruturados"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Identidades federadas de carga de trabalho (Workload Identity) eliminam segredos estáticos, enquanto políticas fail-closed garantem que indisponibilidades nunca concedam acesso indevido.",
+      "pontos": 25
+    }
+  ]
+}

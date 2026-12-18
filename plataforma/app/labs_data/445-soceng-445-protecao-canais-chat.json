@@ -1,0 +1,72 @@
+{
+  "ordem": 445,
+  "id": "soceng-445-protecao-canais-chat",
+  "codigo": "SOCENG 11",
+  "trilha_id": "trilha-soceng-simulacoes-metricas",
+  "equipe": "soceng",
+  "titulo": "SOCENG 11 — Proteção Contra Personificação em Mensageiros",
+  "resumo": "Configure controles técnicos e procedimentais em plataformas de chat corporativo para alertar sobre contatos externos, bloquear criação paralela sem SSO e verificar pedidos sensíveis.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/soceng02/chat-verify",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SocEng 02 — Conscientização & Métricas (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/soceng02/chat-verify (observe X-Soc02-ChatVerify).",
+    "Analise o JSON de auditoria em http://$ALVO/soceng02/chat-verify com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Soc02-ChatVerify em /soceng02/chat-verify.",
+      "parametros": "curl -sI http://$ALVO/soceng02/chat-verify | grep -i X-Soc02-ChatVerify"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/soceng02/chat-verify | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/soceng02/chat-verify | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/soceng02/chat-verify | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "soceng-445-protecao-canais-chat-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Soc02-ChatVerify da rota /soceng02/chat-verify.",
+      "pontos": 60,
+      "sha256": "306b3bde35cc51a1c6215d9599114e0d2ba0176546221876f3ad7f6e3371483c"
+    },
+    {
+      "id": "soceng-445-protecao-canais-chat-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "edf7440e4a3801e01ca660428c20f7713e2f846cf3c503077fc14fc94009c9b7"
+    },
+    {
+      "id": "soceng-445-protecao-canais-chat-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "269ed831d579d932fc66161f04ebc49bdf5db6b1acdb47245be77ac0fb03dc32"
+    }
+  ],
+  "conteudo": "# SOCENG 11 — Proteção Contra Personificação em Mensageiros\n\n## Contexto (Human Defense · Segurança em Mensageria)\nConfigure controles técnicos e procedimentais em plataformas de chat corporativo para alertar sobre contatos externos, bloquear criação paralela sem SSO e verificar pedidos sensíveis.\n\n- **URL local:** `http://127.0.0.1:8085/soceng02/chat-verify`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng02/chat-verify`\n\n## Pontos de Auditoria do Cenário\n- **Plataforma:** Mensageria Corporativa Integrada ao IdP\n- **Controles habilitados:**\n  - Etiqueta visual destacada [EXTERNO] para qualquer participante fora do domínio\n  - Provisionamento exclusivo via SSO/SCIM corporativo\n  - Política: pedidos de alteração de acesso ou pagamento via chat exigem abertura de chamado autenticado\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/soceng02/chat-verify` para capturar o cabeçalho `X-Soc02-ChatVerify`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — SOCENG 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Soc02-ChatVerify):\ncurl -sI http://$ALVO/soceng02/chat-verify | grep -i X-Soc02-ChatVerify\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/soceng02/chat-verify | jq '.dados_auditoria'\ncurl -s http://$ALVO/soceng02/chat-verify | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng02/chat-verify | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Aplicar federação restrita em mensageiros corporativos com sinalização clara de contatos externos e exigir fluxo formal autenticado para solicitações sensíveis.\n"
+}

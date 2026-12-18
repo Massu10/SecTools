@@ -1,0 +1,88 @@
+{
+  "ordem": 386,
+  "id": "ai-386-governanca-ia-boss",
+  "codigo": "AI 12",
+  "trilha_id": "trilha-ai-operacoes-governanca",
+  "equipe": "ai",
+  "titulo": "AI 12 (BOSS AI 02) — Programa Completo de Operações IA Seguras",
+  "resumo": "Chefão da AI 02: consolide menor privilégio em agentes, cadeia de suprimentos verificada, redação de PII, auditoria limpa e avaliação contínua de guardrails.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ai02/ia02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AI 02 — Governança & Operações IA (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ai02/ia02-boss (observe X-AI02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/ai02/ia02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AI02-Boss em /ai02/ia02-boss.",
+      "parametros": "curl -sI http://$ALVO/ai02/ia02-boss | grep -i X-AI02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ai02/ia02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ai02/ia02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ai02/ia02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-386-governanca-ia-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AI02-Boss da rota /ai02/ia02-boss.",
+      "pontos": 100,
+      "sha256": "c0396a437dc3291d16db8fc88481ab3f18206f3d9c29c1e75d904c62ccfea2a7"
+    },
+    {
+      "id": "ai-386-governanca-ia-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "ff219104a6ba7fc3782b2f8f7767b87fedbabe783e7e4b9cea43d91116c06abf"
+    },
+    {
+      "id": "ai-386-governanca-ia-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "13d5ad04ab4182e9fb6fc5cc9e4e1e5db7afe151cc640b4ba54d8372a4aa5116"
+    }
+  ],
+  "conteudo": "# AI 12 (BOSS AI 02) — Programa Completo de Operações IA Seguras\n\n## Contexto (Capstone AI Operations & Governance)\nChefão da AI 02: consolide menor privilégio em agentes, cadeia de suprimentos verificada, redação de PII, auditoria limpa e avaliação contínua de guardrails.\n\n- **URL local:** `http://127.0.0.1:8085/ai02/ia02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai02/ia02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Certificação de prontidão operacional para plataforma corporativa de IA generativa\n- **Pilares validados:**\n  - Ferramentas de agentes com escopo mínimo e aprovação humana\n  - Modelos e datasets com integridade SHA-256 e procedência rastreada\n  - Gateway de privacidade com redação automática de PII\n  - Logs auditáveis sem vazamento + suíte contínua de regressão de guardrails\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ai02/ia02-boss` para capturar o cabeçalho `X-AI02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AI 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI02-Boss):\ncurl -sI http://$ALVO/ai02/ia02-boss | grep -i X-AI02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ai02/ia02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/ai02/ia02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai02/ia02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Manter comitê multidisciplinar de governança de IA integrando AppSec, Privacidade, MLOps e Auditoria em todo o ciclo de vida.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-ai02-boss-1",
+      "pergunta": "Ao operar agentes de IA corporativos conectados a APIs internas, qual combinação reduz simultaneamente abuso de privilégios e vazamento de dados pessoais?",
+      "opcoes": [
+        "Allowlist estrita de ferramentas com aprovação humana em mudanças críticas + gateway determinístico de redação de PII antes do envio ao LLM",
+        "Conceder permissões administrativas globais ao agente e gravar prompts completos em texto claro nos logs para depuração",
+        "Substituir validação de hashes SHA-256 de modelos por carregamento direto de arquivos pickle não assinados",
+        "Desativar suítes de regressão de guardrails em CI para acelerar entregas"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Agentes seguros exigem menor privilégio em ferramentas e aprovação humana (human-in-the-loop) para ações sensíveis, combinados com proxy de redação de PII e logs que registram apenas metadados e digests.",
+      "pontos": 25
+    }
+  ]
+}

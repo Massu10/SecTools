@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/lsb-meta",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-215-lsb-pixels-conceitual",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-215-lsb-pixels-conceitual"
+    },
     {
       "ferramenta": "curl",
       "uso": "Ler o bloco de exemplo LSB em /crypto/lsb-meta.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Esteganografia LSB (Bit Menos Significativo).",
       "pontos": 80,
-      "sha256": "740409520429d69a292be4decbf946f669307c79869b8d25e9d58af5ad0ad819"
+      "sha256": "c339a19997785e63423965c1fe979f7e6d41fca1d46987fd23c97a316fd19e42"
     },
     {
       "id": "crypto-215-lsb-pixels-conceitual-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Esteganografia LSB (Bit Menos Significativo).",
       "pontos": 100,
-      "sha256": "b4f91e70862afd3eb41b923bb7f8d14f223f31a4f0b73617db22e9a45c846702"
+      "sha256": "e3619786763b139d38004a5faeb4c5f585e0ddef54de0509744f2fcc93beef2e"
     },
     {
       "id": "crypto-215-lsb-pixels-conceitual-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Esteganografia LSB (Bit Menos Significativo).",
       "pontos": 130,
-      "sha256": "358628dc83279c9ecfb79bfc79f86ace9a586520ef0db3d606643fa6b3344f49"
+      "sha256": "b6521fe9fffbcd68893361ac736c5e7471dcca0509d2eefe494573532bb592f0"
     }
   ],
   "conteudo": "# CRYPTO 215 — Esteganografia LSB (Bit Menos Significativo)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nExtraia bits menos significativos (LSB) de uma sequência de bytes de pixels didáticos reconstruindo caracteres ASCII ocultos.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/lsb-meta`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/crypto/lsb-meta`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 215\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-215-lsb-pixels-conceitual | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-215-lsb-pixels-conceitual | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-215-lsb-pixels-conceitual | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

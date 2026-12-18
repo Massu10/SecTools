@@ -1,12 +1,19 @@
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   PxDownload,
   PxPrinter,
   PxSparkles,
   PxCheckCircle,
+  PxAward,
+  PxRefresh,
 } from "../Common/PixelUiIcons";
+import { api } from "../../api";
 import { DIVISIONS } from "../../utils/divisions";
-import { calcularMedalhas, gerarRelatorioMarkdown } from "../../utils/achievements";
+import {
+  calcularMedalhas,
+  calcularRadarCompetencias,
+  gerarRelatorioMarkdown,
+} from "../../utils/achievements";
 import AmanhecerIcon from "../Common/AmanhecerIcon";
 import {
   RetroDivisionIcon,
@@ -15,10 +22,206 @@ import {
   RetroLockIcon,
 } from "../Common/RetroIcons";
 
-export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
-  const [copiadoMsg, setCopiadoMsg] = useState("");
+function RadarChartSvg({ eixos }) {
+  const cx = 160;
+  const cy = 142;
+  const maxR = 88;
+  const count = eixos.length || 5;
+
+  function pointAt(idx, ratio) {
+    const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / count;
+    return {
+      x: cx + Math.cos(angle) * maxR * ratio,
+      y: cy + Math.sin(angle) * maxR * ratio,
+    };
+  }
+
+  function polygonPoints(ratio) {
+    return eixos
+      .map((_, i) => {
+        const p = pointAt(i, ratio);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      })
+      .join(" ");
+  }
+
+  const dataPoints = eixos
+    .map((e, i) => {
+      const r = Math.max(0.06, Math.min(1, (e.pct || 0) / 100));
+      const p = pointAt(i, r);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    })
+    .join(" ");
+
+  return (
+    <div className="radar-wrap">
+      <svg
+        viewBox="0 0 320 286"
+        className="radar-svg"
+        role="img"
+        aria-label="Gráfico Radar de Competências em 5 macro-áreas"
+      >
+        {[0.25, 0.5, 0.75, 1].map((lvl) => (
+          <polygon
+            key={lvl}
+            points={polygonPoints(lvl)}
+            fill="none"
+            stroke="rgba(139, 155, 180, 0.25)"
+            strokeWidth={lvl === 1 ? "1.5" : "1"}
+          />
+        ))}
+
+        {eixos.map((_, i) => {
+          const outer = pointAt(i, 1);
+          return (
+            <line
+              key={i}
+              x1={cx}
+              y1={cy}
+              x2={outer.x}
+              y2={outer.y}
+              stroke="rgba(139, 155, 180, 0.25)"
+              strokeWidth="1"
+            />
+          );
+        })}
+
+        <polygon
+          points={dataPoints}
+          fill="rgba(0, 240, 144, 0.22)"
+          stroke="#00F090"
+          strokeWidth="2.2"
+        />
+
+        {eixos.map((e, i) => {
+          const r = Math.max(0.06, Math.min(1, (e.pct || 0) / 100));
+          const p = pointAt(i, r);
+          const lbl = pointAt(i, 1.24);
+          const anchor =
+            Math.abs(lbl.x - cx) < 18 ? "middle" : lbl.x > cx ? "start" : "end";
+          return (
+            <g key={e.id}>
+              <circle cx={p.x} cy={p.y} r="4" fill="#05D9E8" stroke="#0B0E14" strokeWidth="1.5" />
+              <text
+                x={lbl.x}
+                y={lbl.y}
+                textAnchor={anchor}
+                fill="#E2E8F0"
+                fontSize="10.5"
+                fontWeight="600"
+              >
+                {e.eixo}
+              </text>
+              <text
+                x={lbl.x}
+                y={lbl.y + 12}
+                textAnchor={anchor}
+                fill="#00F090"
+                fontSize="10"
+                fontFamily="JetBrains Mono, monospace"
+              >
+                {e.pct}%
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      <div className="radar-legend">
+        {eixos.map((e) => (
+          <div key={e.id} className="radar-legend-row">
+            <span>{e.eixo}</span>
+            <strong>
+              {e.feitos}/{e.total} ({e.pct}%)
+            </strong>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ActivityHeatmap({ atividadeDiaria = {}, streakAtual = 0, melhorStreak = 0 }) {
+  const { semanas, total84 } = useMemo(() => {
+    const hoje = new Date();
+    const hojeUtc = Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate());
+    const dias = [];
+    let soma = 0;
+
+    for (let i = 83; i >= 0; i -= 1) {
+      const dt = new Date(hojeUtc - i * 86400000);
+      const iso = dt.toISOString().slice(0, 10);
+      const qtd = Number(atividadeDiaria?.[iso] || 0);
+      soma += qtd;
+      const lvl = qtd <= 0 ? 0 : qtd === 1 ? 1 : qtd === 2 ? 2 : qtd <= 4 ? 3 : 4;
+      dias.push({ iso, qtd, lvl });
+    }
+
+    const cols = [];
+    for (let w = 0; w < 12; w += 1) {
+      cols.push(dias.slice(w * 7, w * 7 + 7));
+    }
+    return { semanas: cols, total84: soma };
+  }, [atividadeDiaria]);
+
+  return (
+    <div className="heatmap-wrap">
+      <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
+        <span className="badge ok">🔥 Streak: {streakAtual} dia(s)</span>
+        <span className="badge reward">Melhor: {melhorStreak} dia(s)</span>
+        <span className="badge accent">{total84} atividade(s) em 12 sem.</span>
+      </div>
+
+      <div className="heatmap-grid" role="grid" aria-label="Atividade nos últimos 84 dias">
+        {semanas.map((semana, wIdx) => (
+          <div className="heatmap-col" key={wIdx} role="row">
+            {semana.map((dia) => (
+              <span
+                key={dia.iso}
+                className={`heatmap-cell hm-lvl-${dia.lvl}`}
+                title={`${dia.iso}: ${dia.qtd} atividade(s)`}
+                role="gridcell"
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="heatmap-legend">
+        <span>12 semanas atrás</span>
+        <div className="row" style={{ gap: 4 }}>
+          <small>Menos</small>
+          {[0, 1, 2, 3, 4].map((lvl) => (
+            <span key={lvl} className={`heatmap-cell hm-lvl-${lvl}`} />
+          ))}
+          <small>Mais</small>
+        </div>
+        <span>Hoje</span>
+      </div>
+    </div>
+  );
+}
+
+export default function ProfileView({ usuarioAtivo, trilhas, labs, onRefreshUser }) {
+  const [statusMsg, setStatusMsg] = useState({ tipo: "", texto: "" });
+  const [salvandoTitulo, setSalvandoTitulo] = useState(false);
+  const [processandoBackup, setProcessandoBackup] = useState(false);
+  const fileInputRef = useRef(null);
+
   const resumo = calcularMedalhas(usuarioAtivo, trilhas, labs);
   const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
+  const radarEixos = useMemo(
+    () => calcularRadarCompetencias(labs, concluidos),
+    [labs, usuarioAtivo?.labs_concluidos]
+  );
+  const medalhasDesbloqueadas = resumo.medalhas.filter((m) => m.desbloqueada);
+
+  function mostrarMsg(tipo, texto) {
+    setStatusMsg({ tipo, texto });
+    setTimeout(() => {
+      setStatusMsg((prev) => (prev.texto === texto ? { tipo: "", texto: "" } : prev));
+    }, 4500);
+  }
 
   function baixarMarkdown() {
     const md = gerarRelatorioMarkdown(usuarioAtivo, trilhas, labs, resumo);
@@ -29,8 +232,7 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
     a.download = `portfolio-amanhecer-${usuarioAtivo?.apelido || "perfil"}.md`;
     a.click();
     URL.revokeObjectURL(url);
-    setCopiadoMsg("Relatório Markdown baixado! Pronto para colar no GitHub ou LinkedIn.");
-    setTimeout(() => setCopiadoMsg(""), 3500);
+    mostrarMsg("success", "Relatório Markdown baixado! Pronto para colar no GitHub ou LinkedIn.");
   }
 
   function imprimirPortfolio() {
@@ -64,6 +266,71 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
     win.document.close();
   }
 
+  async function handleEquiparTitulo(novoTitulo) {
+    if (!usuarioAtivo || salvandoTitulo) return;
+    setSalvandoTitulo(true);
+    try {
+      await api.atualizarPreferencias(usuarioAtivo.id, { titulo_equipado: novoTitulo });
+      await onRefreshUser?.();
+      mostrarMsg(
+        "success",
+        novoTitulo ? `Título "${novoTitulo}" equipado no seu perfil!` : "Título removido do perfil."
+      );
+    } catch (err) {
+      mostrarMsg("error", err.message || "Não foi possível atualizar o título equipado.");
+    } finally {
+      setSalvandoTitulo(false);
+    }
+  }
+
+  async function handleExportarBackup() {
+    if (!usuarioAtivo || processandoBackup) return;
+    setProcessandoBackup(true);
+    try {
+      const backup = await api.exportarBackup(usuarioAtivo.id);
+      const blob = new Blob([JSON.stringify(backup, null, 2)], {
+        type: "application/json;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const hoje = new Date().toISOString().slice(0, 10);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-amanhecer-${usuarioAtivo.apelido || "perfil"}-${hoje}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarMsg("success", "Backup JSON exportado com sucesso!");
+    } catch (err) {
+      mostrarMsg("error", err.message || "Não foi possível exportar o backup.");
+    } finally {
+      setProcessandoBackup(false);
+    }
+  }
+
+  async function handleRestaurarArquivo(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !usuarioAtivo) return;
+
+    setProcessandoBackup(true);
+    try {
+      const texto = await file.text();
+      const parsed = JSON.parse(texto);
+      const progresso = parsed?.progresso && typeof parsed.progresso === "object"
+        ? parsed.progresso
+        : parsed;
+      if (!progresso || typeof progresso !== "object") {
+        throw new Error("Arquivo JSON inválido para restauração.");
+      }
+      const res = await api.restaurarBackup(usuarioAtivo.id, progresso);
+      await onRefreshUser?.();
+      mostrarMsg("success", res.mensagem || "Backup restaurado com sucesso!");
+    } catch (err) {
+      mostrarMsg("error", err.message || "Erro ao ler ou restaurar arquivo de backup (.json).");
+    } finally {
+      setProcessandoBackup(false);
+    }
+  }
+
   return (
     <section>
       <div className="hero">
@@ -73,11 +340,14 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
             @{usuarioAtivo?.apelido} — Conquistas &amp; Portfólio
           </h1>
           <p>
-            Acompanhe suas medalhas retrô, desempenho nas 6 divisões e exporte seu relatório prático
-            para o GitHub ou LinkedIn.
+            Acompanhe suas medalhas retrô, desempenho nas {DIVISIONS.length} divisões e exporte seu
+            relatório prático para o GitHub ou LinkedIn.
           </p>
           <div className="row" style={{ marginTop: 14 }}>
             <span className="badge neon">Nível: {usuarioAtivo?.nivel || "Iniciante"}</span>
+            {usuarioAtivo?.titulo_equipado && (
+              <span className="badge reward">« {usuarioAtivo.titulo_equipado} »</span>
+            )}
             <span className="badge ok">
               <PxSparkles size={13} />
               {resumo.semSpoilerCount} lab(s) Sem Spoiler
@@ -94,6 +364,29 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
             <button type="button" className="btn btn-purple btn-sm" onClick={imprimirPortfolio}>
               <PxPrinter size={15} /> Imprimir / Salvar PDF
             </button>
+            <button
+              type="button"
+              className="btn btn-sec btn-sm"
+              disabled={processandoBackup}
+              onClick={handleExportarBackup}
+            >
+              <PxDownload size={15} /> Exportar Backup (.json)
+            </button>
+            <button
+              type="button"
+              className="btn btn-sec btn-sm"
+              disabled={processandoBackup}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <PxRefresh size={15} /> Restaurar Backup (.json)
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              style={{ display: "none" }}
+              onChange={handleRestaurarArquivo}
+            />
           </div>
         </div>
 
@@ -117,10 +410,59 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
         </div>
       </div>
 
-      {copiadoMsg && <div className="alert success">{copiadoMsg}</div>}
+      {statusMsg.texto && <div className={`alert ${statusMsg.tipo}`}>{statusMsg.texto}</div>}
 
-      <div className="card">
-        <h2 style={{ marginTop: 0 }}>Progresso nas 6 Divisões</h2>
+      {/* Título Equipado */}
+      <div className="card profile-tools-bar">
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <PxAward size={16} />
+              Título Equipado no Ranking &amp; Sidebar
+            </strong>
+            <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 2 }}>
+              Escolha qualquer medalha desbloqueada para exibir como título público abaixo do seu
+              nickname.
+            </div>
+          </div>
+          <div className="row">
+            <select
+              className="title-select"
+              value={usuarioAtivo?.titulo_equipado || ""}
+              disabled={salvandoTitulo}
+              onChange={(e) => handleEquiparTitulo(e.target.value)}
+              aria-label="Selecionar título equipado"
+            >
+              <option value="">Nenhum título equipado</option>
+              {medalhasDesbloqueadas.map((m) => (
+                <option key={m.id} value={m.titulo}>
+                  {m.icone} {m.titulo}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Radar de Competências + Heatmap 12 semanas */}
+      <div className="profile-analytics-grid">
+        <div className="card" style={{ marginBottom: 0 }}>
+          <h2 style={{ marginTop: 0 }}>Radar de Competências</h2>
+          <RadarChartSvg eixos={radarEixos} />
+        </div>
+
+        <div className="card" style={{ marginBottom: 0 }}>
+          <h2 style={{ marginTop: 0 }}>Heatmap de Atividade (12 Semanas)</h2>
+          <ActivityHeatmap
+            atividadeDiaria={usuarioAtivo?.atividade_diaria || {}}
+            streakAtual={Number(usuarioAtivo?.streak_atual || 0)}
+            melhorStreak={Number(usuarioAtivo?.melhor_streak || 0)}
+          />
+        </div>
+      </div>
+
+      <div className="card" style={{ marginTop: 20 }}>
+        <h2 style={{ marginTop: 0 }}>Progresso nas {DIVISIONS.length} Divisões</h2>
         <div className="div-progress-grid">
           {DIVISIONS.map((div) => {
             const ls = labs.filter((l) => (l.equipe || "red") === div.id);

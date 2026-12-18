@@ -1,0 +1,74 @@
+{
+  "ordem": 378,
+  "id": "arena-378-elf-strings",
+  "codigo": "ARENA 04",
+  "trilha_id": "trilha-red-arena-interativa",
+  "equipe": "red",
+  "titulo": "ARENA 04 — Amostra ELF64 Real: Triagem Estática com file, readelf & strings",
+  "resumo": "Baixe uma amostra ELF64 x86_64 sintética não-executável e pratique triagem estática segura sem conceder permissão +x nem executar o binário.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para disponibilizar amostra-elf64.bin na porta 8085.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/artefatos/amostra-elf64.bin",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor de Artefatos Binários (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe com curl -sO http://$ALVO/artefatos/amostra-elf64.bin e NUNCA execute chmod +x.",
+    "Inspecione o cabeçalho ELF64 com: file amostra-elf64.bin && readelf -h amostra-elf64.bin (observe ELF64, x86-64 e Entry point 0x401000).",
+    "Extraia as cadeias ASCII embutidas com: strings amostra-elf64.bin | grep FLAG."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Baixar a amostra binária ELF64 sintética sem executá-la.",
+      "parametros": "curl -sO http://$ALVO/artefatos/amostra-elf64.bin"
+    },
+    {
+      "ferramenta": "bash",
+      "uso": "Identificar tipo, arquitetura e cabeçalho ELF64 via file e readelf -h.",
+      "parametros": "file amostra-elf64.bin && readelf -h amostra-elf64.bin"
+    },
+    {
+      "ferramenta": "strings + grep",
+      "uso": "Inspecionar cadeias ASCII da seção .rodata.amanhecer e extrair a flag.",
+      "parametros": "strings amostra-elf64.bin | grep FLAG"
+    }
+  ],
+  "flags": [
+    {
+      "id": "arena-378-elf-etapa1",
+      "titulo": "Etapa 1 — Triagem Estática ELF64",
+      "descricao": "Flag extraída da amostra ELF64 x86_64 por análise estática (strings).",
+      "pontos": 90,
+      "sha256": "7b6b43736ff598e776ca66bc5bc599b9bb8da4b9581c69635b02017c0057cb17"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "quiz-arena-378-1",
+      "pergunta": "Qual é a prática mais segura ao iniciar a análise de um binário desconhecido coletado durante um incidente?",
+      "opcoes": [
+        "Aplicar chmod +x e executá-lo com sudo para observar o comportamento no host principal",
+        "Realizar triagem estática inicial (sha256sum, file, readelf, strings) sem permissão de execução e em ambiente isolado",
+        "Renomear o arquivo para .txt para impedir qualquer leitura de cabeçalho",
+        "Enviar o arquivo diretamente para servidores de produção para testar o antivírus"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "A triagem estática (hash, identificação de magic bytes, cabeçalhos ELF/PE e strings) extrai indicadores sem disparar código potencialmente malicioso no host.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "# ARENA 04 — Amostra ELF64 Real: Triagem Estática com `file`, `readelf` & `strings`\n\n## Cenário\nVocê recebeu uma amostra binária desconhecida (`/artefatos/amostra-elf64.bin`). O arquivo é um artefato sintético não-executável com cabeçalho **ELF64 x86_64** válido e seção `.rodata.amanhecer`. Faça toda a análise de forma estática — sem executar o binário.\n\n- **URL local:** `http://127.0.0.1:8085/artefatos/amostra-elf64.bin`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>`\n\n## Roteiro Prático\n```bash\ncurl -sO http://$ALVO/artefatos/amostra-elf64.bin\nsha256sum amostra-elf64.bin\nfile amostra-elf64.bin\nreadelf -h amostra-elf64.bin\nstrings amostra-elf64.bin\nstrings amostra-elf64.bin | grep FLAG\n```\n",
+  "gabarito": "# Gabarito — ARENA 04\n\n```bash\ncurl -sO http://$ALVO/artefatos/amostra-elf64.bin\nfile amostra-elf64.bin && readelf -h amostra-elf64.bin\nstrings amostra-elf64.bin | grep FLAG\n```\n\n## Flag\n- **Etapa 1:** `FLAG{elf_strings_real_378}`\n\n## Mitigação defensiva\n- Nunca executar amostras desconhecidas fora de sandbox; registrar SHA-256 e inspecionar cabeçalhos/strings estaticamente primeiro.\n",
+  "is_boss": false
+}

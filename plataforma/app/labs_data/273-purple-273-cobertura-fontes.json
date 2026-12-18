@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# PURPLE 273 — Mapeamento de Lacunas de Telemetria (Gap Analysis)\n\n## Cenário (Engenharia de Detecção)\nCompare fontes de log ativas com categorias prioritárias de ameaça para identificar onde faltam eventos no SIEM.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/purple03/cobertura-fontes`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/purple03/cobertura-fontes`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/purple03/cobertura-fontes` com `curl -sI` para coletar `X-Purple03-Coverage`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
-  "gabarito": "# Gabarito — PURPLE 273\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Purple03-Coverage):\ncurl -sI http://$ALVO/purple03/cobertura-fontes | grep -i X-Purple03-Coverage\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Priorizar ingestão de DNS interno e auditoria de containers para fechar pontos cegos de visibilidade.\n"
+  "gabarito": "# Gabarito — PURPLE 273\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Purple03-Coverage):\ncurl -sI http://$ALVO/purple03/cobertura-fontes | grep -i X-Purple03-Coverage\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Priorizar ingestão de DNS interno e auditoria de containers para fechar pontos cegos de visibilidade.\n",
+  "quiz": [
+    {
+      "id": "quiz-purple-273-1",
+      "pergunta": "Em Purple Team, qual é o objetivo principal de um mapeamento de lacunas de telemetria (Gap Analysis) antes de executar simulações?",
+      "opcoes": [
+        "Desligar alertas do SIEM para reduzir o armazenamento de logs",
+        "Identificar quais técnicas prioritárias de ameaça não possuem visibilidade ou fontes de log ativas e corrigir a coleta",
+        "Substituir todos os analistas SOC por bloqueio automático de IP sem investigação",
+        "Garantir que apenas o tráfego HTTP de saída seja registrado"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Correlacionar fontes de telemetria com matrizes como MITRE ATT&CK revela pontos cegos onde ataques passariam despercebidos.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-purple-273-2",
+      "pergunta": "Se uma organização não registra criação de processos com linha de comando (ex.: Sysmon Event ID 1 / Auditd execve), qual impacto ocorre na resposta a incidentes?",
+      "opcoes": [
+        "O firewall de borda deixa de inspecionar pacotes SYN",
+        "Fica difícil reconstruir a árvore de execução e os argumentos usados após uma intrusão inicial",
+        "Os certificados TLS internos expiram imediatamente",
+        "O servidor DNS passa a responder apenas consultas PTR"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Sem telemetria de processos e linhas de comando, a equipe perde visibilidade sobre execução pós-comprometimento e persistência em endpoint.",
+      "pontos": 25
+    }
+  ]
 }

@@ -1,0 +1,73 @@
+{
+  "ordem": 356,
+  "id": "cti-356-relatorio-cti-boss",
+  "codigo": "CTI 06",
+  "trilha_id": "trilha-cti-inteligencia-ameacas",
+  "equipe": "cti",
+  "titulo": "CTI 06 (BOSS CTI 01) — Dossiê Estratégico & Tático de Inteligência",
+  "resumo": "Chefão da CTI 01: consolide requisitos do ciclo de inteligência, Diamond Model, Pirâmide da Dor, classificação TLP 2.0 e pacote STIX/TAXII em um informe final.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cti/cti-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cyber Threat Intelligence (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cti/cti-boss (observe X-CTI-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/cti/cti-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-CTI-Boss em /cti/cti-boss.",
+      "parametros": "curl -sI http://$ALVO/cti/cti-boss | grep -i X-CTI-Boss"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Capstone Threat Intelligence) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/cti/cti-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/cti/cti-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/cti/cti-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cti-356-relatorio-cti-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-CTI-Boss da rota /cti/cti-boss.",
+      "pontos": 80,
+      "sha256": "14e56f3c0fc770acc9dd2b0c8e51949ce8a9aceb7b1989b960c0a61021798dd1"
+    },
+    {
+      "id": "cti-356-relatorio-cti-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "2459b59cc25623c3d54b7265ae473e740cecfe2a78d4e5b2a3f2c8b370ee04d0"
+    },
+    {
+      "id": "cti-356-relatorio-cti-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 130,
+      "sha256": "b1e05a492ed819627f8181c18fb89ff25ef76e9bb077b932b798824d4faf2431"
+    }
+  ],
+  "conteudo": "# CTI 06 (BOSS CTI 01) — Dossiê Estratégico & Tático de Inteligência\n\n## Contexto (Capstone Threat Intelligence)\nChefão da CTI 01: consolide requisitos do ciclo de inteligência, Diamond Model, Pirâmide da Dor, classificação TLP 2.0 e pacote STIX/TAXII em um informe final.\n\n- **URL local:** `http://127.0.0.1:8085/cti/cti-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cti/cti-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/cti/cti-boss` para capturar o cabeçalho `X-CTI-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — CTI 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-CTI-Boss):\ncurl -sI http://$ALVO/cti/cti-boss | grep -i X-CTI-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cti/cti-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cti/cti-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Sumário executivo alinhado aos PIRs\n- Correlação Diamond Model com grau de confiança\n- Priorização comportamental na Pirâmide da Dor\n- Bundle STIX 2.1 validado para coleção TAXII interna\n",
+  "is_boss": true
+}

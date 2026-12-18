@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/api-docs/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-kali-98-curl-jq-apis",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-kali-98-curl-jq-apis"
+    },
     {
       "ferramenta": "curl",
       "uso": "Consultar cabeçalhos, métodos suportados e payloads da API local.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 55,
-      "sha256": "a7697bdfdb6cd7ca3bf409b8ad231c1a808f5d2d568d72ffadff06e949b2a990"
+      "sha256": "7a7befa55cb3bb338862dd9b7743788d3e9337133008de80c9db1e32a3edcef3"
     },
     {
       "id": "ctf-kali-98-curl-jq-apis-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 75,
-      "sha256": "7506c78b1b1a7d91286f12524038cc12ed11ae8ebd99746ad218a5848a511ba1"
+      "sha256": "bf4737042f769251adcd4fd478e524cd9cdccd788513f15bb040e2943c88c86b"
     },
     {
       "id": "ctf-kali-98-curl-jq-apis-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Auditoria de APIs REST com cURL & jq.",
       "pontos": 90,
-      "sha256": "54b6897e169bda88bbe62a385d67734df6f18c6da4cbc3f74ae0c0d78ba9d7b3"
+      "sha256": "9294ce3d307d1017f55e7591150ccfaafa74420a34b0d6e3201f250bc3aaa574"
     }
   ],
   "conteudo": "# LAB 98 — Auditoria de APIs REST com cURL & jq\n\n## Objetivo do Cenário\n\nCombine curl e jq para inspecionar respostas JSON, testar métodos HTTP (GET/HEAD/OPTIONS) e mapear endpoints da API.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/api-docs/`\n- **Endereço no container atacante:** `http://web-labs:8085/api-docs/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 98\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-kali-98-curl-jq-apis | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-98-curl-jq-apis | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-98-curl-jq-apis | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

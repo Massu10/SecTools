@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-112-superficie-ataque",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-112-superficie-ataque"
+    },
     {
       "ferramenta": "nmap + whatweb",
       "uso": "Combinar descoberta de rede com fingerprinting de serviços web locais.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 80,
-      "sha256": "277d6885d589a85785dfd7693cd630eb14226295998f727d7b032b2801e7a7ab"
+      "sha256": "8e95d7b17e986422bfbd9dea0353330247d9f54cd08da146f36ba62a0fd7854d"
     },
     {
       "id": "red-112-superficie-ataque-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 110,
-      "sha256": "89b10b7793a911238b4cb0a87eefdaeb7fb9908781ca8063e57ec521f9adbaa9"
+      "sha256": "52eb6cae820d8ae0b9177fc4afddf91378d3a11e2d2d9c829b3274c340faba3b"
     },
     {
       "id": "red-112-superficie-ataque-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Mapeamento Completo de Superfície de Ataque.",
       "pontos": 130,
-      "sha256": "86b647a14dd9988a8b0aea159aa8869a6cb43b7a7974c8a7abaedbfbb05e153c"
+      "sha256": "42cc90c67e4ea1f1a94271c7adec6688c6ed73657ec7ac5e23ca013682f6fc23"
     }
   ],
   "conteudo": "# RED 112 — Mapeamento Completo de Superfície de Ataque\n\n## Cenário (Red Team · Offensive)\n\nCorrelacione portas TCP/UDP, serviços web, APIs v0/v1, backups e contas expostas para construir um mapa priorizado da superfície de ataque.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/`\n- **Endereço no container atacante:** `http://web-labs:8085/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 112\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-112-superficie-ataque | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-112-superficie-ataque | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-112-superficie-ataque | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

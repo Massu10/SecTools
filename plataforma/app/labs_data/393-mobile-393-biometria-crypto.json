@@ -1,0 +1,72 @@
+{
+  "ordem": 393,
+  "id": "mobile-393-biometria-crypto",
+  "codigo": "MOB 07",
+  "trilha_id": "trilha-mobile-apis-resiliencia",
+  "equipe": "mobile",
+  "titulo": "MOB 07 — Biometria Vinculada a CryptoObject / Keychain",
+  "resumo": "Audite o fluxo de autenticação biométrica móvel para garantir que a liberação da chave ocorra via CryptoObject/Keystore ou Secure Enclave, e não por flag booleana local.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/mobile02/biometria",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Mobile 02 — Resiliência & MASVS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/mobile02/biometria (observe X-Mob02-Biometria).",
+    "Analise o JSON de auditoria em http://$ALVO/mobile02/biometria com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Mob02-Biometria em /mobile02/biometria.",
+      "parametros": "curl -sI http://$ALVO/mobile02/biometria | grep -i X-Mob02-Biometria"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/mobile02/biometria | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/mobile02/biometria | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/mobile02/biometria | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mobile-393-biometria-crypto-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Mob02-Biometria da rota /mobile02/biometria.",
+      "pontos": 80,
+      "sha256": "d8ff09afd9f2457f6c215b8a652affac13db85dd5ab44881c69166674e675e65"
+    },
+    {
+      "id": "mobile-393-biometria-crypto-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "37a172cfa54113d555b3c50d5b2ef320d86bd51591cf02ceec3a53d2faaa91bb"
+    },
+    {
+      "id": "mobile-393-biometria-crypto-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "08681af62f53542c4ff3a7941cec764404eeac50f4572461f87d209b36e4ec9c"
+    }
+  ],
+  "conteudo": "# MOB 07 — Biometria Vinculada a CryptoObject / Keychain\n\n## Contexto (Mobile Security · Criptografia & Biometria)\nAudite o fluxo de autenticação biométrica móvel para garantir que a liberação da chave ocorra via CryptoObject/Keystore ou Secure Enclave, e não por flag booleana local.\n\n- **URL local:** `http://127.0.0.1:8085/mobile02/biometria`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile02/biometria`\n\n## Pontos de Auditoria do Cenário\n- **Plataforma:** Android Keystore / iOS Secure Enclave\n- **Padrao implementado:** BiometricPrompt vinculado a CryptoObject com chave hardware-backed\n- **Verificacoes:**\n  - `invalidated_by_biometric_enrollment`: True\n  - `apenas_callback_booleano`: False\n  - `chave_protegida_hardware`: True\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/mobile02/biometria` para capturar o cabeçalho `X-Mob02-Biometria`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — MOB 07\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mob02-Biometria):\ncurl -sI http://$ALVO/mobile02/biometria | grep -i X-Mob02-Biometria\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/mobile02/biometria | jq '.dados_auditoria'\ncurl -s http://$ALVO/mobile02/biometria | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile02/biometria | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Vincular toda autenticação biométrica a operações criptográficas protegidas em hardware (Keystore/Keychain) e invalidar a chave se novas biometrias forem cadastradas.\n"
+}

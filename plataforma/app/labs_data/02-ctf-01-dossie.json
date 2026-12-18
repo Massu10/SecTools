@@ -10,20 +10,16 @@
     "resumo": "Clique no botão Iniciar Lab no topo da página para subir automaticamente o alvo isolado (alvo-rede / 172.29.0.20) e o container atacante (172.29.0.10).",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ],
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash"
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-01-dossie"
   },
   "dicas": [
     "Mapeie primeiro as portas abertas e observe mensagens de boas-vindas (banners) que revelem serviços.",
@@ -36,26 +32,31 @@
       "titulo": "Etapa 1 — Mapeamento de Serviços & Banner",
       "descricao": "Flag obtida após identificar as portas abertas e o banner de identificação do alvo.",
       "pontos": 30,
-      "sha256": "6d9a54fe2f5a000867353fbb73438f265d982a4f816c12e445a64fa256b66ca0"
+      "sha256": "d9164b1a19a479f5ac853f9e206b5be33de9cb89b0824c706eaf36fbf825292f"
     },
     {
       "id": "ctf01-etapa2",
       "titulo": "Etapa 2 — Pistas no Serviço Web",
       "descricao": "Flag coletada ao inspecionar as rotas HTTP e arquivos operacionais expostos.",
       "pontos": 40,
-      "sha256": "71d2ac062f391699131ab19edef95668aee77f1c37c5c91cf36a891a41d02e5e"
+      "sha256": "dd8d224da80429f993eca5a52df8a9c052e75bd8afec7f36f21116e4ae8e97fd"
     },
     {
       "id": "ctf01-etapa3",
       "titulo": "Etapa 3 — Dossiê & Mitigação Final",
       "descricao": "Flag final após avaliar o arquivo protegido e concluir a investigação do dossiê.",
       "pontos": 50,
-      "sha256": "535bed9033702243538b294b8ded375107a85cfc799152562b327cfd8a6c19a6"
+      "sha256": "1d8b6bf582718f360ca74e3b110c5edb643ed1e2cd8b38390ff6f3f6b1ed94c6"
     }
   ],
   "conteudo": "# CTF 01 (Guiado) — O Dossiê da Corporação\n\n## Contexto da história\n\nUm analista de uma empresa fictícia deixou um servidor interno de testes ativo antes de sair de férias. A equipe de auditoria precisa verificar quais informações operacionais ficaram expostas no ambiente isolado do laboratório e documentar as falhas encontradas.\n\n## Objetivos de aprendizado\n\n1. **Descoberta de superfície exposta:** Identificar serviços ativos e banners informativos no alvo do laboratório para mapear o ponto de entrada sem depender de ferramentas automatizadas complexas.\n2. **Análise de artefatos e arquivos protegidos:** Entender como backups compactados com senhas previsíveis e arquivos de texto esquecidos em servidores HTTP expõem domínios internos e nomes de contas.\n3. **Visão defensiva:** Consolidar medidas de mitigação como remoção de backups temporários, ocultação de banners detalhados e adoção de frases-senha fortes com algoritmos de derivação lentos (KDFs).\n\n## Etapas conceituais\n\n### Etapa 1 — Mapeamento inicial\nVerifique quais portas respondem no IP do container alvo (`$ALVO`) usando `nc` ou `nmap` e leia as mensagens de boas-vindas (banners) retornadas. O objetivo é compreender como serviços mal configurados revelam versões e rotas internas logo no primeiro contato.\n\n### Etapa 2 — Coleta de pistas no serviço web\nUse `curl` ou `nc` para consultar a página inicial e verificar arquivos de notas/backups expostos no serviço HTTP do laboratório. Observe como endereços de e-mail, nomes de usuários ou dicas contextuais costumam surgir em documentação operacional deixada acessível.\n\n### Etapa 3 — Avaliação do arquivo protegido\nBaixe o arquivo compactado disponibilizado no ambiente de treino e avalie a resistência da senha usando o fluxo offline de auditoria (`zip2john` + `john` ou `hashcat`) com a wordlist sintética do laboratório. Essa etapa ilustra por que arquivos sensíveis nunca devem depender de palavras comuns de dicionário.\n\n### Etapa 4 — Registro de evidências e mitigação\nAnote os achados obtidos (sem reutilizar credenciais reais) e registre a flag de validação do cenário (`<conceptual_placeholder>`) junto com um resumo das correções recomendadas:\n- Remover arquivos de backup de diretórios públicos.\n- Desativar banners verbosos em serviços de rede.\n- Substituir senhas fracas em arquivos ZIP/contas por frases-senha longas e únicas.\n",
-  "gabarito": "",
+  "gabarito": "# Gabarito — CTF 01\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-01-dossie | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-01-dossie | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-01-dossie | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-01-dossie"
+    },
     {
       "ferramenta": "nmap / nc",
       "uso": "Mapear portas abertas e capturar banners de identificação no alvo do lab.",

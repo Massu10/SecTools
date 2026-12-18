@@ -1,0 +1,72 @@
+{
+  "ordem": 427,
+  "id": "ot-427-exercicio-mesa-ot",
+  "codigo": "OT 11",
+  "trilha_id": "trilha-ot-resposta-resiliencia",
+  "equipe": "ot",
+  "titulo": "OT 11 — Exercício de Mesa Conjunto (Engenharia de Planta + SOC)",
+  "resumo": "Analise lições aprendidas de um exercício tabletop simulado envolvendo perda de visibilidade em IHM, alinhando canais de comunicação, papéis e critérios de parada segura.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ot02/tabletop-ot",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador OT 02 — Resposta & Hardening Industrial (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ot02/tabletop-ot (observe X-OT02-Tabletop).",
+    "Analise o JSON de auditoria em http://$ALVO/ot02/tabletop-ot com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-OT02-Tabletop em /ot02/tabletop-ot.",
+      "parametros": "curl -sI http://$ALVO/ot02/tabletop-ot | grep -i X-OT02-Tabletop"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ot02/tabletop-ot | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ot02/tabletop-ot | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ot02/tabletop-ot | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-427-exercicio-mesa-ot-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OT02-Tabletop da rota /ot02/tabletop-ot.",
+      "pontos": 80,
+      "sha256": "08c57a4dcc5b29fc52379b44ec115ebf10872e847b08c605e849c9826bec39a4"
+    },
+    {
+      "id": "ot-427-exercicio-mesa-ot-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "ac769c63874e3d51232010c2c6d22ebc363c098c517ff814a253c420f2206e00"
+    },
+    {
+      "id": "ot-427-exercicio-mesa-ot-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "85a7725be760029b758ed94a0fb8288217e2862ddc94d45361dfd7e35aca3b29"
+    }
+  ],
+  "conteudo": "# OT 11 — Exercício de Mesa Conjunto (Engenharia de Planta + SOC)\n\n## Contexto (OT Security · Prontidão & Governança)\nAnalise lições aprendidas de um exercício tabletop simulado envolvendo perda de visibilidade em IHM, alinhando canais de comunicação, papéis e critérios de parada segura.\n\n- **URL local:** `http://127.0.0.1:8085/ot02/tabletop-ot`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot02/tabletop-ot`\n\n## Pontos de Auditoria do Cenário\n- **Cenario simulado:** Indisponibilidade súbita de historiador na DMZ IT/OT durante turno noturno\n- **Participantes:**\n  - Líder de Operação de Planta\n  - Engenharia de Automação\n  - SOC / Resposta a Incidentes\n  - Segurança do Trabalho\n- **Melhorias identificadas:**\n  - Manter cópia impressa e offline dos contatos de emergência e diagramas de zonas\n  - Definir critério único de acionamento de operação manual segura\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ot02/tabletop-ot` para capturar o cabeçalho `X-OT02-Tabletop`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — OT 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT02-Tabletop):\ncurl -sI http://$ALVO/ot02/tabletop-ot | grep -i X-OT02-Tabletop\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ot02/tabletop-ot | jq '.dados_auditoria'\ncurl -s http://$ALVO/ot02/tabletop-ot | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot02/tabletop-ot | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Realizar exercícios de mesa semestrais unindo SOC e Engenharia de Planta para eliminar lacunas de comunicação antes de incidentes reais.\n"
+}

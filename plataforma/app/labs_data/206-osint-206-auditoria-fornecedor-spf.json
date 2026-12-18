@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/osint/dns-whois",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/osint-206-auditoria-fornecedor-spf",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/osint-206-auditoria-fornecedor-spf"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Inspecionar registros TXT em /osint/dns-whois.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Auditoria de Terceiros via SPF & Relay SMTP.",
       "pontos": 70,
-      "sha256": "ca7ef682e7f5aa8e1fad73bebef1dbced9efcca4418608dab584daffd8bcd1c7"
+      "sha256": "8153a0b1133c9f827d270a949762eb2c871de33b436ab9fd02ef97dc30d56009"
     },
     {
       "id": "osint-206-auditoria-fornecedor-spf-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Auditoria de Terceiros via SPF & Relay SMTP.",
       "pontos": 90,
-      "sha256": "8083bbddecfa08a46aa1b1923128385307903197128bd98b7a1c6712c1f61506"
+      "sha256": "9dd4178d420a9ee0293db5937fec669c294522c37f14b9be35ee43f705ab799a"
     },
     {
       "id": "osint-206-auditoria-fornecedor-spf-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Auditoria de Terceiros via SPF & Relay SMTP.",
       "pontos": 110,
-      "sha256": "04f79b116767f3b9f5d02f27cb2e0a7cb1231957475e7d9bdc8d79f15f518ad1"
+      "sha256": "ee5959fac3e6f28e6d8be7ea565c30380d50abc79b854829556b7e833b182fbc"
     }
   ],
   "conteudo": "# OSINT 206 — Auditoria de Terceiros via SPF & Relay SMTP\n\n## Cenário (OSINT · Investigação & Mistério)\n\nVerifique se o fornecedor CorreioSeguro SA está devidamente autorizado nos registros SPF/DMARC da zona DNS simulada.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/dns-whois`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/osint/dns-whois`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — OSINT 206\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-206-auditoria-fornecedor-spf | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-206-auditoria-fornecedor-spf | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-206-auditoria-fornecedor-spf | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

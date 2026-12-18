@@ -1,0 +1,72 @@
+{
+  "ordem": 352,
+  "id": "cti-352-diamond-model",
+  "codigo": "CTI 02",
+  "trilha_id": "trilha-cti-inteligencia-ameacas",
+  "equipe": "cti",
+  "titulo": "CTI 02 — Análise Estruturada com Diamond Model",
+  "resumo": "Correlacione um incidente simulado usando os quatro vértices do Diamond Model — Adversário, Capacidade, Infraestrutura e Vítima — para identificar pivôs analíticos.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cti/diamond-model",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cyber Threat Intelligence (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cti/diamond-model (observe X-CTI-Diamond).",
+    "Analise o JSON de auditoria em http://$ALVO/cti/diamond-model com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-CTI-Diamond em /cti/diamond-model.",
+      "parametros": "curl -sI http://$ALVO/cti/diamond-model | grep -i X-CTI-Diamond"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Threat Intelligence · Metodologias Analíticas) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/cti/diamond-model | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/cti/diamond-model | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/cti/diamond-model | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cti-352-diamond-model-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-CTI-Diamond da rota /cti/diamond-model.",
+      "pontos": 60,
+      "sha256": "237a96a04886471fddaedfa40242c47c7aee580b23988b6b6ccb23e18bb96be8"
+    },
+    {
+      "id": "cti-352-diamond-model-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "49661e6489c574a1fb8ed61e6b33e57cbe12bfdc7e988e3c9ccf44f0def73049"
+    },
+    {
+      "id": "cti-352-diamond-model-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "409101b84e5f64b03a86d120871bc340a55ee33f7f0ca5e597a0a3269bcc511c"
+    }
+  ],
+  "conteudo": "# CTI 02 — Análise Estruturada com Diamond Model\n\n## Contexto (Threat Intelligence · Metodologias Analíticas)\nCorrelacione um incidente simulado usando os quatro vértices do Diamond Model — Adversário, Capacidade, Infraestrutura e Vítima — para identificar pivôs analíticos.\n\n- **URL local:** `http://127.0.0.1:8085/cti/diamond-model`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cti/diamond-model`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/cti/diamond-model` para capturar o cabeçalho `X-CTI-Diamond`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — CTI 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-CTI-Diamond):\ncurl -sI http://$ALVO/cti/diamond-model | grep -i X-CTI-Diamond\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cti/diamond-model | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cti/diamond-model | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Documentar hipóteses e níveis de confiança analítica antes de agrupar eventos em campanhas.\n"
+}

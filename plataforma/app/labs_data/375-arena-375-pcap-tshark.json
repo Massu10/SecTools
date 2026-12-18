@@ -1,0 +1,74 @@
+{
+  "ordem": 375,
+  "id": "arena-375-pcap-tshark",
+  "codigo": "ARENA 01",
+  "trilha_id": "trilha-red-arena-interativa",
+  "equipe": "red",
+  "titulo": "ARENA 01 — Captura Real .pcap: Inspeção HTTP com tshark & strings",
+  "resumo": "Baixe um arquivo libpcap v2.4 binário real servido por amanhecer-web-labs, reconstrua o fluxo TCP/HTTP com tshark e avalie os riscos de tráfego em texto claro.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor de artefatos na porta 8085 e liberar o download na VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/artefatos/captura-rede.pcap",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor de Artefatos Binários (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o binário com: curl -sO http://$ALVO/artefatos/captura-rede.pcap e confirme o formato libpcap com file captura-rede.pcap.",
+    "Reconstrua a conversação TCP em ASCII usando: tshark -r captura-rede.pcap -q -z follow,tcp,ascii,0 (ou inspecione HTTP com tshark -r captura-rede.pcap -Y http -V).",
+    "Confira os metadados do pacote (IPs 172.29.0.10 -> 172.29.0.30, porta 8085 e cabeçalho Server) e extraia o campo checkpoint=FLAG{...} no corpo da resposta."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Baixar o arquivo captura-rede.pcap real do servidor de artefatos.",
+      "parametros": "curl -sO http://$ALVO/artefatos/captura-rede.pcap"
+    },
+    {
+      "ferramenta": "tshark",
+      "uso": "Reconstruir o fluxo TCP em texto legível e inspecionar pacotes HTTP.",
+      "parametros": "tshark -r captura-rede.pcap -q -z follow,tcp,ascii,0"
+    },
+    {
+      "ferramenta": "strings + grep",
+      "uso": "Extrair rapidamente marcadores ASCII e a flag do corpo HTTP capturado.",
+      "parametros": "strings captura-rede.pcap | grep FLAG"
+    }
+  ],
+  "flags": [
+    {
+      "id": "arena-375-pcap-etapa1",
+      "titulo": "Etapa 1 — Flag do Fluxo HTTP Capturado (.pcap)",
+      "descricao": "Flag extraída do corpo da resposta HTTP/1.1 200 OK dentro de captura-rede.pcap.",
+      "pontos": 80,
+      "sha256": "ea247fc0f91ea661b72f2cfb07b811e8ece39f10e7ff542b99b6d0d62678db70"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "quiz-arena-375-1",
+      "pergunta": "Durante a triagem de um arquivo .pcap de rede interna, você encontra requisições HTTP/1.1 em texto claro expondo tokens e relatórios. Qual é a principal contramedida defensiva para impedir leitura passiva na rede?",
+      "opcoes": [
+        "Alterar a extensão do arquivo .pcap para .dat antes de arquivá-lo",
+        "Criptografar o transporte com TLS (HTTPS) aplicando HSTS e certificados válidos",
+        "Substituir GET por POST mantendo HTTP sem criptografia na porta 8085",
+        "Comprimir o corpo HTTP com gzip mantendo a sessão em texto claro"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Comunicação HTTP pura expõe cabeçalhos, parâmetros e payloads a qualquer captura de pacotes (sniffing); TLS (HTTPS) garante confidencialidade e integridade em trânsito.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "# ARENA 01 — Captura Real `.pcap`: Inspeção HTTP com `tshark` & `strings`\n\n## Cenário\nO servidor `amanhecer-web-labs` disponibiliza uma captura binária real em formato **libpcap v2.4** (`/artefatos/captura-rede.pcap`). Seu objetivo é baixar o artefato, validar sua estrutura de pacotes IPv4/TCP/HTTP e extrair a evidência trafegada sem criptografia.\n\n- **URL local:** `http://127.0.0.1:8085/artefatos/captura-rede.pcap`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>`\n\n## Roteiro Prático\n### 1. Download e verificação do formato binário\n```bash\ncurl -sO http://$ALVO/artefatos/captura-rede.pcap\nfile captura-rede.pcap\n```\n*(Confirme os magic bytes `d4 c3 b2 a1` de captura libpcap little-endian.)*\n\n### 2. Análise de metadados e reconstrução do fluxo TCP\n```bash\ntshark -r captura-rede.pcap -Y http -V\ntshark -r captura-rede.pcap -q -z follow,tcp,ascii,0\n```\nObserve os endereços envolvidos (`172.29.0.10` -> `172.29.0.30:8085`), os cabeçalhos HTTP (`User-Agent`, `Server`) e o corpo da resposta.\n\n### 3. Extração rápida de evidências\n```bash\nstrings captura-rede.pcap | grep FLAG\n```\n",
+  "gabarito": "# Gabarito — ARENA 01\n\n## Comandos de verificação na VM Kali\n```bash\ncurl -sO http://$ALVO/artefatos/captura-rede.pcap\ntshark -r captura-rede.pcap -q -z follow,tcp,ascii,0\nstrings captura-rede.pcap | grep FLAG\n```\n\n## Flag\n- **Etapa 1:** `FLAG{pcap_tshark_real_375}`\n\n## Mitigação defensiva\n- Adotar TLS 1.2/1.3 (HTTPS) em endpoints internos para evitar interceptação passiva de payloads e credenciais.\n- Manter retenção segura de arquivos `.pcap` com controle de acesso restrito.\n",
+  "is_boss": false
+}

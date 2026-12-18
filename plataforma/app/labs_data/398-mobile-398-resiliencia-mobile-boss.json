@@ -1,0 +1,88 @@
+{
+  "ordem": 398,
+  "id": "mobile-398-resiliencia-mobile-boss",
+  "codigo": "MOB 12",
+  "trilha_id": "trilha-mobile-apis-resiliencia",
+  "equipe": "mobile",
+  "titulo": "MOB 12 (BOSS Mobile 02) — Release Mobile Endurecido",
+  "resumo": "Chefão da Mobile 02: valide biometria com CryptoObject, rotação de refresh tokens, minimização de permissões, atestação server-side e proteção de assinatura em CI.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/mobile02/mob02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Mobile 02 — Resiliência & MASVS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/mobile02/mob02-boss (observe X-Mob02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/mobile02/mob02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Mob02-Boss em /mobile02/mob02-boss.",
+      "parametros": "curl -sI http://$ALVO/mobile02/mob02-boss | grep -i X-Mob02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/mobile02/mob02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/mobile02/mob02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/mobile02/mob02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mobile-398-resiliencia-mobile-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Mob02-Boss da rota /mobile02/mob02-boss.",
+      "pontos": 100,
+      "sha256": "79c8b13d0c6b05e06ff36caea8ef1bd896b3937f3cc0b6213fbfe0a55f4e46c9"
+    },
+    {
+      "id": "mobile-398-resiliencia-mobile-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "874491049c1626e4e9b423c9aada81d2525245461a5827798d79125d8025ccb8"
+    },
+    {
+      "id": "mobile-398-resiliencia-mobile-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "c4bb4525ebf9d26d8c9d5aaaa7a95dcfc4ad6ef87060b24b004e1bc403425d06"
+    }
+  ],
+  "conteudo": "# MOB 12 (BOSS Mobile 02) — Release Mobile Endurecido\n\n## Contexto (Capstone Mobile Resilience)\nChefão da Mobile 02: valide biometria com CryptoObject, rotação de refresh tokens, minimização de permissões, atestação server-side e proteção de assinatura em CI.\n\n- **URL local:** `http://127.0.0.1:8085/mobile02/mob02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile02/mob02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Aprovação de release corporativo de aplicativo móvel endurecido\n- **Controles aprovados:**\n  - Biometria protegida por Keystore/Secure Enclave\n  - Sessão com rotação de refresh token e revogação remota\n  - Permissões mínimas e sem SDKs opacos não auditados\n  - Atestação verificada no backend e keystore isolada em HSM/CI\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/mobile02/mob02-boss` para capturar o cabeçalho `X-Mob02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — MOB 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mob02-Boss):\ncurl -sI http://$ALVO/mobile02/mob02-boss | grep -i X-Mob02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/mobile02/mob02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/mobile02/mob02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile02/mob02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Integrar checklist de segurança mobile (MASVS) ao pipeline de release antes de publicar cada nova versão nas lojas.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-mobile02-boss-1",
+      "pergunta": "Em aplicativos móveis corporativos, por que a autenticação biométrica deve ser vinculada ao Keystore/Secure Enclave e não apenas a um retorno booleano na camada de interface?",
+      "opcoes": [
+        "Para permitir que o aplicativo funcione sem conexão TLS com o backend",
+        "Porque o desbloqueio criptográfico em hardware protege a chave ou segredo real da sessão contra bypass simples da tela biométrica",
+        "Para dispensar a necessidade de rotação de refresh tokens e revogação remota",
+        "Porque SDKs de terceiros exigem acesso direto à chave privada de assinatura do APK/IPA"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Um check booleano na UI pode ser contornado em instrumentação local; vincular a biometria a operações criptográficas no Keystore/Secure Enclave garante que o segredo só seja liberado após validação do SO.",
+      "pontos": 25
+    }
+  ]
+}

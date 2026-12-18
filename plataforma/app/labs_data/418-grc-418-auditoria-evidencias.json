@@ -1,0 +1,72 @@
+{
+  "ordem": 418,
+  "id": "grc-418-auditoria-evidencias",
+  "codigo": "GRC 08",
+  "trilha_id": "trilha-grc-auditoria-continuidade",
+  "equipe": "grc",
+  "titulo": "GRC 08 — Coleta Contínua de Evidências de Conformidade",
+  "resumo": "Substitua coletas manuais pontuais por verificação automatizada contínua de controles técnicos (MFA, criptografia, backups e gestão de mudanças).",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/grc02/continuous-audit",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador GRC 02 — Auditoria Contínua & BCM (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/grc02/continuous-audit (observe X-GRC02-Audit).",
+    "Analise o JSON de auditoria em http://$ALVO/grc02/continuous-audit com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-GRC02-Audit em /grc02/continuous-audit.",
+      "parametros": "curl -sI http://$ALVO/grc02/continuous-audit | grep -i X-GRC02-Audit"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/grc02/continuous-audit | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/grc02/continuous-audit | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/grc02/continuous-audit | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-418-auditoria-evidencias-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-GRC02-Audit da rota /grc02/continuous-audit.",
+      "pontos": 60,
+      "sha256": "8d29bf50f42b4a9bae24bdeea5f113c1a886f4c6b2009eb613b8c2d27c1fb994"
+    },
+    {
+      "id": "grc-418-auditoria-evidencias-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "3a715c6ceb38b56ae0005f8c374fb0b8ec40e01bf4a43498b1d69aa05eddbdcb"
+    },
+    {
+      "id": "grc-418-auditoria-evidencias-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "28141ba0ba7508703e4ac73c2ffcaa09a42bc49d51451fb885ab31d43594659a"
+    }
+  ],
+  "conteudo": "# GRC 08 — Coleta Contínua de Evidências de Conformidade\n\n## Contexto (GRC · Auditoria Contínua)\nSubstitua coletas manuais pontuais por verificação automatizada contínua de controles técnicos (MFA, criptografia, backups e gestão de mudanças).\n\n- **URL local:** `http://127.0.0.1:8085/grc02/continuous-audit`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc02/continuous-audit`\n\n## Pontos de Auditoria do Cenário\n- **Programa:** Continuous Control Monitoring (CCM)\n- **Evidencias coletadas api:**\n  - `controle=AC-01 MFA Privilegiado, aderencia=100%, fonte=IdP API`\n  - `controle=SC-04 Criptografia em Repouso, aderencia=99.4%, fonte=Cloud Posture API`\n  - `controle=CM-02 Aprovação de Mudanças, aderencia=100%, fonte=Git/CI Audit Log`\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/grc02/continuous-audit` para capturar o cabeçalho `X-GRC02-Audit`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — GRC 08\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC02-Audit):\ncurl -sI http://$ALVO/grc02/continuous-audit | grep -i X-GRC02-Audit\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/grc02/continuous-audit | jq '.dados_auditoria'\ncurl -s http://$ALVO/grc02/continuous-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc02/continuous-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Automatizar coleta de evidências diretamente das fontes autoritativas com carimbo temporal e hash de integridade para auditorias internas e externas.\n"
+}

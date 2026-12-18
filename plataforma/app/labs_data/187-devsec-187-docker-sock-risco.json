@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/devsec/compose-review",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/devsec-187-docker-sock-risco",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/devsec-187-docker-sock-risco"
+    },
     {
       "ferramenta": "curl",
       "uso": "Inspecionar volumes e privilégios no compose de revisão.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Riscos de Montar docker.sock & Privileged Mode.",
       "pontos": 60,
-      "sha256": "ea0b3c3a0e7d283ff1b308b33bd8cb28bc85a72bc32210139f13bd8f131f5648"
+      "sha256": "1d1dc99b2405944e2a42df8a63df1a3239f78810743e9aab0f823c6dcd5f6a16"
     },
     {
       "id": "devsec-187-docker-sock-risco-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Riscos de Montar docker.sock & Privileged Mode.",
       "pontos": 80,
-      "sha256": "0737fdc69caa10ac892e2e9927e49b58858725d5b5a2cfff816a2aea86658b5f"
+      "sha256": "b8e2e017458b827204e00f214d697600c58d62ba853394c046b7915a3af3c570"
     },
     {
       "id": "devsec-187-docker-sock-risco-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Riscos de Montar docker.sock & Privileged Mode.",
       "pontos": 100,
-      "sha256": "f2ccfe5cfce3001053e12f46083be1eddca20b9c7248dfd6f7b37ff0947c3e01"
+      "sha256": "032b66ba5b1cbcddaaa1babc26394d0af84b11cf7052c1347e0b8bb0fa62230f"
     }
   ],
   "conteudo": "# DEVSEC 187 — Riscos de Montar docker.sock & Privileged Mode\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAvalie o impacto de montar o socket do Docker ou ativar privileged: true em containers de aplicação e proponha isolamento.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/compose-review`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/compose-review`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — DEVSEC 187\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-187-docker-sock-risco | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-187-docker-sock-risco | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-187-docker-sock-risco | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

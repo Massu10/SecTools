@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# MOB 01 — Auditoria de AndroidManifest.xml (Debug, Backup & Exported)\n\n## Contexto (OWASP MASVS · Plataforma)\nRevise um manifesto Android sintético para localizar debuggable=true, allowBackup=true e componentes exportados sem proteção.\n\n- **URL local:** `http://127.0.0.1:8085/mobile/manifest-audit`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile/manifest-audit`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/mobile/manifest-audit` para capturar o cabeçalho `X-Mobile-Manifest`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — MOB 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mobile-Manifest):\ncurl -sI http://$ALVO/mobile/manifest-audit | grep -i X-Mobile-Manifest\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/mobile/manifest-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile/manifest-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Definir debuggable=false, allowBackup=false, usesCleartextTraffic=false e exported=false em componentes internos.\n"
+  "gabarito": "# Gabarito — MOB 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mobile-Manifest):\ncurl -sI http://$ALVO/mobile/manifest-audit | grep -i X-Mobile-Manifest\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/mobile/manifest-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile/manifest-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Definir debuggable=false, allowBackup=false, usesCleartextTraffic=false e exported=false em componentes internos.\n",
+  "quiz": [
+    {
+      "id": "quiz-mobile-309-1",
+      "pergunta": "Qual impacto de segurança ocorre quando um aplicativo Android vai para produção com `android:debuggable=\"true\"` e `android:allowBackup=\"true\"`?",
+      "opcoes": [
+        "Impede a compilação do APK na Play Store por falta de ícones",
+        "Facilita depuração em tempo de execução e extração de dados privados locais via backup ADB",
+        "Ativa criptografia obrigatória por hardware no Keystore",
+        "Bloqueia todas as chamadas HTTPS com certificate pinning"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Em builds de produção, `debuggable` deve ser `false` e `allowBackup` deve ser desabilitado (ou controlado por regras estritas) para proteger dados locais do app.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-mobile-309-2",
+      "pergunta": "Ao auditar componentes (`Activity`, `Service`, `ContentProvider`) no `AndroidManifest.xml`, qual cuidado deve ser tomado com `android:exported=\"true\"`?",
+      "opcoes": [
+        "Definir `exported=\"true\"` para todos os componentes internos por padrão",
+        "Expor apenas componentes que realmente precisam ser chamados por outros apps e protegê-los com permissões e validação rigorosa de Intents",
+        "Remover a assinatura digital do APK para evitar conflitos de permissão",
+        "Armazenar tokens JWT em texto claro em `SharedPreferences` compartilhadas"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Componentes exportados sem necessidade ou sem proteção de permissão podem ser acionados por aplicativos terceiros no mesmo dispositivo.",
+      "pontos": 25
+    }
+  ]
 }

@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/msg/2",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-mail-88-spoofing-spf",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-mail-88-spoofing-spf"
+    },
     {
       "ferramenta": "curl + grep",
       "uso": "Extrair Return-Path e Authentication-Results do e-mail #2.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 35,
-      "sha256": "cf5db61cbf32f368c467f58b49be9791ecef410857d2cd84a6a68cdb0fac1b2b"
+      "sha256": "d57dcfb375e2aa0554056e951bc3f118b8757ba7d977d70e09d5c7ae6a9eec65"
     },
     {
       "id": "ctf-mail-88-spoofing-spf-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 50,
-      "sha256": "ca6b3d0054d186da45673f05eb2c7517abec964acdf64da026dbb1170aac8c29"
+      "sha256": "b4e3ceeab1ee2a6c67fa58eeaf61b629bcd8fcfa7cce7d7fc7fb7f6b98e77494"
     },
     {
       "id": "ctf-mail-88-spoofing-spf-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Detecção de Spoofing & Falha SPF.",
       "pontos": 55,
-      "sha256": "24e94958f8cff0aff840d19f74e7bfa44c2809445d712c42b0c4f2c1bd7df5c5"
+      "sha256": "3dce47884f25f1c44ff9dd97c32f283b1205c2e5359e46b9fa5d8eb3d7493abf"
     }
   ],
   "conteudo": "# LAB 88 — Detecção de Spoofing & Falha SPF\n\n## Objetivo do Cenário\n\nCompare o domínio exibido em From com o Return-Path e o resultado spf=fail em uma mensagem suspeita da caixa local.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/2`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/2`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 88\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-mail-88-spoofing-spf | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-88-spoofing-spf | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-88-spoofing-spf | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

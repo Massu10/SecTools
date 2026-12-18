@@ -1,0 +1,72 @@
+{
+  "ordem": 429,
+  "id": "secarch-429-adr-seguranca",
+  "codigo": "ARCH 07",
+  "trilha_id": "trilha-secarch-cloud-resiliencia",
+  "equipe": "secarch",
+  "titulo": "ARCH 07 — Revisão de ADRs com Critérios de Segurança",
+  "resumo": "Avalie um Architecture Decision Record (ADR) incorporando análise de riscos, alternativas avaliadas, requisitos de identidade e controles verificáveis antes do código.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch02/adr-review",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SecArch 02 — Multi-Tenant & Resiliência (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch02/adr-review (observe X-Arch02-ADR).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch02/adr-review com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Arch02-ADR em /secarch02/adr-review.",
+      "parametros": "curl -sI http://$ALVO/secarch02/adr-review | grep -i X-Arch02-ADR"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/secarch02/adr-review | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch02/adr-review | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch02/adr-review | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-429-adr-seguranca-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Arch02-ADR da rota /secarch02/adr-review.",
+      "pontos": 80,
+      "sha256": "903f710dbc979be57159e542a0008b26631f7270ef802ead5df5a9cc217a3d1b"
+    },
+    {
+      "id": "secarch-429-adr-seguranca-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "f11db8ae5c0dadb0730b933de7bbf1dde5d7dcdf64dc25d0431ba87b37c18526"
+    },
+    {
+      "id": "secarch-429-adr-seguranca-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "4bbd62eabb6bf06f29d1745d42aba3cde52512417bb39333ba89db708edb89bc"
+    }
+  ],
+  "conteudo": "# ARCH 07 — Revisão de ADRs com Critérios de Segurança\n\n## Contexto (Security Architecture · Governança de Design)\nAvalie um Architecture Decision Record (ADR) incorporando análise de riscos, alternativas avaliadas, requisitos de identidade e controles verificáveis antes do código.\n\n- **URL local:** `http://127.0.0.1:8085/secarch02/adr-review`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch02/adr-review`\n\n## Pontos de Auditoria do Cenário\n- **Adr id:** ADR-042-Gateway-Eventos-Externos\n- **Criterios seguranca incluidos:**\n  - Autenticação mTLS para parceiros + assinatura HMAC em webhooks\n  - Limitação de taxa por tenant na borda\n  - Armazenamento de payloads sem dados pessoais desnecessários\n- **Status aprovacao:** Aprovado com critérios de verificação automatizada no pipeline\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/secarch02/adr-review` para capturar o cabeçalho `X-Arch02-ADR`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — ARCH 07\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Arch02-ADR):\ncurl -sI http://$ALVO/secarch02/adr-review | grep -i X-Arch02-ADR\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/secarch02/adr-review | jq '.dados_auditoria'\ncurl -s http://$ALVO/secarch02/adr-review | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch02/adr-review | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Exigir seção explícita de implicações de segurança e privacidade em todo ADR relevante antes de iniciar o desenvolvimento.\n"
+}

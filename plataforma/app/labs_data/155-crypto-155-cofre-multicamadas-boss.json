@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/cifras",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-155-cofre-multicamadas-boss",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss"
+    },
     {
       "ferramenta": "python3",
       "uso": "Criar um decodificador em pipeline encadeando todas as camadas.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Reconhecimento",
       "descricao": "Flag da etapa inicial de Cofre Criptográfico Multicamadas.",
       "pontos": 65,
-      "sha256": "701555c73ab6b7d143f247d785488d5eb5a8bb3dd834f04cc0b92b6079f53279"
+      "sha256": "3dd634ce26de76b267bba39469ec8ecb16b77a6a9bb4f045200a259d4ce1becd"
     },
     {
       "id": "crypto-155-cofre-multicamadas-boss-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag da análise técnica intermediária de Cofre Criptográfico Multicamadas.",
       "pontos": 85,
-      "sha256": "ee90e0935dbfc32064c3b67e3a07d4b2a5b9d183cdb58fe070147ddcbee3abcf"
+      "sha256": "41b9e51df30c108b10661aeae3d4c4dffdc1a9626f70c0b576b433bb859aec47"
     },
     {
       "id": "crypto-155-cofre-multicamadas-boss-etapa3",
       "titulo": "Etapa 3 — Conclusão da Missão",
       "descricao": "Flag final consolidando Cofre Criptográfico Multicamadas.",
       "pontos": 115,
-      "sha256": "b82b6abbb270d96e8de26631e94677096ec97bfe87067703184369d48c4f1a9c"
+      "sha256": "2ca4449a8eb1dc4a10ce567731ec0647739a268967236a8ff5a8038f49e8ffb1"
     }
   ],
   "conteudo": "# CRYPTO 155 — Cofre Criptográfico Multicamadas\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nChefão da trilha Crypto 01: encadeie decodificação Hex, Base64, cifra de César e XOR para abrir o cofre sintético.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/cifras`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/cifras`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 155\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

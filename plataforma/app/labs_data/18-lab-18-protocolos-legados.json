@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-18-protocolos-legados"
   },
   "dicas": [
     "Comece pela etapa 'Descoberta de serviço legado' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Plano de migração para SSH/SFTP' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-18-protocolos-legados"
+    },
     {
       "ferramenta": "nc",
       "uso": "Validar banners de serviços legados ativos no ambiente de testes.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Descoberta de serviço legado",
       "descricao": "Flag obtida ao concluir a etapa de descoberta de serviço legado.",
       "pontos": 60,
-      "sha256": "dcf225f6dcae715b7fbba55e5c49a247b38214746f668459b68372de0dfbebb8"
+      "sha256": "84981cd9d09ebee212b9ea1073fccf75e8b364336fae8dd5b4aefa1536ac52af"
     },
     {
       "id": "lab-18-protocolos-legados-etapa2",
       "titulo": "Etapa 2 — Evidência de dados em texto claro",
       "descricao": "Flag obtida ao concluir a etapa de evidência de dados em texto claro.",
       "pontos": 80,
-      "sha256": "bfcebb895d22ff26eee2683ebd07d2e566e218613b65d421a9b253fa68dfd5f8"
+      "sha256": "9dcea167499bf4d0b7078c9bbbb827157caf32b91573a1f56f41d42d5ba50a0c"
     },
     {
       "id": "lab-18-protocolos-legados-etapa3",
       "titulo": "Etapa 3 — Plano de migração para SSH/SFTP",
       "descricao": "Flag final do laboratório ao concluir plano de migração para ssh/sftp.",
       "pontos": 90,
-      "sha256": "4d6579af004a34732d938ba1ce223c38cd58281e7e29488dafaac7bca379ec38"
+      "sha256": "8c3a114c0885837b7de5727a670541daecc75486831e3d947154d6b3ee8a0a41"
     }
   ],
   "conteudo": "# LAB 18 — Auditoria de Protocolos Legados\n\n## Visão Geral\n\nIdentifique serviços antigos em texto claro (como FTP/Telnet simulados) e planeje a migração segura para SFTP/SSH.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Descoberta de serviço legado\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em descoberta de serviço legado.\n\n### Etapa 2 — Evidência de dados em texto claro\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar evidência de dados em texto claro.\n\n### Etapa 3 — Plano de migração para SSH/SFTP\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para plano de migração para ssh/sftp.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 18\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-18-protocolos-legados | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-18-protocolos-legados | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-18-protocolos-legados | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

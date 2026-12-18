@@ -1,0 +1,88 @@
+{
+  "ordem": 379,
+  "id": "arena-379-sqlite-login-jwt",
+  "codigo": "ARENA 05",
+  "trilha_id": "trilha-red-arena-interativa",
+  "equipe": "red",
+  "titulo": "ARENA 05 — API REST/SQLite ao Vivo: Login, JWT & Ownership (403)",
+  "resumo": "Interaja em tempo real com amanhecer-app-interativo (porta 8086): autentique via POST /api/v1/login, decodifique o payload JWT Base64URL e valide o bloqueio 403 de ownership em faturas.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o container amanhecer-app-interativo e liberar a porta 8086/tcp.",
+    "containers": [
+      "amanhecer-app-interativo"
+    ],
+    "alvo_host": "app-interativo",
+    "alvo_ip": "app-interativo (172.29.0.40:8086)",
+    "url_local": "http://127.0.0.1:8086/",
+    "portas": [
+      {
+        "porta": 8086,
+        "nome": "API Interativa REST/SQLite (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Autentique enviando JSON para POST /api/v1/login com usuario=analista e senha=AmanhecerLab2026! usando curl -i (observe o cabeçalho X-Auth-Audit).",
+    "Salve o campo .token da resposta JSON e decodifique a 2ª parte do JWT (split por '.') com base64 -d para ler a claim audit_flag.",
+    "Consulte GET /api/v1/faturas/1 com Authorization: Bearer $TOKEN, decodifique hardening_hex (xxd -r -p) e teste /api/v1/faturas/2 para confirmar o bloqueio HTTP 403."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Autenticar em POST /api/v1/login exibindo cabeçalhos HTTP (X-Auth-Audit) e token JWT.",
+      "parametros": "curl -si -X POST http://$ALVO/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}'"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair o token JWT e decodificar o payload Base64URL (claim audit_flag).",
+      "parametros": "TOKEN=$(curl -s -X POST http://$ALVO/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}' | jq -r '.token') && echo \"$TOKEN\" | cut -d. -f2 | tr '_-' '/+' | awk '{while(length($0)%4!=0)$0=$0\"=\";print}' | base64 -d"
+    },
+    {
+      "ferramenta": "curl + jq + xxd",
+      "uso": "Validar GET /api/v1/faturas/1 (200 OK + hardening_hex) e GET /api/v1/faturas/2 (403 Forbidden).",
+      "parametros": "curl -s -H \"Authorization: Bearer $TOKEN\" http://$ALVO/api/v1/faturas/1 | jq -r '.hardening_hex' | xxd -r -p && echo && curl -si -H \"Authorization: Bearer $TOKEN\" http://$ALVO/api/v1/faturas/2"
+    }
+  ],
+  "flags": [
+    {
+      "id": "arena-379-etapa1",
+      "titulo": "Etapa 1 — Cabeçalho de Auditoria no Login (X-Auth-Audit)",
+      "descricao": "Flag retornada no cabeçalho HTTP X-Auth-Audit após autenticar em POST /api/v1/login.",
+      "pontos": 80,
+      "sha256": "5ab88a43fe891601425ccf797a8fffa037e828d3de5956030afdd09d688d9b30"
+    },
+    {
+      "id": "arena-379-etapa2",
+      "titulo": "Etapa 2 — Claim audit_flag do Token JWT",
+      "descricao": "Flag decodificada da segunda parte (payload Base64URL) do JWT emitido no login.",
+      "pontos": 100,
+      "sha256": "070d56abe9cd091e603f1ad624fb76909762743a6295a6f2811c0f651aff2ec7"
+    },
+    {
+      "id": "arena-379-etapa3",
+      "titulo": "Etapa 3 — Controle de Ownership Validado (hardening_hex)",
+      "descricao": "Flag decodificada de hardening_hex ao consultar /api/v1/faturas/1 como dono legítimo.",
+      "pontos": 110,
+      "sha256": "df19795bcc26fead75fa2dd897f9abc581337ae874177a000f6a5fc089b183cb"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "quiz-arena-379-1",
+      "pergunta": "Como a API evita falhas de BOLA/IDOR quando o usuário autenticado (`uid=101`) solicita `GET /api/v1/faturas/2`?",
+      "opcoes": [
+        "Ocultando o botão da fatura 2 apenas no código JavaScript do frontend",
+        "Verificando no servidor se o `dono_id` do registro consultado é igual ao `uid` do JWT validado e retornando HTTP 403 em caso negativo",
+        "Codificando o ID numérico da fatura em Base64 na URL",
+        "Confiando em um campo `dono_id` enviado livremente pelo cliente no corpo da requisição"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Controle de autorização por objeto (ownership) precisa ser imposto no servidor comparando o dono real do registro no banco com a identidade autenticada no token assinado.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "# ARENA 05 — API REST/SQLite ao Vivo: Login, JWT & Ownership (`403`)\n\n## Cenário\nO serviço `amanhecer-app-interativo` (`8086/tcp`) implementa autenticação com token JWT HS256, cookies `HttpOnly; SameSite=Lax`, consultas SQLite parametrizadas e controle de propriedade (ownership) por registro.\n\n- **Credenciais de demonstração:** `analista` / `AmanhecerLab2026!`\n- **URL local:** `http://127.0.0.1:8086/`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>`\n\n## Roteiro Prático\n### Etapa 1 — Login e captura de cabeçalhos\n```bash\ncurl -si -X POST http://$ALVO/api/v1/login \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}'\n```\nCapture o cabeçalho `X-Auth-Audit` (**Etapa 1**) e observe o cookie `HttpOnly`.\n\n### Etapa 2 — Decodificação do payload JWT\n```bash\nTOKEN=$(curl -s -X POST http://$ALVO/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}' | jq -r '.token')\npython3 -c \"import base64,sys; p=sys.argv[1].split('.')[1]; print(base64.urlsafe_b64decode(p+'='*(-len(p)%4)).decode())\" \"$TOKEN\"\n```\nLeia a claim `audit_flag` (**Etapa 2**). *(Lembre-se: o payload JWT é apenas codificado em Base64URL — nunca armazene segredos confidenciais dentro dele.)*\n\n### Etapa 3 — Teste de Ownership (`/faturas/1` vs `/faturas/2`)\n```bash\ncurl -s -H \"Authorization: Bearer $TOKEN\" http://$ALVO/api/v1/faturas/1 | jq .\ncurl -s -H \"Authorization: Bearer $TOKEN\" http://$ALVO/api/v1/faturas/1 | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -si -H \"Authorization: Bearer $TOKEN\" http://$ALVO/api/v1/faturas/2\n```\nA fatura `1` pertence a `uid=101` (`200 OK`, revelando a flag da **Etapa 3**), enquanto a fatura `2` pertence a outro usuário e retorna `403 Forbidden`.\n",
+  "gabarito": "# Gabarito — ARENA 05\n\n```bash\n# Etapa 1 (X-Auth-Audit) e TOKEN:\ncurl -si -X POST http://$ALVO/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}'\n\n# Etapa 2 (claim audit_flag):\nTOKEN=$(curl -s -X POST http://$ALVO/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}' | jq -r '.token')\npython3 -c \"import base64,sys; p=sys.argv[1].split('.')[1]; print(base64.urlsafe_b64decode(p+'='*(-len(p)%4)).decode())\" \"$TOKEN\"\n\n# Etapa 3 (hardening_hex em /api/v1/faturas/1):\ncurl -s -H \"Authorization: Bearer $TOKEN\" http://$ALVO/api/v1/faturas/1 | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Flags\n- **Etapa 1:** `FLAG{inter_login_jwt_379}`\n- **Etapa 2:** `FLAG{inter_jwt_claim_379}`\n- **Etapa 3:** `FLAG{inter_bola_safe_379}`\n",
+  "is_boss": false
+}

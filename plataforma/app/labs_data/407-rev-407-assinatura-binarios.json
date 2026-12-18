@@ -1,0 +1,72 @@
+{
+  "ordem": 407,
+  "id": "rev-407-assinatura-binarios",
+  "codigo": "REV 09",
+  "trilha_id": "trilha-reversa-hardening-analise",
+  "equipe": "reversing",
+  "titulo": "REV 09 — Assinatura Digital e Integridade de Binários",
+  "resumo": "Verifique cadeias de assinatura digital (Authenticode/cosign/sigstore) e carimbos de tempo confiáveis para assegurar autenticidade de executáveis distribuídos.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/rev02/code-signing",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Rev 02 — Sanitizers, Fuzzing & Assinatura (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/rev02/code-signing (observe X-Rev02-CodeSign).",
+    "Analise o JSON de auditoria em http://$ALVO/rev02/code-signing com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Rev02-CodeSign em /rev02/code-signing.",
+      "parametros": "curl -sI http://$ALVO/rev02/code-signing | grep -i X-Rev02-CodeSign"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/rev02/code-signing | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/rev02/code-signing | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/rev02/code-signing | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-407-assinatura-binarios-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Rev02-CodeSign da rota /rev02/code-signing.",
+      "pontos": 80,
+      "sha256": "0717c58faa403bf25d8c96e6f436bc4751ec8ad391de2f89c6e5f7c16e28f98e"
+    },
+    {
+      "id": "rev-407-assinatura-binarios-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "5cf9a3feef3e27ddcac46558f41a2a3d1f1bf40adb3a625878c238f574672a52"
+    },
+    {
+      "id": "rev-407-assinatura-binarios-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "9de86d785e4b7f200027aed655a9a75c1fb1bb8ff6117a5468d3ddf25bd20c1a"
+    }
+  ],
+  "conteudo": "# REV 09 — Assinatura Digital e Integridade de Binários\n\n## Contexto (Binary Hardening · Assinatura de Código)\nVerifique cadeias de assinatura digital (Authenticode/cosign/sigstore) e carimbos de tempo confiáveis para assegurar autenticidade de executáveis distribuídos.\n\n- **URL local:** `http://127.0.0.1:8085/rev02/code-signing`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/rev02/code-signing`\n\n## Pontos de Auditoria do Cenário\n- **Binario corporativo:** agente-inventario-win-x64.exe\n- **Verificacao assinatura:**\n  - `algoritmo`: SHA-256 com RSA-3072 / ECDSA\n  - `timestamp_tsa`: Verificado (RFC 3161)\n  - `cadeia_confianca`: Autoridade Corporativa Interna válida\n  - `politica_execucao`: AppLocker/WDAC permite somente binários assinados e aprovados\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/rev02/code-signing` para capturar o cabeçalho `X-Rev02-CodeSign`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — REV 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev02-CodeSign):\ncurl -sI http://$ALVO/rev02/code-signing | grep -i X-Rev02-CodeSign\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/rev02/code-signing | jq '.dados_auditoria'\ncurl -s http://$ALVO/rev02/code-signing | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/rev02/code-signing | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Assinar todos os binários e bibliotecas internas com carimbo de tempo em HSM e impor controle de execução baseado em assinatura nas estações.\n"
+}

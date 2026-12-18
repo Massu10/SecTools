@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-19-headers-seguranca"
   },
   "dicas": [
     "Comece pela etapa 'Inventário de cabeçalhos ausentes' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Configuração recomendada de headers' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-19-headers-seguranca"
+    },
     {
       "ferramenta": "curl -I",
       "uso": "Inspecionar todos os cabeçalhos de resposta retornados pela aplicação web.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Inventário de cabeçalhos ausentes",
       "descricao": "Flag obtida ao concluir a etapa de inventário de cabeçalhos ausentes.",
       "pontos": 60,
-      "sha256": "3b2cfff5166ca4bd2f749323bdbfd786f140038d2e19bfe9e055deecff96a6f1"
+      "sha256": "2d62c66d886db3c04febbfc5dfdf116d87e9671a2378f8107171d80059501d00"
     },
     {
       "id": "lab-19-headers-seguranca-etapa2",
       "titulo": "Etapa 2 — Avaliação da política CORS/CSP",
       "descricao": "Flag obtida ao concluir a etapa de avaliação da política cors/csp.",
       "pontos": 85,
-      "sha256": "446340cbc4c0387c5977390a00d48d8826cbfa02c8dda5be17867549fc220e87"
+      "sha256": "85bedf57f106d3699a733ca9d21ce99ecfbd3345fd68d13fb5466fa1ca655af5"
     },
     {
       "id": "lab-19-headers-seguranca-etapa3",
       "titulo": "Etapa 3 — Configuração recomendada de headers",
       "descricao": "Flag final do laboratório ao concluir configuração recomendada de headers.",
       "pontos": 95,
-      "sha256": "0391518baaf55615f7787c3632dd9028f899edb9fc9f46d7e61aea7bcef3e673"
+      "sha256": "dcb77c07fd284516ad2ed9b2581b8e9a7f482601537c9a4d9a89dfeeacd9c764"
     }
   ],
   "conteudo": "# LAB 19 — Cabeçalhos de Segurança HTTP\n\n## Visão Geral\n\nAudite a presença e configuração de CSP, HSTS, X-Frame-Options, X-Content-Type-Options e políticas CORS.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Inventário de cabeçalhos ausentes\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em inventário de cabeçalhos ausentes.\n\n### Etapa 2 — Avaliação da política CORS/CSP\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar avaliação da política cors/csp.\n\n### Etapa 3 — Configuração recomendada de headers\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para configuração recomendada de headers.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 19\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-19-headers-seguranca | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-19-headers-seguranca | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-19-headers-seguranca | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

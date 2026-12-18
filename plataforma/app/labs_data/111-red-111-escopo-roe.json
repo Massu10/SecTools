@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/api/v1/catalogo",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-111-escopo-roe",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-111-escopo-roe"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Levantar inventário oficial de ativos dentro do escopo do laboratório.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 80,
-      "sha256": "2ac3c1d5fce87e45937e15e64a4c12a077c8f106f288cb386f8af72e628e9fee"
+      "sha256": "1f99a159ed3aa67f45ccc8495a52266bd5c1cd862fefc7c3cf9be9bc0ecaa796"
     },
     {
       "id": "red-111-escopo-roe-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 110,
-      "sha256": "6acb085ecb80a7b588b7d01b2129360febca2a4367df7881be7b0efbdeebc641"
+      "sha256": "34a5470abc1fbb3fa454f1584417d1b77727f958cefcdd14451b86cb62973955"
     },
     {
       "id": "red-111-escopo-roe-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Escopo, Regras de Engajamento (RoE) & Inventário.",
       "pontos": 120,
-      "sha256": "b283ff0713d7c0e48b10cdbb916fce676247de627db10b2a8f36398e6c9953b9"
+      "sha256": "21bdcf5ffbe704daaa42c3a79dc06c470ec286496d7db76db92fe6b7128cb65a"
     }
   ],
   "conteudo": "# RED 111 — Escopo, Regras de Engajamento (RoE) & Inventário\n\n## Cenário (Red Team · Offensive)\n\nDefina limites de escopo autorizado, inventarie ativos permitidos na intranet local e documente regras de engajamento antes de iniciar testes.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/api/v1/catalogo`\n- **Endereço no container atacante:** `http://web-labs:8085/api/v1/catalogo`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 111\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-111-escopo-roe | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-111-escopo-roe | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-111-escopo-roe | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

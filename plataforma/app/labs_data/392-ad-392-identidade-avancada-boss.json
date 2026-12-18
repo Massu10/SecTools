@@ -1,0 +1,88 @@
+{
+  "ordem": 392,
+  "id": "ad-392-identidade-avancada-boss",
+  "codigo": "AD 12",
+  "trilha_id": "trilha-ad-defesa-identidade-avancada",
+  "equipe": "ad",
+  "titulo": "AD 12 (BOSS AD 02) — Arquitetura de Identidade Resiliente",
+  "resumo": "Chefão da AD 02: integre endurecimento de ADCS, remoção de delegação irrestrita, proteção de identidade híbrida, governança de ACLs e recuperação de floresta.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad02/ad02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AD 02 — Identidade & ADCS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad02/ad02-boss (observe X-AD02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/ad02/ad02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD02-Boss em /ad02/ad02-boss.",
+      "parametros": "curl -sI http://$ALVO/ad02/ad02-boss | grep -i X-AD02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ad02/ad02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad02/ad02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad02/ad02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-392-identidade-avancada-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD02-Boss da rota /ad02/ad02-boss.",
+      "pontos": 100,
+      "sha256": "b70e14b5dd3b41147948acd808e07498b60ab0b0bb9006915a775733b6bfb476"
+    },
+    {
+      "id": "ad-392-identidade-avancada-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "01578da6c147560f1f9226d4ec361933dc8ee37c59e93d70c3ea98617cea576f"
+    },
+    {
+      "id": "ad-392-identidade-avancada-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "a876209f548cb0c45fdc5ebbd89e86685ce2aad457bd664f1f3a9a68771c9182"
+    }
+  ],
+  "conteudo": "# AD 12 (BOSS AD 02) — Arquitetura de Identidade Resiliente\n\n## Contexto (Capstone Active Directory Defense)\nChefão da AD 02: integre endurecimento de ADCS, remoção de delegação irrestrita, proteção de identidade híbrida, governança de ACLs e recuperação de floresta.\n\n- **URL local:** `http://127.0.0.1:8085/ad02/ad02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad02/ad02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Consolidação da arquitetura defensiva de identidade corporativa\n- **Checklist tier0:**\n  - Templates ADCS revisados sem permissões amplas\n  - Zero contas de aplicação com delegação irrestrita\n  - Sincronização híbrida isolada com MFA FIDO2 obrigatório\n  - ACLs de OUs auditadas e backups offline imutáveis testados\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ad02/ad02-boss` para capturar o cabeçalho `X-AD02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AD 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD02-Boss):\ncurl -sI http://$ALVO/ad02/ad02-boss | grep -i X-AD02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ad02/ad02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/ad02/ad02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad02/ad02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Operar identidade como perímetro principal com revisão contínua de Tier 0, alertas de alteração em diretório e testes recorrentes de DR.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-ad02-boss-1",
+      "pergunta": "Qual controle é essencial para blindar a infraestrutura de Active Directory Certificate Services (ADCS) contra emissão indevida de certificados privilegiados?",
+      "opcoes": [
+        "Permitir que 'Domain Users' solicitem livremente Subject Alternative Name (SAN) em templates de autenticação",
+        "Restringir ACLs de matrícula nos templates, desabilitar fornecimento arbitrário de SAN e exigir aprovação de gerente da CA em exceções",
+        "Armazenar a chave privada da CA raiz em compartilhamento SYSVOL com leitura para todos",
+        "Configurar delegação irrestrita (Unconstrained Delegation) em todos os servidores de aplicação"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Templates ADCS com enrollee-supplied SAN e permissões amplas permitem escalonamento de identidade. A defesa exige restrição estrita de ACLs, desabilitação de SAN arbitrário e aprovação formal.",
+      "pontos": 25
+    }
+  ]
+}

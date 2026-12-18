@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-36-operacao-amanhecer"
   },
   "dicas": [
     "Comece pela etapa 'Fase 1 — Descoberta & Acesso aos Artefatos' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Fase 3 — Flag Final da Amanhecer Labs' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-36-operacao-amanhecer"
+    },
     {
       "ferramenta": "Toolkit Completo Kali",
       "uso": "Combine descoberta de rede, inspeção HTTP, forense de arquivos, análise .pcap e auditoria defensiva.",
@@ -43,23 +44,23 @@
       "titulo": "Etapa 1 — Fase 1 — Descoberta & Acesso aos Artefatos",
       "descricao": "Flag obtida ao concluir a etapa de fase 1 — descoberta & acesso aos artefatos.",
       "pontos": 100,
-      "sha256": "6d84fd5f98b49acca54e5ea082c42fd30a12b7fc4babef60cdf241e9064fc5a9"
+      "sha256": "e54715455c797dbc82b386faed4a7158b021f87bc8487b83648109eba750c1d2"
     },
     {
       "id": "lab-36-operacao-amanhecer-etapa2",
       "titulo": "Etapa 2 — Fase 2 — Correlação Multi-Domínio",
       "descricao": "Flag obtida ao concluir a etapa de fase 2 — correlação multi-domínio.",
       "pontos": 140,
-      "sha256": "20b9e94c7733a1b6885139338e68c2c58b8aa27d9f7abb4723c4836d007749da"
+      "sha256": "275d46a420ac59894311d842a0961aab27027b0be470814a685fb492b0ace553"
     },
     {
       "id": "lab-36-operacao-amanhecer-etapa3",
       "titulo": "Etapa 3 — Fase 3 — Flag Final da Amanhecer Labs",
       "descricao": "Flag final do laboratório ao concluir fase 3 — flag final da amanhecer labs.",
       "pontos": 160,
-      "sha256": "ccf9ac148cbf386be2c931130188d7696d7f55751396be7380ae246caf7baa54"
+      "sha256": "b1b39f7be8418afa23723e9f73d802f9c85fdabd9f1a325d8cb8c6191c0e5e64"
     }
   ],
   "conteudo": "# LAB 36 — Operação Amanhecer — Desafio Final\n\n## Visão Geral\n\nO desafio definitivo da Amanhecer Labs: correlacione rede, web, metadados, logs, hashes e hardening em uma operação completa.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Fase 1 — Descoberta & Acesso aos Artefatos\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em fase 1 — descoberta & acesso aos artefatos.\n\n### Etapa 2 — Fase 2 — Correlação Multi-Domínio\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar fase 2 — correlação multi-domínio.\n\n### Etapa 3 — Fase 3 — Flag Final da Amanhecer Labs\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para fase 3 — flag final da amanhecer labs.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 36\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-36-operacao-amanhecer | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-36-operacao-amanhecer | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-36-operacao-amanhecer | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/blue-118-triagem-iocs",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/blue-118-triagem-iocs"
+    },
     {
       "ferramenta": "curl + grep",
       "uso": "Extrair cabeçalhos Received, Return-Path e URLs das mensagens #2 e #3.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 100,
-      "sha256": "9e205e86e809769a37377737ef2b9c75cf66764624afc3a6f029242eb8342112"
+      "sha256": "5c3c86619b48f8c63639e2fbfb6345b6fe5815c583e0f423ba29ccca7088ff47"
     },
     {
       "id": "blue-118-triagem-iocs-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 135,
-      "sha256": "da976a76cb66215eaf70ec6628729ef2268734b6bee76aa9891a3e8274e14820"
+      "sha256": "84678da480120cfcb927691a8a26587f821aa3468714e99088987794c3c0b00c"
     },
     {
       "id": "blue-118-triagem-iocs-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Extração & Enriquecimento de IoCs (.eml & HTTP).",
       "pontos": 155,
-      "sha256": "55030d4e9708e4be12b7e65ba83e752df9cc886644cad3ad74d94dae156e3510"
+      "sha256": "e627a31dfdd457eda899719a93a2b4705e8213e81e7fe04bce9dd5c2c532f813"
     }
   ],
   "conteudo": "# BLUE 118 — Extração & Enriquecimento de IoCs (.eml & HTTP)\n\n## Cenário (Blue Team · Defensive)\n\nExtraia Indicadores de Comprometimento (IPs, domínios de Return-Path, Reply-To, URLs e contas visadas) dos e-mails suspeitos para alimentar blocklists.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/webmail/`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — BLUE 118\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-118-triagem-iocs | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-118-triagem-iocs | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-118-triagem-iocs | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

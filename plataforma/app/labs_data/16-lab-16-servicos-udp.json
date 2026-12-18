@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-16-servicos-udp"
   },
   "dicas": [
     "Comece pela etapa 'Teste de disponibilidade UDP' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Restrição de serviços UDP por firewall' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-16-servicos-udp"
+    },
     {
       "ferramenta": "nc -u",
       "uso": "Enviar datagramas UDP e aguardar respostas de diagnóstico no laboratório.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Teste de disponibilidade UDP",
       "descricao": "Flag obtida ao concluir a etapa de teste de disponibilidade udp.",
       "pontos": 50,
-      "sha256": "f6b933d751787aa37fd45f569449adde47e49fb855bdf94de01c638eda8c6cc7"
+      "sha256": "e3b2753022980178a19ad3ee7b94fe7b073fd5c81ec1d9f994016694f33e92fd"
     },
     {
       "id": "lab-16-servicos-udp-etapa2",
       "titulo": "Etapa 2 — Coleta de diagnóstico sem autenticação",
       "descricao": "Flag obtida ao concluir a etapa de coleta de diagnóstico sem autenticação.",
       "pontos": 75,
-      "sha256": "79ea1bdfb27ddd296c9145c51094d8074f4cd66627ca942874539fc80075d008"
+      "sha256": "f0a1c6d4e6b6ba0bd022eb256fdde599be7f0e249481d4106174d913c657da5f"
     },
     {
       "id": "lab-16-servicos-udp-etapa3",
       "titulo": "Etapa 3 — Restrição de serviços UDP por firewall",
       "descricao": "Flag final do laboratório ao concluir restrição de serviços udp por firewall.",
       "pontos": 85,
-      "sha256": "2aefb8d01bd2720a4e812e3d7ecae43fac954a3280a6e5100bf6fee357bec171"
+      "sha256": "d6d5907afe19923c3cb7a6007323adf6563b88e70551a15dd438a450fd915f0b"
     }
   ],
   "conteudo": "# LAB 16 — Serviços UDP & Diagnósticos de Rede\n\n## Visão Geral\n\nCompreenda as diferenças entre TCP e UDP, timeouts de resposta e riscos de serviços de diagnóstico sem autenticação.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Teste de disponibilidade UDP\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em teste de disponibilidade udp.\n\n### Etapa 2 — Coleta de diagnóstico sem autenticação\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar coleta de diagnóstico sem autenticação.\n\n### Etapa 3 — Restrição de serviços UDP por firewall\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para restrição de serviços udp por firewall.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 16\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-16-servicos-udp | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-16-servicos-udp | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-16-servicos-udp | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

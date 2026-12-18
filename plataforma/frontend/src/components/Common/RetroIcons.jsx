@@ -1232,9 +1232,9 @@ const SPRITES = {
       ".kYYYYYYYYYYYYk.",
       ".kYkk..kYk..kkYk",
       ".kYk...kYk...kYk",
-      "kYyk...kYk...kyYk",
-      "kYYYk..kYk..kYYYk",
-      "kYyyk..kYk..kyyYk",
+      "kYyk..kYk...kyYk",
+      "kYYYk.kYk..kYYYk",
+      "kYyyk.kYk..kyyYk",
       ".kkk...kYk...kkk",
       ".......kYk......",
       "......kYYYk.....",
@@ -1267,6 +1267,121 @@ const SPRITES = {
       "................",
     ],
   },
+
+  // 52. SecArch — Blueprint / Escudo Arquitetural (#818CF8 / #CFA2FA + #05D9E8)
+  secarch: {
+    glow: "rgba(129, 140, 248, 0.6)",
+    grid: [
+      "................",
+      "..kkkkkkkkkkkk..",
+      ".kssssssssssssk.",
+      ".ksPPPPccPPPPsk.",
+      ".ksPddkwwkddPsk.",
+      ".ksPdkwCCwkdPsk.",
+      ".ksPdkwccwkdPsk.",
+      ".kssckkkkkkcssk.",
+      ".ksPdkPPPPkdPsk.",
+      ".ksPdkPwwPkdPsk.",
+      ".ksPddkPPkddPsk.",
+      "..ksPPkcckPPsk..",
+      "...ksskkkkssk...",
+      "....kksssskk....",
+      "......kkkk......",
+      "................",
+    ],
+  },
+
+  // 53. CTI — Diamond Model & Radar de Inteligência (#E879F9 / #F5B8FF)
+  cti: {
+    glow: "rgba(232, 121, 249, 0.62)",
+    grid: [
+      "................",
+      ".......kk.......",
+      "......kMMk......",
+      ".....kMmmMk.....",
+      "....kMmqqmMk....",
+      "...kMmqwwqmMk...",
+      "..kMmqwCCwqmMk..",
+      ".kMmqwCkkCwqmMk.",
+      ".kMmqwCkkCwqmMk.",
+      "..kMmqwCCwqmMk..",
+      "...kMmqwwqmMk...",
+      "....kMmqqmMk....",
+      ".....kMmmMk.....",
+      "......kMMk......",
+      ".......kk.......",
+      "................",
+    ],
+  },
+
+  // 54. Engenharia Social (Fator Humano) — Escudo Humano (#FB7185 / #FF6B9A)
+  soceng: {
+    glow: "rgba(251, 113, 133, 0.6)",
+    grid: [
+      "................",
+      "..kkkkkkkkkkkk..",
+      ".kRRRRRRRRRRRRk.",
+      ".kRrrrrrrrrrrRk.",
+      ".kRrkkwwwwkkrRk.",
+      ".kRrkwwOOwwkrRk.",
+      ".kRrkwwOOwwkrRk.",
+      ".kRrrkkwwkkrrRk.",
+      ".kRrkRRRRRRkrRk.",
+      ".kRrkwRRRRwkrRk.",
+      "..kRkwwwwwwkrk..",
+      "..kRrrrrrrrrRk..",
+      "...kRxxxxxxRk...",
+      "....kRxxxxRk....",
+      ".....kkkkkk.....",
+      "................",
+    ],
+  },
+
+  // 55. Web3 Security — Cubo Blockchain / Smart Contract (#4ADE80 / #00F090)
+  web3: {
+    glow: "rgba(74, 222, 128, 0.6)",
+    grid: [
+      "................",
+      "......kkkk......",
+      "....kkEEEEkk....",
+      "..kkEEEEEEEEkk..",
+      ".kEEkEEEEEEkEEk.",
+      ".kEekEkkkkEkfEk.",
+      ".kEekEkyyEkffEk.",
+      ".kEekEkyyEkffEk.",
+      ".kEekEkkkkEkffk.",
+      ".kEeekeeeeekffk.",
+      ".kffekeeeeekffk.",
+      "..kkfekeeekfkk..",
+      "....kkfeeekk....",
+      "......kkkk......",
+      "................",
+      "................",
+    ],
+  },
+
+  // 56. Blue Team — Memória RAM & Forense Windows (#05D9E8 / #7CF0FA)
+  memory: {
+    glow: "rgba(5, 217, 232, 0.58)",
+    grid: [
+      "................",
+      "................",
+      "..kkkkkkkkkkkk..",
+      ".kssssssssssssk.",
+      ".ksCCskCCskCCsk.",
+      ".ksccskccskccsk.",
+      ".ksccskccskccsk.",
+      ".ksccskccskccsk.",
+      ".kssssssssssssk.",
+      ".kyykyykkyykyyk.",
+      "..kkkkkkkkkkkk..",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+    ],
+  },
 };
 
 export const TRACK_ICON_MAP = {
@@ -1281,6 +1396,7 @@ export const TRACK_ICON_MAP = {
   "trilha-web-operacoes": "radar",
   "trilha-red-automacao-pentest": "terminal",
   "trilha-red-api-security": "api",
+  "trilha-red-arena-interativa": "sword",
   // Blue Team — Forensics (lupa / fita cassete), E-mail, Pacotes, Automação, SOC, Estática
   "trilha-investigacao": "magnifier",
   "trilha-email-local": "mail",
@@ -1290,6 +1406,7 @@ export const TRACK_ICON_MAP = {
   "trilha-automacao-scripts": "bot",
   "trilha-blue-soc-dfir": "soc",
   "trilha-blue-yara-artefatos": "yara",
+  "trilha-blue-windows-memoria": "memory",
   // Purple Team — Escudo + Raio / Estratégia / Radar Detecção
   "trilha-purple-mitre": "purple",
   "trilha-purple-controles": "strategy",
@@ -1319,6 +1436,24 @@ export const TRACK_ICON_MAP = {
   "trilha-database-data-security": "database",
   "trilha-grc-lgpd-compliance": "grc",
   "trilha-ot-ics-industrial": "ot",
+  // Novas 4 Divisões
+  "trilha-secarch-threat-modeling": "secarch",
+  "trilha-cti-inteligencia-ameacas": "cti",
+  "trilha-soceng-defesa-humana": "soceng",
+  "trilha-web3-smart-contracts": "web3",
+  // Track 02 — Trilhas Avançadas das 12 Divisões Recentes
+  "trilha-ai-operacoes-governanca": "ai",
+  "trilha-ad-defesa-identidade-avancada": "ad",
+  "trilha-mobile-apis-resiliencia": "mobile",
+  "trilha-iot-redes-gestao-frota": "iot",
+  "trilha-reversa-hardening-analise": "reversing",
+  "trilha-database-resiliencia-auditoria": "database",
+  "trilha-grc-auditoria-continuidade": "grc",
+  "trilha-ot-resposta-resiliencia": "ot",
+  "trilha-secarch-cloud-resiliencia": "secarch",
+  "trilha-cti-operacionalizacao": "cti",
+  "trilha-soceng-simulacoes-metricas": "soceng",
+  "trilha-web3-governanca-monitoramento": "web3",
 };
 
 export function RetroPixelIcon({ name = "red", size = 24, className = "", dimmed = false }) {
@@ -1379,6 +1514,10 @@ export function RetroDivisionIcon({ id = "red", size = 24, className = "" }) {
     database: "database",
     grc: "grc",
     ot: "ot",
+    secarch: "secarch",
+    cti: "cti",
+    soceng: "soceng",
+    web3: "web3",
   };
   return <RetroPixelIcon name={map[id] || "red"} size={size} className={className} />;
 }

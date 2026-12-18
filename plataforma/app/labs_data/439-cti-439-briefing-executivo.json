@@ -1,0 +1,72 @@
+{
+  "ordem": 439,
+  "id": "cti-439-briefing-executivo",
+  "codigo": "CTI 11",
+  "trilha_id": "trilha-cti-operacionalizacao",
+  "equipe": "cti",
+  "titulo": "CTI 11 — Briefing Executivo Conciso e Acionável",
+  "resumo": "Transforme análises técnicas complexas em um informe executivo claro (BLUF — Bottom Line Up Front) com grau de confiança, impacto potencial e recomendações priorizadas.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cti02/exec-brief",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador CTI 02 — Operacionalização & Feeds (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cti02/exec-brief (observe X-CTI02-ExecBrief).",
+    "Analise o JSON de auditoria em http://$ALVO/cti02/exec-brief com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-CTI02-ExecBrief em /cti02/exec-brief.",
+      "parametros": "curl -sI http://$ALVO/cti02/exec-brief | grep -i X-CTI02-ExecBrief"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/cti02/exec-brief | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/cti02/exec-brief | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/cti02/exec-brief | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cti-439-briefing-executivo-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-CTI02-ExecBrief da rota /cti02/exec-brief.",
+      "pontos": 80,
+      "sha256": "86f6f0111e43e439a4833eca3bd140fbcd024b2443577a65248a4ced14abb291"
+    },
+    {
+      "id": "cti-439-briefing-executivo-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "8df5703caacbf53c1f2e2197fb86f1f03b765b7bea062cd3ed385c0b82b873c6"
+    },
+    {
+      "id": "cti-439-briefing-executivo-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "e77402de3c9368d71c267b50ea0cc54189260d7322ff53ed84204a04818fc24a"
+    }
+  ],
+  "conteudo": "# CTI 11 — Briefing Executivo Conciso e Acionável\n\n## Contexto (Threat Intelligence · Comunicação Estratégica)\nTransforme análises técnicas complexas em um informe executivo claro (BLUF — Bottom Line Up Front) com grau de confiança, impacto potencial e recomendações priorizadas.\n\n- **URL local:** `http://127.0.0.1:8085/cti02/exec-brief`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cti02/exec-brief`\n\n## Pontos de Auditoria do Cenário\n- **Formato:** BLUF (Conclusão Principal Primeiro) — Máximo 1 página\n- **Estrutura informe:**\n  - `avaliacao_principal`: Risco moderado-alto para contas sem MFA resistente a phishing; sem evidência de impacto interno atual.\n  - `linguagem_estimativa`: Alta confiança (baseada em telemetria interna e 3 fontes confiáveis)\n  - `decisoes_solicitadas`: ['Priorizar conclusão de Passkeys para perfis financeiros em 30 dias']\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/cti02/exec-brief` para capturar o cabeçalho `X-CTI02-ExecBrief`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — CTI 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-CTI02-ExecBrief):\ncurl -sI http://$ALVO/cti02/exec-brief | grep -i X-CTI02-ExecBrief\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/cti02/exec-brief | jq '.dados_auditoria'\ncurl -s http://$ALVO/cti02/exec-brief | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cti02/exec-brief | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Adotar estilo BLUF e escala padronizada de probabilidade/confiança para apoiar decisões executivas rápidas e fundamentadas.\n"
+}

@@ -1,0 +1,72 @@
+{
+  "ordem": 441,
+  "id": "soceng-441-verificacao-financeira",
+  "codigo": "SOCENG 07",
+  "trilha_id": "trilha-soceng-simulacoes-metricas",
+  "equipe": "soceng",
+  "titulo": "SOCENG 07 — Dupla Aprovação & Confirmação Fora de Banda",
+  "resumo": "Valide controles procedimentais contra fraudes de alteração bancária (BEC): verificação por canal alternativo confiável e segregação de funções em aprovações financeiras.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/soceng02/bec-verify",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SocEng 02 — Conscientização & Métricas (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/soceng02/bec-verify (observe X-Soc02-BECVerify).",
+    "Analise o JSON de auditoria em http://$ALVO/soceng02/bec-verify com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Soc02-BECVerify em /soceng02/bec-verify.",
+      "parametros": "curl -sI http://$ALVO/soceng02/bec-verify | grep -i X-Soc02-BECVerify"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/soceng02/bec-verify | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/soceng02/bec-verify | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/soceng02/bec-verify | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "soceng-441-verificacao-financeira-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Soc02-BECVerify da rota /soceng02/bec-verify.",
+      "pontos": 60,
+      "sha256": "c5208a7f874536827204be2f1cf6cf993b0830bf27a35d521d4fac8956a46772"
+    },
+    {
+      "id": "soceng-441-verificacao-financeira-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "05323187a506b254a6c5e23d17e6971ea2613924f271475e559e03021aeebbe3"
+    },
+    {
+      "id": "soceng-441-verificacao-financeira-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "2d9344b9055ca25297e069c598c80f2887489b06e6efbb03743d0273ab9baaf7"
+    }
+  ],
+  "conteudo": "# SOCENG 07 — Dupla Aprovação & Confirmação Fora de Banda\n\n## Contexto (Human Defense · Processos Financeiros)\nValide controles procedimentais contra fraudes de alteração bancária (BEC): verificação por canal alternativo confiável e segregação de funções em aprovações financeiras.\n\n- **URL local:** `http://127.0.0.1:8085/soceng02/bec-verify`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng02/bec-verify`\n\n## Pontos de Auditoria do Cenário\n- **Processo:** Alteração de dados bancários de fornecedor e transferências acima do limiar\n- **Controles processo:**\n  - `confirmacao_fora_de_banda`: Ligação para número pré-cadastrado no ERP (nunca usar contato do e-mail solicitante)\n  - `segregacao_funcoes`: Solicitante, validador cadastral e aprovador financeiro distintos\n  - `sinalizacao_urgencia_artificial`: Pedidos urgentes fora do fluxo são bloqueados por padrão\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/soceng02/bec-verify` para capturar o cabeçalho `X-Soc02-BECVerify`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — SOCENG 07\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Soc02-BECVerify):\ncurl -sI http://$ALVO/soceng02/bec-verify | grep -i X-Soc02-BECVerify\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/soceng02/bec-verify | jq '.dados_auditoria'\ncurl -s http://$ALVO/soceng02/bec-verify | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng02/bec-verify | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Blindar processos financeiros e de RH com dupla aprovação independente e confirmação fora de banda usando exclusivamente contatos previamente validados.\n"
+}

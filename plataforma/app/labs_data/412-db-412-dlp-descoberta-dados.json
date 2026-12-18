@@ -1,0 +1,72 @@
+{
+  "ordem": 412,
+  "id": "db-412-dlp-descoberta-dados",
+  "codigo": "DB 08",
+  "trilha_id": "trilha-database-resiliencia-auditoria",
+  "equipe": "database",
+  "titulo": "DB 08 — Classificação de Colunas Sensíveis & DLP em Bancos",
+  "resumo": "Inspecione um catálogo automatizado de descoberta de dados sensíveis e políticas de mascaramento dinâmico para ambientes analíticos e de homologação.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/db02/dlp-scan",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador DB 02 — RLS, DLP & Resiliência (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/db02/dlp-scan (observe X-DB02-DLP).",
+    "Analise o JSON de auditoria em http://$ALVO/db02/dlp-scan com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-DB02-DLP em /db02/dlp-scan.",
+      "parametros": "curl -sI http://$ALVO/db02/dlp-scan | grep -i X-DB02-DLP"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/db02/dlp-scan | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/db02/dlp-scan | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/db02/dlp-scan | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-412-dlp-descoberta-dados-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-DB02-DLP da rota /db02/dlp-scan.",
+      "pontos": 80,
+      "sha256": "e471122b5fd156b001eff1753366d7241a82f790dc42a39f0ae9fe82d2765100"
+    },
+    {
+      "id": "db-412-dlp-descoberta-dados-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "9e8b72a132f759535e89e6b3178f88e378cf99b497de906a7deaa613eee31fb0"
+    },
+    {
+      "id": "db-412-dlp-descoberta-dados-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "3f70c61aa9324d0a690bd40c5e9add3f8073bc1a0e6db3b9c4ec18a0de661fdb"
+    }
+  ],
+  "conteudo": "# DB 08 — Classificação de Colunas Sensíveis & DLP em Bancos\n\n## Contexto (Database Security · Classificação & DLP)\nInspecione um catálogo automatizado de descoberta de dados sensíveis e políticas de mascaramento dinâmico para ambientes analíticos e de homologação.\n\n- **URL local:** `http://127.0.0.1:8085/db02/dlp-scan`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/db02/dlp-scan`\n\n## Pontos de Auditoria do Cenário\n- **Varredura catalogo:** schema-financeiro-prod\n- **Colunas classificadas:**\n  - `coluna=documento_titular, classe=PII-Restrito, controle=Mascaramento dinâmico + criptografia por coluna`\n  - `coluna=saldo_consolidado, classe=Confidencial, controle=Acesso restrito a visão agregada`\n- **Ambiente homologacao:** Bases não produtivas recebem somente conjuntos anonimizados\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/db02/dlp-scan` para capturar o cabeçalho `X-DB02-DLP`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — DB 08\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB02-DLP):\ncurl -sI http://$ALVO/db02/dlp-scan | grep -i X-DB02-DLP\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/db02/dlp-scan | jq '.dados_auditoria'\ncurl -s http://$ALVO/db02/dlp-scan | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/db02/dlp-scan | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Catalogar colunas sensíveis de forma contínua, aplicar mascaramento dinâmico para perfis de suporte e anonimizar dados antes de replicar para homologação.\n"
+}

@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-34-operacao-nebulosa"
   },
   "dicas": [
     "Comece pela etapa 'Mapeamento de tráfego multi-protocolo' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Arquitetura de rede criptografada' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-34-operacao-nebulosa"
+    },
     {
       "ferramenta": "tshark / tcpdump",
       "uso": "Analisar múltiplos protocolos e fluxos em capturas de rede.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Mapeamento de tráfego multi-protocolo",
       "descricao": "Flag obtida ao concluir a etapa de mapeamento de tráfego multi-protocolo.",
       "pontos": 90,
-      "sha256": "5e7b84624a379e0d26d6d892a16c90fae34232afc76e0e8bb7b062dd850ab458"
+      "sha256": "944a826d7d3e13010a25e76cacd9801bc64ff9352dde6bc1f7f44e32b5967131"
     },
     {
       "id": "lab-34-operacao-nebulosa-etapa2",
       "titulo": "Etapa 2 — Identificação de exposição em trânsito",
       "descricao": "Flag obtida ao concluir a etapa de identificação de exposição em trânsito.",
       "pontos": 125,
-      "sha256": "dfbc2daba6d31109539f1f1c0973a7118c4f8e0bb326e346df7e2ecc212731f3"
+      "sha256": "e9be575a44796686adc545bf09645276f2716be5321d6ea483a72fa968d57bba"
     },
     {
       "id": "lab-34-operacao-nebulosa-etapa3",
       "titulo": "Etapa 3 — Arquitetura de rede criptografada",
       "descricao": "Flag final do laboratório ao concluir arquitetura de rede criptografada.",
       "pontos": 145,
-      "sha256": "4816a60ac1ac1999ae9b519aee991cc12917ea747aa0d666c0e1e3f2ef816fed"
+      "sha256": "5daa5d1934737d78e641a8a12e957a4b9ebdecb0e7c8dd8b3c91f1c14f4b81ff"
     }
   ],
   "conteudo": "# LAB 34 — Operação Nebulosa — Análise Multi-Camada\n\n## Visão Geral\n\nCombine análise de tráfego .pcap, consultas DNS e revisão de protocolos sem criptografia em um único cenário.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Mapeamento de tráfego multi-protocolo\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em mapeamento de tráfego multi-protocolo.\n\n### Etapa 2 — Identificação de exposição em trânsito\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar identificação de exposição em trânsito.\n\n### Etapa 3 — Arquitetura de rede criptografada\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para arquitetura de rede criptografada.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 34\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-34-operacao-nebulosa | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-34-operacao-nebulosa | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-34-operacao-nebulosa | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

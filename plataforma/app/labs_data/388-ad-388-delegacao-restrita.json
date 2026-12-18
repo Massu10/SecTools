@@ -1,0 +1,72 @@
+{
+  "ordem": 388,
+  "id": "ad-388-delegacao-restrita",
+  "codigo": "AD 08",
+  "trilha_id": "trilha-ad-defesa-identidade-avancada",
+  "equipe": "ad",
+  "titulo": "AD 08 — Remoção de Delegação Irrestrita em Contas",
+  "resumo": "Identifique contas de servidor marcadas com delegação irrestrita de Kerberos e converta o fluxo para delegação restrita mínima ou remoção completa.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad02/delegacao",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AD 02 — Identidade & ADCS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad02/delegacao (observe X-AD02-Delegation).",
+    "Analise o JSON de auditoria em http://$ALVO/ad02/delegacao com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD02-Delegation em /ad02/delegacao.",
+      "parametros": "curl -sI http://$ALVO/ad02/delegacao | grep -i X-AD02-Delegation"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ad02/delegacao | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad02/delegacao | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad02/delegacao | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-388-delegacao-restrita-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD02-Delegation da rota /ad02/delegacao.",
+      "pontos": 80,
+      "sha256": "1c7a166366ec627a6a8b6ecdfb1cbeadf3c676474a79f186d0af1d4f3b0d28f6"
+    },
+    {
+      "id": "ad-388-delegacao-restrita-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "bbde484a38aeeb71e716fbac88ec8bc32a8d2cc086bdd042ff5316be9ed8c8f9"
+    },
+    {
+      "id": "ad-388-delegacao-restrita-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "555f0b8be16d63818b7dafd3e5e387aa2658344b6913e8f84803ae33e937b246"
+    }
+  ],
+  "conteudo": "# AD 08 — Remoção de Delegação Irrestrita em Contas\n\n## Contexto (Identity Defense · Delegação Kerberos)\nIdentifique contas de servidor marcadas com delegação irrestrita de Kerberos e converta o fluxo para delegação restrita mínima ou remoção completa.\n\n- **URL local:** `http://127.0.0.1:8085/ad02/delegacao`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad02/delegacao`\n\n## Pontos de Auditoria do Cenário\n- **Contas auditadas:**\n  - `conta=SRV-APP-04$, delegacao=Irrestrita (desativar), acao=Migrar para escopo específico de serviço`\n  - `conta=SRV-WEB-02$, delegacao=Nenhuma, acao=Em conformidade`\n- **Protecao adicional:** Incluir contas administrativas críticas no grupo Protected Users e marcar 'Account is sensitive and cannot be delegated'\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ad02/delegacao` para capturar o cabeçalho `X-AD02-Delegation`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AD 08\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD02-Delegation):\ncurl -sI http://$ALVO/ad02/delegacao | grep -i X-AD02-Delegation\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ad02/delegacao | jq '.dados_auditoria'\ncurl -s http://$ALVO/ad02/delegacao | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad02/delegacao | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Eliminar delegação irrestrita fora de controladores de domínio e revisar periodicamente atributos de delegação em contas de serviço.\n"
+}

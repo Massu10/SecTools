@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-auto-105-python-eml-analyzer",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-auto-105-python-eml-analyzer"
+    },
     {
       "ferramenta": "python3 (email.parser)",
       "uso": "Parsear cabeçalhos RFC-5322 de arquivos .eml com a stdlib do Python.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 80,
-      "sha256": "609c826471b9ee02373297139b75aba212e2cde5da380707ecfcebf09fd6293b"
+      "sha256": "1e00f3fca0a9207f264f383012a2200059352c50d87cf0e29ac87513fd08cc66"
     },
     {
       "id": "ctf-auto-105-python-eml-analyzer-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 115,
-      "sha256": "ac5632464bb89c467d526da0a7508366a3bcdac06dc16151603a85b22913f6f2"
+      "sha256": "b008cd7208c905b1a8fdc775c329b9bec360f17212815728494bd168d047afb5"
     },
     {
       "id": "ctf-auto-105-python-eml-analyzer-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Script Python: Analisador Automático de Arquivos .eml.",
       "pontos": 130,
-      "sha256": "88a23704588129b0f4d956deb09a80981962a856f29ea244e30c3675c996a295"
+      "sha256": "4ba3230b716e5764cc84ce95788c167c9f8b26926915855c69abeeb19687b672"
     }
   ],
   "conteudo": "# LAB 105 — Script Python: Analisador Automático de Arquivos .eml\n\n## Objetivo do Cenário\n\nDesenvolva um script Python usando a biblioteca padrão email.parser para ler os 6 .eml do webmail local e sinalizar automaticamente falhas de SPF/DKIM/DMARC e Reply-To divergente.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 105\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-auto-105-python-eml-analyzer | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-105-python-eml-analyzer | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-105-python-eml-analyzer | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

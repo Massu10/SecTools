@@ -1277,6 +1277,38 @@ try:
 except ImportError:
     pass
 
+try:
+    from rotas_expansao_final import construir_rotas_expansao_final
+
+    _rotas_final, _headers_final = construir_rotas_expansao_final()
+    ROTAS_TEXTO.update(_rotas_final)
+    ROTAS_HEADERS.update(_headers_final)
+except ImportError:
+    pass
+
+try:
+    from rotas_trilhas_avancadas import construir_rotas_trilhas_avancadas
+
+    _rotas_avancadas, _headers_avancadas = construir_rotas_trilhas_avancadas()
+    ROTAS_TEXTO.update(_rotas_avancadas)
+    ROTAS_HEADERS.update(_headers_avancadas)
+except ImportError:
+    pass
+
+ROTAS_BINARIAS: dict[str, tuple[str, bytes]] = {}
+try:
+    from gerador_artefatos_web import construir_artefatos_binarios
+
+    ROTAS_BINARIAS.update(construir_artefatos_binarios())
+except ImportError:
+    pass
+
+_responder_legado = None
+try:
+    from rotas_legado import responder_legado as _responder_legado
+except ImportError:
+    _responder_legado = None
+
 EMAILS_SIMULADOS: list[dict[str, Any]] = [
     {
         "id": 1,
@@ -1461,6 +1493,32 @@ class WebLabHandler(BaseHTTPRequestHandler):
             if msg:
                 self._responder(200, "message/rfc822; charset=utf-8", _render_eml(msg).encode("utf-8"), {"Server": "Amanhecer-WebMail/1.0"})
                 return
+
+        if path in ROTAS_BINARIAS:
+            ctype, payload = ROTAS_BINARIAS[path]
+            nome_arquivo = path.rsplit("/", 1)[-1]
+            self._responder(
+                200,
+                ctype,
+                payload,
+                {
+                    "Server": "Amanhecer-WebLab/2.1",
+                    "Content-Disposition": f'attachment; filename="{nome_arquivo}"',
+                    "X-Content-Type-Options": "nosniff",
+                },
+            )
+            return
+
+        if path.startswith("/legacy-lab/") and _responder_legado is not None:
+            lab_id = path[len("/legacy-lab/"):].strip("/")
+            if lab_id and "/" not in lab_id:
+                resp_leg = _responder_legado(lab_id)
+                if resp_leg is not None:
+                    corpo_leg, hdrs_leg = resp_leg
+                    hdrs = {"Server": "Amanhecer-WebLab/2.1"}
+                    hdrs.update(hdrs_leg)
+                    self._responder(200, "application/json; charset=utf-8", corpo_leg.encode("utf-8"), hdrs)
+                    return
 
         if path in ROTAS_TEXTO:
             ctype, txt = ROTAS_TEXTO[path]

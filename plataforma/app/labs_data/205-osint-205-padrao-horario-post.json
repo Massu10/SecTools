@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/osint/forum-interno",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/osint-205-padrao-horario-post",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/osint-205-padrao-horario-post"
+    },
     {
       "ferramenta": "curl",
       "uso": "Extrair datas e horários das postagens do fórum.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Análise Comportamental de Horários & Fusos.",
       "pontos": 70,
-      "sha256": "cc4eff2597a2af92705c881a8bb6091d5d390d3cacf8b946b851133f07bdcac5"
+      "sha256": "35e51f8d3ff6f1d1ce7a8726bf8189d645b4426d8316c2eb3069ef9b31bd4bb5"
     },
     {
       "id": "osint-205-padrao-horario-post-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Análise Comportamental de Horários & Fusos.",
       "pontos": 90,
-      "sha256": "b57dfbeef52955f36f61ea7271440faa4a1ba9c38ae3908263bf1d628765958d"
+      "sha256": "e9f0de69a2fa62fab4f7781461571ebf288c32c781ec7fb842b9238479401198"
     },
     {
       "id": "osint-205-padrao-horario-post-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Análise Comportamental de Horários & Fusos.",
       "pontos": 110,
-      "sha256": "8138e89e7b94d4431ebee75b55e82abe8510a1e20fc99f8f047f75ab6c2bce42"
+      "sha256": "b0b66fb38bd4c15a862f67e2691032077e58b3a6560690b5b112a5de95dae6a9"
     }
   ],
   "conteudo": "# OSINT 205 — Análise Comportamental de Horários & Fusos\n\n## Cenário (OSINT · Investigação & Mistério)\n\nCompare timestamps do fórum interno, metadados de PDF e logs JSON para distinguir atividade operacional legítima de anômala.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/forum-interno`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/osint/forum-interno`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — OSINT 205\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-205-padrao-horario-post | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-205-padrao-horario-post | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-205-padrao-horario-post | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

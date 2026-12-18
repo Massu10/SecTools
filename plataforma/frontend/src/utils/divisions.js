@@ -149,6 +149,46 @@ export const DIVISIONS = [
       "Defesa de ambientes industriais: segmentação IT/OT (Purdue), compensação para protocolos legados e monitoramento passivo.",
     badgeLabel: "OT / ICS · Industrial",
   },
+  {
+    id: "secarch",
+    short: "SECARCH",
+    title: "SecArch · Threat Modeling",
+    subtitle: "STRIDE, Trust Boundaries, Zero Trust & OAuth2/FIDO2",
+    sectionTitle: "SecArch — Threat Modeling & Arquitetura Segura",
+    sectionDesc:
+      "Arquitetura defensiva: modelagem STRIDE, fronteiras de confiança, Zero Trust, OAuth2/OIDC e FIDO2/WebAuthn.",
+    badgeLabel: "SecArch · Threat Modeling",
+  },
+  {
+    id: "cti",
+    short: "THREAT INTEL",
+    title: "CTI · Inteligência",
+    subtitle: "Diamond Model, Pirâmide da Dor, TLP & STIX/TAXII",
+    sectionTitle: "CTI — Inteligência de Ameaças Cibernéticas",
+    sectionDesc:
+      "Inteligência estratégica e tática: Diamond Model, Pirâmide da Dor, protocolo TLP, STIX/TAXII e caça a IoCs.",
+    badgeLabel: "CTI · Inteligência",
+  },
+  {
+    id: "soceng",
+    short: "ENG. SOCIAL",
+    title: "Fator Humano · Defesa",
+    subtitle: "Vishing, Smishing/QR, Helpdesk, Física & Cultura",
+    sectionTitle: "Engenharia Social — Defesa do Fator Humano",
+    sectionDesc:
+      "Proteção contra manipulação humana: detecção de vishing, smishing/QR phishing, fraude em helpdesk e segurança física.",
+    badgeLabel: "Fator Humano · Defesa",
+  },
+  {
+    id: "web3",
+    short: "WEB3 SEC",
+    title: "Web3 · Smart Contracts",
+    subtitle: "Reentrância, Controle de Acesso, Oráculos & Multisig",
+    sectionTitle: "Web3 Security — Smart Contracts & Blockchain",
+    sectionDesc:
+      "Auditoria defensiva de contratos inteligentes: reentrância, controle de acesso, oráculos de preço e governança multisig.",
+    badgeLabel: "Web3 · Smart Contracts",
+  },
 ];
 
 export const DIVISION_IDS = DIVISIONS.map((d) => d.id);

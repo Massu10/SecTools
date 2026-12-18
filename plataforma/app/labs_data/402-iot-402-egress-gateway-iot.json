@@ -1,0 +1,72 @@
+{
+  "ordem": 402,
+  "id": "iot-402-egress-gateway-iot",
+  "codigo": "IOT 10",
+  "trilha_id": "trilha-iot-redes-gestao-frota",
+  "equipe": "iot",
+  "titulo": "IOT 10 — Filtragem de Egresso por Allowlist em Gateways IoT",
+  "resumo": "Revise políticas de rede de gateways IoT para permitir comunicação apenas com endpoints autorizados de telemetria, NTP e servidor de atualização.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/iot02/gateway-egress",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador IoT 02 — Gestão de Frotas & PKI (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/iot02/gateway-egress (observe X-IoT02-Egress).",
+    "Analise o JSON de auditoria em http://$ALVO/iot02/gateway-egress com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-IoT02-Egress em /iot02/gateway-egress.",
+      "parametros": "curl -sI http://$ALVO/iot02/gateway-egress | grep -i X-IoT02-Egress"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/iot02/gateway-egress | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/iot02/gateway-egress | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/iot02/gateway-egress | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "iot-402-egress-gateway-iot-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-IoT02-Egress da rota /iot02/gateway-egress.",
+      "pontos": 80,
+      "sha256": "d244ccb4b0282a79d169116c09299b78daf7ead4f3f7499903c8b399a616305b"
+    },
+    {
+      "id": "iot-402-egress-gateway-iot-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "dd6dc3e1f8979276963119a2399aa309faf1000840130a9a8afbf5e1d1805fff"
+    },
+    {
+      "id": "iot-402-egress-gateway-iot-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "64a6772d18519d04ed98450fd96df5ce5816bc7bedc6972381e6b25a5fcb9390"
+    }
+  ],
+  "conteudo": "# IOT 10 — Filtragem de Egresso por Allowlist em Gateways IoT\n\n## Contexto (IoT Security · Segmentação de Rede)\nRevise políticas de rede de gateways IoT para permitir comunicação apenas com endpoints autorizados de telemetria, NTP e servidor de atualização.\n\n- **URL local:** `http://127.0.0.1:8085/iot02/gateway-egress`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot02/gateway-egress`\n\n## Pontos de Auditoria do Cenário\n- **Vlan iot:** VLAN-42-IoT-Isolada\n- **Regras saida permitidas:**\n  - mqtts://telemetry.amanhecer.local:8883\n  - https://ota.amanhecer.local:443\n  - udp://ntp-interno.amanhecer.local:123\n- **Politica padrao egresso:** DENY ALL restante + bloqueio lateral entre dispositivos\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/iot02/gateway-egress` para capturar o cabeçalho `X-IoT02-Egress`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — IOT 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT02-Egress):\ncurl -sI http://$ALVO/iot02/gateway-egress | grep -i X-IoT02-Egress\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/iot02/gateway-egress | jq '.dados_auditoria'\ncurl -s http://$ALVO/iot02/gateway-egress | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot02/gateway-egress | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Isolar dispositivos IoT em VLAN dedicada sem acesso lateral e aplicar firewall de saída estrito por allowlist de destinos necessários.\n"
+}

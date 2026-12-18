@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/osint/forum-interno",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/osint-197-forum-interno-pistas",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/osint-197-forum-interno-pistas"
+    },
     {
       "ferramenta": "curl",
       "uso": "Baixar o HTML completo do fórum interno (incluindo comentários).",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Garimpagem no Fórum Interno de Projetos.",
       "pontos": 50,
-      "sha256": "a31c8aabc7a60fa237466e0e04b335d57b8a98236c465b1e7b343c4ce1d8aeee"
+      "sha256": "16f8847fd49268d6173030d248034618f056e73c78a0f6da553deabd6b9cca9a"
     },
     {
       "id": "osint-197-forum-interno-pistas-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Garimpagem no Fórum Interno de Projetos.",
       "pontos": 65,
-      "sha256": "0b5a5fb286acd323ed6f8cf3705be4371ae5ab1babd72a38ccda2f6787ea975a"
+      "sha256": "bccaa79ad8b44cf94df85b1bd9a40f81d4ffcc09684d122959c2b4d8be2a21da"
     },
     {
       "id": "osint-197-forum-interno-pistas-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Garimpagem no Fórum Interno de Projetos.",
       "pontos": 85,
-      "sha256": "b6aa202285d0ac68e6fee626bf344e531f19f51cf482f334c4a64cf9708b563e"
+      "sha256": "b743f786d12a284cc95a582c99887ee78130785cfd025a074c1de352ad6bb483"
     }
   ],
   "conteudo": "# OSINT 197 — Garimpagem no Fórum Interno de Projetos\n\n## Cenário (OSINT · Investigação & Mistério)\n\nLeia postagens públicas do fórum fictício para descobrir servidores de homologação, aliases técnicos e fornecedores citados.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/osint/forum-interno`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/osint/forum-interno`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — OSINT 197\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-197-forum-interno-pistas | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-197-forum-interno-pistas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-197-forum-interno-pistas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/headers-audit/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-164-reteste-validacao",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-164-reteste-validacao"
+    },
     {
       "ferramenta": "curl",
       "uso": "Verificar o estado atual de cabeçalhos e rotas de backup.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Plano de Reteste & Validação de Correções.",
       "pontos": 80,
-      "sha256": "f339348b9d68effa6de17fe16490fb7ddd3d00d74fb271b472650a79f18643e3"
+      "sha256": "8d117c8c8639a92823a8c744b25e466cffe704714aec122800a73c55f3c9d717"
     },
     {
       "id": "red-164-reteste-validacao-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Plano de Reteste & Validação de Correções.",
       "pontos": 100,
-      "sha256": "79d7a291615859416dc0be77a44051ea29b95957966f66c8d5a96417b1672433"
+      "sha256": "acc60968605f4002fbd2581cfb0e0544f7744db927638f42341ef2be6a0fbdc4"
     },
     {
       "id": "red-164-reteste-validacao-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Plano de Reteste & Validação de Correções.",
       "pontos": 120,
-      "sha256": "8c60037d36c8cf1da668b5d95db3e59aab01526700c1acb3f621af0f39fe9807"
+      "sha256": "9add08cf39e70022e1e253dabba427d182194c4197fc04e43a503c38a4274488"
     }
   ],
   "conteudo": "# RED 164 — Plano de Reteste & Validação de Correções\n\n## Cenário (Red Team · Offensive)\n\nEstruture um roteiro objetivo de reteste comparando respostas antes e depois das medidas de hardening propostas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/headers-audit/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 164\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-164-reteste-validacao | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-164-reteste-validacao | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-164-reteste-validacao | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

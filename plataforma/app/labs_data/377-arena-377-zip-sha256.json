@@ -1,0 +1,74 @@
+{
+  "ordem": 377,
+  "id": "arena-377-zip-sha256",
+  "codigo": "ARENA 03",
+  "trilha_id": "trilha-red-arena-interativa",
+  "equipe": "red",
+  "titulo": "ARENA 03 — Pacote ZIP Real: Cadeia de Custódia & sha256sum",
+  "resumo": "Baixe um arquivo ZIP legítimo contendo relatório, evidência e manifesto SHA256SUMS.txt, valide a integridade criptográfica dos arquivos extraídos e colete a flag.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para disponibilizar o pacote auditoria-pacote.zip na porta 8085.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/artefatos/auditoria-pacote.zip",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor de Artefatos Binários (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o pacote com: curl -sO http://$ALVO/artefatos/auditoria-pacote.zip.",
+    "Extraia o conteúdo com unzip -o auditoria-pacote.zip e confira os hashes executando sha256sum -c SHA256SUMS.txt.",
+    "Após confirmar 'OK' em todos os arquivos, leia flag-integridade.txt com cat."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Baixar o pacote ZIP real de auditoria.",
+      "parametros": "curl -sO http://$ALVO/artefatos/auditoria-pacote.zip"
+    },
+    {
+      "ferramenta": "sha256sum",
+      "uso": "Descompactar o lote e verificar a integridade de todos os arquivos via manifesto SHA256SUMS.txt.",
+      "parametros": "unzip -o auditoria-pacote.zip && sha256sum -c SHA256SUMS.txt"
+    },
+    {
+      "ferramenta": "bash",
+      "uso": "Ler o relatório e a flag validada.",
+      "parametros": "cat relatorio.txt && cat flag-integridade.txt"
+    }
+  ],
+  "flags": [
+    {
+      "id": "arena-377-zip-etapa1",
+      "titulo": "Etapa 1 — Evidência Validada por SHA-256",
+      "descricao": "Flag lida em flag-integridade.txt após verificar sha256sum -c SHA256SUMS.txt.",
+      "pontos": 80,
+      "sha256": "098d0bed5f030d0b69bda68500ba4caf9083c976e191c6aba8c3438309dac7e4"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "quiz-arena-377-1",
+      "pergunta": "Por que peritos e engenheiros validam `sha256sum -c SHA256SUMS.txt` antes de processar evidências ou binários recebidos?",
+      "opcoes": [
+        "Para criptografar o disco rígido local antes da extração do arquivo ZIP",
+        "Para detectar corrupção acidental ou adulteração dos arquivos, preservando a cadeia de custódia",
+        "Para compactar automaticamente os logs do sistema em formato DEFLATE",
+        "Para provar a identidade do autor sem necessidade de assinatura digital ou canal confiável"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Resumos SHA-256 garantem integridade (qualquer alteração de 1 bit muda o hash) e sustentam a cadeia de custódia; para autenticidade da origem, combina-se o manifesto com assinatura criptográfica (ex.: GPG).",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "# ARENA 03 — Pacote ZIP Real: Cadeia de Custódia & `sha256sum`\n\n## Cenário\nAntes de ingerir artefatos de uma investigação ou release, é essencial verificar sua integridade criptográfica. Baixe `/artefatos/auditoria-pacote.zip`, extraia os arquivos e execute a verificação via `SHA256SUMS.txt`.\n\n- **URL local:** `http://127.0.0.1:8085/artefatos/auditoria-pacote.zip`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>`\n\n## Roteiro Prático\n```bash\nmkdir -p /tmp/arena377 && cd /tmp/arena377\ncurl -sO http://$ALVO/artefatos/auditoria-pacote.zip\nunzip -o auditoria-pacote.zip\nsha256sum -c SHA256SUMS.txt\ncat relatorio.txt\ncat flag-integridade.txt\n```\n",
+  "gabarito": "# Gabarito — ARENA 03\n\n```bash\ncurl -sO http://$ALVO/artefatos/auditoria-pacote.zip\nunzip -o auditoria-pacote.zip && sha256sum -c SHA256SUMS.txt && cat flag-integridade.txt\n```\n\n## Flag\n- **Etapa 1:** `FLAG{zip_integridade_real_377}`\n\n## Mitigação defensiva\n- Validar hashes SHA-256 (e idealmente assinaturas GPG/Sigstore) antes de extrair ou executar pacotes de terceiros.\n",
+  "is_boss": false
+}

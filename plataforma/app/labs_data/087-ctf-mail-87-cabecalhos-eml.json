@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/msg/1",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-mail-87-cabecalhos-eml",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-mail-87-cabecalhos-eml"
+    },
     {
       "ferramenta": "curl (Kali)",
       "uso": "Baixar o arquivo bruto .eml do webmail interno para inspeção no terminal.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 30,
-      "sha256": "2564a9794c3ba7dead5175a304c8838d73abf64f24d3f35a303f81dbf92b47e5"
+      "sha256": "07e28e30a981c978ee5b2b2dd6ac900b30cf761b464a1448203c023af3a5101e"
     },
     {
       "id": "ctf-mail-87-cabecalhos-eml-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 45,
-      "sha256": "6cb75a5746fd1ec7566650c67393f1d8940d4f725b21bb0bd5eddb3da0f34858"
+      "sha256": "967f1a6012451bf590ae5a38f592fb592bb47c164a3f87fa5a77f0ec49005937"
     },
     {
       "id": "ctf-mail-87-cabecalhos-eml-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Análise de Cabeçalhos RFC-5322 (.eml).",
       "pontos": 55,
-      "sha256": "ecfb0c9473878d348e5cb8cebb703e9937d29e5ea43dbbb53e88060c25228a6f"
+      "sha256": "7311ba775f1eb45b258507cde3d4f89704676e9707bdda4ce46e4835095b837e"
     }
   ],
   "conteudo": "# LAB 87 — Análise de Cabeçalhos RFC-5322 (.eml)\n\n## Objetivo do Cenário\n\nInspecione um e-mail legítimo da intranet interna e identifique os campos Received, Message-ID, From e Return-Path.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/1`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/1`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 87\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-mail-87-cabecalhos-eml | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-87-cabecalhos-eml | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-87-cabecalhos-eml | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

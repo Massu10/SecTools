@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/certificados",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-159-hmac-integridade",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-159-hmac-integridade"
+    },
     {
       "ferramenta": "openssl dgst",
       "uso": "Calcular HMAC-SHA256 via OpenSSL.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Reconhecimento",
       "descricao": "Flag da etapa inicial de Verificação de Integridade HMAC & Assinatura Digital.",
       "pontos": 80,
-      "sha256": "5425373e9edf002e98868d691aaa3093598c4eb602e87b9e9fafa06795d9c92e"
+      "sha256": "278c77b80a3fc626bfafafe7816820a4000521baa423dd352dc2882e273940fb"
     },
     {
       "id": "crypto-159-hmac-integridade-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag da análise técnica intermediária de Verificação de Integridade HMAC & Assinatura Digital.",
       "pontos": 100,
-      "sha256": "bf6983dc656836f0375974f5e96a26fc793f1f148da24ac73572dfaeb9f01c2f"
+      "sha256": "33b87d51e254ed509a58e2382be41e499c5e3bd85dcbc641a73352875fa661e9"
     },
     {
       "id": "crypto-159-hmac-integridade-etapa3",
       "titulo": "Etapa 3 — Conclusão da Missão",
       "descricao": "Flag final consolidando Verificação de Integridade HMAC & Assinatura Digital.",
       "pontos": 130,
-      "sha256": "abd37a4a9b41d85cd4be3ed527fa3c503cb46c421ede4c5aef2959293a74489e"
+      "sha256": "aee2e97475efc5b41c728bd587134a2a18d0d56f26210ac0b6cc66285c14762d"
     }
   ],
   "conteudo": "# CRYPTO 159 — Verificação de Integridade HMAC & Assinatura Digital\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nEntenda a diferença entre hash simples e HMAC-SHA256 com chave secreta, validando mensagens autenticadas localmente.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/certificados`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/certificados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 159\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-159-hmac-integridade | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-159-hmac-integridade | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-159-hmac-integridade | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

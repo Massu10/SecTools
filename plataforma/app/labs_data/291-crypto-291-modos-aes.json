@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# CRYPTO 291 — Modos AES: Por que Migrar de ECB para AES-GCM\n\n## Cenário (Criptografia Simétrica Moderna)\nCompare blocos criptografados em AES-ECB (padrões repetidos visíveis) vs AES-GCM (criptografia autenticada com nonce único).\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/crypto03/modos-aes`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/crypto03/modos-aes`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/crypto03/modos-aes` com `curl -sI` para coletar `X-Crypto03-AES`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
-  "gabarito": "# Gabarito — CRYPTO 291\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Crypto03-AES):\ncurl -sI http://$ALVO/crypto03/modos-aes | grep -i X-Crypto03-AES\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/crypto03/modos-aes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/crypto03/modos-aes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Nunca usar modo ECB; adotar AEAD (AES-GCM ou ChaCha20-Poly1305) sem reutilizar nonces.\n"
+  "gabarito": "# Gabarito — CRYPTO 291\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Crypto03-AES):\ncurl -sI http://$ALVO/crypto03/modos-aes | grep -i X-Crypto03-AES\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/crypto03/modos-aes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/crypto03/modos-aes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Nunca usar modo ECB; adotar AEAD (AES-GCM ou ChaCha20-Poly1305) sem reutilizar nonces.\n",
+  "quiz": [
+    {
+      "id": "quiz-crypto-291-1",
+      "pergunta": "Por que o modo AES-ECB é considerado inseguro para criptografar dados estruturados ou repetitivos?",
+      "opcoes": [
+        "Porque utiliza chaves de apenas 32 bits",
+        "Porque blocos idênticos de texto claro produzem blocos cifrados idênticos, preservando padrões visíveis sem aleatorização",
+        "Porque exige troca de nonce único a cada bloco",
+        "Porque só funciona com funções de hash SHA-1"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "AES-ECB é determinístico por bloco e não garante sigilo semântico nem autenticidade; padrões nos dados permanecem observáveis no texto cifrado.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-crypto-291-2",
+      "pergunta": "Qual vantagem o modo AES-GCM oferece sobre modos não autenticados como ECB ou CBC puro?",
+      "opcoes": [
+        "Permite reutilizar infinitamente o mesmo nonce com a mesma chave sem perda de segurança",
+        "Fornece criptografia autenticada (AEAD), garantindo confidencialidade e verificação de integridade via tag de autenticação",
+        "Dispensa completamente a geração de chaves secretas",
+        "Torna desnecessária a proteção da chave em KMS ou cofre de segredos"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "AES-GCM combina confidencialidade e tag de integridade (AEAD), detectando adulteração do texto cifrado desde que o nonce nunca seja reutilizado com a mesma chave.",
+      "pontos": 25
+    }
+  ]
 }

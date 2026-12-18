@@ -1,0 +1,72 @@
+{
+  "ordem": 433,
+  "id": "secarch-433-observabilidade-segura",
+  "codigo": "ARCH 11",
+  "trilha_id": "trilha-secarch-cloud-resiliencia",
+  "equipe": "secarch",
+  "titulo": "ARCH 11 — Arquitetura de Logs Auditáveis Sem Vazamento",
+  "resumo": "Desenhe um pipeline centralizado de telemetria estruturada em JSON com esquema rígido, filtragem automática de segredos/PII e retenção íntegra.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch02/safe-logging",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SecArch 02 — Multi-Tenant & Resiliência (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch02/safe-logging (observe X-Arch02-Logging).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch02/safe-logging com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Arch02-Logging em /secarch02/safe-logging.",
+      "parametros": "curl -sI http://$ALVO/secarch02/safe-logging | grep -i X-Arch02-Logging"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/secarch02/safe-logging | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch02/safe-logging | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch02/safe-logging | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-433-observabilidade-segura-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Arch02-Logging da rota /secarch02/safe-logging.",
+      "pontos": 80,
+      "sha256": "3ce3aac55e7a90519c3bb88950c7bab880df5992a91da75126afa7e072a2693d"
+    },
+    {
+      "id": "secarch-433-observabilidade-segura-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "07c63191559360177b55fa41b36c25f5045763356eff50e40361330740007371"
+    },
+    {
+      "id": "secarch-433-observabilidade-segura-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "f48b48c7a3d60edb07ab65a61089a0a9b297b9c6676a78d331f56dc337352200"
+    }
+  ],
+  "conteudo": "# ARCH 11 — Arquitetura de Logs Auditáveis Sem Vazamento\n\n## Contexto (Security Architecture · Observabilidade Segura)\nDesenhe um pipeline centralizado de telemetria estruturada em JSON com esquema rígido, filtragem automática de segredos/PII e retenção íntegra.\n\n- **URL local:** `http://127.0.0.1:8085/secarch02/safe-logging`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch02/safe-logging`\n\n## Pontos de Auditoria do Cenário\n- **Pipeline telemetria:** OTel Collector -> Filtro Redação -> SIEM Imutável\n- **Esquema obrigatorio:**\n  - timestamp_utc\n  - trace_id\n  - service\n  - actor_id_opaco\n  - action\n  - outcome\n- **Regras saneamento:** Remoção automática de Authorization, Cookie, tokens Bearer e identificadores pessoais em campos livres\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/secarch02/safe-logging` para capturar o cabeçalho `X-Arch02-Logging`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — ARCH 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Arch02-Logging):\ncurl -sI http://$ALVO/secarch02/safe-logging | grep -i X-Arch02-Logging\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/secarch02/safe-logging | jq '.dados_auditoria'\ncurl -s http://$ALVO/secarch02/safe-logging | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch02/safe-logging | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Padronizar eventos de segurança em esquema estruturado com sanitização na borda de coleta e envio protegido para repositório central imutável.\n"
+}

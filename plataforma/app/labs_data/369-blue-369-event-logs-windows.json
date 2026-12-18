@@ -1,0 +1,72 @@
+{
+  "ordem": 369,
+  "id": "blue-369-event-logs-windows",
+  "codigo": "BLUE 369",
+  "trilha_id": "trilha-blue-windows-memoria",
+  "equipe": "blue",
+  "titulo": "BLUE 369 — Triagem Defensiva de Logs Windows (EVTX)",
+  "resumo": "Correlacione eventos sintéticos de logon (4624/4625), atribuição de privilégios (4672) e criação de processos (4688/Sysmon ID 1) para reconstruir acesso inicial em endpoint.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue09/win-eventlogs",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Blue Team 09 — Windows DFIR & Memória (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/blue09/win-eventlogs (observe X-Blue09-Events).",
+    "Analise o JSON de auditoria em http://$ALVO/blue09/win-eventlogs com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Blue09-Events em /blue09/win-eventlogs.",
+      "parametros": "curl -sI http://$ALVO/blue09/win-eventlogs | grep -i X-Blue09-Events"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Blue Team DFIR · Windows Event Logs) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/blue09/win-eventlogs | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/blue09/win-eventlogs | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/blue09/win-eventlogs | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-369-event-logs-windows-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Blue09-Events da rota /blue09/win-eventlogs.",
+      "pontos": 80,
+      "sha256": "b4d0926512c1653a8c426150837df2ef853f2ab909cf790c42b18b3c8ce00405"
+    },
+    {
+      "id": "blue-369-event-logs-windows-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "220dad40fba1f780e18155b393fb7c21da09fce7b35c0782d22b1e325ee8b927"
+    },
+    {
+      "id": "blue-369-event-logs-windows-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "b8340cfaabdb71d30726de74da0acf9cdd86cb7cbdf2e18a3a0b896e84cc7464"
+    }
+  ],
+  "conteudo": "# BLUE 369 — Triagem Defensiva de Logs Windows (EVTX)\n\n## Contexto (Blue Team DFIR · Windows Event Logs)\nCorrelacione eventos sintéticos de logon (4624/4625), atribuição de privilégios (4672) e criação de processos (4688/Sysmon ID 1) para reconstruir acesso inicial em endpoint.\n\n- **URL local:** `http://127.0.0.1:8085/blue09/win-eventlogs`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/blue09/win-eventlogs`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/blue09/win-eventlogs` para capturar o cabeçalho `X-Blue09-Events`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — BLUE 369\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Blue09-Events):\ncurl -sI http://$ALVO/blue09/win-eventlogs | grep -i X-Blue09-Events\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/blue09/win-eventlogs | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/blue09/win-eventlogs | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Habilitar auditoria avançada de processos (4688 com command line) e encaminhar logs Security e Sysmon ao SIEM.\n"
+}

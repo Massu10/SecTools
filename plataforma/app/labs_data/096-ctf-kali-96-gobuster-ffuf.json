@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-kali-96-gobuster-ffuf",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-kali-96-gobuster-ffuf"
+    },
     {
       "ferramenta": "gobuster",
       "uso": "Enumerar diretórios e extensões no servidor web local do lab.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 50,
-      "sha256": "9e52adab3ef5c6f4328b4576d7e76c9f4eb6c98b29644baeeaa219b6de93c71b"
+      "sha256": "90244d27c844324c4540afa9f4f87c735d83520ea4b18dba8dd7cfda64311f56"
     },
     {
       "id": "ctf-kali-96-gobuster-ffuf-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 75,
-      "sha256": "729690752d8c435da93907451b689a5779fab1abea56b03541f71323e83f677d"
+      "sha256": "bbe46d1e87e9e8ea97d963fb1f99125b2a448902f490b9981e2465074b277160"
     },
     {
       "id": "ctf-kali-96-gobuster-ffuf-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Descoberta de Rotas com Gobuster & FFUF.",
       "pontos": 85,
-      "sha256": "3424b0db375bd0ae05b9904e39142668e8cee6b42e6cdca78eb9c8c5455ea83b"
+      "sha256": "18674a353621a62666845b1baf5d60779b08796a41a51dea23da7a0596099bfc"
     }
   ],
   "conteudo": "# LAB 96 — Descoberta de Rotas com Gobuster & FFUF\n\n## Objetivo do Cenário\n\nUse gobuster e ffuf no Kali contra o servidor web interno (web-labs:8085) filtrando por códigos HTTP e tamanho de resposta.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/`\n- **Endereço no container atacante:** `http://web-labs:8085/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 96\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-kali-96-gobuster-ffuf | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-96-gobuster-ffuf | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-96-gobuster-ffuf | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -1,0 +1,72 @@
+{
+  "ordem": 372,
+  "id": "blue-372-memoria-processos",
+  "codigo": "BLUE 372",
+  "trilha_id": "trilha-blue-windows-memoria",
+  "equipe": "blue",
+  "titulo": "BLUE 372 — Análise de Árvore de Processos em Memória RAM",
+  "resumo": "Inspecione uma saída sintética de pstree/pslist de imagem de memória para detectar relações pai/filho anômalas e processos de sistema fora do caminho esperado.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue09/mem-processos",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Blue Team 09 — Windows DFIR & Memória (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/blue09/mem-processos (observe X-Blue09-MemProc).",
+    "Analise o JSON de auditoria em http://$ALVO/blue09/mem-processos com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Blue09-MemProc em /blue09/mem-processos.",
+      "parametros": "curl -sI http://$ALVO/blue09/mem-processos | grep -i X-Blue09-MemProc"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Blue Team DFIR · Forense de Memória (Processos)) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/blue09/mem-processos | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/blue09/mem-processos | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/blue09/mem-processos | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-372-memoria-processos-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Blue09-MemProc da rota /blue09/mem-processos.",
+      "pontos": 80,
+      "sha256": "67c75cf56f31604e31e7e37bf2caa3b64a6eaa5602ad374848ab604ae94ed2cd"
+    },
+    {
+      "id": "blue-372-memoria-processos-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "42c3868af96b86029a4f1eda58834f69abf93e3617f4b6cd32d5f86ad962c61b"
+    },
+    {
+      "id": "blue-372-memoria-processos-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "69bade96cfb436ef7df72d38128da5c85af65a7d4f0399664c26b9bfedfb879a"
+    }
+  ],
+  "conteudo": "# BLUE 372 — Análise de Árvore de Processos em Memória RAM\n\n## Contexto (Blue Team DFIR · Forense de Memória (Processos))\nInspecione uma saída sintética de pstree/pslist de imagem de memória para detectar relações pai/filho anômalas e processos de sistema fora do caminho esperado.\n\n- **URL local:** `http://127.0.0.1:8085/blue09/mem-processos`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/blue09/mem-processos`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/blue09/mem-processos` para capturar o cabeçalho `X-Blue09-MemProc`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — BLUE 372\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Blue09-MemProc):\ncurl -sI http://$ALVO/blue09/mem-processos | grep -i X-Blue09-MemProc\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/blue09/mem-processos | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/blue09/mem-processos | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Comparar PPID, caminho em disco, sessão e usuário do token contra o baseline oficial do sistema operacional.\n"
+}

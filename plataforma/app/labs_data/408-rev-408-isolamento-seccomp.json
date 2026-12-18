@@ -1,0 +1,72 @@
+{
+  "ordem": 408,
+  "id": "rev-408-isolamento-seccomp",
+  "codigo": "REV 10",
+  "trilha_id": "trilha-reversa-hardening-analise",
+  "equipe": "reversing",
+  "titulo": "REV 10 — Redução de Superfície de Syscalls com Seccomp",
+  "resumo": "Audite perfis de isolamento seccomp-bpf e namespaces em serviços nativos para bloquear chamadas de sistema desnecessárias em tempo de execução.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/rev02/seccomp-sandbox",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Rev 02 — Sanitizers, Fuzzing & Assinatura (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/rev02/seccomp-sandbox (observe X-Rev02-Seccomp).",
+    "Analise o JSON de auditoria em http://$ALVO/rev02/seccomp-sandbox com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Rev02-Seccomp em /rev02/seccomp-sandbox.",
+      "parametros": "curl -sI http://$ALVO/rev02/seccomp-sandbox | grep -i X-Rev02-Seccomp"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/rev02/seccomp-sandbox | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/rev02/seccomp-sandbox | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/rev02/seccomp-sandbox | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-408-isolamento-seccomp-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Rev02-Seccomp da rota /rev02/seccomp-sandbox.",
+      "pontos": 80,
+      "sha256": "e069c85b895f8362275c0545e235ff20b9218e2ff782a04c5ef902c8574e53d5"
+    },
+    {
+      "id": "rev-408-isolamento-seccomp-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "401ef3bf5bcefe19d1caa5ed651e14a957a09683f0fe79640b93f854547ac37e"
+    },
+    {
+      "id": "rev-408-isolamento-seccomp-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "26d5218d67fc9f1e1ca8a5c5f0076569987cbb57ee1678d12ee718e47cfdc67d"
+    }
+  ],
+  "conteudo": "# REV 10 — Redução de Superfície de Syscalls com Seccomp\n\n## Contexto (Binary Hardening · Sandboxing)\nAudite perfis de isolamento seccomp-bpf e namespaces em serviços nativos para bloquear chamadas de sistema desnecessárias em tempo de execução.\n\n- **URL local:** `http://127.0.0.1:8085/rev02/seccomp-sandbox`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/rev02/seccomp-sandbox`\n\n## Pontos de Auditoria do Cenário\n- **Servico nativo:** conversor-documentos-worker\n- **Perfil isolamento:**\n  - `modo_seccomp`: Allowlist estrita de syscalls\n  - `no_new_privs`: True\n  - `capabilities_linux`: Todas removidas (drop ALL)\n  - `sistema_arquivos`: Raiz somente leitura + tmpfs isolado\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/rev02/seccomp-sandbox` para capturar o cabeçalho `X-Rev02-Seccomp`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — REV 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev02-Seccomp):\ncurl -sI http://$ALVO/rev02/seccomp-sandbox | grep -i X-Rev02-Seccomp\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/rev02/seccomp-sandbox | jq '.dados_auditoria'\ncurl -s http://$ALVO/rev02/seccomp-sandbox | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/rev02/seccomp-sandbox | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Confinar parsers e processos nativos expostos a dados externos usando perfis seccomp restritivos, sem privilégios elevados e com filesystem read-only.\n"
+}

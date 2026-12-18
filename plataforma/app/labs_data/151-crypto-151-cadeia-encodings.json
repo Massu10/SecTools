@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/encodings",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-151-cadeia-encodings",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-151-cadeia-encodings"
+    },
     {
       "ferramenta": "base64 / base32",
       "uso": "Decodificar blocos Base64 e Base32 direto no terminal.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Reconhecimento",
       "descricao": "Flag da etapa inicial de Cadeia de Encodings (Base64, Base32, Hex & URL).",
       "pontos": 50,
-      "sha256": "e787cdc9998a74579e03bbe3dfa6f6097f7f1d2aab82f83dce2eb5a7fa5115d6"
+      "sha256": "44b82edd2da6b4cb8c49bc0704be8f304c072990bdb52c6d7585ff4996e581a5"
     },
     {
       "id": "crypto-151-cadeia-encodings-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag da análise técnica intermediária de Cadeia de Encodings (Base64, Base32, Hex & URL).",
       "pontos": 65,
-      "sha256": "c1cc9cb72d63d5c8ad9f8aa290a64e5649d9c9b89c78436e83bcd959c453887e"
+      "sha256": "21055ab5c2aaf934e9e2e902314ec66871b6c3e2039882fddceb69ee74223889"
     },
     {
       "id": "crypto-151-cadeia-encodings-etapa3",
       "titulo": "Etapa 3 — Conclusão da Missão",
       "descricao": "Flag final consolidando Cadeia de Encodings (Base64, Base32, Hex & URL).",
       "pontos": 85,
-      "sha256": "fd699d3e075c06f68778685893f9473fcebbe27cf3fa16ad7789d4e3f8a153fa"
+      "sha256": "b6baa06333454e1c907c90a37df7ff9f72b760d3271972ae714d8a6dbdaf08c7"
     }
   ],
   "conteudo": "# CRYPTO 151 — Cadeia de Encodings (Base64, Base32, Hex & URL)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nIdentifique e decodifique uma mensagem em camadas alternando Base64, Base32, Hexadecimal e URL-encoding no terminal.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/encodings`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/encodings`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 151\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-151-cadeia-encodings | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-151-cadeia-encodings | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-151-cadeia-encodings | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

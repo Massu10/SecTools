@@ -1,0 +1,72 @@
+{
+  "ordem": 401,
+  "id": "iot-401-inventario-sbom-iot",
+  "codigo": "IOT 09",
+  "trilha_id": "trilha-iot-redes-gestao-frota",
+  "equipe": "iot",
+  "titulo": "IOT 09 — Inventário SBOM de Firmware & Gestão de CVEs",
+  "resumo": "Inspecione a Lista de Materiais de Software (SBOM) gerada no build do firmware embarcado para rastrear bibliotecas desatualizadas e priorizar correções.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/iot02/firmware-sbom",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador IoT 02 — Gestão de Frotas & PKI (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/iot02/firmware-sbom (observe X-IoT02-SBOM).",
+    "Analise o JSON de auditoria em http://$ALVO/iot02/firmware-sbom com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-IoT02-SBOM em /iot02/firmware-sbom.",
+      "parametros": "curl -sI http://$ALVO/iot02/firmware-sbom | grep -i X-IoT02-SBOM"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/iot02/firmware-sbom | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/iot02/firmware-sbom | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/iot02/firmware-sbom | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "iot-401-inventario-sbom-iot-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-IoT02-SBOM da rota /iot02/firmware-sbom.",
+      "pontos": 80,
+      "sha256": "580883c747f394a221adfc7de4df247cd569154cb5447a9b315dbc7f6bb07e69"
+    },
+    {
+      "id": "iot-401-inventario-sbom-iot-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "19e97612ebeacd4ecbc3f91c22f75e21feb35af0c92f919d8163819cf6628b44"
+    },
+    {
+      "id": "iot-401-inventario-sbom-iot-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "69b018417eab5ce98b66a7c7d4de46a4f085039aa64043fa4c8d8defbad8fe0d"
+    }
+  ],
+  "conteudo": "# IOT 09 — Inventário SBOM de Firmware & Gestão de CVEs\n\n## Contexto (IoT Security · SBOM & Vulnerabilidades)\nInspecione a Lista de Materiais de Software (SBOM) gerada no build do firmware embarcado para rastrear bibliotecas desatualizadas e priorizar correções.\n\n- **URL local:** `http://127.0.0.1:8085/iot02/firmware-sbom`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot02/firmware-sbom`\n\n## Pontos de Auditoria do Cenário\n- **Formato sbom:** CycloneDX 1.5\n- **Componentes embarcados:**\n  - `nome=mbedtls, versao=3.6.0, status=Atualizado`\n  - `nome=lwip, versao=2.1.2, status=Atualizar para correção de integridade de pacotes`\n  - `nome=freertos-kernel, versao=11.1.0, status=Atualizado`\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/iot02/firmware-sbom` para capturar o cabeçalho `X-IoT02-SBOM`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — IOT 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT02-SBOM):\ncurl -sI http://$ALVO/iot02/firmware-sbom | grep -i X-IoT02-SBOM\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/iot02/firmware-sbom | jq '.dados_auditoria'\ncurl -s http://$ALVO/iot02/firmware-sbom | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot02/firmware-sbom | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Gerar SBOM automaticamente em cada build de firmware e correlacionar componentes com avisos de segurança para planejar ciclos OTA preventivos.\n"
+}

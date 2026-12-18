@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/purple/alertas-siem",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/blue-171-licoes-aprendidas",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/blue-171-licoes-aprendidas"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Calcular latência média de detecção (MTTD) a partir dos alertas.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Relatório Pós-Incidente & Lições Aprendidas.",
       "pontos": 90,
-      "sha256": "b29283fcbeccaa54815b382c43213acd133e2d7ea2e5fcded9841009ef49e361"
+      "sha256": "888f41056257eca9078eb0b4ba12bc58ea29c7b0b7740aad6a8e856d34f34f9c"
     },
     {
       "id": "blue-171-licoes-aprendidas-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Relatório Pós-Incidente & Lições Aprendidas.",
       "pontos": 110,
-      "sha256": "48217d46dc757c27576479f1d2e9c1dbe4a6b78073ebdd08d1de66ea580f60c1"
+      "sha256": "eeb8d75d167e2672208063e4221d7f2628b4ecc067d90f70a5ef15fc5887430a"
     },
     {
       "id": "blue-171-licoes-aprendidas-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Relatório Pós-Incidente & Lições Aprendidas.",
       "pontos": 140,
-      "sha256": "18b2db5b42f480f3447f90b167eb8d421c3cbb88dd4d71b94215c15acc9192c9"
+      "sha256": "da89fd958da31069f47e5b80093e9016a8d53669459882824074679172c85d6c"
     }
   ],
   "conteudo": "# BLUE 171 — Relatório Pós-Incidente & Lições Aprendidas\n\n## Cenário (Blue Team · Defensive)\n\nConsolide causa raiz, linha do tempo, MTTD/MTTR simulados e ações preventivas para evitar reincidência.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/alertas-siem`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/purple/alertas-siem`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — BLUE 171\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-171-licoes-aprendidas | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-171-licoes-aprendidas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-171-licoes-aprendidas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente Docker isolado (alvo-rede / 172.29.0.20) e o terminal atacante.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-kali-95-nmap-nse"
   },
   "dicas": [
     "Garanta que o ambiente esteja Online pelo botão Iniciar Lab antes de testar no navegador ou terminal.",
@@ -31,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-kali-95-nmap-nse"
+    },
     {
       "ferramenta": "nmap",
       "uso": "Executar varredura de portas, versões e scripts seguros NSE no alvo do lab.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 50,
-      "sha256": "389e959aeea3fed72744ab8d63fdd9a9fbce1bca0c6b76c1b56ac0eab1917d4c"
+      "sha256": "e18de729d0d2203c916ed5de338616e395ed116de5544abca16239af1d8d0628"
     },
     {
       "id": "ctf-kali-95-nmap-nse-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 70,
-      "sha256": "0f0950649380757b4aa09ddc189a8b81a09a3db5a25d68b1a4ebfeacdfeddcf2"
+      "sha256": "b19b1f58acd6c10ed337101a4d2fea1ecbcf72e869f8231900e0fbada5c59882"
     },
     {
       "id": "ctf-kali-95-nmap-nse-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Nmap Avançado & Scripts NSE de Auditoria.",
       "pontos": 80,
-      "sha256": "f4a6b18dd8582f0da2f33e3ce334e3fac54f92b9fd51686228404c2a19d78a7e"
+      "sha256": "2043fc6cbf58b80dc82fa465dc2b6eca4e545a94ed1d3e8acadd3810f061a172"
     }
   ],
   "conteudo": "# LAB 95 — Nmap Avançado & Scripts NSE de Auditoria\n\n## Objetivo do Cenário\n\nDomine varreduras de versão (-sV), detecção de banners e scripts NSE seguros (default/safe) no alvo isolado.\n\n- **Alvo na rede isolada:** `alvo-rede` (`172.29.0.20`)\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 95\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-kali-95-nmap-nse | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-95-nmap-nse | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-95-nmap-nse | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

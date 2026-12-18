@@ -1,0 +1,72 @@
+{
+  "ordem": 367,
+  "id": "web3-367-permissoes-assinatura",
+  "codigo": "WEB3 05",
+  "trilha_id": "trilha-web3-smart-contracts",
+  "equipe": "web3",
+  "titulo": "WEB3 05 — Aprovações de Tokens & Assinaturas Estruturadas EIP-712",
+  "resumo": "Analise riscos de aprovações ilimitadas (unlimited allowance) e mensagens opacas, aplicando limites mínimos de permissão e assinatura legível EIP-712.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/web3/assinatura-eip",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Web3 & Smart Contract Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/web3/assinatura-eip (observe X-Web3-Sign).",
+    "Analise o JSON de auditoria em http://$ALVO/web3/assinatura-eip com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Web3-Sign em /web3/assinatura-eip.",
+      "parametros": "curl -sI http://$ALVO/web3/assinatura-eip | grep -i X-Web3-Sign"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Web3 · Segurança de Carteiras & DApps) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/web3/assinatura-eip | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/web3/assinatura-eip | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/web3/assinatura-eip | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "web3-367-permissoes-assinatura-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Web3-Sign da rota /web3/assinatura-eip.",
+      "pontos": 70,
+      "sha256": "71f124189172c22b15ec74b5905f584ca7e1a4e2027f45efec3dd63ae81faa78"
+    },
+    {
+      "id": "web3-367-permissoes-assinatura-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "8eee4acf554db976b54a68e5888c258ba70e704bd85f2302aad9eac36cb6cbec"
+    },
+    {
+      "id": "web3-367-permissoes-assinatura-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "c85fdcb43cd202e3d3375fed8504432db9b47d3f5ea3dfc8e81fabc4fc809b32"
+    }
+  ],
+  "conteudo": "# WEB3 05 — Aprovações de Tokens & Assinaturas Estruturadas EIP-712\n\n## Contexto (Web3 · Segurança de Carteiras & DApps)\nAnalise riscos de aprovações ilimitadas (unlimited allowance) e mensagens opacas, aplicando limites mínimos de permissão e assinatura legível EIP-712.\n\n- **URL local:** `http://127.0.0.1:8085/web3/assinatura-eip`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web3/assinatura-eip`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/web3/assinatura-eip` para capturar o cabeçalho `X-Web3-Sign`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — WEB3 05\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Web3-Sign):\ncurl -sI http://$ALVO/web3/assinatura-eip | grep -i X-Web3-Sign\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/web3/assinatura-eip | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web3/assinatura-eip | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Substituir assinaturas opacas por EIP-712 legível e educar usuários sobre limites de aprovação e revogação.\n"
+}
