@@ -53,6 +53,7 @@ export const api = {
   // Catálogo & Controle de Labs
   catalogo: () => request("/api/catalogo"),
   status: () => request("/api/status"),
+  obterDiagnosticoRede: () => request("/api/diagnostico-rede"),
   statusLab: (labId) => request(`/api/labs/${labId}/status`),
   controlarLab: (labId, acao, forcarTroca = false) =>
     request(`/api/labs/${labId}/controle`, {
@@ -88,11 +89,15 @@ export const api = {
       body: JSON.stringify({ lab_id: labId, tipo, indice }),
     }),
 
-  // Preferências, Write-ups, Quiz, Backup & Speedrun
+  // Preferências, Favoritos, Write-ups, Quiz, Backup & Speedrun
   atualizarPreferencias: (userId, payload) =>
     request(`/api/usuarios/${userId}/preferencias`, {
       method: "PUT",
       body: JSON.stringify(payload),
+    }),
+  alternarFavorito: (userId, labId) =>
+    request(`/api/usuarios/${userId}/favoritos/${labId}`, {
+      method: "POST",
     }),
   salvarWriteup: (userId, labId, conteudo) =>
     request(`/api/usuarios/${userId}/writeup/${labId}`, {
@@ -115,4 +120,27 @@ export const api = {
       body: JSON.stringify({ progresso }),
     }),
   rankingSpeedrun: () => request("/api/ranking/speedrun"),
+
+  // Exames Cronometrados, Certificados & Flashcards SRS (Onda B)
+  iniciarExame: (userId, carreiraId, qtdQuestoes = 12) =>
+    request(`/api/usuarios/${userId}/exames/iniciar`, {
+      method: "POST",
+      body: JSON.stringify({ carreira_id: carreiraId, qtd_questoes: qtdQuestoes }),
+    }),
+  submeterExame: (userId, examId, respostas) =>
+    request(`/api/usuarios/${userId}/exames/${examId}/submeter`, {
+      method: "POST",
+      body: JSON.stringify({ respostas }),
+    }),
+  verificarCertificado: (codigo) =>
+    request(`/api/certificados/verificar/${encodeURIComponent(String(codigo || "").trim())}`),
+  obterFlashcards: (userId, equipe = "todas", limite = 20) =>
+    request(
+      `/api/usuarios/${userId}/flashcards?equipe=${encodeURIComponent(equipe)}&limite=${encodeURIComponent(limite)}`
+    ),
+  revisarFlashcard: (userId, cardId, qualidade) =>
+    request(`/api/usuarios/${userId}/flashcards/revisar`, {
+      method: "POST",
+      body: JSON.stringify({ card_id: cardId, qualidade }),
+    }),
 };

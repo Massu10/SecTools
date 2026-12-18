@@ -69,5 +69,33 @@
   ],
   "conteudo": "# WEB3 06 (BOSS Web3 01) — Auditoria Defensiva de Smart Contracts & Custódia\n\n## Contexto (Capstone Web3 Security)\nChefão da Web3 01: una padrão CEI + ReentrancyGuard, controle de acesso RBAC, oráculos com TWAP, custódia Multisig + Timelock e assinaturas EIP-712.\n\n- **URL local:** `http://127.0.0.1:8085/web3/web3-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web3/web3-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/web3/web3-boss` para capturar o cabeçalho `X-Web3-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — WEB3 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Web3-Boss):\ncurl -sI http://$ALVO/web3/web3-boss | grep -i X-Web3-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/web3/web3-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web3/web3-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- CEI + ReentrancyGuard em todas as saídas de fundos\n- RBAC granular e inicializadores protegidos\n- Oráculo resiliente com TWAP e checagem de frescor\n- Multisig + Timelock e assinatura estruturada EIP-712\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-web3-06-1",
+      "pergunta": "Como o padrão Checks-Effects-Interactions (CEI) combinado com ReentrancyGuard protege contratos inteligentes?",
+      "opcoes": [
+        "Reduzindo o custo de gás ao remover verificações de saldo",
+        "Impedindo que transações sejam registradas publicamente na blockchain",
+        "Validando condições e atualizando o estado interno antes de chamadas externas, além de bloquear chamadas reentrantes simultâneas",
+        "Substituindo auditorias de controle de acesso em funções administrativas"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Atualizar o estado antes de interagir com contratos externos (CEI) e travar reentrada elimina a janela clássica de exploração por reentrância.",
+      "pontos": 25
+    },
+    {
+      "id": "q-web3-06-2",
+      "pergunta": "Por que protocolos Web3 maduros combinam carteiras Multisig, contratos de Timelock e oráculos baseados em TWAP?",
+      "opcoes": [
+        "Para eliminar ponto único de falha na custódia, dar janela pública de revisão antes de mudanças críticas e mitigar manipulação instantânea de preços",
+        "Para permitir que um único desenvolvedor altere regras do protocolo sem aviso",
+        "Para ocultar endereços de contratos inteligentes em redes públicas",
+        "Para substituir assinaturas criptográficas EIP-712 na autenticação de usuários"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Multisig distribui autoridade, Timelock cria transparência e tempo de reação, e TWAP reduz sensibilidade a manipulações em um único bloco.",
+      "pontos": 25
+    }
+  ]
 }

@@ -67,5 +67,33 @@
     }
   ],
   "conteudo": "# LAB 110 — Projeto Final de Automação: Pipeline Defensivo Completo\n\n## Objetivo do Cenário\n\nUnifique tudo em um script Python/Bash orquestrador que audita cabeçalhos HTTP, caixa de e-mail (.eml), endpoints /api/v1/* e logs JSON da intranet, gerando um relatório consolidado em Markdown.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/`\n- **Endereço no container atacante:** `http://web-labs:8085/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": "# Gabarito — LAB 110\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-auto-110-pipeline-auditoria-completa | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-110-pipeline-auditoria-completa | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-110-pipeline-auditoria-completa | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — LAB 110\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-auto-110-pipeline-auditoria-completa | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-110-pipeline-auditoria-completa | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-110-pipeline-auditoria-completa | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-lab-110-1",
+      "pergunta": "Por que pipelines automatizados de auditoria defensiva devem priorizar operações somente-leitura e saídas estruturadas (JSON/Markdown)?",
+      "opcoes": [
+        "Para coletar evidências reproduzíveis sem alterar o estado do ambiente auditado e permitir comparação histórica automatizada",
+        "Para impedir que analistas humanos leiam os relatórios gerados",
+        "Para substituir backups de banco de dados durante janelas de manutenção",
+        "Para dispensar autorização prévia ao auditar ativos externos"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Coleta não intrusiva preserva a disponibilidade do alvo, enquanto saídas estruturadas viabilizam diff de baselines e integração com alertas.",
+      "pontos": 25
+    },
+    {
+      "id": "q-lab-110-2",
+      "pergunta": "Qual cuidado de engenharia evita falhas silenciosas ou riscos de segurança em um script orquestrador de auditoria em Python/Bash?",
+      "opcoes": [
+        "Concatenar entradas externas diretamente em comandos shell com eval",
+        "Ignorar todos os códigos de retorno e exceções com blocos vazios",
+        "Definir timeouts explícitos, sanitizar argumentos sem shell injection, validar códigos de saída e não gravar segredos em logs",
+        "Executar o script sempre com permissão root e credenciais fixas no código"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Scripts defensivos precisam ser seguros por construção: timeouts evitam travamentos e passagem segura de argumentos elimina injeção de comandos.",
+      "pontos": 25
+    }
+  ]
 }

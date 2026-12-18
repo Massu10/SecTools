@@ -1,0 +1,75 @@
+{
+  "id": "devsec-459-linux-ssh-authlog",
+  "ordem": 459,
+  "codigo": "DEVSEC-459",
+  "is_boss": false,
+  "titulo": "Linux SSH Live: Auditoria de auth.log & Hardening SSHD",
+  "resumo": "Acesse o servidor Linux local via SSH (porta 2222), investigue tentativas de login em /var/log/amanhecer/auth.log e revise a configuração SSHD.",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o container amanhecer-linux-box (SSH porta 2222 + Manifesto HTTP 8088). Credenciais do aluno: analista / amanhecer2026.",
+    "alvo_host": "linux-box",
+    "containers": [
+      "amanhecer-linux-box"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "OpenSSH Defensivo (usuário analista)"
+      },
+      {
+        "porta": 8088,
+        "nome": "Manifesto HTTP de Auditoria Linux"
+      }
+    ]
+  },
+  "dicas": [
+    "Conecte via SSH: ssh -p 2222 analista@$ALVO (senha: amanhecer2026).",
+    "Inspecione /var/log/amanhecer/auth.log com grep 'Failed\\|Disconnecting' para encontrar a 1ª flag.",
+    "Revise os arquivos em /opt/auditoria/ssh/ (sshd_config.sample e auditoria_chaves.txt)."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@$ALVO",
+      "objetivo": "Abrir sessão SSH defensiva não-root no container amanhecer-linux-box"
+    },
+    {
+      "ferramenta": "grep",
+      "parametros": "-n 'FLAG\\|Failed\\|Disconnecting' /var/log/amanhecer/auth.log",
+      "objetivo": "Auditar tentativas de spray SSH no log sintético"
+    },
+    {
+      "ferramenta": "grep",
+      "parametros": "-rn 'FLAG' /opt/auditoria/ssh/",
+      "objetivo": "Revisar hardening do sshd_config e revogação de chaves DSA"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-459-f1",
+      "titulo": "Etapa 1 — Spray SSH no auth.log",
+      "descricao": "Localize o evento de desconexão por falhas repetidas em /var/log/amanhecer/auth.log.",
+      "pontos": 55,
+      "sha256": "049da8462aa6b6d538b4a051c705e17c0709dda8ec9bbc808ea8e98bdddc086e"
+    },
+    {
+      "id": "devsec-459-f2",
+      "titulo": "Etapa 2 — Achado em sshd_config.sample",
+      "descricao": "Identifique a diretiva de autenticação por senha a endurecer em /opt/auditoria/ssh/sshd_config.sample.",
+      "pontos": 55,
+      "sha256": "da2b03acb095a73ebf5d906261de31e7c972ae417bc0d81f119ecc5963767853"
+    },
+    {
+      "id": "devsec-459-f3",
+      "titulo": "Etapa 3 — Revogação de Chaves Legadas",
+      "descricao": "Valide o relatório /opt/auditoria/ssh/auditoria_chaves.txt.",
+      "pontos": 55,
+      "sha256": "c204dba20b5a952557cf76be6ac31e03e0936e59853a2d7b52327261a544aa2b"
+    }
+  ],
+  "conteudo": "## Auditoria SSH & Hardening em Servidor Linux Real\n\nConecte-se ao container **amanhecer-linux-box** via `ssh -p 2222 analista@$ALVO` (senha `amanhecer2026`).\n\n### Roteiro Defensivo\n1. Analise `/var/log/amanhecer/auth.log` para identificar o IP de spray SSH e validar `MaxAuthTries`.\n2. Audite `/opt/auditoria/ssh/sshd_config.sample` verificando `PermitRootLogin`, `PasswordAuthentication` e `AllowUsers`.\n3. Confira `/opt/auditoria/ssh/auditoria_chaves.txt` para revogar chaves legadas `ssh-dss`.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@$ALVO  # senha: amanhecer2026\ncat /var/log/amanhecer/auth.log\ncat /opt/auditoria/ssh/sshd_config.sample\ncat /opt/auditoria/ssh/auditoria_chaves.txt\n```\n",
+  "trilha_id": "trilha-devsec-linux-ssh-live",
+  "equipe": "devsecops",
+  "modo": "Prática Ao Vivo"
+}

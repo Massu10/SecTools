@@ -27,6 +27,8 @@ export default function TrackCard({
   info,
   isOpen,
   concluidos,
+  favoritosSet,
+  notasDebriefing = {},
   flagsPorLab,
   labAtivo,
   labAcaoId,
@@ -34,6 +36,7 @@ export default function TrackCard({
   onSelectLab,
   onStartLab,
   onStopActiveLab,
+  onToggleFavorito,
 }) {
   const equipe = trilha.equipe || "red";
   const divMeta = getDivisionMeta(equipe);
@@ -119,6 +122,8 @@ export default function TrackCard({
           <div className="lab-grid">
             {labsVisiveis.map((lab) => {
               const done = concluidos.has(lab.id);
+              const isFav = Boolean(favoritosSet?.has(lab.id));
+              const notaRank = notasDebriefing?.[lab.id] || "";
               const rodando = labAtivo?.lab_id === lab.id;
               const outroRodando = Boolean(labAtivo?.lab_id && labAtivo.lab_id !== lab.id);
               const iniciandoEste = labAcaoId === lab.id;
@@ -150,13 +155,28 @@ export default function TrackCard({
                           lab.codigo || lab.modo
                         )}
                       </span>
-                      <span className={`badge ${totalF > 0 && capF === totalF ? "ok" : "reward"}`}>
-                        <RetroCheckpointFlag
-                          captured={totalF > 0 && capF === totalF}
-                          size={14}
-                        />
-                        {capF}/{totalF} • {lab.pontos} pts
-                      </span>
+                      <div className="row" style={{ gap: 6 }}>
+                        <span className={`badge ${totalF > 0 && capF === totalF ? "ok" : "reward"}`}>
+                          <RetroCheckpointFlag
+                            captured={totalF > 0 && capF === totalF}
+                            size={14}
+                          />
+                          {capF}/{totalF} • {lab.pontos} pts
+                        </span>
+                        <button
+                          type="button"
+                          className={`fav-btn ${isFav ? "is-fav" : ""}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleFavorito?.(lab.id);
+                          }}
+                          title={isFav ? "Remover dos favoritos" : "Favoritar este lab"}
+                          aria-label={isFav ? "Remover dos favoritos" : "Favoritar este lab"}
+                          aria-pressed={isFav}
+                        >
+                          {isFav ? "★" : "☆"}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="row" style={{ gap: 6, marginBottom: 6 }}>
@@ -164,6 +184,14 @@ export default function TrackCard({
                       {lab.is_boss && (
                         <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                           <RetroCrownIcon size={13} /> BOSS
+                        </span>
+                      )}
+                      {notaRank && (
+                        <span
+                          className={`badge debrief-rank-pill rank-${String(notaRank).toLowerCase()}`}
+                          title={`Nota de Mission Debriefing: Rank ${notaRank}`}
+                        >
+                          Rank {notaRank}
                         </span>
                       )}
                     </div>

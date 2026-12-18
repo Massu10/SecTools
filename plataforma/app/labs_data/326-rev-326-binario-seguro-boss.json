@@ -69,5 +69,33 @@
   ],
   "conteudo": "# REV 06 (BOSS Rev 01) — Auditoria Completa de Binário & Hardening\n\n## Contexto (Capstone Engenharia Reversa)\nChefão da Rev 01: una análise ELF, mitigações checksec, deofuscação estática, memória segura e bibliotecas protegidas.\n\n- **URL local:** `http://127.0.0.1:8085/reversa/reversa-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/reversa/reversa-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/reversa/reversa-boss` para capturar o cabeçalho `X-Rev-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — REV 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev-Boss):\ncurl -sI http://$ALVO/reversa/reversa-boss | grep -i X-Rev-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reversa/reversa-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reversa/reversa-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Full RELRO + Canary + NX + PIE; Checagem estrita de limites + ASan/UBSan; RPATH limpo; Triagem estática sem execução\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-rev-06-1",
+      "pergunta": "Qual é o efeito combinado das mitigações de compilação NX (DEP), PIE/ASLR e Stack Canary em executáveis ELF?",
+      "opcoes": [
+        "Criptografar todas as strings literais dentro do arquivo binário",
+        "Dificultar a exploração de falhas de corrupção de memória ao impedir execução em áreas de dados, randomizar endereços e detectar sobrescrita de pilha",
+        "Garantir que o programa nunca tenha vazamentos de lógica de negócios",
+        "Substituir a revisão de código em linguagens com gerenciamento manual de memória"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Mitigações modernas de binário elevam significativamente a barreira contra exploração de memória, atuando em conjunto com código seguro.",
+      "pontos": 25
+    },
+    {
+      "id": "q-rev-06-2",
+      "pergunta": "Qual proteção específica a diretiva Full RELRO adiciona durante o carregamento dinâmico de um binário ELF?",
+      "opcoes": [
+        "Desativa o uso de bibliotecas compartilhadas em sistemas Linux",
+        "Impede a leitura do cabeçalho ELF por ferramentas de auditoria",
+        "Compacta a seção de texto executável para economizar RAM",
+        "Resolve símbolos dinâmicos na inicialização e marca a tabela GOT como somente-leitura, mitigando sobrescrita de ponteiros de função"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Ao tornar a Global Offset Table (GOT) imutável após o carregamento, Full RELRO bloqueia redirecionamentos de fluxo via corrupção da GOT.",
+      "pontos": 25
+    }
+  ]
 }

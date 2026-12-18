@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# OSINT 145 — Mistério do Projeto Aurora: Dossiê 01\n\n## Cenário (OSINT · Investigação & Mistério)\n\nChefão da trilha OSINT 01: junte pistas dos perfis, metadados e registros DNS locais para identificar quem ocultou o relatório Aurora.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/dossie-aurora`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/osint/dossie-aurora`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": "# Gabarito — OSINT 145\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-145-projeto-aurora-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-145-projeto-aurora-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-145-projeto-aurora-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — OSINT 145\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-145-projeto-aurora-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-145-projeto-aurora-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-145-projeto-aurora-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-osint-145-1",
+      "pergunta": "De que maneira registros DNS públicos (TXT, MX, CNAME e subdomínios) podem vazar informações relevantes sobre a infraestrutura interna?",
+      "opcoes": [
+        "Transmitindo diretamente o conteúdo do banco de dados de produção",
+        "Revelando provedores SaaS adotados, serviços legados esquecidos e convenções de nomes que ampliam o mapa de superfície externa",
+        "Alterando as permissões locais de usuários no servidor web",
+        "Desabilitando automaticamente o protocolo HTTPS em subdomínios"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Registros DNS são públicos por natureza; higiene periódica de zonas e remoção de entradas obsoletas reduzem a exposição informacional.",
+      "pontos": 25
+    },
+    {
+      "id": "q-osint-145-2",
+      "pergunta": "Qual princípio metodológico é essencial ao correlacionar pistas de fontes abertas (OSINT) em uma investigação defensiva?",
+      "opcoes": [
+        "Assumir a primeira coincidência de nome como prova conclusiva",
+        "Ignorar datas e proveniência dos artefatos coletados",
+        "Interagir invasivamente com contas externas sem autorização",
+        "Validar múltiplas fontes independentes, registrar proveniência e respeitar rigorosamente limites legais e de escopo"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Corroboração entre fontes, cadeia de custódia informacional e conformidade ética evitam falsos positivos e abusos de escopo.",
+      "pontos": 25
+    }
+  ]
 }

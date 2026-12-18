@@ -1,0 +1,70 @@
+{
+  "id": "devsec-460-linux-permissoes-suid",
+  "ordem": 460,
+  "codigo": "DEVSEC-460",
+  "is_boss": false,
+  "titulo": "Linux SSH Live: Permissões, Baseline SUID & umask",
+  "resumo": "Audite permissões excessivas em arquivos de configuração, compare inventário SUID contra baseline Debian e valide política de umask/sticky bit.",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o container amanhecer-linux-box (SSH porta 2222 + Manifesto HTTP 8088). Credenciais do aluno: analista / amanhecer2026.",
+    "alvo_host": "linux-box",
+    "containers": [
+      "amanhecer-linux-box"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "OpenSSH Defensivo (usuário analista)"
+      },
+      {
+        "porta": 8088,
+        "nome": "Manifesto HTTP de Auditoria Linux"
+      }
+    ]
+  },
+  "dicas": [
+    "Conecte via ssh -p 2222 analista@$ALVO e liste /opt/auditoria/permissoes/ com ls -la.",
+    "Compare os binários em inventario_suid.txt identificando qual está fora do baseline esperado.",
+    "Consulte politica_umask.txt para validar o valor recomendado de umask (027) e sticky bit."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@$ALVO 'ls -la /opt/auditoria/permissoes/'",
+      "objetivo": "Listar permissões dos arquivos de auditoria no servidor"
+    },
+    {
+      "ferramenta": "grep",
+      "parametros": "-rn 'FLAG' /opt/auditoria/permissoes/",
+      "objetivo": "Inspecionar os achados de permissão 0644, SUID fora do baseline e umask"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-460-f1",
+      "titulo": "Etapa 1 — Configuração com Permissão 0644",
+      "descricao": "Identifique o achado em /opt/auditoria/permissoes/config_app_exemplo.conf.",
+      "pontos": 55,
+      "sha256": "2de87e6c40dd7225dbe32bc6af086d9e01756984fe6ce82a34a56718bebe0f33"
+    },
+    {
+      "id": "devsec-460-f2",
+      "titulo": "Etapa 2 — Anomalia no Inventário SUID",
+      "descricao": "Localize o binário SUID fora do baseline em /opt/auditoria/permissoes/inventario_suid.txt.",
+      "pontos": 55,
+      "sha256": "241e627b9666e028aac10d3bd3da0427ef16eb4f5fc12f7c174d7604c17718d9"
+    },
+    {
+      "id": "devsec-460-f3",
+      "titulo": "Etapa 3 — Política de umask & Sticky Bit",
+      "descricao": "Extraia o marcador em /opt/auditoria/permissoes/politica_umask.txt.",
+      "pontos": 55,
+      "sha256": "619f81ee3ed8058cbde4de04fa2770996b7d04cf99d74528f415a0f3399798da"
+    }
+  ],
+  "conteudo": "## Hardening de Permissões Linux, SUID & umask\n\nDentro do container **amanhecer-linux-box**, explore `/opt/auditoria/permissoes/`:\n1. Verifique por que arquivos de segredo/configuração devem usar `chmod 600` em vez de `644`.\n2. Analise a saída sintética de `find / -perm -4000` em `inventario_suid.txt`.\n3. Confirme as recomendações CIS em `politica_umask.txt`.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@$ALVO\nls -la /opt/auditoria/permissoes/\ncat /opt/auditoria/permissoes/config_app_exemplo.conf\ncat /opt/auditoria/permissoes/inventario_suid.txt\ncat /opt/auditoria/permissoes/politica_umask.txt\n```\n",
+  "trilha_id": "trilha-devsec-linux-ssh-live",
+  "equipe": "devsecops",
+  "modo": "Prática Ao Vivo"
+}

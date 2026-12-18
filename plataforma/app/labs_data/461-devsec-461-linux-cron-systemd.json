@@ -1,0 +1,70 @@
+{
+  "id": "devsec-461-linux-cron-systemd",
+  "ordem": 461,
+  "codigo": "DEVSEC-461",
+  "is_boss": false,
+  "titulo": "Linux SSH Live: Caça a Persistência em Cron & Systemd",
+  "resumo": "Audite tarefas agendadas cron, units systemd não homologadas e checklist de timers em /opt/auditoria/cron e /opt/auditoria/systemd.",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o container amanhecer-linux-box (SSH porta 2222 + Manifesto HTTP 8088). Credenciais do aluno: analista / amanhecer2026.",
+    "alvo_host": "linux-box",
+    "containers": [
+      "amanhecer-linux-box"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "OpenSSH Defensivo (usuário analista)"
+      },
+      {
+        "porta": 8088,
+        "nome": "Manifesto HTTP de Auditoria Linux"
+      }
+    ]
+  },
+  "dicas": [
+    "Leia /opt/auditoria/cron/backup-mensal.cron e identifique a tarefa executada a cada 5 minutos.",
+    "Inspecione /opt/auditoria/systemd/telemetry-sync.service verificando ExecStart.",
+    "Finalize validando /opt/auditoria/systemd/timers-audit.txt."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@$ALVO 'cat /opt/auditoria/cron/backup-mensal.cron'",
+      "objetivo": "Inspecionar tarefa cron suspeita executando a cada 5 minutos"
+    },
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@$ALVO 'cat /opt/auditoria/systemd/telemetry-sync.service /opt/auditoria/systemd/timers-audit.txt'",
+      "objetivo": "Auditar unit systemd não homologada e checklist de timers"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-461-f1",
+      "titulo": "Etapa 1 — Tarefa Cron Anômala",
+      "descricao": "Encontre a entrada suspeita em /opt/auditoria/cron/backup-mensal.cron.",
+      "pontos": 60,
+      "sha256": "9bc6b9c8bd2208c79b5d008b48aecc91ae37aef2b37220ee6fbbf2c4a419de6a"
+    },
+    {
+      "id": "devsec-461-f2",
+      "titulo": "Etapa 2 — Unit Systemd Não Homologada",
+      "descricao": "Audite ExecStart em /opt/auditoria/systemd/telemetry-sync.service.",
+      "pontos": 60,
+      "sha256": "603b5cb333877e0c3db425c64bc42a4ece45e5b721d8fb64f481c1edba96e19a"
+    },
+    {
+      "id": "devsec-461-f3",
+      "titulo": "Etapa 3 — Revisão de Timers",
+      "descricao": "Confirme o selo em /opt/auditoria/systemd/timers-audit.txt.",
+      "pontos": 55,
+      "sha256": "0b09f7804ec11891cc9c0dc055040e99a7d3eaa7dbdfb1556c5fa4ed8a8e45f5"
+    }
+  ],
+  "conteudo": "## Auditoria de Persistência Linux (Cron & Systemd)\n\nEm resposta a incidentes Linux, `cron`, `systemd units` e `timers` são pontos críticos de revisão.\n1. Inspecione `/opt/auditoria/cron/backup-mensal.cron`.\n2. Analise `/opt/auditoria/systemd/telemetry-sync.service`.\n3. Valide o checklist em `/opt/auditoria/systemd/timers-audit.txt`.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@$ALVO\ncat /opt/auditoria/cron/backup-mensal.cron\ncat /opt/auditoria/systemd/telemetry-sync.service\ncat /opt/auditoria/systemd/timers-audit.txt\n```\n",
+  "trilha_id": "trilha-devsec-linux-ssh-live",
+  "equipe": "devsecops",
+  "modo": "Prática Ao Vivo"
+}

@@ -67,5 +67,33 @@
     }
   ],
   "conteudo": "# LAB 102 — Políticas de Bloqueio, Rate Limit & Defesa contra Força Bruta\n\n## Objetivo do Cenário\n\nCompreenda como ferramentas de teste de autenticação (como Hydra) operam em auditorias autorizadas e como defender com lockout, MFA e fail2ban.\n\n- **Alvo na rede isolada:** `alvo-rede` (`172.29.0.20`)\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": "# Gabarito — LAB 102\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-kali-102-hydra-defesa-bloqueio | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-102-hydra-defesa-bloqueio | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-102-hydra-defesa-bloqueio | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — LAB 102\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-kali-102-hydra-defesa-bloqueio | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-102-hydra-defesa-bloqueio | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-102-hydra-defesa-bloqueio | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-lab-102-1",
+      "pergunta": "Qual risco operacional surge ao adotar bloqueio rígido e permanente de contas (account lockout) sem rate limiting ou controles complementares?",
+      "opcoes": [
+        "Aumento do tamanho das chaves criptográficas armazenadas no banco",
+        "Possibilidade de negação de serviço (DoS) contra usuários legítimos por bloqueio intencional de contas conhecidas",
+        "Exposição imediata do hash da senha no cabeçalho HTTP de resposta",
+        "Desativação automática do protocolo TLS na página de login"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Bloqueios permanentes por nome de usuário permitem travar contas legítimas; prefira backoff progressivo, rate limiting por IP/conta e MFA.",
+      "pontos": 25
+    },
+    {
+      "id": "q-lab-102-2",
+      "pergunta": "Qual combinação de controles oferece proteção mais resiliente contra tentativas automatizadas de força bruta e credential stuffing?",
+      "opcoes": [
+        "Exigir apenas troca mensal de senha sem alterar regras de bloqueio",
+        "Ocultar o botão de login via CSS mantendo o endpoint irrestrito",
+        "Substituir senhas por PINs numéricos curtos em texto claro",
+        "Aplicar rate limiting progressivo, MFA resistente a phishing, bloqueio adaptativo (como fail2ban/WAF) e monitoramento de falhas"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "A defesa em camadas desacelera automação na borda e impede que credenciais vazadas ou adivinhadas resultem em comprometimento da conta.",
+      "pontos": 25
+    }
+  ]
 }

@@ -15,18 +15,21 @@ import hashlib
 import hmac
 import os
 import socket
+import threading
 import time
+from collections import deque
 from pathlib import Path
 from typing import Any
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.db import UserRepository
 from app.docker_control import (
+    CONTAINER_SPECS,
     OutroLabAtivoError,
     controlar_lab_unico,
     listar_status_todos_containers,
@@ -36,9 +39,12 @@ from app.docker_control import (
 )
 from app.labs_catalog import (
     carregar_catalogo,
+    gerar_exame_carreira,
     listar_labs_boss,
+    listar_todas_questoes_quiz,
     mapa_flags_todos_labs,
     mapa_trilhas_labs,
+    obter_desafio_semanal,
     obter_lab_por_id,
     obter_missao_diaria,
     obter_quiz_lab,
@@ -90,7 +96,50 @@ if ASSETS_DIR.exists():
 LAB_TARGET_HOST = os.getenv("LAB_TARGET_HOST", "127.0.0.1")
 WEB_LAB_HOST = os.getenv("WEB_LAB_HOST", "127.0.0.1")
 INTERACTIVE_LAB_HOST = os.getenv("INTERACTIVE_LAB_HOST", "127.0.0.1")
+LINUX_BOX_HOST = os.getenv("LINUX_BOX_HOST", "127.0.0.1")
+SIEM_LAB_HOST = os.getenv("SIEM_LAB_HOST", "127.0.0.1")
 HOST_KALI_IP = os.getenv("HOST_KALI_IP", "127.0.0.1")
+
+
+class SlidingWindowRateLimiter:
+    """Rate limiter defensivo em memória por janela deslizante para proteger auth e submissão de flags."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._buckets: dict[str, deque[float]] = {}
+
+    def verificar(self, chave: str, limite: int, janela_segundos: int) -> tuple[bool, int]:
+        agora = time.monotonic()
+        with self._lock:
+            fila = self._buckets.setdefault(chave, deque())
+            while fila and (agora - fila[0]) >= janela_segundos:
+                fila.popleft()
+            if len(fila) >= limite:
+                espera = max(1, int(janela_segundos - (agora - fila[0])))
+                return False, espera
+            fila.append(agora)
+            return True, 0
+
+    def reset(self) -> None:
+        with self._lock:
+            self._buckets.clear()
+
+
+rate_limiter = SlidingWindowRateLimiter()
+
+
+def _aplicar_rate_limit(request: Request, escopo: str, limite: int, janela: int, extra: str = "") -> None:
+    if os.getenv("DISABLE_RATE_LIMIT", "").lower() in ("1", "true", "yes"):
+        return
+    ip = request.client.host if request.client else "local"
+    chave = f"{escopo}:{ip}:{extra}".lower()
+    permitido, espera = rate_limiter.verificar(chave, limite, janela)
+    if not permitido:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Muitas tentativas em curto intervalo. Aguarde {espera}s e tente novamente.",
+            headers={"Retry-After": str(espera)},
+        )
 
 
 def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
@@ -99,6 +148,10 @@ def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
         return WEB_LAB_HOST
     if alvo == "app-interativo":
         return INTERACTIVE_LAB_HOST
+    if alvo == "linux-box":
+        return LINUX_BOX_HOST
+    if alvo == "siem-lab":
+        return SIEM_LAB_HOST
     return LAB_TARGET_HOST
 
 
@@ -171,6 +224,7 @@ class PreferenciasPayload(BaseModel):
     titulo_equipado: str | None = Field(default=None, max_length=48)
     modo_livre: bool | None = None
     som_ativo: bool | None = None
+    modo_leitura_limpa: bool | None = None
     ultimo_lab_id: str | None = Field(default=None, max_length=80)
 
 
@@ -188,6 +242,24 @@ class RestaurarBackupPayload(BaseModel):
     progresso: dict[str, Any]
 
 
+class IniciarExamePayload(BaseModel):
+    carreira_id: str = Field(..., min_length=2, max_length=64)
+    qtd_questoes: int = Field(default=12, ge=5, le=20)
+
+
+class SubmeterExamePayload(BaseModel):
+    respostas: dict[str, int] = Field(default_factory=dict)
+
+
+class RevisarFlashcardPayload(BaseModel):
+    card_id: str = Field(..., min_length=3, max_length=160)
+    qualidade: int = Field(..., ge=0, le=5)
+
+
+_EXAMES_LOCK = threading.Lock()
+_EXAMES_ATIVOS: dict[str, dict[str, Any]] = {}
+
+
 def _checar_porta_local(porta: int, host: str = "127.0.0.1", timeout: float = 0.25) -> bool:
     try:
         with socket.create_connection((host, porta), timeout=timeout):
@@ -198,7 +270,8 @@ def _checar_porta_local(porta: int, host: str = "127.0.0.1", timeout: float = 0.
 
 # --- Rotas de Autenticação ---
 @app.post("/api/auth/register", status_code=201)
-def api_register(payload: RegisterPayload) -> dict[str, Any]:
+def api_register(payload: RegisterPayload, request: Request) -> dict[str, Any]:
+    _aplicar_rate_limit(request, "auth_register", limite=8, janela=60)
     try:
         res = repo_usuarios.criar(
             apelido=payload.apelido,
@@ -212,7 +285,8 @@ def api_register(payload: RegisterPayload) -> dict[str, Any]:
 
 
 @app.post("/api/auth/login")
-def api_login(payload: LoginPayload) -> dict[str, Any]:
+def api_login(payload: LoginPayload, request: Request) -> dict[str, Any]:
+    _aplicar_rate_limit(request, "auth_login", limite=10, janela=60, extra=payload.identificador.strip())
     res = repo_usuarios.autenticar(payload.identificador, payload.senha)
     if not res:
         raise HTTPException(status_code=401, detail="E-mail/nickname ou senha inválidos.")
@@ -228,7 +302,8 @@ def api_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
 
 
 @app.post("/api/auth/forgot-password")
-def api_forgot_password(payload: ForgotPasswordPayload) -> dict[str, Any]:
+def api_forgot_password(payload: ForgotPasswordPayload, request: Request) -> dict[str, Any]:
+    _aplicar_rate_limit(request, "auth_forgot", limite=6, janela=60, extra=payload.identificador.strip())
     info = repo_usuarios.gerar_codigo_recuperacao(payload.identificador)
     if not info:
         raise HTTPException(status_code=404, detail="Nenhuma conta encontrada com esse e-mail ou nickname.")
@@ -240,7 +315,8 @@ def api_forgot_password(payload: ForgotPasswordPayload) -> dict[str, Any]:
 
 
 @app.post("/api/auth/reset-password")
-def api_reset_password(payload: ResetPasswordPayload) -> dict[str, Any]:
+def api_reset_password(payload: ResetPasswordPayload, request: Request) -> dict[str, Any]:
+    _aplicar_rate_limit(request, "auth_reset", limite=6, janela=60, extra=payload.identificador.strip())
     ok = repo_usuarios.redefinir_senha(payload.identificador, payload.codigo, payload.nova_senha)
     if not ok:
         raise HTTPException(status_code=400, detail="Código inválido, expirado ou conta não encontrada.")
@@ -275,6 +351,63 @@ def api_status() -> dict[str, Any]:
         "containers_labs": containers_labs,
         "servicos": servicos,
         "banco": repo_usuarios.status(),
+    }
+
+
+@app.get("/api/diagnostico-rede")
+def api_diagnostico_rede() -> dict[str, Any]:
+    """Diagnóstico 1-clique Kali <-> Host: sonda containers, portas dos alvos e gera comandos prontos."""
+    containers_st = listar_status_todos_containers()
+    mapa_st = {c["nome"]: c for c in containers_st}
+    host_por_container = {
+        "amanhecer-lab01-alvo": LAB_TARGET_HOST,
+        "amanhecer-web-labs": WEB_LAB_HOST,
+        "amanhecer-app-interativo": INTERACTIVE_LAB_HOST,
+        "amanhecer-linux-box": LINUX_BOX_HOST,
+        "amanhecer-siem-lab": SIEM_LAB_HOST,
+    }
+    alvos_diag: list[dict[str, Any]] = []
+    for nome, spec in CONTAINER_SPECS.items():
+        st = mapa_st.get(nome, {"status": "standby", "ativo": False})
+        host_probe = host_por_container.get(nome, "127.0.0.1")
+        portas_diag = []
+        for proto_porta, bind in (spec.get("ports") or {}).items():
+            if "/udp" in proto_porta:
+                continue
+            porta_num = int(bind[1]) if isinstance(bind, tuple) else int(proto_porta.split("/")[0])
+            acessivel = bool(st.get("ativo")) and _checar_porta_local(porta_num, host=host_probe, timeout=0.2)
+            portas_diag.append({"porta": porta_num, "protocolo": "tcp", "acessivel": acessivel})
+        alvos_diag.append(
+            {
+                "container": nome,
+                "hostname": spec.get("hostname", nome),
+                "ip_interno": spec.get("ip", ""),
+                "ativo": bool(st.get("ativo")),
+                "status": st.get("status", "standby"),
+                "portas": portas_diag,
+            }
+        )
+
+    comando_kali = (
+        f"export ALVO={HOST_KALI_IP}\n"
+        "echo \"Testando conectividade com $ALVO...\"\n"
+        "for p in 8080 8085 8086 8087 2222; do "
+        "nc -zv -w 1 \"$ALVO\" \"$p\" 2>&1 | sed 's/^/  /'; "
+        "done"
+    )
+    checklist = [
+        "1. Inicie um laboratório clicando em 'Iniciar Lab' (apenas 1 alvo fica ativo por vez para economizar RAM).",
+        f"2. No Kali Linux, confirme se a interface Host-Only / Bridge alcança o IP {HOST_KALI_IP} com: ping -c 2 {HOST_KALI_IP}",
+        "3. Se o ping falhar, verifique se o adaptador VirtualBox Host-Only está ativo no Windows e na VM Kali.",
+        "4. Libere as portas locais no Firewall do Windows apenas na rede privada/Host-Only (8080, 8085, 8086, 8087, 2222).",
+    ]
+    return {
+        "host_kali": HOST_KALI_IP,
+        "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
+        "lab_ativo": obter_lab_ativo(),
+        "alvos": alvos_diag,
+        "comando_kali": comando_kali,
+        "checklist": checklist,
     }
 
 
@@ -451,8 +584,10 @@ def api_registrar_ajuda(
 def api_submeter_flag(
     user_id: str,
     payload: SubmeterFlagPayload,
+    request: Request,
     authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
+    _aplicar_rate_limit(request, "submit_flag", limite=25, janela=60, extra=user_id)
     if authorization:
         usuario_token = _extrair_usuario_autenticado(authorization)
         if not usuario_token or usuario_token.get("id") != user_id:
@@ -482,15 +617,20 @@ def api_submeter_flag(
     esperada_hash = str(flag_def["sha256"]).strip().lower()
 
     if not hmac.compare_digest(enviada_hash, esperada_hash):
+        usuario_pos_erro = repo_usuarios.resetar_combo(user_id)
         return {
             "correta": False,
             "ja_capturada": False,
             "lab_concluido": False,
             "pontos_ganhos": 0,
-            "mensagem": "Flag incorreta. Confira o formato exato e tente novamente.",
+            "combo_atual": 0,
+            "usuario": usuario_pos_erro or usuario_atual,
+            "mensagem": "Flag incorreta. Confira o formato exato e tente novamente (combo resetado).",
         }
 
     missao = obter_missao_diaria()
+    semanal = obter_desafio_semanal()
+    boss_ids = {b["id"] for b in listar_labs_boss()}
     res = repo_usuarios.registrar_flag(
         user_id,
         payload.lab_id,
@@ -499,6 +639,8 @@ def api_submeter_flag(
         mapa_trilhas=mapa_trilhas_labs(),
         tempo_segundos=payload.tempo_segundos,
         missao_diaria_lab_id=missao["lab_id"] if missao else None,
+        desafio_semanal=semanal,
+        is_boss_lab=payload.lab_id in boss_ids,
     )
     if not res:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
@@ -512,7 +654,14 @@ def api_submeter_flag(
     pontos_flag = int(res.get("pontos_flag", 0))
     bonus = int(res.get("bonus_sem_spoiler", 0))
     bonus_diario = int(res.get("bonus_missao_diaria", 0))
-    pontos_totais_ganhos = 0 if res["ja_capturada"] else (pontos_flag + bonus + bonus_diario)
+    bonus_combo = int(res.get("bonus_combo", 0))
+    bonus_semanal = int(res.get("bonus_semanal", 0))
+    bonus_fb = int(res.get("bonus_first_blood", 0))
+    pontos_totais_ganhos = (
+        0
+        if res["ja_capturada"]
+        else (pontos_flag + bonus + bonus_diario + bonus_combo + bonus_semanal + bonus_fb)
+    )
     if res["ja_capturada"]:
         msg = "Flag válida! Você já havia capturado esta flag anteriormente."
     elif res["acabou_de_concluir"]:
@@ -520,8 +669,14 @@ def api_submeter_flag(
         if bonus > 0:
             label_b = "Bônus Sem Spoiler (+20%)" if res.get("sem_spoiler") else "Bônus 1 Dica (+10%)"
             extras.append(f"+{bonus} pts ({label_b})")
+        if bonus_combo > 0:
+            extras.append(f"+{bonus_combo} pts (Combo {res.get('combo_atual')}x)")
+        if bonus_fb > 0:
+            extras.append(f"+{bonus_fb} pts (FIRST BLOOD!)")
         if bonus_diario > 0:
             extras.append(f"+{bonus_diario} pts (Missão do Dia 2×!)")
+        if bonus_semanal > 0:
+            extras.append(f"+{bonus_semanal} pts (Desafio Semanal!)")
         extra_str = f" {' · '.join(extras)}" if extras else ""
         msg = (
             f"Flag correta (+{pontos_flag} pts{extra_str})! Lab concluído — pontuação enviada para o ranking online!"
@@ -529,7 +684,8 @@ def api_submeter_flag(
             else f"Flag correta (+{pontos_flag} pts{extra_str})! Todas as flags capturadas — laboratório concluído!"
         )
     else:
-        msg = f"Flag correta! +{pontos_flag} pontos adicionados ao seu perfil."
+        combo_txt = f" · COMBO {res.get('combo_atual')}x (+{bonus_combo} pts)!" if bonus_combo > 0 else ""
+        msg = f"Flag correta! +{pontos_flag} pontos adicionados ao seu perfil.{combo_txt}"
 
     return {
         "correta": True,
@@ -540,6 +696,12 @@ def api_submeter_flag(
         "pontos_ganhos": pontos_totais_ganhos,
         "bonus_sem_spoiler": bonus,
         "bonus_missao_diaria": bonus_diario,
+        "bonus_combo": bonus_combo,
+        "bonus_semanal": bonus_semanal,
+        "bonus_first_blood": bonus_fb,
+        "first_blood": res.get("first_blood", False),
+        "combo_atual": res.get("combo_atual", 0),
+        "debriefing": res.get("debriefing"),
         "sem_spoiler": res.get("sem_spoiler", False),
         "mensagem": msg,
         "usuario": res["usuario"],
@@ -561,11 +723,30 @@ def api_atualizar_preferencias(
         titulo_equipado=payload.titulo_equipado,
         modo_livre=payload.modo_livre,
         som_ativo=payload.som_ativo,
+        modo_leitura_limpa=payload.modo_leitura_limpa,
         ultimo_lab_id=payload.ultimo_lab_id,
     )
     if not usuario:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
     return {"ok": True, "usuario": usuario}
+
+
+@app.post("/api/usuarios/{user_id}/favoritos/{lab_id}")
+def api_alternar_favorito(
+    user_id: str,
+    lab_id: str,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    if not obter_lab_por_id(lab_id):
+        raise HTTPException(status_code=404, detail="Laboratório não encontrado no catálogo.")
+    res = repo_usuarios.alternar_favorito(user_id, lab_id)
+    if not res:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {"ok": True, "favorito": res["favorito"], "usuario": res["usuario"]}
 
 
 @app.put("/api/usuarios/{user_id}/writeup/{lab_id}")
@@ -601,10 +782,12 @@ def api_responder_quiz(
         raise HTTPException(status_code=404, detail="Questão de quiz não encontrada para este laboratório.")
     correta = int(questao.get("resposta_correta", -1)) == int(payload.opcao_indice)
     if not correta:
+        usuario_srs = repo_usuarios.registrar_erro_quiz(user_id, payload.lab_id, payload.quiz_id)
         return {
             "correta": False,
             "pontos_ganhos": 0,
-            "explicacao": "Resposta incorreta. Revise o conceito defensivo do roteiro e tente novamente.",
+            "usuario": usuario_srs,
+            "explicacao": "Resposta incorreta. Revise o conceito defensivo do roteiro — esta questão foi adicionada à sua fila de Flashcards SRS.",
         }
     res = repo_usuarios.registrar_quiz(
         user_id,
@@ -649,12 +832,15 @@ def api_restaurar_backup(
         usuario_token = _extrair_usuario_autenticado(authorization)
         if not usuario_token or usuario_token.get("id") != user_id:
             raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
-    usuario = repo_usuarios.restaurar_backup(
-        user_id,
-        payload.progresso,
-        mapa_flags_todos_labs(),
-        mapa_trilhas=mapa_trilhas_labs(),
-    )
+    try:
+        usuario = repo_usuarios.restaurar_backup(
+            user_id,
+            payload.progresso,
+            mapa_flags_todos_labs(),
+            mapa_trilhas=mapa_trilhas_labs(),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     if not usuario:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
     return {"ok": True, "mensagem": "Progresso restaurado e recalculado com sucesso!", "usuario": usuario}
@@ -663,6 +849,230 @@ def api_restaurar_backup(
 @app.get("/api/ranking/speedrun")
 def api_ranking_speedrun() -> dict[str, Any]:
     return {"bosses": repo_usuarios.listar_speedrun_bosses(listar_labs_boss())}
+
+
+# --- Exames de Certificação Cronometrados & Flashcards SRS (Onda B) ---
+@app.post("/api/usuarios/{user_id}/exames/iniciar")
+def api_iniciar_exame(
+    user_id: str,
+    payload: IniciarExamePayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    if not repo_usuarios.obter(user_id):
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+
+    exame = gerar_exame_carreira(payload.carreira_id, qtd_questoes=payload.qtd_questoes)
+    if not exame:
+        raise HTTPException(status_code=404, detail="Carreira não encontrada ou sem questões disponíveis.")
+
+    agora = time.time()
+    duracao = int(exame["duracao_segundos"])
+    with _EXAMES_LOCK:
+        # Limpa sessões antigas (> 2h)
+        expirados = [eid for eid, sess in _EXAMES_ATIVOS.items() if agora - sess["iniciado_em"] > 7200]
+        for eid in expirados:
+            _EXAMES_ATIVOS.pop(eid, None)
+        _EXAMES_ATIVOS[exame["exam_id"]] = {
+            "user_id": user_id,
+            "carreira_id": exame["carreira_id"],
+            "carreira_titulo": exame["carreira_titulo"],
+            "badge": exame["badge"],
+            "cor": exame["cor"],
+            "nota_minima": exame["nota_minima"],
+            "duracao_segundos": duracao,
+            "iniciado_em": agora,
+            "expira_em": agora + duracao + 30,
+            "gabarito_interno": exame["gabarito_interno"],
+        }
+
+    return {
+        "exam_id": exame["exam_id"],
+        "carreira_id": exame["carreira_id"],
+        "carreira_titulo": exame["carreira_titulo"],
+        "badge": exame["badge"],
+        "cor": exame["cor"],
+        "duracao_segundos": duracao,
+        "nota_minima": exame["nota_minima"],
+        "total_questoes": exame["total_questoes"],
+        "questoes": exame["questoes"],
+    }
+
+
+@app.post("/api/usuarios/{user_id}/exames/{exam_id}/submeter")
+def api_submeter_exame(
+    user_id: str,
+    exam_id: str,
+    payload: SubmeterExamePayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+
+    with _EXAMES_LOCK:
+        sess = _EXAMES_ATIVOS.pop(exam_id, None)
+    if not sess or sess["user_id"] != user_id:
+        raise HTTPException(status_code=404, detail="Sessão de exame não encontrada ou já encerrada.")
+
+    agora = time.time()
+    tempo_gasto = max(1, int(agora - sess["iniciado_em"]))
+    tempo_estourado = agora > sess["expira_em"]
+
+    gabarito = sess["gabarito_interno"]
+    acertos = 0
+    revisao: list[dict[str, Any]] = []
+    for q in gabarito:
+        cid = q["card_id"]
+        escolhida = payload.respostas.get(cid)
+        correta_idx = int(q["resposta_correta"])
+        acertou = (escolhida is not None) and (int(escolhida) == correta_idx)
+        if acertou:
+            acertos += 1
+        else:
+            repo_usuarios.registrar_erro_quiz(user_id, q["lab_id"], q["quiz_id"])
+        revisao.append(
+            {
+                "card_id": cid,
+                "lab_titulo": q["lab_titulo"],
+                "pergunta": q["pergunta"],
+                "escolhida": escolhida,
+                "resposta_correta": correta_idx,
+                "resposta_texto": q["resposta_texto"],
+                "acertou": acertou,
+                "explicacao": q["explicacao"],
+            }
+        )
+
+    total = max(1, len(gabarito))
+    nota_pct = round((acertos / total) * 100)
+    aprovado = (not tempo_estourado) and (nota_pct >= int(sess["nota_minima"]))
+
+    res = repo_usuarios.registrar_resultado_exame(
+        user_id=user_id,
+        carreira=sess,
+        acertos=acertos,
+        total_questoes=total,
+        nota_percentual=nota_pct,
+        aprovado=aprovado,
+        tempo_segundos=tempo_gasto,
+        mapa_flags=mapa_flags_todos_labs(),
+        mapa_trilhas=mapa_trilhas_labs(),
+    )
+    if not res:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+
+    return {
+        "aprovado": aprovado,
+        "tempo_estourado": tempo_estourado,
+        "nota_percentual": nota_pct,
+        "nota_minima": sess["nota_minima"],
+        "acertos": acertos,
+        "total_questoes": total,
+        "tempo_segundos": tempo_gasto,
+        "pontos_ganhos": res["pontos_ganhos"],
+        "certificado": res["certificado"],
+        "revisao": revisao,
+        "usuario": res["usuario"],
+    }
+
+
+@app.get("/api/certificados/verificar/{codigo}")
+def api_verificar_certificado(codigo: str) -> dict[str, Any]:
+    res = repo_usuarios.verificar_certificado_por_codigo(codigo)
+    if not res:
+        raise HTTPException(status_code=404, detail="Código de certificado não encontrado neste servidor.")
+    return res
+
+
+@app.get("/api/usuarios/{user_id}/flashcards")
+def api_obter_flashcards(
+    user_id: str,
+    equipe: str | None = None,
+    limite: int = 20,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    usuario = repo_usuarios.obter(user_id)
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+
+    hoje = time.strftime("%Y-%m-%d", time.gmtime())
+    srs_map = usuario.get("srs_cards") or {}
+    banco = listar_todas_questoes_quiz()
+    if equipe and equipe != "todas":
+        banco = [q for q in banco if q["equipe"] == equipe]
+
+    devidos: list[dict[str, Any]] = []
+    novos: list[dict[str, Any]] = []
+    dominados = 0
+    for q in banco:
+        estado = srs_map.get(q["card_id"])
+        item = {
+            "card_id": q["card_id"],
+            "lab_id": q["lab_id"],
+            "lab_titulo": q["lab_titulo"],
+            "equipe": q["equipe"],
+            "frameworks": q["frameworks"],
+            "pergunta": q["pergunta"],
+            "resposta_texto": q["resposta_texto"],
+            "explicacao": q["explicacao"],
+            "estado_srs": estado,
+        }
+        if estado:
+            if int(estado.get("repeticoes", 0)) >= 2 and str(estado.get("proxima_revisao", "")) > hoje:
+                dominados += 1
+            if str(estado.get("proxima_revisao", "")) <= hoje:
+                item["prioridade"] = "revisao_urgente" if int(estado.get("erros", 0)) > 0 else "revisao_devida"
+                devidos.append(item)
+        else:
+            item["prioridade"] = "novo"
+            novos.append(item)
+
+    # Erros recentes primeiro, depois devidos, depois novos
+    devidos.sort(key=lambda c: (-(int((c["estado_srs"] or {}).get("erros", 0))), str((c["estado_srs"] or {}).get("proxima_revisao", ""))))
+    deck = (devidos + novos)[: max(1, min(50, limite))]
+
+    return {
+        "total_banco": len(banco),
+        "devidos_hoje": len(devidos),
+        "dominados": dominados,
+        "cards": deck,
+    }
+
+
+@app.post("/api/usuarios/{user_id}/flashcards/revisar")
+def api_revisar_flashcard(
+    user_id: str,
+    payload: RevisarFlashcardPayload,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    res = repo_usuarios.registrar_revisao_srs(
+        user_id,
+        payload.card_id,
+        payload.qualidade,
+        mapa_flags_todos_labs(),
+        mapa_trilhas=mapa_trilhas_labs(),
+    )
+    if not res:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+    return {
+        "ok": True,
+        "card": res["card"],
+        "pontos_ganhos": res["pontos_ganhos"],
+        "usuario": res["usuario"],
+    }
 
 
 # --- Frontend React SPA ---

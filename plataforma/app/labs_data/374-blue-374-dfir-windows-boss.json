@@ -69,5 +69,33 @@
   ],
   "conteudo": "# BLUE 374 (BOSS Blue 09) — Investigação Completa de Endpoint Windows & RAM\n\n## Contexto (Capstone Windows DFIR & Memória)\nChefão da Blue 09: correlacione logs EVTX, artefatos de execução, persistência por serviços/tarefas e análise de processos e rede em memória RAM para encerrar o incidente.\n\n- **URL local:** `http://127.0.0.1:8085/blue09/win-dfir-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/blue09/win-dfir-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/blue09/win-dfir-boss` para capturar o cabeçalho `X-Blue09-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — BLUE 374\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Blue09-Boss):\ncurl -sI http://$ALVO/blue09/win-dfir-boss | grep -i X-Blue09-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/blue09/win-dfir-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/blue09/win-dfir-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Logs EVTX (4624/4688/7045/4698) validados na linha do tempo\n- Evidência de execução confirmada via Prefetch e Amcache\n- Árvore de processos e conexão externa em RAM correlacionadas ao PID anômalo\n- Contenção aplicada: isolamento de host, bloqueio de egresso e remoção da persistência\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-blue-374-1",
+      "pergunta": "Por que a análise de memória RAM complementa de forma indispensável os logs de eventos (EVTX) em investigações DFIR de endpoints Windows?",
+      "opcoes": [
+        "Porque logs EVTX nunca registram criação de serviços ou logons",
+        "Porque a memória preserva evidências voláteis como processos ativos, conexões de rede em curso e código carregado sem arquivo em disco",
+        "Porque imagens de RAM substituem completamente a necessidade de backups",
+        "Porque a memória RAM mantém dados intactos após desligamento prolongado"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Artefatos residentes apenas em memória e o estado real de processos/conexões revelam atividades que podem não deixar rastro completo em disco.",
+      "pontos": 25
+    },
+    {
+      "id": "q-blue-374-2",
+      "pergunta": "Durante a triagem defensiva de um endpoint Windows suspeito, qual abordagem de correlação garante conclusões técnicas sólidas?",
+      "opcoes": [
+        "Analisar apenas um evento isolado sem verificar processos pai/filho ou persistência",
+        "Formatar imediatamente o disco antes de coletar logs e estado de memória",
+        "Ignorar tarefas agendadas e serviços caso o antivírus não tenha gerado alerta",
+        "Correlacionar evidências de execução, mecanismos de persistência (serviços/tarefas), logs de eventos e conexões de rede em linha do tempo unificada"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Cruzar execução, persistência, rede e logs em uma única linha do tempo reduz falsos positivos e mapeia o escopo completo do incidente.",
+      "pontos": 25
+    }
+  ]
 }

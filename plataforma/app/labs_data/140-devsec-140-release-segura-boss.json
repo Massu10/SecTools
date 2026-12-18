@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# DEVSEC 140 — Operação DevSecOps: Release Segura End-to-End\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nChefão da divisão DevSecOps: audite código, container, pipeline e SBOM para aprovar uma entrega livre de riscos críticos.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sast-report`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/devsec/sast-report`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": "# Gabarito — DEVSEC 140\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-140-release-segura-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-140-release-segura-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-140-release-segura-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — DEVSEC 140\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-140-release-segura-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-140-release-segura-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-140-release-segura-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-devsec-140-1",
+      "pergunta": "Qual função estratégica um SBOM (Software Bill of Materials) íntegro cumpre em um fluxo de entrega DevSecOps?",
+      "opcoes": [
+        "Substituir testes unitários e revisão de código por pares",
+        "Ocultar dependências de terceiros dos auditores internos",
+        "Fornecer inventário preciso de componentes e bibliotecas para responder rapidamente a vulnerabilidades recém-divulgadas na cadeia de suprimentos",
+        "Compilar automaticamente código-fonte sem validar assinaturas"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "O SBOM traz rastreabilidade de dependências diretas e transitivas, acelerando a triagem de impacto quando novas falhas são descobertas.",
+      "pontos": 25
+    },
+    {
+      "id": "q-devsec-140-2",
+      "pergunta": "Como verificações automatizadas (SAST, SCA e varredura de imagens) integradas ao pipeline CI/CD elevam a segurança da release?",
+      "opcoes": [
+        "Detectam vulnerabilidades críticas, segredos vazados e configurações inseguras antes do deploy, reduzindo custo e risco em produção",
+        "Garantem que nenhuma aplicação precise de autenticação em produção",
+        "Eliminam a necessidade de monitoramento em tempo de execução",
+        "Permitem publicar imagens não assinadas diretamente em produção"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Antecipar checagens de segurança (shift-left) bloqueia regressões conhecidas ainda na esteira de entrega, com correção mais rápida e barata.",
+      "pontos": 25
+    }
+  ]
 }

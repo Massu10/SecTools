@@ -6,6 +6,10 @@ import {
   PxCheckCircle,
   PxAward,
   PxRefresh,
+  PxMedal,
+  PxCopy,
+  PxCheck,
+  PxShield,
 } from "../Common/PixelUiIcons";
 import { api } from "../../api";
 import { DIVISIONS } from "../../utils/divisions";
@@ -14,6 +18,7 @@ import {
   calcularRadarCompetencias,
   gerarRelatorioMarkdown,
 } from "../../utils/achievements";
+import { formatarDataCertificado, imprimirCertificado } from "../../utils/certificatePrint";
 import AmanhecerIcon from "../Common/AmanhecerIcon";
 import {
   RetroDivisionIcon,
@@ -202,19 +207,56 @@ function ActivityHeatmap({ atividadeDiaria = {}, streakAtual = 0, melhorStreak =
   );
 }
 
-export default function ProfileView({ usuarioAtivo, trilhas, labs, onRefreshUser }) {
+export default function ProfileView({
+  usuarioAtivo,
+  trilhas,
+  labs,
+  frameworksCatalogo = { mitre: [], owasp: [], certificacoes: [] },
+  onRefreshUser,
+  onGoExames,
+}) {
   const [statusMsg, setStatusMsg] = useState({ tipo: "", texto: "" });
   const [salvandoTitulo, setSalvandoTitulo] = useState(false);
   const [processandoBackup, setProcessandoBackup] = useState(false);
+  const [fwTab, setFwTab] = useState("certificacoes");
+  const [certCopiado, setCertCopiado] = useState("");
   const fileInputRef = useRef(null);
 
   const resumo = calcularMedalhas(usuarioAtivo, trilhas, labs);
   const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
+  const certificadosUsuario = usuarioAtivo?.certificados || [];
   const radarEixos = useMemo(
     () => calcularRadarCompetencias(labs, concluidos),
     [labs, usuarioAtivo?.labs_concluidos]
   );
   const medalhasDesbloqueadas = resumo.medalhas.filter((m) => m.desbloqueada);
+
+  const matrizItens = useMemo(() => {
+    const lista = frameworksCatalogo?.[fwTab] || [];
+    return lista.map((item) => {
+      const labIds = item.lab_ids || [];
+      const total = Number(item.total_labs || labIds.length || 0);
+      const feitos = labIds.filter((id) => concluidos.has(id)).length;
+      const pct = total > 0 ? Math.round((feitos / total) * 100) : 0;
+      return { nome: item.nome, feitos, total, pct };
+    });
+  }, [frameworksCatalogo, fwTab, usuarioAtivo?.labs_concluidos]);
+
+  const matrizResumo = useMemo(() => {
+    const iniciadas = matrizItens.filter((i) => i.feitos > 0).length;
+    const media = matrizItens.length
+      ? Math.round(matrizItens.reduce((acc, i) => acc + i.pct, 0) / matrizItens.length)
+      : 0;
+    return { iniciadas, totalTags: matrizItens.length, media };
+  }, [matrizItens]);
+
+  function copiarCodigoCert(codigo) {
+    if (!codigo) return;
+    navigator.clipboard?.writeText(codigo);
+    setCertCopiado(codigo);
+    mostrarMsg("success", `Código ${codigo} copiado para a área de transferência!`);
+    setTimeout(() => setCertCopiado((prev) => (prev === codigo ? "" : prev)), 1800);
+  }
 
   function mostrarMsg(tipo, texto) {
     setStatusMsg({ tipo, texto });
@@ -459,6 +501,174 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs, onRefreshUser
             melhorStreak={Number(usuarioAtivo?.melhor_streak || 0)}
           />
         </div>
+      </div>
+
+      {/* Galeria de Certificados Conquistados */}
+      <div className="card" style={{ marginTop: 20 }}>
+        <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
+          <div>
+            <h2 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+              <PxMedal size={20} />
+              Certificados Oficiais Conquistados ({certificadosUsuario.length})
+            </h2>
+            <small style={{ color: "var(--muted)" }}>
+              Emitidos nos Exames Cronometrados Sem Dicas com assinatura SHA-256 verificável.
+            </small>
+          </div>
+          {onGoExames && (
+            <button type="button" className="btn btn-cyan btn-sm" onClick={onGoExames}>
+              <PxAward size={14} /> Simulados &amp; Certificações
+            </button>
+          )}
+        </div>
+
+        {certificadosUsuario.length === 0 ? (
+          <div className="empty-filter-state">
+            <p style={{ margin: "0 0 10px", color: "var(--muted)" }}>
+              Você ainda não conquistou nenhum Certificado de Carreira. Faça um exame cronometrado
+              (15 min · 12 questões · nota ≥ 75%) para emitir o seu primeiro certificado verificável!
+            </p>
+            {onGoExames && (
+              <button type="button" className="btn btn-purple btn-sm" onClick={onGoExames}>
+                Ir para Exames &amp; Certificados
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="cert-gallery-grid">
+            {certificadosUsuario.map((cert) => {
+              const copiado = certCopiado === cert.codigo_verificacao;
+              return (
+                <div
+                  key={cert.codigo_verificacao || cert.carreira_id}
+                  className="cert-mini-card"
+                  style={{ borderTopColor: cert.cor || "var(--reward)" }}
+                >
+                  <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
+                    <span
+                      className="badge"
+                      style={{
+                        color: cert.cor || "var(--info)",
+                        borderColor: cert.cor || "var(--info)",
+                      }}
+                    >
+                      <PxMedal size={12} /> {cert.badge || "CERT"}
+                    </span>
+                    <span className="badge ok">{cert.nota_percentual}%</span>
+                  </div>
+                  <strong style={{ display: "block", marginBottom: 4 }}>{cert.carreira_titulo}</strong>
+                  <small style={{ color: "var(--muted)", display: "block", marginBottom: 8 }}>
+                    Emitido em {formatarDataCertificado(cert.emitido_em)} · {cert.acertos}/{cert.total_questoes} acertos
+                  </small>
+                  <div className="cert-mini-code-row">
+                    <code className="certificate-code">{cert.codigo_verificacao}</code>
+                  </div>
+                  <div className="row" style={{ marginTop: 10, gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-cyan btn-sm"
+                      style={{ flex: 1, justifyContent: "center" }}
+                      onClick={() => imprimirCertificado(cert, usuarioAtivo)}
+                    >
+                      <PxPrinter size={13} /> Visualizar / PDF
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sec btn-sm"
+                      onClick={() => copiarCodigoCert(cert.codigo_verificacao)}
+                      title="Copiar código de verificação"
+                    >
+                      {copiado ? <PxCheck size={13} /> : <PxCopy size={13} />}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Matriz de Cobertura de Frameworks & Certificações */}
+      <div className="card framework-matrix" style={{ marginTop: 20 }}>
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
+          <div>
+            <h2 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+              <PxShield size={20} />
+              Matriz de Cobertura de Frameworks &amp; Certificações
+            </h2>
+            <small style={{ color: "var(--muted)" }}>
+              Mapeamento real dos labs concluídos contra MITRE ATT&amp;CK, OWASP e certificações de mercado.
+            </small>
+          </div>
+          <span className="badge neon">
+            {matrizResumo.iniciadas}/{matrizResumo.totalTags} áreas iniciadas · média {matrizResumo.media}%
+          </span>
+        </div>
+
+        <div className="framework-tabs" role="tablist" aria-label="Selecionar matriz de framework">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={fwTab === "certificacoes"}
+            className={`kali-chip ${fwTab === "certificacoes" ? "active" : ""}`}
+            onClick={() => setFwTab("certificacoes")}
+          >
+            Certificações de Mercado ({(frameworksCatalogo?.certificacoes || []).length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={fwTab === "mitre"}
+            className={`kali-chip ${fwTab === "mitre" ? "active" : ""}`}
+            onClick={() => setFwTab("mitre")}
+          >
+            MITRE ATT&amp;CK ({(frameworksCatalogo?.mitre || []).length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={fwTab === "owasp"}
+            className={`kali-chip ${fwTab === "owasp" ? "active" : ""}`}
+            onClick={() => setFwTab("owasp")}
+          >
+            OWASP Top 10 / API / LLM / MASVS ({(frameworksCatalogo?.owasp || []).length})
+          </button>
+        </div>
+
+        {matrizItens.length === 0 ? (
+          <p style={{ color: "var(--muted)", margin: "12px 0 0" }}>
+            Nenhum mapeamento disponível nesta categoria.
+          </p>
+        ) : (
+          <div className="framework-matrix-grid">
+            {matrizItens.map((item) => (
+              <div key={item.nome} className="framework-matrix-item">
+                <div className="row" style={{ justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+                  <span
+                    className={`fw-chip ${
+                      fwTab === "mitre"
+                        ? "fw-mitre"
+                        : fwTab === "owasp"
+                          ? "fw-owasp"
+                          : "fw-cert"
+                    }`}
+                  >
+                    {item.nome}
+                  </span>
+                  <strong style={{ fontSize: "0.8rem", fontFamily: "var(--font-mono)" }}>
+                    {item.feitos}/{item.total} ({item.pct}%)
+                  </strong>
+                </div>
+                <div className="framework-bar">
+                  <div
+                    className={`framework-bar-fill is-${fwTab}`}
+                    style={{ width: `${item.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="card" style={{ marginTop: 20 }}>

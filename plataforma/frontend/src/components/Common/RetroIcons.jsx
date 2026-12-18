@@ -1382,6 +1382,52 @@ const SPRITES = {
       "................",
     ],
   },
+
+  // 57. Blue Team — Motor SIEM Ao Vivo & Telemetria JSONL (#05D9E8 / #FF2A6D)
+  siem: {
+    glow: "rgba(5, 217, 232, 0.65)",
+    grid: [
+      "................",
+      ".kkkkkkkkkkkkkk.",
+      "kssssssssssssssk",
+      "ksddddddddddddsk",
+      "ksdCCddCddddrdsk",
+      "ksdccdCcdCCdRdsk",
+      "ksdCdcCdcdddrdsk",
+      "ksddddcdddddddsk",
+      "ksdeeeedyyyyddsk",
+      "ksddddddddddddsk",
+      "kssssssssssssssk",
+      ".kkkkkksskkkkkk.",
+      "......kssk......",
+      "....kksssskk....",
+      "...kkkkkkkkkk...",
+      "................",
+    ],
+  },
+
+  // 58. DevSecOps — Linux SSH Live & Hardening CIS (#00F090 / #FFC857)
+  ssh: {
+    glow: "rgba(0, 240, 144, 0.62)",
+    grid: [
+      "................",
+      ".kkkkkkkkkkkkkk.",
+      "kssssssssssssssk",
+      "ksrdydeedssssssk",
+      "kssssssssssssssk",
+      "ksddddddddddddsk",
+      "ksdEdddddyydddsk",
+      "ksddEdddyYYyddsk",
+      "ksdEdddddyydddsk",
+      "ksdddeeeeddyddsk",
+      "ksdddddddddyydsk",
+      "ksdddddddddyddsk",
+      "kssssssssssssssk",
+      ".kkkkkkkkkkkkkk.",
+      "................",
+      "................",
+    ],
+  },
 };
 
 export const TRACK_ICON_MAP = {
@@ -1407,14 +1453,16 @@ export const TRACK_ICON_MAP = {
   "trilha-blue-soc-dfir": "soc",
   "trilha-blue-yara-artefatos": "yara",
   "trilha-blue-windows-memoria": "memory",
+  "trilha-blue-siem-live": "siem",
   // Purple Team — Escudo + Raio / Estratégia / Radar Detecção
   "trilha-purple-mitre": "purple",
   "trilha-purple-controles": "strategy",
   "trilha-purple-engenharia-deteccao": "radar",
-  // DevSecOps — Containers / Pipeline / K8s
+  // DevSecOps — Containers / Pipeline / K8s / Linux SSH Live
   "trilha-devsec-containers": "devsecops",
   "trilha-devsec-cicd": "pipeline",
   "trilha-devsec-k8s-iac": "chip",
+  "trilha-devsec-linux-ssh-live": "ssh",
   // OSINT — Binóculos / Olho Investigativo / Globo
   "trilha-osint-dossies": "binoculars",
   "trilha-osint-investigacao": "eye",

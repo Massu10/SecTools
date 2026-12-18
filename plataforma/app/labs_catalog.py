@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
+import secrets
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -189,6 +191,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#38bdf8",
     },
+    {
+        "id": "trilha-blue-siem-live",
+        "equipe": "blue",
+        "titulo": "Blue 10 — Engenharia de Detecção SIEM, Sigma & YARA (Motor Ao Vivo)",
+        "descricao": "Baixe telemetria JSONL ao vivo no container amanhecer-siem-lab (porta 8087), escreva regras Sigma/YARA reais e alcance Precision >= 90% e Recall 100%.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#0284c7",
+    },
     # ================= PURPLE TEAM — MITRE & DETECÇÃO =================
     {
         "id": "trilha-purple-mitre",
@@ -238,6 +248,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Audite manifestos Kubernetes (RBAC, NetworkPolicy, SecurityContext), planos Terraform, políticas OPA e gestão segura de segredos.",
         "nivel": "Nível 6 · Especialista",
         "cor": "#10b981",
+    },
+    {
+        "id": "trilha-devsec-linux-ssh-live",
+        "equipe": "devsecops",
+        "titulo": "DevSec 04 — Auditoria Linux SSH, Hardening CIS & Artefatos Reais",
+        "descricao": "Conecte via SSH ao container amanhecer-linux-box (porta 2222) para auditar auth.log, permissões, cron/systemd, portas e inspecionar artefatos reais (.pem, .eml, .tar.gz, .jsonl).",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#059669",
     },
     # ================= OSINT — INVESTIGAÇÃO & MISTÉRIO =================
     {
@@ -534,6 +552,7 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-redes-pacotes",
             "trilha-blue-soc-dfir",
             "trilha-blue-windows-memoria",
+            "trilha-blue-siem-live",
             "trilha-purple-mitre",
             "trilha-cti-inteligencia-ameacas",
         ],
@@ -566,6 +585,7 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-devsec-containers",
             "trilha-devsec-cicd",
             "trilha-devsec-k8s-iac",
+            "trilha-devsec-linux-ssh-live",
             "trilha-cloud-iam-storage",
             "trilha-cloud-redes-vpc",
             "trilha-cloud-kubernetes-serverless",
@@ -589,6 +609,150 @@ CARREIRAS: list[dict[str, Any]] = [
         ],
     },
 ]
+
+
+FRAMEWORK_POR_EQUIPE: dict[str, dict[str, list[str]]] = {
+    "red": {
+        "mitre": ["TA0043 Reconhecimento", "TA0007 Descoberta", "TA0001 Acesso Inicial"],
+        "owasp": ["A01 Controle de Acesso", "A05 Configuração Incorreta", "A03 Injeção"],
+        "certificacoes": ["eJPT", "Security+", "PNPT"],
+    },
+    "blue": {
+        "mitre": ["TA0005 Evasão de Defesa", "TA0003 Persistência", "TA0011 Comando e Controle"],
+        "owasp": ["A09 Falhas de Log e Monitoramento"],
+        "certificacoes": ["BTL1", "CySA+", "Security+"],
+    },
+    "purple": {
+        "mitre": ["TA0043 Reconhecimento", "TA0002 Execução", "TA0005 Evasão de Defesa"],
+        "owasp": ["A09 Falhas de Log e Monitoramento", "A04 Design Inseguro"],
+        "certificacoes": ["CySA+", "BTL1", "GSEC"],
+    },
+    "devsecops": {
+        "mitre": ["TA0001 Acesso Inicial", "TA0003 Persistência"],
+        "owasp": ["A06 Componentes Vulneráveis", "A08 Integridade de Software e Dados"],
+        "certificacoes": ["CKS", "AWS Security", "Security+"],
+    },
+    "osint": {
+        "mitre": ["TA0043 Reconhecimento", "TA0042 Desenvolvimento de Recursos"],
+        "owasp": ["A05 Configuração Incorreta"],
+        "certificacoes": ["eJPT", "Security+"],
+    },
+    "crypto": {
+        "mitre": ["TA0006 Acesso a Credenciais", "TA0009 Coleta"],
+        "owasp": ["A02 Falhas Criptográficas"],
+        "certificacoes": ["Security+", "CISSP"],
+    },
+    "cloud": {
+        "mitre": ["TA0004 Escalação de Privilégios", "TA0010 Exfiltração"],
+        "owasp": ["A01 Controle de Acesso", "A05 Configuração Incorreta"],
+        "certificacoes": ["AWS Security", "CKS", "CISSP"],
+    },
+    "ai": {
+        "mitre": ["TA0001 Acesso Inicial", "TA0010 Exfiltração"],
+        "owasp": ["LLM01 Prompt Injection", "LLM02 Vazamento de Dados", "LLM06 Agência Excessiva"],
+        "certificacoes": ["Security+", "CISSP"],
+    },
+    "ad": {
+        "mitre": ["TA0006 Acesso a Credenciais", "TA0008 Movimentação Lateral", "TA0004 Escalação de Privilégios"],
+        "owasp": ["A07 Falhas de Identificação e Autenticação"],
+        "certificacoes": ["PNPT", "BTL1", "CySA+"],
+    },
+    "mobile": {
+        "mitre": ["TA0006 Acesso a Credenciais", "TA0009 Coleta"],
+        "owasp": ["MASVS-STORAGE", "MASVS-NETWORK", "MASVS-AUTH"],
+        "certificacoes": ["eJPT", "Security+"],
+    },
+    "iot": {
+        "mitre": ["TA0001 Acesso Inicial", "TA0007 Descoberta"],
+        "owasp": ["A05 Configuração Incorreta", "A02 Falhas Criptográficas"],
+        "certificacoes": ["Security+", "GSEC"],
+    },
+    "reversing": {
+        "mitre": ["TA0002 Execução", "TA0005 Evasão de Defesa"],
+        "owasp": ["A08 Integridade de Software e Dados"],
+        "certificacoes": ["BTL1", "CySA+"],
+    },
+    "database": {
+        "mitre": ["TA0009 Coleta", "TA0010 Exfiltração"],
+        "owasp": ["A03 Injeção", "A01 Controle de Acesso", "A02 Falhas Criptográficas"],
+        "certificacoes": ["Security+", "AWS Security"],
+    },
+    "grc": {
+        "mitre": ["TA0040 Impacto"],
+        "owasp": ["A04 Design Inseguro", "A09 Falhas de Log e Monitoramento"],
+        "certificacoes": ["CISSP", "Security+"],
+    },
+    "ot": {
+        "mitre": ["TA0040 Impacto", "TA0008 Movimentação Lateral"],
+        "owasp": ["A05 Configuração Incorreta"],
+        "certificacoes": ["GSEC", "CISSP"],
+    },
+    "secarch": {
+        "mitre": ["TA0043 Reconhecimento", "TA0004 Escalação de Privilégios"],
+        "owasp": ["A04 Design Inseguro", "A07 Falhas de Identificação e Autenticação"],
+        "certificacoes": ["CISSP", "AWS Security"],
+    },
+    "cti": {
+        "mitre": ["TA0043 Reconhecimento", "TA0042 Desenvolvimento de Recursos", "TA0011 Comando e Controle"],
+        "owasp": ["A09 Falhas de Log e Monitoramento"],
+        "certificacoes": ["CySA+", "BTL1"],
+    },
+    "soceng": {
+        "mitre": ["TA0001 Acesso Inicial", "TA0006 Acesso a Credenciais"],
+        "owasp": ["A07 Falhas de Identificação e Autenticação"],
+        "certificacoes": ["Security+", "BTL1"],
+    },
+    "web3": {
+        "mitre": ["TA0040 Impacto", "TA0004 Escalação de Privilégios"],
+        "owasp": ["A04 Design Inseguro", "A01 Controle de Acesso"],
+        "certificacoes": ["CISSP", "GSEC"],
+    },
+}
+
+FRAMEWORK_OVERRIDES_TRILHA: dict[str, dict[str, list[str]]] = {
+    "trilha-red-api-security": {
+        "owasp": ["API1:2023 BOLA", "API2:2023 Autenticação Quebrada", "API4:2023 Rate Limit"],
+        "certificacoes": ["eJPT", "PNPT"],
+    },
+    "trilha-appsec-web": {
+        "owasp": ["A01 Controle de Acesso", "A03 Injeção", "A10 SSRF"],
+        "certificacoes": ["eJPT", "Security+"],
+    },
+    "trilha-red-arena-interativa": {
+        "mitre": ["TA0043 Reconhecimento", "TA0009 Coleta", "TA0006 Acesso a Credenciais"],
+        "owasp": ["A01 Controle de Acesso", "A07 Falhas de Identificação e Autenticação", "API4:2023 Rate Limit"],
+        "certificacoes": ["eJPT", "BTL1", "Security+"],
+    },
+    "trilha-blue-windows-memoria": {
+        "mitre": ["TA0002 Execução", "TA0003 Persistência", "TA0005 Evasão de Defesa"],
+        "certificacoes": ["BTL1", "CySA+"],
+    },
+    "trilha-email-local": {
+        "mitre": ["TA0001 Acesso Inicial"],
+        "owasp": ["A07 Falhas de Identificação e Autenticação"],
+        "certificacoes": ["BTL1", "Security+"],
+    },
+    "trilha-blue-siem-live": {
+        "mitre": ["TA0002 Execução", "TA0005 Evasão de Defesa", "TA0011 Comando e Controle"],
+        "owasp": ["A09 Falhas de Log e Monitoramento", "A03 Injeção"],
+        "certificacoes": ["BTL1", "CySA+", "GSEC"],
+    },
+    "trilha-devsec-linux-ssh-live": {
+        "mitre": ["TA0003 Persistência", "TA0004 Escalação de Privilégios", "TA0006 Acesso a Credenciais"],
+        "owasp": ["A05 Configuração Incorreta", "A02 Falhas Criptográficas"],
+        "certificacoes": ["Security+", "CKS", "BTL1"],
+    },
+}
+
+
+def _frameworks_para_trilha(trilha_id: str, equipe: str) -> dict[str, list[str]]:
+    base = FRAMEWORK_POR_EQUIPE.get(equipe, {"mitre": [], "owasp": [], "certificacoes": ["Security+"]})
+    over = FRAMEWORK_OVERRIDES_TRILHA.get(trilha_id, {})
+    return {
+        "mitre": list(over.get("mitre", base.get("mitre", []))),
+        "owasp": list(over.get("owasp", base.get("owasp", []))),
+        "certificacoes": list(over.get("certificacoes", base.get("certificacoes", []))),
+    }
 
 
 def _assinatura_diretorio() -> tuple[int, float]:
@@ -645,6 +809,7 @@ def _garantir_cache() -> dict[str, Any]:
             item = dict(t)
             item["requisito_trilha_id"] = prev["id"] if prev else None
             item["requisito_trilha_titulo"] = prev["titulo"] if prev else None
+            item["frameworks"] = _frameworks_para_trilha(t["id"], eq)
             trilhas_enriquecidas.append(item)
             ultimo_por_equipe[eq] = {"id": t["id"], "titulo": t["titulo"]}
 
@@ -673,12 +838,15 @@ def _garantir_cache() -> dict[str, Any]:
             como_rodar_limpo["containers"] = [
                 c for c in como_rodar_limpo.get("containers", []) if c != "amanhecer-lab01-atacante"
             ]
+            eq_lab = lab.get("equipe") or equipe_por_trilha.get(trilha_id, "red")
+            fw_lab = _frameworks_para_trilha(trilha_id, eq_lab)
             labs_publicos.append(
                 {
                     "id": lab["id"],
                     "codigo": lab.get("codigo", ""),
                     "trilha_id": trilha_id,
-                    "equipe": lab.get("equipe") or equipe_por_trilha.get(trilha_id, "red"),
+                    "equipe": eq_lab,
+                    "frameworks": fw_lab,
                     "is_boss": bool(lab.get("is_boss")) or (ultimo_lab_por_trilha.get(trilha_id) == lab["id"]),
                     "ferramentas": _extrair_ferramentas_lab(lab),
                     "titulo": lab.get("titulo", lab["id"]),
@@ -705,6 +873,22 @@ def _garantir_cache() -> dict[str, Any]:
                 }
             )
 
+        # Índice consolidado de frameworks para matriz de cobertura no Perfil
+        fw_index: dict[str, dict[str, list[str]]] = {"mitre": {}, "owasp": {}, "certificacoes": {}}
+        for lp in labs_publicos:
+            fw = lp.get("frameworks") or {}
+            for cat_key in ("mitre", "owasp", "certificacoes"):
+                for tag in fw.get(cat_key, []):
+                    fw_index[cat_key].setdefault(tag, []).append(lp["id"])
+
+        frameworks_catalogo = {
+            cat_key: [
+                {"nome": nome, "total_labs": len(lids), "lab_ids": lids}
+                for nome, lids in sorted(mapa.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+            ]
+            for cat_key, mapa in fw_index.items()
+        }
+
         _CATALOG_CACHE["assinatura"] = assinatura
         _CATALOG_CACHE["brutos"] = registros
         _CATALOG_CACHE["por_id"] = por_id
@@ -714,6 +898,7 @@ def _garantir_cache() -> dict[str, Any]:
             "trilhas": trilhas_enriquecidas,
             "labs": labs_publicos,
             "carreiras": CARREIRAS,
+            "frameworks_catalogo": frameworks_catalogo,
         }
         return _CATALOG_CACHE
 
@@ -886,6 +1071,8 @@ FERRAMENTAS_CONHECIDAS = [
     "sha256sum",
     "zip2john",
     "hashid",
+    "ssh",
+    "tar",
 ]
 
 
@@ -911,7 +1098,140 @@ def _extrair_ferramentas_lab(lab: dict[str, Any]) -> list[str]:
     return encontradas
 
 
+def obter_desafio_semanal() -> dict[str, Any]:
+    """Seleciona deterministicamente o Desafio Semanal da plataforma com base na semana ISO."""
+    hoje = datetime.now(timezone.utc)
+    ano, semana, _ = hoje.isocalendar()
+    chave_semana = f"{ano}-W{semana:02d}"
+    metas = [
+        {
+            "id": "maratona-3-labs",
+            "titulo": "Maratona Semanal: conclua 3 labs nesta semana",
+            "descricao": "Conclua quaisquer 3 laboratórios inéditos nesta semana para desbloquear o bônus semanal.",
+            "meta": 3,
+            "bonus_xp": 200,
+            "somente_boss": False,
+            "sem_gabarito": False,
+        },
+        {
+            "id": "agente-furtivo-2-labs",
+            "titulo": "Operação Furtiva: conclua 2 labs sem abrir gabarito",
+            "descricao": "Complete 2 laboratórios inéditos usando apenas análise própria (sem gabarito).",
+            "meta": 2,
+            "bonus_xp": 220,
+            "somente_boss": False,
+            "sem_gabarito": True,
+        },
+        {
+            "id": "cacador-de-boss",
+            "titulo": "Caçador de Chefões: derrote 1 Boss nesta semana",
+            "descricao": "Conclua qualquer laboratório Boss (último de uma trilha) para ganhar bônus extra.",
+            "meta": 1,
+            "bonus_xp": 250,
+            "somente_boss": True,
+            "sem_gabarito": False,
+        },
+    ]
+    digest = int(hashlib.sha256(f"amanhecer-weekly-{chave_semana}".encode("utf-8")).hexdigest()[:8], 16)
+    escolhida = dict(metas[digest % len(metas)])
+    escolhida["semana"] = chave_semana
+    return escolhida
+
+
+def listar_todas_questoes_quiz() -> list[dict[str, Any]]:
+    """Retorna banco completo de questões conceituais de todos os labs (incluindo resposta e explicação internas)."""
+    brutos = carregar_labs_brutos()
+    equipe_por_trilha = {t["id"]: t.get("equipe", "red") for t in TRILHAS}
+    saida: list[dict[str, Any]] = []
+    for lab in brutos:
+        tid = lab.get("trilha_id", "")
+        eq = lab.get("equipe") or equipe_por_trilha.get(tid, "red")
+        fw = _frameworks_para_trilha(tid, eq)
+        for q in lab.get("quiz") or []:
+            if not isinstance(q, dict) or not q.get("id") or not q.get("pergunta"):
+                continue
+            opcoes = q.get("opcoes") or []
+            resp_idx = int(q.get("resposta_correta", -1))
+            if not opcoes or resp_idx < 0 or resp_idx >= len(opcoes):
+                continue
+            saida.append(
+                {
+                    "card_id": f"{lab['id']}::{q['id']}",
+                    "quiz_id": q["id"],
+                    "lab_id": lab["id"],
+                    "lab_codigo": lab.get("codigo", ""),
+                    "lab_titulo": lab.get("titulo", lab["id"]),
+                    "trilha_id": tid,
+                    "equipe": eq,
+                    "frameworks": fw,
+                    "pergunta": q["pergunta"],
+                    "opcoes": list(opcoes),
+                    "resposta_correta": resp_idx,
+                    "resposta_texto": opcoes[resp_idx],
+                    "explicacao": q.get("explicacao", "Conceito defensivo validado."),
+                }
+            )
+    return saida
+
+
+def gerar_exame_carreira(carreira_id: str, qtd_questoes: int = 12) -> dict[str, Any] | None:
+    """Monta um simulado cronometrado para uma Carreira oficial sem vazar o gabarito."""
+    carreira = next((c for c in CARREIRAS if c["id"] == carreira_id), None)
+    if not carreira:
+        return None
+    trilhas_carreira = set(carreira.get("trilhas", []))
+    equipes_carreira = {t["equipe"] for t in TRILHAS if t["id"] in trilhas_carreira}
+    banco = listar_todas_questoes_quiz()
+
+    primarias = [q for q in banco if q["trilha_id"] in trilhas_carreira]
+    secundarias = [q for q in banco if q["trilha_id"] not in trilhas_carreira and q["equipe"] in equipes_carreira]
+    restantes = [q for q in banco if q["equipe"] not in equipes_carreira]
+
+    rng = random.SystemRandom()
+    rng.shuffle(primarias)
+    rng.shuffle(secundarias)
+    rng.shuffle(restantes)
+
+    selecionadas: list[dict[str, Any]] = []
+    vistas: set[str] = set()
+    for pool in (primarias, secundarias, restantes):
+        for q in pool:
+            if len(selecionadas) >= qtd_questoes:
+                break
+            if q["card_id"] not in vistas:
+                vistas.add(q["card_id"])
+                selecionadas.append(q)
+
+    if not selecionadas:
+        return None
+
+    exam_id = f"exam-{secrets.token_hex(6)}"
+    questoes_publicas = [
+        {
+            "card_id": q["card_id"],
+            "lab_titulo": q["lab_titulo"],
+            "equipe": q["equipe"],
+            "pergunta": q["pergunta"],
+            "opcoes": q["opcoes"],
+        }
+        for q in selecionadas
+    ]
+    return {
+        "exam_id": exam_id,
+        "carreira_id": carreira["id"],
+        "carreira_titulo": carreira["titulo"],
+        "badge": carreira.get("badge", "CERT"),
+        "cor": carreira.get("cor", "#05D9E8"),
+        "duracao_segundos": 900,
+        "nota_minima": 75,
+        "total_questoes": len(selecionadas),
+        "questoes": questoes_publicas,
+        "gabarito_interno": selecionadas,
+    }
+
+
 def carregar_catalogo() -> dict[str, Any]:
     base = dict(_garantir_cache()["catalogo_publico"])
     base["missao_diaria"] = obter_missao_diaria()
+    base["desafio_semanal"] = obter_desafio_semanal()
     return base

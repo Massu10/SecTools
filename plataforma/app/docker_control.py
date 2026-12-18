@@ -57,6 +57,29 @@ CONTAINER_SPECS: dict[str, dict[str, Any]] = {
         "tty": False,
         "stdin_open": False,
     },
+    "amanhecer-linux-box": {
+        "images": ["amanhecer-linux-box:latest", "plataforma-linux-box:latest"],
+        "hostname": "linux-box",
+        "ip": "172.29.0.50",
+        "ports": {
+            "2222/tcp": ("0.0.0.0", 2222),
+            "8088/tcp": ("0.0.0.0", 8088),
+        },
+        "command": None,
+        "tty": False,
+        "stdin_open": False,
+    },
+    "amanhecer-siem-lab": {
+        "images": ["amanhecer-siem-lab:latest", "plataforma-siem-lab:latest"],
+        "hostname": "siem-lab",
+        "ip": "172.29.0.60",
+        "ports": {
+            "8087/tcp": ("0.0.0.0", 8087),
+        },
+        "command": None,
+        "tty": False,
+        "stdin_open": False,
+    },
 }
 
 CONTAINERS_PERMITIDOS = set(CONTAINER_SPECS.keys())
@@ -220,6 +243,8 @@ def listar_status_todos_containers() -> list[dict[str, Any]]:
         "amanhecer-lab01-alvo",
         "amanhecer-web-labs",
         "amanhecer-app-interativo",
+        "amanhecer-linux-box",
+        "amanhecer-siem-lab",
     ]
     try:
         client = _obter_cliente()

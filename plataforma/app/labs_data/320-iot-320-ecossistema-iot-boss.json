@@ -69,5 +69,33 @@
   ],
   "conteudo": "# IOT 06 (BOSS IoT 01) — Hardening Completo de Dispositivos & Redes\n\n## Contexto (Capstone IoT & Hardware)\nChefão da IoT 01: integre WPA3/VLAN, MQTTS com ACLs, OTA assinado, Secure Boot e proteção de rádio/RFID.\n\n- **URL local:** `http://127.0.0.1:8085/iot/iot-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot/iot-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/iot/iot-boss` para capturar o cabeçalho `X-IoT-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — IOT 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT-Boss):\ncurl -sI http://$ALVO/iot/iot-boss | grep -i X-IoT-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/iot/iot-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot/iot-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- VLAN IoT + WPA3/PMF; MQTTS + ACL; Firmware limpo + OTA assinado; Secure Boot + RFID/BLE autenticados\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-iot-06-1",
+      "pergunta": "Como Secure Boot e atualizações OTA assinadas criptograficamente cooperam na proteção de dispositivos IoT?",
+      "opcoes": [
+        "Substituindo a criptografia Wi-Fi WPA3 na rede local",
+        "Permitindo que qualquer servidor na rede local envie firmware sem verificação",
+        "Assegurando cadeia de confiança desde a inicialização até futuras atualizações, rejeitando firmware adulterado ou não assinado",
+        "Eliminando a necessidade de alterar senhas padrão de fábrica"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Secure Boot valida a integridade no boot e OTA assinado impede a instalação de imagens maliciosas ao longo do ciclo de vida do dispositivo.",
+      "pontos": 25
+    },
+    {
+      "id": "q-iot-06-2",
+      "pergunta": "Por que isolar dispositivos IoT em VLAN dedicada e exigir MQTTS com autenticação forte e ACLs por tópico é uma prática essencial?",
+      "opcoes": [
+        "Para impedir que um dispositivo comprometido acesse a rede corporativa principal ou publique/leia tópicos de telemetria de outros equipamentos",
+        "Para permitir que sensores compartilhem credenciais globais sem criptografia",
+        "Para desativar o registro de logs no broker MQTT",
+        "Para expor portas de diagnóstico serial diretamente na internet"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Segmentação de rede contém movimentação lateral, enquanto MQTTS com ACLs por dispositivo garante confidencialidade e menor privilégio na mensageria.",
+      "pontos": 25
+    }
+  ]
 }

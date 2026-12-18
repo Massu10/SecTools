@@ -69,5 +69,33 @@
   ],
   "conteudo": "# CRYPTO 296 (BOSS Crypto 03) — Auditoria Criptográfica Ponta-a-Ponta\n\n## Cenário (Capstone Crypto 03)\nChefão da Crypto 03: consolide AES-GCM, Argon2id, HMAC em tempo constante, Ed25519 e rotação de chaves.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/crypto03/cripto-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/crypto03/cripto-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/crypto03/cripto-boss` com `curl -sI` para coletar `X-Crypto03-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
   "gabarito": "# Gabarito — CRYPTO 296\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Crypto03-Boss):\ncurl -sI http://$ALVO/crypto03/cripto-boss | grep -i X-Crypto03-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/crypto03/cripto-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/crypto03/cripto-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- AES-256-GCM / ChaCha20-Poly1305; Argon2id com sal único; HMAC-SHA256 tempo constante; Ed25519 + rotação kid\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-crypto-296-1",
+      "pergunta": "Qual vantagem decisiva modos autenticados AEAD (como AES-GCM) possuem em relação a modos de cifragem sem autenticação (como AES-CBC isolado)?",
+      "opcoes": [
+        "Permitem reutilizar o mesmo nonce indefinidamente sem impacto",
+        "Dispensam gerenciamento seguro e rotação periódica de chaves",
+        "Fornecem confidencialidade e verificação integrada de integridade/autenticidade, prevenindo adulterações silenciosas no texto cifrado",
+        "Convertem chaves simétricas em assinaturas digitais públicas automaticamente"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Modos AEAD protegem simultaneamente sigilo e integridade dos dados (e dados associados), desde que nonces únicos sejam rigorosamente respeitados.",
+      "pontos": 25
+    },
+    {
+      "id": "q-crypto-296-2",
+      "pergunta": "Por que a comparação de tags HMAC, assinaturas ou tokens secretos deve sempre usar funções em tempo constante (constant-time)?",
+      "opcoes": [
+        "Para impedir ataques de canal lateral por temporização (timing attacks) que inferem bytes válidos a partir de diferenças no tempo de resposta",
+        "Para aumentar a velocidade de busca em tabelas de banco de dados",
+        "Para reduzir o tamanho do cabeçalho HTTP enviado ao cliente",
+        "Para permitir comparação sem considerar maiúsculas e minúsculas"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Comparações comuns interrompem no primeiro byte divergente, vazando sinais sutis de tempo; funções constant-time eliminam esse vazamento.",
+      "pontos": 25
+    }
+  ]
 }

@@ -64,5 +64,33 @@
     }
   ],
   "conteudo": "# API 03 (BOSS) — Introspecção GraphQL, Profundidade & Rate Limit\n\n## Desafio Final da Trilha Red 10\nAPIs GraphQL mal protegidas podem expor todo o schema em produção via introspecção e sofrer abuso de recursos sem limite de profundidade de consulta ou rate limiting.\n\n## Etapas do Boss\n1. Capture o cabeçalho `X-GraphQL-Introspection` em `/api-sec/graphql-audit`.\n2. Decodifique `schema_achado_b64` e avalie `configuracao_atual`.\n3. Decodifique `hardening_api_hex` e revise os 3 pilares defensivos em `controles_recomendados`.\n",
-  "gabarito": "# Gabarito — API 03 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/api-sec/graphql-audit | grep -i X-GraphQL-Introspection\ncurl -s http://$ALVO/api-sec/graphql-audit | jq -r '.schema_achado_b64' | base64 -d; echo\ncurl -s http://$ALVO/api-sec/graphql-audit | jq -r '.hardening_api_hex' | xxd -r -p; echo\n```\n"
+  "gabarito": "# Gabarito — API 03 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/api-sec/graphql-audit | grep -i X-GraphQL-Introspection\ncurl -s http://$ALVO/api-sec/graphql-audit | jq -r '.schema_achado_b64' | base64 -d; echo\ncurl -s http://$ALVO/api-sec/graphql-audit | jq -r '.hardening_api_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-api-03-1",
+      "pergunta": "Por que APIs GraphQL em produção precisam impor limites de profundidade (depth limiting) e controle de complexidade de consultas?",
+      "opcoes": [
+        "Porque GraphQL não suporta comunicação sobre HTTPS",
+        "Porque consultas GraphQL nunca passam por autenticação",
+        "Porque limites de profundidade substituem a autorização em nível de objeto",
+        "Porque consultas profundamente aninhadas ou custosas podem esgotar recursos de CPU/banco e causar negação de serviço"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "A flexibilidade de consultas em GraphQL exige controles de profundidade, custo/complexidade e rate limiting para preservar a disponibilidade.",
+      "pontos": 25
+    },
+    {
+      "id": "q-api-03-2",
+      "pergunta": "Além de desabilitar introspecção em produção quando desnecessária, qual medida protege dados sensíveis em APIs GraphQL?",
+      "opcoes": [
+        "Confiar exclusivamente na ocultação do esquema para proteger campos privados",
+        "Aplicar autorização granular em cada resolver/camada de domínio (prevenindo acesso indevido a objetos e campos) e validar entradas",
+        "Expor todos os erros internos de banco de dados na resposta GraphQL",
+        "Permitir lotes ilimitados de mutações sem autenticação"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Ocultar o esquema não substitui controle de acesso; cada resolver deve verificar permissões do usuário sobre o recurso e campos solicitados.",
+      "pontos": 25
+    }
+  ]
 }

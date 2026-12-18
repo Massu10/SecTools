@@ -14,9 +14,11 @@ import json
 import py_compile
 import re
 import sys
+import tarfile
 import tempfile
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from http.server import ThreadingHTTPServer
@@ -26,10 +28,14 @@ ROOT = Path(__file__).resolve().parents[6]
 WEB_DIR = ROOT / "labs" / "web-alvo"
 REDE_DIR = ROOT / "labs" / "01-netcat-hashes" / "servidor"
 INTER_DIR = ROOT / "labs" / "app-interativo"
+SIEM_DIR = ROOT / "labs" / "siem-lab"
+LINUX_DIR = ROOT / "labs" / "linux-box"
 sys.path.insert(0, str(ROOT / "plataforma"))
 sys.path.insert(0, str(WEB_DIR))
 sys.path.insert(0, str(REDE_DIR))
 sys.path.insert(0, str(INTER_DIR))
+sys.path.insert(0, str(SIEM_DIR))
+sys.path.insert(0, str(LINUX_DIR))
 
 
 def _sha256(valor: str) -> str:
@@ -59,6 +65,9 @@ def main() -> int:
         REDE_DIR / "alvo_lab.py",
         REDE_DIR / "gerar_artefatos.py",
         INTER_DIR / "app_interativo.py",
+        SIEM_DIR / "siem_server.py",
+        LINUX_DIR / "linux_box_fixtures.py",
+        LINUX_DIR / "entrypoint.py",
         ROOT / "plataforma" / "app" / "labs_catalog.py",
         ROOT / "plataforma" / "app" / "db.py",
         ROOT / "plataforma" / "app" / "main.py",
@@ -255,6 +264,26 @@ def main() -> int:
                 raise AssertionError(f"SHA-256 divergente em binário {lid}")
             validadas += 1
             labs_verificados += 1
+
+        # 2e. Valida os 4 novos artefatos reais da Onda C (lab 463: .pem, .eml, .tar.gz, .jsonl)
+        with urllib.request.urlopen(f"http://127.0.0.1:{porta}/artefatos/certificado-lab.pem", timeout=5) as r:
+            pem_txt = r.read().decode("ascii")
+            pem_der = base64.b64decode("".join(l for l in pem_txt.splitlines() if not l.startswith("-----")))
+            f463_1 = _extract_flag(pem_der.decode("latin-1"))
+        with urllib.request.urlopen(f"http://127.0.0.1:{porta}/artefatos/phishing-auditoria.eml", timeout=5) as r:
+            eml_txt = r.read().decode("utf-8")
+            m_b64 = re.search(r"filename=\"comprovante-auditoria\.txt\"\r?\n\r?\n([A-Za-z0-9+/=\r\n]+)\r?\n--AMNH", eml_txt)
+            f463_2 = _extract_flag(_b64d(re.sub(r"\s+", "", m_b64.group(1))))
+        with urllib.request.urlopen(f"http://127.0.0.1:{porta}/artefatos/infra-audit-bundle.tar.gz", timeout=5) as r:
+            with tarfile.open(fileobj=io.BytesIO(r.read()), mode="r:gz") as tf:
+                f463_3 = _extract_flag(tf.extractfile("infra-audit/main.tf").read().decode("utf-8"))
+        with urllib.request.urlopen(f"http://127.0.0.1:{porta}/artefatos/evidencias-dfir.jsonl", timeout=5) as r:
+            f463_4 = _extract_flag(r.read().decode("utf-8"))
+        for fdef, val in zip(fmap["devsec-463-artefatos-pem-eml-iac"], (f463_1, f463_2, f463_3, f463_4)):
+            if _sha256(val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em devsec-463/{fdef['id']}")
+            validadas += 1
+        labs_verificados += 1
     finally:
         srv.shutdown()
 
@@ -338,6 +367,75 @@ def main() -> int:
                 raise AssertionError(f"SHA-256 divergente em lab-01-principal/{fdef['id']}")
             validadas += 1
         labs_verificados += 1
+
+    # 5. Valida motor SIEM Live (amanhecer-siem-lab, labs 453..458 -> 18 flags ao vivo)
+    import siem_server  # noqa: E402
+    srv_s = ThreadingHTTPServer(("127.0.0.1", 0), siem_server.SiemHandler)
+    ps = srv_s.server_address[1]
+    threading.Thread(target=srv_s.serve_forever, daemon=True).start()
+    try:
+        siem_cases = [
+            ("blue-453-siem-ssh-bruteforce", "cenario-01-bruteforce-ssh", {"filtros": {"event_type": "ssh_auth_fail", "src_ip": "198.51.100.77"}}, "198.51.100.77"),
+            ("blue-454-siem-dns-tunneling", "cenario-02-dns-tunneling", {"filtros": {"query_type": "TXT", "domain": "telemetry-lab.invalid"}}, "cdn-sync.telemetry-lab.invalid"),
+            ("blue-455-siem-sysmon-powershell", "cenario-03-powershell-encoded", {"filtros": {"parent_image": "WINWORD.EXE", "image": "powershell.exe"}, "contem": "-EncodedCommand"}, "WINWORD.EXE"),
+            ("blue-456-siem-waf-sqli-probe", "cenario-04-web-sqli-probe", {"filtros": {"path": "/api/v1/orders"}, "all_of": ["UNION SELECT"]}, "/api/v1/orders"),
+            ("blue-457-siem-yara-assinaturas", "cenario-05-yara-artifact", {"all_of": ["X-AMNH-BEACON-V2", "stage_dropper_sim"]}, "X-AMNH-BEACON-V2"),
+            ("blue-458-siem-correlacao-apt-boss", "cenario-06-cadeia-apt-boss", {"filtros": {"actor_tag": "SHADOW-OPS-9", "severity": "high"}}, "svc-updater-shadow"),
+        ]
+        for lid, cen_id, regra, ioc in siem_cases:
+            with urllib.request.urlopen(f"http://127.0.0.1:{ps}/api/logs/{cen_id}", timeout=5) as r:
+                fs1 = _extract_flag(r.read().decode("utf-8"))
+            req_r = urllib.request.Request(
+                f"http://127.0.0.1:{ps}/api/validar-regra",
+                data=json.dumps({"cenario": cen_id, "regra": regra}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req_r, timeout=5) as r:
+                res_r = json.loads(r.read().decode("utf-8"))
+                assert res_r["aprovada"] is True, f"Regra SIEM reprovada em {lid}: {res_r}"
+                fs2 = res_r["flag"]
+            q_ioc = urllib.parse.quote(ioc, safe="")
+            with urllib.request.urlopen(f"http://127.0.0.1:{ps}/api/contencao/{cen_id}?ioc={q_ioc}", timeout=5) as r:
+                fs3 = json.loads(r.read().decode("utf-8"))["flag"]
+            for fdef, val in zip(fmap[lid], (fs1, fs2, fs3)):
+                if _sha256(val) != fdef["sha256"]:
+                    raise AssertionError(f"SHA-256 divergente em SIEM {lid}/{fdef['id']}")
+                validadas += 1
+            labs_verificados += 1
+    finally:
+        srv_s.shutdown()
+
+    # 6. Valida container Linux SSH Box (fixtures + manifesto HTTP 8088, labs 459..462, 464)
+    import entrypoint as linux_entry  # noqa: E402
+    import linux_box_fixtures  # noqa: E402
+    srv_l = ThreadingHTTPServer(("127.0.0.1", 0), linux_entry.AuditManifestHandler)
+    pl = srv_l.server_address[1]
+    threading.Thread(target=srv_l.serve_forever, daemon=True).start()
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root_tmp = Path(tmpdir)
+            linux_box_fixtures.materializar_fixtures(root_tmp)
+            def rd(p: str) -> str:
+                return _extract_flag((root_tmp / p.lstrip("/")).read_text(encoding="utf-8"))
+
+            with urllib.request.urlopen(f"http://127.0.0.1:{pl}/auditoria/servicos", timeout=5) as r:
+                f_http = json.loads(r.read().decode("utf-8"))["marcador_auditoria"]
+
+            linux_checks = [
+                ("devsec-459-linux-ssh-authlog", (rd("/var/log/amanhecer/auth.log"), rd("/opt/auditoria/ssh/sshd_config.sample"), rd("/opt/auditoria/ssh/auditoria_chaves.txt"))),
+                ("devsec-460-linux-permissoes-suid", (rd("/opt/auditoria/permissoes/config_app_exemplo.conf"), rd("/opt/auditoria/permissoes/inventario_suid.txt"), rd("/opt/auditoria/permissoes/politica_umask.txt"))),
+                ("devsec-461-linux-cron-systemd", (rd("/opt/auditoria/cron/backup-mensal.cron"), rd("/opt/auditoria/systemd/telemetry-sync.service"), rd("/opt/auditoria/systemd/timers-audit.txt"))),
+                ("devsec-462-linux-portas-processos", (rd("/var/log/amanhecer/app-service.log"), rd("/opt/auditoria/rede/ss-snapshot.txt"), f_http)),
+                ("devsec-464-linux-hardening-boss", (rd("/opt/auditoria/integridade/arquivo_alvo.txt"), rd("/opt/auditoria/boss/linha_tempo_incidente.log"), rd("/opt/auditoria/boss/checklist_hardening.txt"), rd("/opt/auditoria/boss/selo_final.txt"))),
+            ]
+            for lid, vals in linux_checks:
+                for fdef, val in zip(fmap[lid], vals):
+                    if _sha256(val) != fdef["sha256"]:
+                        raise AssertionError(f"SHA-256 divergente em LinuxBox {lid}/{fdef['id']}")
+                    validadas += 1
+                labs_verificados += 1
+    finally:
+        srv_l.shutdown()
 
     print(f"[OK] {labs_verificados} labs alvo verificados | {validadas}/{validadas} flags validadas por SHA-256 ao vivo.")
     return 0

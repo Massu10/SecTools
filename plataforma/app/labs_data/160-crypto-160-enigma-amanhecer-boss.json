@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# CRYPTO 160 — Desafio Enigma Amanhecer: Cripto + Estego\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nChefão da divisão Crypto & Estego: desmonte magic bytes, deofusque o decodificador e valide a assinatura HMAC final.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/reversa-script`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/reversa-script`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": "# Gabarito — CRYPTO 160\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-160-enigma-amanhecer-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-160-enigma-amanhecer-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-160-enigma-amanhecer-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — CRYPTO 160\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-160-enigma-amanhecer-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-160-enigma-amanhecer-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-160-enigma-amanhecer-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-crypto-160-1",
+      "pergunta": "Qual garantia de segurança é provida pela verificação de uma assinatura HMAC com chave secreta sobre uma mensagem ou artefato?",
+      "opcoes": [
+        "Ocultação do conteúdo da mensagem por meio de esteganografia",
+        "Anonimato completo do endereço IP de origem",
+        "Autenticidade da origem possuidora da chave e integridade dos dados contra alterações não autorizadas",
+        "Recuperação automática do arquivo original caso ocorra corrupção em disco"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "O HMAC combina uma função hash criptográfica com chave secreta para detectar qualquer adulteração ou forjamento sem a chave.",
+      "pontos": 25
+    },
+    {
+      "id": "q-crypto-160-2",
+      "pergunta": "Por que validar apenas a extensão de um arquivo enviado por usuários (em vez de verificar magic bytes, estrutura e sanitizar) é uma falha defensiva?",
+      "opcoes": [
+        "Porque extensões podem ser facilmente renomeadas para mascarar conteúdos maliciosos ou arquivos poliglotas que enganam parsers",
+        "Porque sistemas operacionais modernos não leem extensões de arquivo",
+        "Porque magic bytes criptografam automaticamente arquivos enviados via HTTP",
+        "Porque arquivos com extensão longa causam falha no protocolo DNS"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Validação defensiva de uploads verifica assinaturas reais (magic bytes), valida estrutura, aplica limites e armazena fora da raiz executável.",
+      "pontos": 25
+    }
+  ]
 }

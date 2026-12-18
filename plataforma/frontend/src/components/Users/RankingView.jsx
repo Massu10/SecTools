@@ -35,6 +35,10 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
   }[place];
 
   const streak = Number(user?.streak_atual || 0);
+  const firstBloods = Array.isArray(user?.first_bloods)
+    ? user.first_bloods.length
+    : Number(user?.first_bloods || 0);
+  const melhorCombo = Number(user?.melhor_combo || 0);
 
   return (
     <div className={`podium-col ${config.cls}`}>
@@ -49,6 +53,16 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
             <div className="podium-meta">
               <span className="badge neon">{user.nivel || "Iniciante"}</span>
               {streak > 0 && <span className="badge reward">🔥 {streak}d</span>}
+              {firstBloods > 0 && (
+                <span className="badge ranking-fb-badge" title={`${firstBloods} First Blood(s)`}>
+                  ⚡ {firstBloods} FB
+                </span>
+              )}
+              {melhorCombo > 0 && (
+                <span className="badge ranking-combo-badge" title={`Melhor combo: ${melhorCombo}x`}>
+                  🔥 {melhorCombo}x
+                </span>
+              )}
               {isCurrentUser && <span className="badge ok">Você</span>}
             </div>
             <div className="podium-score">{user.pontos || 0} PTS</div>
@@ -272,6 +286,10 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
                   const pos = idx + 1;
                   const isMe = ehMesmoUsuario(u, usuarioAtivo);
                   const streak = Number(u.streak_atual || 0);
+                  const firstBloods = Array.isArray(u.first_bloods)
+                    ? u.first_bloods.length
+                    : Number(u.first_bloods || 0);
+                  const melhorCombo = Number(u.melhor_combo || 0);
                   const totalFlags =
                     typeof u.total_flags === "number"
                       ? u.total_flags
@@ -288,11 +306,27 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
                         <span className={`rank-pill ${rankCls}`}>#{pos}</span>
                       </td>
                       <td>
-                        <div>
+                        <div className="ranking-nick-row">
                           <strong>@{u.apelido}</strong>
                           {isMe && (
-                            <span className="badge ok" style={{ marginLeft: 8 }}>
+                            <span className="badge ok">
                               Você
+                            </span>
+                          )}
+                          {firstBloods > 0 && (
+                            <span
+                              className="badge ranking-fb-badge"
+                              title={`${firstBloods} First Blood(s) conquistado(s)`}
+                            >
+                              ⚡ {firstBloods} FB
+                            </span>
+                          )}
+                          {melhorCombo > 0 && (
+                            <span
+                              className="badge ranking-combo-badge"
+                              title={`Melhor sequência sem erro: Combo ${melhorCombo}x`}
+                            >
+                              🔥 {melhorCombo}x Combo
                             </span>
                           )}
                         </div>

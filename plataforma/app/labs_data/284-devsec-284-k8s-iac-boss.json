@@ -69,5 +69,33 @@
   ],
   "conteudo": "# DEVSEC 284 (BOSS DevSec 03) — Hardening Completo K8s + IaC + OPA\n\n## Cenário (Capstone DevSec 03)\nChefão da DevSec 03: consolide SecurityContext, NetworkPolicy, RBAC mínimo, revisão Terraform e guardrails OPA.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/devsec03/k8s-iac-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/devsec03/k8s-iac-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/devsec03/k8s-iac-boss` com `curl -sI` para coletar `X-DevSec03-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
   "gabarito": "# Gabarito — DEVSEC 284\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-DevSec03-Boss):\ncurl -sI http://$ALVO/devsec03/k8s-iac-boss | grep -i X-DevSec03-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/devsec03/k8s-iac-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/devsec03/k8s-iac-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Pod não-root e FS somente leitura; NetworkPolicy default-deny; Terraform revisado; OPA em modo DENY\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-devsec-284-1",
+      "pergunta": "Em Kubernetes, qual efeito prático se obtém ao configurar uma NetworkPolicy de negação padrão (default-deny) em um namespace?",
+      "opcoes": [
+        "Todo tráfego de entrada/saída não explicitamente autorizado por políticas complementares é bloqueado, restringindo movimentação lateral entre pods",
+        "Os pods perdem automaticamente o acesso ao sistema de arquivos local",
+        "O cluster desativa a autenticação no API Server para acelerar conexões",
+        "As imagens passam a ser baixadas sem verificação de digest"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Default-deny impõe comunicação explícita por necessidade (menor privilégio de rede), isolando workloads dentro do cluster.",
+      "pontos": 25
+    },
+    {
+      "id": "q-devsec-284-2",
+      "pergunta": "Como políticas OPA (Policy-as-Code) integradas à revisão de código IaC (Terraform/Kubernetes) atuam preventivamente?",
+      "opcoes": [
+        "Corrigindo vulnerabilidades no kernel do sistema operacional em tempo real",
+        "Substituindo backups e replicação de banco de dados",
+        "Avaliando automaticamente manifestos contra regras de segurança e bloqueando configurações inseguras antes de chegarem ao ambiente",
+        "Gerando credenciais administrativas temporárias sem auditoria"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Guardrails de Policy-as-Code padronizam conformidade e impedem desvios como buckets públicos ou containers privilegiados no CI/CD.",
+      "pontos": 25
+    }
+  ]
 }

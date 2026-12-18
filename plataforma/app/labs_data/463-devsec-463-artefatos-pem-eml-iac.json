@@ -1,0 +1,83 @@
+{
+  "id": "devsec-463-artefatos-pem-eml-iac",
+  "ordem": 463,
+  "codigo": "DEVSEC-463",
+  "is_boss": false,
+  "titulo": "Artefatos Reais: X.509 (.pem), Phishing (.eml), IaC (.tar.gz) & DFIR (.jsonl)",
+  "resumo": "Baixe e analise 4 artefatos reais no Kali com openssl x509, base64, tar e jq a partir do servidor web-labs (porta 8085).",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e baixar os 4 artefatos reais (.pem, .eml, .tar.gz e .jsonl) no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Biblioteca de Artefatos Reais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe /artefatos/certificado-lab.pem e inspecione o campo Subject (OU=) com openssl x509 -in certificado-lab.pem -text -noout.",
+    "Baixe /artefatos/phishing-auditoria.eml, observe Authentication-Results (DMARC fail) e decodifique o bloco Base64 do anexo.",
+    "Extraia /artefatos/infra-audit-bundle.tar.gz com tar -xzf e audite Dockerfile, k8s-deploy.yaml e main.tf; filtre /artefatos/evidencias-dfir.jsonl com jq."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "openssl",
+      "parametros": "x509 -in certificado-lab.pem -subject -issuer -noout",
+      "objetivo": "Inspecionar certificado X.509 PEM real baixado de /artefatos/certificado-lab.pem"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/artefatos/phishing-auditoria.eml -o phishing.eml && cat phishing.eml",
+      "objetivo": "Auditar cabeçalhos SPF/DKIM/DMARC e extrair o anexo Base64 do .eml"
+    },
+    {
+      "ferramenta": "tar",
+      "parametros": "-xzvf infra-audit-bundle.tar.gz && grep -rn 'ACHADO\\|FLAG' infra-audit/",
+      "objetivo": "Descompactar e auditar Dockerfile, Kubernetes YAML e Terraform do bundle .tar.gz"
+    },
+    {
+      "ferramenta": "jq",
+      "parametros": "select(.event_id == 7045) evidencias-dfir.jsonl",
+      "objetivo": "Filtrar evento Windows 7045 (instalação de serviço) no stream DFIR JSONL"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-463-f1",
+      "titulo": "Etapa 1 — Certificado X.509 PEM (OpenSSL)",
+      "descricao": "Extraia a flag no Subject OU do certificado real /artefatos/certificado-lab.pem.",
+      "pontos": 60,
+      "sha256": "4ae062033510497e1a7edcd3e62dbae76790b57f2ff86b89ae5ff64aa276db9e"
+    },
+    {
+      "id": "devsec-463-f2",
+      "titulo": "Etapa 2 — Análise de E-mail .eml + Anexo Base64",
+      "descricao": "Decodifique o anexo Base64 de /artefatos/phishing-auditoria.eml.",
+      "pontos": 60,
+      "sha256": "43b8f1db8de470087ff534fdda1f3a631528d1ee959a95f16f4d82682dbed183"
+    },
+    {
+      "id": "devsec-463-f3",
+      "titulo": "Etapa 3 — Auditoria de Bundle IaC (.tar.gz)",
+      "descricao": "Extraia /artefatos/infra-audit-bundle.tar.gz e encontre o AuditMarker em main.tf.",
+      "pontos": 60,
+      "sha256": "a10f200590c8e152bc3187acc95b82be1e9d34a9b7b6f2fc69f69f381cb65c95"
+    },
+    {
+      "id": "devsec-463-f4",
+      "titulo": "Etapa 4 — Hunting DFIR em Stream .jsonl",
+      "descricao": "Filtre o Event ID 7045 em /artefatos/evidencias-dfir.jsonl com jq.",
+      "pontos": 60,
+      "sha256": "0f01fbca19a382a171f5db2a11540d2d045c9103b852d6ceecfbb989a3ede7cc"
+    }
+  ],
+  "conteudo": "## Biblioteca de Artefatos Reais (OpenSSL, RFC-5322, IaC & JSONL)\n\nBaixe os 4 artefatos reais servidos em `http://$ALVO:8085/artefatos/` e analise cada um com ferramentas nativas do Kali:\n1. **`/artefatos/certificado-lab.pem`** — Certificado X.509 v3 válido (`openssl x509 -text -noout`).\n2. **`/artefatos/phishing-auditoria.eml`** — E-mail RFC-5322 com falha SPF/DKIM/DMARC e anexo MIME Base64.\n3. **`/artefatos/infra-audit-bundle.tar.gz`** — Pacote contendo `Dockerfile`, `k8s-deploy.yaml` (`privileged: true`) e `main.tf` (S3).\n4. **`/artefatos/evidencias-dfir.jsonl`** — Stream JSON Lines com eventos 4624/4625/7045 para triagem via `jq`.\n",
+  "gabarito": "```bash\nmkdir -p ~/artefatos-onda-c && cd ~/artefatos-onda-c\ncurl -sSLO http://$ALVO:8085/artefatos/certificado-lab.pem\nopenssl x509 -in certificado-lab.pem -subject -noout\n\ncurl -sSLO http://$ALVO:8085/artefatos/phishing-auditoria.eml\nawk '/Content-Disposition:/{f=1;next} f && /^--AMNH/{exit} f && NF{print}' phishing-auditoria.eml | base64 -d\n\ncurl -sSLO http://$ALVO:8085/artefatos/infra-audit-bundle.tar.gz\ntar -xzf infra-audit-bundle.tar.gz && grep -rn 'FLAG' infra-audit/\n\ncurl -sSLO http://$ALVO:8085/artefatos/evidencias-dfir.jsonl\njq 'select(.event_id == 7045)' evidencias-dfir.jsonl\n```\n",
+  "trilha_id": "trilha-devsec-linux-ssh-live",
+  "equipe": "devsecops",
+  "modo": "Prática Ao Vivo"
+}

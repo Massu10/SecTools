@@ -69,5 +69,33 @@
   ],
   "conteudo": "# CTI 06 (BOSS CTI 01) — Dossiê Estratégico & Tático de Inteligência\n\n## Contexto (Capstone Threat Intelligence)\nChefão da CTI 01: consolide requisitos do ciclo de inteligência, Diamond Model, Pirâmide da Dor, classificação TLP 2.0 e pacote STIX/TAXII em um informe final.\n\n- **URL local:** `http://127.0.0.1:8085/cti/cti-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cti/cti-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/cti/cti-boss` para capturar o cabeçalho `X-CTI-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — CTI 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-CTI-Boss):\ncurl -sI http://$ALVO/cti/cti-boss | grep -i X-CTI-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cti/cti-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cti/cti-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Sumário executivo alinhado aos PIRs\n- Correlação Diamond Model com grau de confiança\n- Priorização comportamental na Pirâmide da Dor\n- Bundle STIX 2.1 validado para coleção TAXII interna\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-cti-06-1",
+      "pergunta": "Qual lição estratégica a Pirâmide da Dor (Pyramid of Pain) transmite às equipes de inteligência de ameaças e defesa?",
+      "opcoes": [
+        "Detectar comportamentos e táticas/procedimentos (TTPs) impõe custo muito maior ao adversário do que depender apenas de hashes ou IPs facilmente descartáveis",
+        "Bloquear hashes de arquivos é suficiente para neutralizar campanhas persistentes",
+        "Indicadores de rede nunca devem ser correlacionados com contexto de negócio",
+        "Relatórios de inteligência devem omitir recomendações para equipes de detecção"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Enquanto hashes e IPs mudam em minutos, obrigar o adversário a alterar ferramentas e TTPs gera impacto defensivo muito mais duradouro.",
+      "pontos": 25
+    },
+    {
+      "id": "q-cti-06-2",
+      "pergunta": "Qual papel desempenham o protocolo TLP 2.0 e os padrões STIX/TAXII no compartilhamento de inteligência de ameaças?",
+      "opcoes": [
+        "TLP 2.0 criptografa discos rígidos e STIX/TAXII substituem firewalls",
+        "Ambos servem exclusivamente para gerar senhas aleatórias em endpoints",
+        "TLP 2.0 define limites claros de compartilhamento e confidencialidade da informação, enquanto STIX/TAXII padronizam a representação e troca automatizada",
+        "TLP 2.0 classifica severidade de código-fonte e TAXII realiza varredura de portas"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Governança de compartilhamento (TLP 2.0) e interoperabilidade estruturada (STIX/TAXII) permitem trocar inteligência com segurança e agilidade.",
+      "pontos": 25
+    }
+  ]
 }

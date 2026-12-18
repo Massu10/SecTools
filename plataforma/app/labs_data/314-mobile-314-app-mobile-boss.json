@@ -69,5 +69,33 @@
   ],
   "conteudo": "# MOB 06 (BOSS Mobile 01) — Checklist OWASP MASVS Completo\n\n## Contexto (Capstone Mobile Security)\nChefão da Mobile 01: consolide manifesto seguro, Keystore/Keychain, App Links verificados, TLS pinning e pacote limpo de segredos.\n\n- **URL local:** `http://127.0.0.1:8085/mobile/mobile-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile/mobile-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/mobile/mobile-boss` para capturar o cabeçalho `X-Mobile-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — MOB 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mobile-Boss):\ncurl -sI http://$ALVO/mobile/mobile-boss | grep -i X-Mobile-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/mobile/mobile-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile/mobile-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Manifesto release seguro; Keystore/Keychain; App Links + WebView restrita; TLS estrito + zero segredos no APK\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-mob-06-1",
+      "pergunta": "Seguindo o OWASP MASVS, qual é o local apropriado para armazenar tokens de sessão e chaves criptográficas sensíveis em aplicativos móveis?",
+      "opcoes": [
+        "Em arquivos de texto simples no armazenamento externo compartilhado",
+        "Em preferências padrão não criptografadas e logs de depuração",
+        "Codificados em Base64 dentro do manifesto do aplicativo",
+        "Nos cofres seguros providos pelo sistema operacional (Android Keystore / iOS Keychain) com proteção adequada de acesso"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Keystore e Keychain aproveitam isolamento do sistema e respaldo de hardware para proteger segredos contra extração trivial.",
+      "pontos": 25
+    },
+    {
+      "id": "q-mob-06-2",
+      "pergunta": "Por que chaves de API privilegiadas embutidas no pacote do aplicativo móvel (mesmo após ofuscação) não devem ser tratadas como segredos confiáveis?",
+      "opcoes": [
+        "Porque lojas de aplicativos removem automaticamente qualquer string do binário",
+        "Porque o pacote é distribuído ao dispositivo do cliente e pode ser inspecionado estática ou dinamicamente; segredos críticos devem residir no backend",
+        "Porque ofuscação impede o funcionamento do TLS pinning",
+        "Porque sistemas móveis não conseguem ler constantes em tempo de execução"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Todo código distribuído ao cliente é inspecionável; operações privilegiadas devem ser intermediadas por backend autenticado com tokens de curta duração.",
+      "pontos": 25
+    }
+  ]
 }

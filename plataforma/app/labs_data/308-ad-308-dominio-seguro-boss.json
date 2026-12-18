@@ -69,5 +69,33 @@
   ],
   "conteudo": "# AD 06 (BOSS AD 01) — Hardening Completo de Active Directory\n\n## Contexto (Capstone Active Directory)\nChefão da AD 01: consolide Tiering, LAPS, LDAPS/SMB Signing, gMSA com AES e monitoramento de identidade.\n\n- **URL local:** `http://127.0.0.1:8085/ad/dominio-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/dominio-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/dominio-boss` para capturar o cabeçalho `X-AD-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — AD 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-Boss):\ncurl -sI http://$ALVO/ad/dominio-boss | grep -i X-AD-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/dominio-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/dominio-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tiering + PAW; LAPS + limpeza de SYSVOL; LDAPS + SMB Signing; gMSA + AES-256 + monitoramento SIEM\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-ad-06-1",
+      "pergunta": "Qual problema estrutural o modelo de administração em camadas (Tiering) mitiga em ambientes Active Directory?",
+      "opcoes": [
+        "Impede que credenciais de alto privilégio (Tier 0) sejam expostas em estações de trabalho ou servidores comuns (Tier 2/1), bloqueando escalação lateral",
+        "Elimina a necessidade de aplicar patches de segurança nos controladores de domínio",
+        "Substitui a autenticação Kerberos por senhas compartilhadas locais",
+        "Permite que usuários padrão administrem políticas de grupo diretamente"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Separar fronteiras de autenticação entre Tier 0, Tier 1 e Tier 2 evita que o comprometimento de um endpoint exponha credenciais do domínio.",
+      "pontos": 25
+    },
+    {
+      "id": "q-ad-06-2",
+      "pergunta": "Como a adoção combinada de LAPS e exigência de assinatura SMB/LDAPS reforça a segurança de um domínio corporativo?",
+      "opcoes": [
+        "Permite reutilizar a mesma senha local de administrador em todas as estações",
+        "Desativa a criptografia Kerberos para simplificar logs",
+        "Garante senhas administrativas locais únicas e rotacionadas por máquina e protege comunicações de diretório/arquivos contra interceptação e relay",
+        "Remove a necessidade de monitoramento de eventos de identidade"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "LAPS elimina reutilização de senha local entre hosts, enquanto SMB Signing e LDAPS bloqueiam manipulação e retransmissão de credenciais na rede.",
+      "pontos": 25
+    }
+  ]
 }

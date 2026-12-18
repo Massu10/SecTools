@@ -38,10 +38,14 @@ import FlagsPanel from "./FlagsPanel";
 function resolverComandoKali(cmd, destinoKali, hostKali) {
   const bruto = String(cmd?.parametros || cmd?.ferramenta || "").trim();
   return bruto
+    .replace(/(@)(?:\$\{ALVO\}|\$ALVO)/g, `$1${hostKali}`)
+    .replace(/(?:\$\{ALVO\}|\$ALVO)(?=:)/g, hostKali)
     .replace(/\$\{ALVO\}|\$ALVO/g, destinoKali)
     .replace(/web-labs:8085/g, `${hostKali}:8085`)
     .replace(/app-interativo:8086/g, `${hostKali}:8086`)
-    .replace(/\balvo-rede\b/g, hostKali)
+    .replace(/siem-lab:8087/g, `${hostKali}:8087`)
+    .replace(/linux-box:2222/g, `${hostKali}:2222`)
+    .replace(/\b(?:alvo-rede|siem-lab|linux-box)\b/g, hostKali)
     .replace(/\bALVO(?=:)/g, hostKali)
     .replace(/\bALVO\b/g, destinoKali);
 }
@@ -49,11 +53,17 @@ function resolverComandoKali(cmd, destinoKali, hostKali) {
 export default function LabDetailView({
   lab,
   usuarioAtivo,
+  hostKali: hostKaliProp = "192.168.56.1",
+  initialSubtab = "",
+  onConsumeInitialSubtab,
   onBack,
   onGoLab,
   onLabAtivoChange,
   onRefreshUser,
   onNotifyToast,
+  onToggleFavorito,
+  onOpenCheatsheet,
+  onMissionDebriefing,
 }) {
   const [subtab, setSubtab] = useState("roteiro");
   const [gabaritoVisivel, setGabaritoVisivel] = useState(false);
@@ -98,6 +108,8 @@ export default function LabDetailView({
   const concluiuSemSpoiler = Boolean((usuarioAtivo?.labs_sem_spoiler || []).includes(lab.id));
   const concluiuDicaParcial = Boolean((usuarioAtivo?.labs_dica_parcial || []).includes(lab.id));
   const melhorTempo = usuarioAtivo?.tempos_labs?.[lab.id] || 0;
+  const isFavorito = Boolean((usuarioAtivo?.favoritos || []).includes(lab.id));
+  const notaDebriefing = usuarioAtivo?.notas_debriefing?.[lab.id] || "";
 
   async function carregarStatusLab() {
     setLoadingStatus(true);
@@ -113,7 +125,8 @@ export default function LabDetailView({
   }
 
   useEffect(() => {
-    setSubtab("roteiro");
+    setSubtab(initialSubtab || "roteiro");
+    if (initialSubtab) onConsumeInitialSubtab?.();
     setGabaritoVisivel(false);
     setConfirmarGabarito(false);
     setSegundosMissao(0);
@@ -127,6 +140,13 @@ export default function LabDetailView({
     setMsgAmbiente({ tipo: "", texto: "" });
     carregarStatusLab();
   }, [lab.id]);
+
+  useEffect(() => {
+    if (initialSubtab) {
+      setSubtab(initialSubtab);
+      onConsumeInitialSubtab?.();
+    }
+  }, [initialSubtab, onConsumeInitialSubtab]);
 
   useEffect(() => {
     if (!labStatus?.docker?.este_lab_ativo || concluido) return undefined;
@@ -244,7 +264,19 @@ export default function LabDetailView({
           });
         }
 
+        if (Number(res.bonus_semanal || 0) > 0) {
+          onNotifyToast?.({
+            tipo: "medal",
+            titulo: "DESAFIO SEMANAL CONCLUÍDO!",
+            detalhe: `Bônus semanal de +${res.bonus_semanal} XP creditado!`,
+          });
+        }
+
         await onRefreshUser();
+
+        if (res.acabou_de_concluir && res.debriefing) {
+          onMissionDebriefing?.(res.debriefing, lab);
+        }
       } else {
         playErrorSound(somAtivo);
       }
@@ -322,13 +354,17 @@ export default function LabDetailView({
   const outroAtivo = Boolean(dockerInfo.outro_lab_ativo);
   const dockerDisponivel = Boolean(dockerInfo.disponivel);
 
-  const hostKali = labStatus?.host_kali || "127.0.0.1";
+  const hostKali = labStatus?.host_kali || hostKaliProp || "127.0.0.1";
   const destinoKali =
-    comoRodar?.alvo_host === "app-interativo"
-      ? `${hostKali}:8086`
-      : comoRodar?.alvo_host === "web-labs"
-        ? `${hostKali}:8085`
-        : hostKali;
+    comoRodar?.alvo_host === "siem-lab"
+      ? `${hostKali}:8087`
+      : comoRodar?.alvo_host === "linux-box"
+        ? hostKali
+        : comoRodar?.alvo_host === "app-interativo"
+          ? `${hostKali}:8086`
+          : comoRodar?.alvo_host === "web-labs"
+            ? `${hostKali}:8085`
+            : hostKali;
 
   function copiarComandoKali(cmd, idx) {
     const resolvido = resolverComandoKali(cmd, destinoKali, hostKali);
@@ -364,6 +400,33 @@ export default function LabDetailView({
           </div>
 
           <div className="row">
+            <button
+              type="button"
+              className={`fav-btn fav-btn-lg ${isFavorito ? "is-fav" : ""}`}
+              onClick={() => onToggleFavorito?.(lab.id)}
+              title={isFavorito ? "Remover dos favoritos" : "Favoritar este lab"}
+              aria-label={isFavorito ? "Remover dos favoritos" : "Favoritar este lab"}
+              aria-pressed={isFavorito}
+            >
+              {isFavorito ? "★ Favorito" : "☆ Favoritar"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sec btn-sm"
+              onClick={() => onOpenCheatsheet?.()}
+              title="Abrir Cheatsheet de comandos (atalho ?)"
+            >
+              <RetroPixelIcon name="terminal" size={14} />
+              Cheatsheet
+            </button>
+            {notaDebriefing && (
+              <span
+                className={`badge debrief-rank-pill rank-${String(notaDebriefing).toLowerCase()}`}
+                title={`Nota de Mission Debriefing: Rank ${notaDebriefing}`}
+              >
+                Rank {notaDebriefing}
+              </span>
+            )}
             {(labOnline || melhorTempo > 0) && (
               <span className="badge timer-pill" title="Cronômetro de missão">
                 <PxTimer size={13} />
@@ -413,7 +476,30 @@ export default function LabDetailView({
           </span>
           <h1 style={{ marginBottom: 0 }}>{lab.titulo}</h1>
         </div>
-        <p style={{ marginTop: 0, color: "var(--muted)", marginBottom: 14 }}>{lab.resumo}</p>
+        <p style={{ marginTop: 0, color: "var(--muted)", marginBottom: 10 }}>{lab.resumo}</p>
+
+        {lab.frameworks &&
+          ((lab.frameworks.mitre || []).length > 0 ||
+            (lab.frameworks.owasp || []).length > 0 ||
+            (lab.frameworks.certificacoes || []).length > 0) && (
+            <div className="lab-frameworks-row" aria-label="Frameworks e certificações cobertos neste lab">
+              {(lab.frameworks.mitre || []).map((tag) => (
+                <span key={`m-${tag}`} className="fw-chip fw-mitre" title="MITRE ATT&CK">
+                  MITRE · {tag}
+                </span>
+              ))}
+              {(lab.frameworks.owasp || []).map((tag) => (
+                <span key={`o-${tag}`} className="fw-chip fw-owasp" title="OWASP">
+                  OWASP · {tag}
+                </span>
+              ))}
+              {(lab.frameworks.certificacoes || []).map((tag) => (
+                <span key={`c-${tag}`} className="fw-chip fw-cert" title="Certificação de mercado">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
 
         <LabControlBar
           labOnline={labOnline}
@@ -650,7 +736,7 @@ export default function LabDetailView({
                         <td>
                           <code>{cmd.ferramenta}</code>
                         </td>
-                        <td>{cmd.uso}</td>
+                        <td>{cmd.uso || cmd.objetivo}</td>
                         <td>
                           <code>{cmd.parametros}</code>
                         </td>

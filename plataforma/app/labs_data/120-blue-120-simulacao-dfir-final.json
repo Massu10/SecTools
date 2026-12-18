@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# BLUE 120 — Operação Blue Shield — Resposta DFIR Completa\n\n## Cenário (Blue Team · Defensive)\n\nDesafio final Blue Team da Amanhecer Labs: reconstrua a linha do tempo completa do incidente na intranet (Web + Webmail + Logs + Métricas) e entregue o plano de blindagem.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/status-monitor/`\n- **Endereço no container atacante:** `http://web-labs:8085/status-monitor/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": "# Gabarito — BLUE 120\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-120-simulacao-dfir-final | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-120-simulacao-dfir-final | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-120-simulacao-dfir-final | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — BLUE 120\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-120-simulacao-dfir-final | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-120-simulacao-dfir-final | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-120-simulacao-dfir-final | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-blue-120-1",
+      "pergunta": "Durante uma investigação DFIR envolvendo múltiplas fontes (web, e-mail, logs e métricas), por que normalizar timestamps para UTC e preservar evidências precede a limpeza?",
+      "opcoes": [
+        "Para acelerar o reinício imediato dos servidores antes da coleta de logs",
+        "Para ocultar o horário real dos eventos nos relatórios finais",
+        "Para construir uma linha do tempo precisa sem distorções de fuso horário e evitar destruição de provas voláteis",
+        "Porque ferramentas de análise apenas processam arquivos compactados"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "A correlação entre sistemas heterogêneos exige referência temporal única (UTC) e preservação prévia da integridade das evidências.",
+      "pontos": 25
+    },
+    {
+      "id": "q-blue-120-2",
+      "pergunta": "Qual é o principal objetivo da fase de lições aprendidas após conter e erradicar um incidente de segurança?",
+      "opcoes": [
+        "Transformar as causas raiz identificadas em melhorias de arquitetura, detecção, playbooks e treinamentos para evitar recorrência",
+        "Atribuir culpa individual e encerrar o monitoramento do ambiente",
+        "Apagar os registros do incidente para simplificar futuras auditorias",
+        "Desativar alertas do SIEM que dispararam durante a resposta"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "O ciclo de resposta a incidentes só se fecha quando falhas de processo, visibilidade e configuração são corrigidas estruturalmente.",
+      "pontos": 25
+    }
+  ]
 }

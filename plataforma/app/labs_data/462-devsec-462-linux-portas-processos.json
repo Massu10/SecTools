@@ -1,0 +1,75 @@
+{
+  "id": "devsec-462-linux-portas-processos",
+  "ordem": 462,
+  "codigo": "DEVSEC-462",
+  "is_boss": false,
+  "titulo": "Linux SSH Live: Portas, Logs de Egress & Manifesto HTTP",
+  "resumo": "Correlacione logs de egress bloqueado, snapshot de sockets ss -tulnp e o manifesto HTTP de serviços ativos na porta 8088 do amanhecer-linux-box.",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o container amanhecer-linux-box (SSH porta 2222 + Manifesto HTTP 8088). Credenciais do aluno: analista / amanhecer2026.",
+    "alvo_host": "linux-box",
+    "containers": [
+      "amanhecer-linux-box"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "OpenSSH Defensivo (usuário analista)"
+      },
+      {
+        "porta": 8088,
+        "nome": "Manifesto HTTP de Auditoria Linux"
+      }
+    ]
+  },
+  "dicas": [
+    "Analise /var/log/amanhecer/app-service.log procurando o alerta egress-guard.",
+    "Inspecione /opt/auditoria/rede/ss-snapshot.txt identificando a porta loopback 9999.",
+    "Consulte http://$ALVO:8088/auditoria/servicos via curl no Kali (ou de dentro do container)."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@$ALVO 'cat /var/log/amanhecer/app-service.log'",
+      "objetivo": "Inspecionar bloqueio de conexão egress no log da aplicação"
+    },
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@$ALVO 'ss -tulnp; cat /opt/auditoria/rede/ss-snapshot.txt'",
+      "objetivo": "Comparar sockets reais com o snapshot de auditoria"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8088/auditoria/servicos | jq .",
+      "objetivo": "Consultar o manifesto HTTP de serviços ativos na porta 8088"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-462-f1",
+      "titulo": "Etapa 1 — Alerta de Egress Filtering",
+      "descricao": "Encontre o marcador egress-guard em /var/log/amanhecer/app-service.log.",
+      "pontos": 60,
+      "sha256": "14b139b4868a40f182f67deb22d5cc40a0ae90a5f65dc37684711e1f60209fb7"
+    },
+    {
+      "id": "devsec-462-f2",
+      "titulo": "Etapa 2 — Auditoria de Sockets (ss)",
+      "descricao": "Identifique o serviço loopback em /opt/auditoria/rede/ss-snapshot.txt.",
+      "pontos": 60,
+      "sha256": "1586cd2247fef3659525832c24fcf3aebeb4fdb19eee15e36f32209f2a471797"
+    },
+    {
+      "id": "devsec-462-f3",
+      "titulo": "Etapa 3 — Manifesto de Serviços HTTP (8088)",
+      "descricao": "Obtenha o marcador_auditoria em GET http://$ALVO:8088/auditoria/servicos.",
+      "pontos": 60,
+      "sha256": "65f822b6bfa7fa8ff8fac5a08bd12db36d616819bfdc1523697d7e502c5b6116"
+    }
+  ],
+  "conteudo": "## Monitoramento de Portas, Processos e Egress Linux\n\nCombine acesso SSH (`porta 2222`) e API de manifesto (`porta 8088`) do container **amanhecer-linux-box**:\n1. Revise `/var/log/amanhecer/app-service.log` para investigar o bloqueio de saída na porta 4444.\n2. Execute `ss -tulnp` ao vivo e compare com `/opt/auditoria/rede/ss-snapshot.txt`.\n3. Consulte `GET http://$ALVO:8088/auditoria/servicos` com `curl` + `jq`.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@$ALVO 'cat /var/log/amanhecer/app-service.log && cat /opt/auditoria/rede/ss-snapshot.txt'\ncurl -sS http://$ALVO:8088/auditoria/servicos | jq .\n```\n",
+  "trilha_id": "trilha-devsec-linux-ssh-live",
+  "equipe": "devsecops",
+  "modo": "Prática Ao Vivo"
+}

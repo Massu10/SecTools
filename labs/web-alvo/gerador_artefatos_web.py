@@ -8,10 +8,13 @@ com ferramentas padrão de linha de comando (tshark, wireshark, exiftool, string
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
+import json
 import socket
 import struct
+import tarfile
 import zipfile
 import zlib
 
@@ -251,11 +254,173 @@ def _gerar_amostra_elf64() -> bytes:
     return elf_header + secao_texto
 
 
+def _der_len(n: int) -> bytes:
+    if n < 0x80:
+        return bytes([n])
+    enc = n.to_bytes((n.bit_length() + 7) // 8, "big")
+    return bytes([0x80 | len(enc)]) + enc
+
+
+def _der_tlv(tag: int, content: bytes) -> bytes:
+    return bytes([tag]) + _der_len(len(content)) + content
+
+
+def _der_oid(oid: str) -> bytes:
+    parts = [int(x) for x in oid.split(".")]
+    out = bytearray([40 * parts[0] + parts[1]])
+    for p in parts[2:]:
+        if p == 0:
+            out.append(0)
+        else:
+            chunks = []
+            while p:
+                chunks.append(p & 0x7F)
+                p >>= 7
+            chunks.reverse()
+            for i, c in enumerate(chunks):
+                out.append(c | (0x80 if i < len(chunks) - 1 else 0))
+    return _der_tlv(0x06, bytes(out))
+
+
+def _der_name(pairs: list[tuple[str, str]]) -> bytes:
+    rdns = b""
+    for oid, val in pairs:
+        atv = _der_tlv(0x30, _der_oid(oid) + _der_tlv(0x0C, val.encode("utf-8")))
+        rdns += _der_tlv(0x31, atv)
+    return _der_tlv(0x30, rdns)
+
+
+def _gerar_certificado_pem() -> bytes:
+    """Gera certificado X.509 v3 DER/PEM sintético legível por openssl x509 -text -noout."""
+    version = _der_tlv(0xA0, _der_tlv(0x02, b"\x02"))  # v3
+    serial = _der_tlv(0x02, b"\x20\x26\x12\x18\x01")
+    sig_alg = _der_tlv(0x30, _der_oid("1.2.840.113549.1.1.11") + _der_tlv(0x05, b""))  # sha256WithRSAEncryption
+    issuer = _der_name([("2.5.4.10", "Amanhecer Labs CA"), ("2.5.4.3", "ca.amanhecer.local")])
+    validity = _der_tlv(
+        0x30,
+        _der_tlv(0x17, b"260101000000Z") + _der_tlv(0x17, b"280101000000Z"),
+    )
+    subject = _der_name(
+        [
+            ("2.5.4.10", "Amanhecer Labs"),
+            ("2.5.4.11", "FLAG{artefato_pem_x509_openssl}"),
+            ("2.5.4.3", "audit.amanhecer.local"),
+        ]
+    )
+    # SubjectPublicKeyInfo sintético (estrutura RSA 1024-bit válida para parser X.509)
+    pub_mod = b"\x00\xc1" + (b"\x5a" * 127)
+    pub_exp = b"\x01\x00\x01"
+    rsa_pub = _der_tlv(0x30, _der_tlv(0x02, pub_mod) + _der_tlv(0x02, pub_exp))
+    spki = _der_tlv(
+        0x30,
+        _der_tlv(0x30, _der_oid("1.2.840.113549.1.1.1") + _der_tlv(0x05, b""))
+        + _der_tlv(0x03, b"\x00" + rsa_pub),
+    )
+    tbs = _der_tlv(0x30, version + serial + sig_alg + issuer + validity + subject + spki)
+    sig_bits = _der_tlv(0x03, b"\x00" + hashlib.sha256(tbs).digest() * 4)
+    cert_der = _der_tlv(0x30, tbs + sig_alg + sig_bits)
+
+    b64 = base64.encodebytes(cert_der).decode("ascii")
+    return f"-----BEGIN CERTIFICATE-----\n{b64}-----END CERTIFICATE-----\n".encode("ascii")
+
+
+def _gerar_phishing_eml() -> bytes:
+    """Gera arquivo .eml RFC-5322 completo com cabeçalhos SPF/DKIM/DMARC e anexo Base64."""
+    anexo_txt = (
+        "AVISO DE AUDITORIA DE E-MAIL — AMANHECER LABS\n"
+        "Este anexo simula uma evidencia segura em Base64.\n"
+        "Marcador de triagem EML: FLAG{artefato_eml_dmarc_fail_ok}\n"
+    ).encode("utf-8")
+    anexo_b64 = base64.encodebytes(anexo_txt).decode("ascii").strip()
+    eml = (
+        "Return-Path: <bounce@fatura-alerta.invalid>\r\n"
+        "Received: from mail-rogue.invalid (198.51.100.66) by mx.amanhecer.local; Fri, 18 Dec 2026 10:00:00 -0300\r\n"
+        "Authentication-Results: mx.amanhecer.local; spf=fail smtp.mailfrom=fatura-alerta.invalid; dkim=fail; dmarc=fail (p=REJECT)\r\n"
+        "From: \"Financeiro Amanhecer\" <financeiro@amanhecer.local>\r\n"
+        "Reply-To: urgente@coleta-externa.invalid\r\n"
+        "To: analista@amanhecer.local\r\n"
+        "Subject: [URGENTE] Confirmacao de Boleto Pendente #9841\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: multipart/mixed; boundary=\"AMNH-BOUNDARY-2026\"\r\n\r\n"
+        "--AMNH-BOUNDARY-2026\r\n"
+        "Content-Type: text/plain; charset=\"utf-8\"\r\n\r\n"
+        "Prezado colaborador, verifique o comprovante em anexo hoje mesmo.\r\n\r\n"
+        "--AMNH-BOUNDARY-2026\r\n"
+        "Content-Type: text/plain; name=\"comprovante-auditoria.txt\"\r\n"
+        "Content-Transfer-Encoding: base64\r\n"
+        "Content-Disposition: attachment; filename=\"comprovante-auditoria.txt\"\r\n\r\n"
+        f"{anexo_b64}\r\n"
+        "--AMNH-BOUNDARY-2026--\r\n"
+    )
+    return eml.encode("utf-8")
+
+
+def _gerar_infra_audit_bundle() -> bytes:
+    """Gera pacote .tar.gz real contendo Dockerfile, Kubernetes YAML e Terraform para auditoria IaC."""
+    arquivos = {
+        "infra-audit/Dockerfile": (
+            "FROM python:3.12-slim\n"
+            "# ACHADO: imagem rodando como root sem USER dedicado\n"
+            "WORKDIR /app\n"
+            "COPY . /app\n"
+            "CMD [\"python\", \"server.py\"]\n"
+        ),
+        "infra-audit/k8s-deploy.yaml": (
+            "apiVersion: apps/v1\n"
+            "kind: Deployment\n"
+            "metadata:\n"
+            "  name: api-pagamentos\n"
+            "spec:\n"
+            "  template:\n"
+            "    spec:\n"
+            "      containers:\n"
+            "        - name: api\n"
+            "          image: amanhecer/api:1.4.2\n"
+            "          securityContext:\n"
+            "            privileged: true # ACHADO_K8S: desabilitar privileged e ativar readOnlyRootFilesystem\n"
+        ),
+        "infra-audit/main.tf": (
+            "resource \"aws_s3_bucket\" \"relatorios\" {\n"
+            "  bucket = \"amanhecer-relatorios-internos\"\n"
+            "  # ACHADO_TF: exigir block_public_access = true e kms_encryption\n"
+            "  tags = {\n"
+            "    AuditMarker = \"FLAG{artefato_iac_bundle_targz}\"\n"
+            "  }\n"
+            "}\n"
+        ),
+    }
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for nome, texto in arquivos.items():
+            raw = texto.encode("utf-8")
+            info = tarfile.TarInfo(name=nome)
+            info.size = len(raw)
+            info.mtime = 1766059200
+            info.mode = 0o644
+            tf.addfile(info, io.BytesIO(raw))
+    return buf.getvalue()
+
+
+def _gerar_evidencias_dfir_jsonl() -> bytes:
+    """Gera stream JSONL real de eventos DFIR para hunting com jq/grep."""
+    eventos = [
+        {"ts": "2026-12-18T11:00:01Z", "host": "ws-01", "event_id": 4624, "user": "maria", "logon_type": 2, "status": "ok"},
+        {"ts": "2026-12-18T11:02:14Z", "host": "ws-09", "event_id": 4625, "user": "admin", "src_ip": "198.51.100.33", "reason": "bad_password"},
+        {"ts": "2026-12-18T11:03:00Z", "host": "ws-09", "event_id": 7045, "service_name": "UpdateHelperRogue", "binary": "C:\\ProgramData\\helper.exe", "note": "FLAG{artefato_dfir_jsonl_jq}"},
+        {"ts": "2026-12-18T11:04:20Z", "host": "ws-02", "event_id": 4624, "user": "joao", "logon_type": 2, "status": "ok"},
+    ]
+    return ("\n".join(json.dumps(e, ensure_ascii=False) for e in eventos) + "\n").encode("utf-8")
+
+
 def construir_artefatos_binarios() -> dict[str, tuple[str, bytes]]:
-    """Retorna mapa {rota: (content_type, bytes)} dos 4 artefatos binários reais."""
+    """Retorna mapa {rota: (content_type, bytes)} dos 8 artefatos binários/estruturados reais."""
     return {
         "/artefatos/captura-rede.pcap": ("application/vnd.tcpdump.pcap", _gerar_captura_pcap()),
         "/artefatos/evidencia-exif.png": ("image/png", _gerar_evidencia_png()),
         "/artefatos/auditoria-pacote.zip": ("application/zip", _gerar_pacote_zip()),
         "/artefatos/amostra-elf64.bin": ("application/octet-stream", _gerar_amostra_elf64()),
+        "/artefatos/certificado-lab.pem": ("application/x-pem-file", _gerar_certificado_pem()),
+        "/artefatos/phishing-auditoria.eml": ("message/rfc822", _gerar_phishing_eml()),
+        "/artefatos/infra-audit-bundle.tar.gz": ("application/gzip", _gerar_infra_audit_bundle()),
+        "/artefatos/evidencias-dfir.jsonl": ("application/x-ndjson", _gerar_evidencias_dfir_jsonl()),
     }

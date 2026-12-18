@@ -64,5 +64,33 @@
     }
   ],
   "conteudo": "# CLOUD 05 (BOSS) — Operação Nuvem Segura\n\n## Desafio Final da Trilha Cloud 01\nConsolide a investigação completa de nuvem cruzando os achados de IAM, Object Storage, IMDS e Audit Trail em `/cloud/operacao-boss`.\n\n## Etapas do Boss\n1. Capture o cabeçalho `X-Cloud-Incident`.\n2. Decodifique `trilha_evidencia_b64` e valide os 4 controles de `checklist_hardening`.\n3. Decodifique `selamento_nuvem_hex` para finalizar a trilha Cloud 01 e liberar a medalha **Guardião da Nuvem**.\n",
-  "gabarito": "# Gabarito — CLOUD 05 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/cloud/operacao-boss | grep -i X-Cloud-Incident\ncurl -s http://$ALVO/cloud/operacao-boss | jq -r '.trilha_evidencia_b64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/operacao-boss | jq -r '.selamento_nuvem_hex' | xxd -r -p; echo\n```\n"
+  "gabarito": "# Gabarito — CLOUD 05 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/cloud/operacao-boss | grep -i X-Cloud-Incident\ncurl -s http://$ALVO/cloud/operacao-boss | jq -r '.trilha_evidencia_b64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/operacao-boss | jq -r '.selamento_nuvem_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-cloud-05-1",
+      "pergunta": "Por que exigir IMDSv2 (baseado em token de sessão) em instâncias de nuvem fortalece a proteção das credenciais associadas à máquina?",
+      "opcoes": [
+        "Porque obriga requisição prévia com método PUT e cabeçalho específico, mitigando a exposição de metadados via SSRF simples ou proxies mal configurados",
+        "Porque remove completamente a necessidade de papéis IAM nas instâncias",
+        "Porque criptografa o disco raiz da instância automaticamente",
+        "Porque bloqueia qualquer acesso SSH à máquina virtual"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "IMDSv2 adiciona barreira de sessão e limite de saltos (hop limit), reduzindo significativamente o roubo de credenciais temporárias via SSRF.",
+      "pontos": 25
+    },
+    {
+      "id": "q-cloud-05-2",
+      "pergunta": "Qual conjunto de medidas protege buckets de armazenamento em nuvem contra exposição acidental e garante auditabilidade?",
+      "opcoes": [
+        "Conceder leitura pública com nomes de arquivos aleatórios e desativar logs",
+        "Compartilhar chaves estáticas de administrador com todas as aplicações",
+        "Bloquear acesso público por padrão, aplicar IAM de menor privilégio, criptografia em repouso/trânsito e trilha de auditoria centralizada",
+        "Desativar o versionamento e armazenar políticas IAM dentro do próprio bucket"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Bloqueio de acesso público, menor privilégio, criptografia e logs de acesso formam a linha de base para proteção de dados em object storage.",
+      "pontos": 25
+    }
+  ]
 }

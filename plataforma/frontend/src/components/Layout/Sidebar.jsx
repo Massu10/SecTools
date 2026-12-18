@@ -3,6 +3,8 @@ import {
   PxCompass,
   PxTrophy,
   PxAward,
+  PxMedal,
+  PxSparkles,
   PxActivity,
   PxLogOut,
   PxPanelClose,
@@ -49,11 +51,16 @@ export default function Sidebar({
   onStopActiveLab,
   onToggleSidebar,
   onToggleSom,
+  onToggleLeituraLimpa,
+  onOpenCheatsheet,
   onLogout,
 }) {
   const parandoAtivo = labAcaoId === "__parar__";
   const somAtivo = usuarioAtivo?.som_ativo !== false;
+  const leituraLimpa = Boolean(usuarioAtivo?.modo_leitura_limpa);
   const streakAtual = Number(usuarioAtivo?.streak_atual || 0);
+  const comboAtual = Number(usuarioAtivo?.combo_atual || 0);
+  const totalCertificados = (usuarioAtivo?.certificados || []).length;
   const patente = calcularProximaPatente(
     (usuarioAtivo?.trilhas_concluidas || []).length,
     trilhas.length
@@ -125,6 +132,30 @@ export default function Sidebar({
               <span>Trilhas dos Labs</span>
             </span>
             <span className="badge neon">Início</span>
+          </button>
+
+          <button
+            className={`nav-btn ${view === "exames" ? "active" : ""}`}
+            onClick={() => onSelectView("exames")}
+          >
+            <span className="nav-btn-left">
+              <PxMedal size={16} />
+              <span>Exames &amp; Certificados</span>
+            </span>
+            <span className={`badge ${totalCertificados > 0 ? "ok" : "reward"}`}>
+              {totalCertificados > 0 ? `${totalCertificados} Cert` : "15 min"}
+            </span>
+          </button>
+
+          <button
+            className={`nav-btn ${view === "flashcards" ? "active" : ""}`}
+            onClick={() => onSelectView("flashcards")}
+          >
+            <span className="nav-btn-left">
+              <PxSparkles size={16} />
+              <span>Flashcards SRS</span>
+            </span>
+            <span className="badge accent">SM-2</span>
           </button>
 
           <button
@@ -206,16 +237,42 @@ export default function Sidebar({
           {usuarioAtivo && (
             <>
               <div className="sidebar-meta-row">
-                <span className={`streak-badge ${streakAtual > 0 ? "is-hot" : ""}`} title="Ofensiva diária">
-                  🔥 {streakAtual}d
-                </span>
+                <div className="row" style={{ gap: 5 }}>
+                  <span className={`streak-badge ${streakAtual > 0 ? "is-hot" : ""}`} title="Ofensiva diária">
+                    🔥 {streakAtual}d
+                  </span>
+                  {comboAtual >= 2 && (
+                    <span className="combo-badge" title="Combo atual de flags corretas consecutivas">
+                      🔥 COMBO {comboAtual}x
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
                   className={`sidebar-sound-btn ${somAtivo ? "on" : "off"}`}
                   onClick={() => onToggleSom?.(!somAtivo)}
                   title="Ativar ou desativar efeitos sonoros 8-bit"
                 >
-                  {somAtivo ? "🔊 Som 8-bit: ON" : "🔇 Som 8-bit: OFF"}
+                  {somAtivo ? "🔊 Som: ON" : "🔇 Som: OFF"}
+                </button>
+              </div>
+
+              <div className="sidebar-quick-controls">
+                <button
+                  type="button"
+                  className={`sidebar-sound-btn ${leituraLimpa ? "on" : "off"}`}
+                  onClick={() => onToggleLeituraLimpa?.(!leituraLimpa)}
+                  title="Desativa scanlines CRT e excesso de neon para leitura longa"
+                >
+                  {leituraLimpa ? "📖 Leitura Limpa: ON" : "📺 CRT Off"}
+                </button>
+                <button
+                  type="button"
+                  className="sidebar-sound-btn is-cheatsheet"
+                  onClick={() => onOpenCheatsheet?.()}
+                  title="Abrir Cheatsheet de comandos (atalho ?)"
+                >
+                  ⌨ Cheatsheet (?)
                 </button>
               </div>
 

@@ -69,5 +69,33 @@
   ],
   "conteudo": "# SOCENG 06 (BOSS SocEng 01) — Programa Completo de Defesa Humana\n\n## Contexto (Capstone Defesa Humana)\nChefão da SocEng 01: consolide protocolos anti-vishing, proteção contra smishing/quishing, verificação no helpdesk, segurança física e política de mídias removíveis.\n\n- **URL local:** `http://127.0.0.1:8085/soceng/soceng-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng/soceng-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/soceng/soceng-boss` para capturar o cabeçalho `X-SocEng-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — SOCENG 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SocEng-Boss):\ncurl -sI http://$ALVO/soceng/soceng-boss | grep -i X-SocEng-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/soceng/soceng-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng/soceng-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Callback verificado e dupla aprovação contra vishing\n- Links/QR protegidos por educação + MFA resistente a phishing\n- Validação forte de identidade em chamados de helpdesk\n- Acesso físico controlado e bloqueio USB por política\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-soceng-06-1",
+      "pergunta": "Qual controle operacional protege o helpdesk contra tentativas de engenharia social por voz (vishing) visando redefinição de senhas ou MFA?",
+      "opcoes": [
+        "Atender pedidos urgentes imediatamente quando o solicitante citar o nome de um diretor",
+        "Confirmar apenas o endereço de e-mail corporativo público do colaborador",
+        "Enviar senhas temporárias por canais não autenticados para acelerar o chamado",
+        "Exigir verificação robusta fora de banda (out-of-band) por canal pré-registrado ou aprovação de gestor conforme procedimento padronizado"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Procedimentos rígidos de verificação fora de banda neutralizam senso de urgência e falsificação de identidade em chamados sensíveis.",
+      "pontos": 25
+    },
+    {
+      "id": "q-soceng-06-2",
+      "pergunta": "Como combinar controles técnicos e cultura de segurança para reduzir riscos de quishing (QR codes maliciosos) e mídias removíveis desconhecidas?",
+      "opcoes": [
+        "Confiar apenas em cartazes anuais sem restringir dispositivos USB",
+        "Aplicar restrição de mídias removíveis por política de endpoint, proteção de navegação/MFA resistente a phishing e canal ágil sem punição para reporte de suspeitas",
+        "Bloquear o uso de câmeras corporativas e punir quem reportar incidentes",
+        "Permitir execução automática de pendrives apenas para contas administrativas"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Defesa humana madura une controles técnicos que absorvem erro humano a uma cultura segura que incentiva verificação e reporte rápido.",
+      "pontos": 25
+    }
+  ]
 }

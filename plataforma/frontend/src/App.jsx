@@ -3,6 +3,8 @@ import { PxPanelOpen } from "./components/Common/PixelUiIcons";
 import { api, getToken, setToken } from "./api";
 import AmanhecerIcon from "./components/Common/AmanhecerIcon";
 import ArcadeToast from "./components/Common/ArcadeToast";
+import CheatsheetDrawer from "./components/Common/CheatsheetDrawer";
+import MissionDebriefingModal from "./components/Common/MissionDebriefingModal";
 import LoginPage from "./components/Auth/LoginPage";
 import RegisterPage from "./components/Auth/RegisterPage";
 import ForgotPasswordPage from "./components/Auth/ForgotPasswordPage";
@@ -12,6 +14,8 @@ import RankingView from "./components/Users/RankingView";
 import ProfileView from "./components/Users/ProfileView";
 import LabDetailView from "./components/Labs/LabDetailView";
 import StatusView from "./components/Tools/StatusView";
+import ExamView from "./components/Training/ExamView";
+import FlashcardsView from "./components/Training/FlashcardsView";
 import { verificarAcessoLabUI } from "./utils/progression";
 import { calcularMedalhas } from "./utils/achievements";
 import { playMedalSound } from "./utils/arcadeFx";
@@ -29,13 +33,22 @@ export default function App() {
   const [trilhas, setTrilhas] = useState([]);
   const [labs, setLabs] = useState([]);
   const [carreiras, setCarreiras] = useState([]);
+  const [frameworksCatalogo, setFrameworksCatalogo] = useState({
+    mitre: [],
+    owasp: [],
+    certificacoes: [],
+  });
   const [missaoDiaria, setMissaoDiaria] = useState(null);
+  const [desafioSemanal, setDesafioSemanal] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
   const [rankingMeta, setRankingMeta] = useState({ fonte: "local", ranking_online: {} });
   const [statusData, setStatusData] = useState({ servicos: [], containers_labs: [], banco: {} });
   const [labAcaoId, setLabAcaoId] = useState("");
   const [labErroGlobal, setLabErroGlobal] = useState("");
   const [toasts, setToasts] = useState([]);
+  const [cheatsheetOpen, setCheatsheetOpen] = useState(false);
+  const [debriefingState, setDebriefingState] = useState(null);
+  const [labInitialSubtab, setLabInitialSubtab] = useState("");
 
   const prevMedalIdsRef = useRef(null);
   const prevUserIdRef = useRef(null);
@@ -66,7 +79,11 @@ export default function App() {
     setTrilhas(cat.trilhas || []);
     setLabs(cat.labs || []);
     setCarreiras(cat.carreiras || []);
+    setFrameworksCatalogo(
+      cat.frameworks_catalogo || { mitre: [], owasp: [], certificacoes: [] }
+    );
     setMissaoDiaria(cat.missao_diaria || null);
+    setDesafioSemanal(cat.desafio_semanal || null);
     setUsuarios(users.usuarios || []);
     setRankingMeta({ fonte: users.fonte || "local", ranking_online: users.ranking_online || {} });
     setStatusData(st);
@@ -79,6 +96,27 @@ export default function App() {
     setRankingMeta({ fonte: usersRes.fonte || "local", ranking_online: usersRes.ranking_online || {} });
   }
 
+  const handleUsuarioAtualizado = useCallback((novoUsuario) => {
+    if (novoUsuario) {
+      setUsuarioAtivo(novoUsuario);
+      setUsuarios((prev) =>
+        prev.map((u) => (u.id === novoUsuario.id ? { ...u, ...novoUsuario } : u))
+      );
+    }
+  }, []);
+
+  const catalogoObj = useMemo(
+    () => ({
+      trilhas,
+      labs,
+      carreiras,
+      missao_diaria: missaoDiaria,
+      desafio_semanal: desafioSemanal,
+      frameworks_catalogo: frameworksCatalogo,
+    }),
+    [trilhas, labs, carreiras, missaoDiaria, desafioSemanal, frameworksCatalogo]
+  );
+
   async function handleAtualizarPreferencias(parcial) {
     if (!usuarioAtivo?.id) return;
     try {
@@ -89,6 +127,22 @@ export default function App() {
     } catch {
       // ignora falha silenciosa de preferência
     }
+  }
+
+  async function handleToggleFavorito(labId) {
+    if (!usuarioAtivo?.id || !labId) return;
+    try {
+      const res = await api.alternarFavorito(usuarioAtivo.id, labId);
+      if (res?.usuario) {
+        setUsuarioAtivo(res.usuario);
+      }
+    } catch {
+      // ignora erro silencioso ao alternar favorito
+    }
+  }
+
+  function handleToggleLeituraLimpa(novoValor) {
+    return handleAtualizarPreferencias({ modo_leitura_limpa: Boolean(novoValor) });
   }
 
   function registrarUltimoLabSilencioso(labId) {
@@ -170,6 +224,75 @@ export default function App() {
     prevMedalIdsRef.current = atuaisSet;
   }, [usuarioAtivo?.id, usuarioAtivo?.som_ativo, medalhasResumo, trilhas.length, labs.length, pushToast]);
 
+  const modoLeituraLimpa = Boolean(usuarioAtivo?.modo_leitura_limpa);
+
+  useEffect(() => {
+    document.body.classList.toggle("clean-reading-mode", modoLeituraLimpa);
+    return () => {
+      document.body.classList.remove("clean-reading-mode");
+    };
+  }, [modoLeituraLimpa]);
+
+  useEffect(() => {
+    if (!usuarioAtivo) return undefined;
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        if (cheatsheetOpen || debriefingState) {
+          e.preventDefault();
+          setCheatsheetOpen(false);
+          setDebriefingState(null);
+        }
+        return;
+      }
+
+      const tag = (e.target?.tagName || "").toUpperCase();
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        e.target?.isContentEditable ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      if (e.key === "/") {
+        e.preventDefault();
+        setCheatsheetOpen(false);
+        setDebriefingState(null);
+        setCtfAtualId(null);
+        setView("home");
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent("amanhecer:focus-search"));
+          const input = document.getElementById("busca-global-labs");
+          if (input) {
+            input.focus();
+            input.select?.();
+          }
+        }, 70);
+      } else if (e.key === "?") {
+        e.preventDefault();
+        setCheatsheetOpen((prev) => !prev);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [usuarioAtivo, cheatsheetOpen, debriefingState]);
+
+  const proximoLabDebriefing = useMemo(() => {
+    const labConcluido = debriefingState?.lab;
+    if (!labConcluido) return null;
+    const labsTrilha = labs
+      .filter((l) => l.trilha_id === labConcluido.trilha_id)
+      .sort((a, b) => Number(a.ordem || 0) - Number(b.ordem || 0));
+    const idx = labsTrilha.findIndex((l) => l.id === labConcluido.id);
+    if (idx === -1 || idx + 1 >= labsTrilha.length) return null;
+    return labsTrilha[idx + 1];
+  }, [debriefingState, labs]);
+
   async function handleAuthSuccess(usuario) {
     prevMedalIdsRef.current = null;
     prevUserIdRef.current = null;
@@ -181,6 +304,8 @@ export default function App() {
   function handleLogout() {
     setToken("");
     setUsuarioAtivo(null);
+    setCheatsheetOpen(false);
+    setDebriefingState(null);
     setAuthScreen("login");
   }
 
@@ -216,6 +341,7 @@ export default function App() {
   }
 
   const modoLivre = Boolean(usuarioAtivo?.modo_livre);
+  const hostKali = statusData?.host_kali || "192.168.56.1";
   const labAtual = labs.find((l) => l.id === ctfAtualId) || null;
   const labAtivo = statusData.lab_ativo || { lab_id: null, titulo: null };
 
@@ -293,7 +419,11 @@ export default function App() {
   }
 
   return (
-    <div className={`app-shell ${sidebarOpen ? "" : "sidebar-collapsed"}`}>
+    <div
+      className={`app-shell ${sidebarOpen ? "" : "sidebar-collapsed"} ${
+        modoLeituraLimpa ? "clean-reading-mode" : ""
+      }`}
+    >
       <Sidebar
         open={sidebarOpen}
         usuarioAtivo={usuarioAtivo}
@@ -316,6 +446,8 @@ export default function App() {
         onStopActiveLab={handlePararLabAtivo}
         onToggleSidebar={toggleSidebar}
         onToggleSom={(novoSom) => handleAtualizarPreferencias({ som_ativo: novoSom })}
+        onToggleLeituraLimpa={handleToggleLeituraLimpa}
+        onOpenCheatsheet={() => setCheatsheetOpen((v) => !v)}
         onLogout={handleLogout}
       />
 
@@ -337,7 +469,17 @@ export default function App() {
                 Amanhecer Labs
               </span>
             </div>
-            <span className="badge reward">{usuarioAtivo.pontos || 0} pts</span>
+            <div className="row" style={{ gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-sec btn-sm"
+                onClick={() => setCheatsheetOpen((v) => !v)}
+                title="Abrir Cheatsheet de comandos (atalho ?)"
+              >
+                Cheatsheet (?)
+              </button>
+              <span className="badge reward">{usuarioAtivo.pontos || 0} pts</span>
+            </div>
           </header>
         )}
 
@@ -349,6 +491,7 @@ export default function App() {
               labs={labs}
               carreiras={carreiras}
               missaoDiaria={missaoDiaria}
+              desafioSemanal={desafioSemanal}
               modoLivre={modoLivre}
               labAtivo={labAtivo}
               labAcaoId={labAcaoId}
@@ -361,6 +504,7 @@ export default function App() {
               onToggleModoLivre={(novoLivre) =>
                 handleAtualizarPreferencias({ modo_livre: novoLivre })
               }
+              onToggleFavorito={handleToggleFavorito}
             />
           )}
 
@@ -379,7 +523,30 @@ export default function App() {
               usuarioAtivo={usuarioAtivo}
               trilhas={trilhas}
               labs={labs}
+              frameworksCatalogo={frameworksCatalogo}
               onRefreshUser={atualizarUsuarioELista}
+              onGoExames={() => {
+                setCtfAtualId(null);
+                setView("exames");
+              }}
+            />
+          )}
+
+          {view === "exames" && (
+            <ExamView
+              usuarioAtual={usuarioAtivo}
+              catalogo={catalogoObj}
+              onUsuarioAtualizado={handleUsuarioAtualizado}
+              onToast={pushToast}
+            />
+          )}
+
+          {view === "flashcards" && (
+            <FlashcardsView
+              usuarioAtual={usuarioAtivo}
+              catalogo={catalogoObj}
+              onUsuarioAtualizado={handleUsuarioAtualizado}
+              onToast={pushToast}
             />
           )}
 
@@ -387,6 +554,9 @@ export default function App() {
             <LabDetailView
               lab={labAtual}
               usuarioAtivo={usuarioAtivo}
+              hostKali={hostKali}
+              initialSubtab={labInitialSubtab}
+              onConsumeInitialSubtab={() => setLabInitialSubtab("")}
               onBack={() => {
                 setCtfAtualId(null);
                 setView("home");
@@ -395,6 +565,11 @@ export default function App() {
               onLabAtivoChange={atualizarLabAtivo}
               onRefreshUser={atualizarUsuarioELista}
               onNotifyToast={pushToast}
+              onToggleFavorito={handleToggleFavorito}
+              onOpenCheatsheet={() => setCheatsheetOpen(true)}
+              onMissionDebriefing={(debriefing, labObj) =>
+                setDebriefingState({ debriefing, lab: labObj })
+              }
             />
           )}
 
@@ -413,6 +588,32 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <CheatsheetDrawer
+        open={cheatsheetOpen}
+        hostKali={hostKali}
+        onClose={() => setCheatsheetOpen(false)}
+      />
+
+      <MissionDebriefingModal
+        debriefing={debriefingState?.debriefing}
+        lab={debriefingState?.lab}
+        proximoLab={proximoLabDebriefing}
+        onClose={() => setDebriefingState(null)}
+        onNextLab={(nextId) => {
+          setDebriefingState(null);
+          abrirLabSeguro(nextId);
+        }}
+        onWriteup={() => {
+          const targetLabId = debriefingState?.lab?.id;
+          setDebriefingState(null);
+          if (targetLabId) {
+            setCtfAtualId(targetLabId);
+            setView("ctf");
+            setLabInitialSubtab("writeup");
+          }
+        }}
+      />
 
       <ArcadeToast toasts={toasts} onDismiss={dismissToast} />
     </div>

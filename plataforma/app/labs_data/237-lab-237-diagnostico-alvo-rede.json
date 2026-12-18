@@ -67,5 +67,33 @@
     }
   ],
   "conteudo": "# LAB 237 (BOSS Red 01) — Auditoria Consolidada no Alvo de Rede\n\n## Desafio Final da Trilha Red 01 (Fundamentos)\nEste laboratório reforça a trilha **Red 01** usando o container `alvo-rede` (`8080/tcp`). Você pode resolver usando **Netcat (`nc`)** manual ou **`curl`** direto da sua VM Kali.\n\n## Etapas Práticas\n1. Confirme o índice em `http://$ALVO:8080/` e recupere `/auditoria-rede.txt`.\n2. Capture `CHECKPOINT_BANNER`.\n3. Decodifique `EVIDENCIA_B64` (`base64 -d`) e `FECHAMENTO_HEX` (`xxd -r -p`) e revise a nota de mitigação.\n",
-  "gabarito": "# Gabarito — LAB 237 (BOSS Red 01)\n\n```bash\ncurl -s http://$ALVO:8080/auditoria-rede.txt | grep CHECKPOINT_BANNER\ncurl -s http://$ALVO:8080/auditoria-rede.txt | awk '/EVIDENCIA_B64/{print $2}' | base64 -d; echo\ncurl -s http://$ALVO:8080/auditoria-rede.txt | awk '/FECHAMENTO_HEX/{print $2}' | xxd -r -p; echo\n```\n"
+  "gabarito": "# Gabarito — LAB 237 (BOSS Red 01)\n\n```bash\ncurl -s http://$ALVO:8080/auditoria-rede.txt | grep CHECKPOINT_BANNER\ncurl -s http://$ALVO:8080/auditoria-rede.txt | awk '/EVIDENCIA_B64/{print $2}' | base64 -d; echo\ncurl -s http://$ALVO:8080/auditoria-rede.txt | awk '/FECHAMENTO_HEX/{print $2}' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-lab-237-1",
+      "pergunta": "Ao auditar serviços TCP em um servidor interno, qual princípio defensivo orienta a revisão de portas abertas e banners expostos?",
+      "opcoes": [
+        "Manter todas as portas acima de 1024 abertas para facilitar diagnósticos futuros",
+        "Desativar serviços desnecessários, restringir o acesso por firewall/allowlist e reduzir informações sensíveis exibidas em banners",
+        "Exibir o número exato de build e sistema operacional no banner para controle de inventário",
+        "Substituir serviços TCP internos por transmissão broadcast UDP"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Minimização da superfície de ataque exige expor apenas serviços indispensáveis, segmentados por rede e com banners enxutos.",
+      "pontos": 25
+    },
+    {
+      "id": "q-lab-237-2",
+      "pergunta": "Por que servir endpoints administrativos ou relatórios internos apenas em HTTP sem TLS representa risco mesmo em redes locais?",
+      "opcoes": [
+        "Porque HTTP puro não suporta códigos de status 404",
+        "Porque navegadores modernos proíbem conexões TCP em portas locais",
+        "Porque o protocolo HTTP impede a compressão de arquivos de texto",
+        "Porque credenciais, tokens e dados transitam em claro, ficando vulneráveis à interceptação e alteração em redes compartilhadas"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Confiança implícita na rede local contraria Zero Trust; cifrar comunicações internas com TLS protege confidencialidade e integridade em trânsito.",
+      "pontos": 25
+    }
+  ]
 }

@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# PURPLE 125 — Correlação Red→Blue: Cadeia Completa MITRE\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nDesafio final da trilha Purple 01: ligue reconhecimento, artefatos web e logs de telemetria em um mapa completo de detecção.\n\n- **Página na rede local:** `http://127.0.0.1:8085/purple/mitre-matrix`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/purple/mitre-matrix`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": "# Gabarito — PURPLE 125\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/purple-125-cadeia-mitre-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/purple-125-cadeia-mitre-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/purple-125-cadeia-mitre-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — PURPLE 125\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/purple-125-cadeia-mitre-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/purple-125-cadeia-mitre-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/purple-125-cadeia-mitre-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-purple-125-1",
+      "pergunta": "Qual é o principal valor defensivo de mapear cenários simulados para categorias táticas de um framework de ameaças em exercícios Purple Team?",
+      "opcoes": [
+        "Garantir que toda regra de detecção dependa apenas de um único endereço IP",
+        "Identificar lacunas de visibilidade e detecção ao longo do ciclo de um ataque em vez de focar apenas em indicadores isolados",
+        "Substituir inventário de ativos e gestão de vulnerabilidades",
+        "Eliminar a necessidade de telemetria em endpoints e servidores web"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "O mapeamento comportamental por táticas evidencia onde há pontos cegos de telemetria e prioriza detecções duráveis.",
+      "pontos": 25
+    },
+    {
+      "id": "q-purple-125-2",
+      "pergunta": "Em uma rodada Purple Team que testa uma regra de detecção no SIEM, qual resultado demonstra validação bem-sucedida?",
+      "opcoes": [
+        "A ausência total de logs durante a execução da simulação controlada",
+        "A geração de milhares de alertas genéricos sem contexto do ativo",
+        "A desativação temporária do firewall para simplificar o teste",
+        "O registro fiel da telemetria esperada e o disparo preciso do alerta com contexto acionável para triagem"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Validar detecção significa confirmar a cadeia completa: geração do log, ingestão correta, correlação precisa e contexto útil ao analista.",
+      "pontos": 25
+    }
+  ]
 }

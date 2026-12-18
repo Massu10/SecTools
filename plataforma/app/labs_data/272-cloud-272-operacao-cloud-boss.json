@@ -69,5 +69,33 @@
   ],
   "conteudo": "# CLOUD 306 (BOSS Cloud 03) — Arquitetura Cloud Resiliente & Segura\n\n## Cenário (Capstone Cloud 03)\nChefão da Cloud 03: integre RBAC mínimo, cofre de segredos, registry assinado e backups imutáveis no plano final de governança Cloud.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud03/cloud-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud03/cloud-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud03/cloud-boss` com `curl -sI` para coletar `X-Cloud03-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
   "gabarito": "# Gabarito — CLOUD 306\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud03-Boss):\ncurl -sI http://$ALVO/cloud03/cloud-boss | grep -i X-Cloud03-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud03/cloud-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud03/cloud-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- RBAC mínimo; Secrets Manager com rotação; Imagens assinadas; Backups imutáveis testados\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-cloud-306-1",
+      "pergunta": "Qual proteção é alcançada ao assinar criptograficamente imagens de container e validar a assinatura no controle de admissão antes do deploy?",
+      "opcoes": [
+        "Eliminação automática de bugs lógicos no código-fonte",
+        "Dispensa de controle de acesso RBAC no cluster",
+        "Garantia de proveniência e integridade, impedindo que imagens adulteradas ou não autorizadas sejam executadas em produção",
+        "Criptografia dos dados em trânsito entre microsserviços"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Verificação de assinatura na admissão fecha brechas na cadeia de suprimentos, assegurando que apenas artefatos confiáveis entrem em produção.",
+      "pontos": 25
+    },
+    {
+      "id": "q-cloud-306-2",
+      "pergunta": "Qual propriedade é determinante para que backups em nuvem viabilizem recuperação confiável após um incidente destrutivo ou ransomware?",
+      "opcoes": [
+        "Imutabilidade (WORM), isolamento em conta/cofre segregado com controle de acesso rigoroso e testes periódicos de restauração",
+        "Armazenamento na mesma pasta gravável do servidor de produção",
+        "Uso das mesmas credenciais administrativas da aplicação para apagar snapshots",
+        "Criação de backups sem nunca testar o procedimento de restore"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Backups imutáveis, segregados e testados impedem que um invasor com acesso à produção destrua a última linha de recuperação.",
+      "pontos": 25
+    }
+  ]
 }

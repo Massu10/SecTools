@@ -64,5 +64,33 @@
     }
   ],
   "conteudo": "# FORENSE 07 (BOSS Blue 05) — Snapshot Linux: Permissões, Cron & SSH\n\n## Desafio Final da Trilha Blue 05 (Forense Linux & Hardening)\nScripts executados pelo `root` no `cron` com permissão `0777` e servidores SSH permitindo login direto de root por senha são riscos clássicos em servidores Linux.\n\n## Etapas do Boss\n1. Consulte `/reforco/linux-auditoria` e colete `SNAPSHOT_ID`.\n2. Analise a linha `CRON_TAB_OBSERVADO` + `PERMISSOES_EXPOSTAS` e decodifique `CRON_AUDIT_B64`.\n3. Revise `SSH_CONFIG_ATUAL` e decodifique `SSH_HARDEN_HEX`.\n",
-  "gabarito": "# Gabarito — FORENSE 07 (BOSS Blue 05)\n\n```bash\ncurl -s http://$ALVO/reforco/linux-auditoria | grep SNAPSHOT_ID\ncurl -s http://$ALVO/reforco/linux-auditoria | awk '/CRON_AUDIT_B64/{print $2}' | base64 -d; echo\ncurl -s http://$ALVO/reforco/linux-auditoria | awk '/SSH_HARDEN_HEX/{print $2}' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Corrigir permissões para `chmod 750` com dono `root:ops`.\n- Configurar `PermitRootLogin no` e `PasswordAuthentication no` no `/etc/ssh/sshd_config`.\n"
+  "gabarito": "# Gabarito — FORENSE 07 (BOSS Blue 05)\n\n```bash\ncurl -s http://$ALVO/reforco/linux-auditoria | grep SNAPSHOT_ID\ncurl -s http://$ALVO/reforco/linux-auditoria | awk '/CRON_AUDIT_B64/{print $2}' | base64 -d; echo\ncurl -s http://$ALVO/reforco/linux-auditoria | awk '/SSH_HARDEN_HEX/{print $2}' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Corrigir permissões para `chmod 750` com dono `root:ops`.\n- Configurar `PermitRootLogin no` e `PasswordAuthentication no` no `/etc/ssh/sshd_config`.\n",
+  "quiz": [
+    {
+      "id": "q-forense-07-1",
+      "pergunta": "Por que um script com permissão 0777 agendado no cron para execução como root representa uma vulnerabilidade crítica em servidores Linux?",
+      "opcoes": [
+        "Porque arquivos 0777 não podem ser lidos pelo daemon cron",
+        "Porque a permissão 0777 impede o registro de logs no syslog",
+        "Porque consome excesso de inodes no sistema de arquivos /var",
+        "Porque qualquer usuário local pode modificar o script e fazer seu conteúdo ser executado com privilégios de root"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Scripts executados por usuários privilegiados devem pertencer ao root e restringir escrita a terceiros (ex.: 0700 ou 0750) em diretórios protegidos.",
+      "pontos": 25
+    },
+    {
+      "id": "q-forense-07-2",
+      "pergunta": "Qual conjunto de diretivas no sshd_config reforça o endurecimento do acesso administrativo SSH em Linux?",
+      "opcoes": [
+        "PermitRootLogin yes e PasswordAuthentication yes com portas abertas para 0.0.0.0/0",
+        "Desabilitar login direto de root, exigir autenticação por chaves públicas, restringir usuários/origens permitidas e manter versões atualizadas",
+        "Desativar logs de autenticação SSH e habilitar protocolo SSHv1 para compatibilidade",
+        "Compartilhar uma única chave privada sem senha entre toda a equipe"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Endurecer SSH combina autenticação forte por chaves individuais, remoção de login direto como root e restrição de exposição na rede.",
+      "pontos": 25
+    }
+  ]
 }

@@ -69,5 +69,33 @@
   ],
   "conteudo": "# BLUE 258 (BOSS Blue 01) — Operação Higiene Web, EXIF & Logs\n\n## Cenário (Capstone Blue 01)\nChefão da Blue 01: consolide a limpeza de arquivos temporários, remoção de metadados EXIF e triagem de padrões anômalos em logs.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/reforco/blue01-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/reforco/blue01-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/reforco/blue01-boss` com `curl -sI` para coletar `X-Blue01-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
   "gabarito": "# Gabarito — BLUE 258\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Blue01-Boss):\ncurl -sI http://$ALVO/reforco/blue01-boss | grep -i X-Blue01-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reforco/blue01-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reforco/blue01-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Limpar EXIF antes do upload; Remover .bak/.env públicos; Alertar sobre rajadas 404\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-blue-258-1",
+      "pergunta": "Por que arquivos temporários ou cópias de backup (.bak, .old, .swp) esquecidos no diretório público de um servidor web constituem risco relevante?",
+      "opcoes": [
+        "Porque impedem o balanceador de carga de rotear tráfego HTTPS",
+        "Porque podem ser servidos como texto puro sem interpretação, expondo código-fonte, configurações e credenciais internas",
+        "Porque removem automaticamente o cabeçalho Content-Security-Policy",
+        "Porque bloqueiam a rotação normal de logs do servidor"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Higiene web e deploy automatizado limpo impedem que arquivos residuais de edição ou backup sejam baixados diretamente.",
+      "pontos": 25
+    },
+    {
+      "id": "q-blue-258-2",
+      "pergunta": "Qual controle técnico no fluxo de upload de imagens protege a privacidade dos usuários contra vazamento de metadados EXIF?",
+      "opcoes": [
+        "Apenas renomear o arquivo mantendo os cabeçalhos binários originais",
+        "Solicitar que cada usuário apague manualmente a localização antes do envio",
+        "Armazenar a imagem original em diretório público sem reprocessamento",
+        "Reprocessar e remover metadados EXIF no servidor durante a ingestão, validando formato e limites de tamanho"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "A sanitização automatizada no servidor elimina coordenadas GPS e dados de dispositivo de forma consistente para todos os uploads.",
+      "pontos": 25
+    }
+  ]
 }

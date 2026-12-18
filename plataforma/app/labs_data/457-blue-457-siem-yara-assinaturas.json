@@ -1,0 +1,71 @@
+{
+  "id": "blue-457-siem-yara-assinaturas",
+  "ordem": 457,
+  "codigo": "BLUE-457",
+  "trilha_id": "trilha-blue-siem-live",
+  "equipe": "blue",
+  "is_boss": false,
+  "titulo": "SIEM Live: Assinaturas YARA Cirúrgicas em Lote de Scripts",
+  "resumo": "Inspecione amostras de scripts sintéticos e construa uma regra multi-condição (all_of) que detecte 100% dos artefatos maliciosos sem alertar notas de aula ou backups.",
+  "modo": "Prática Ao Vivo",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o motor amanhecer-siem-lab (porta 8087) e interaja via curl/jq no Kali.",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8087,
+        "nome": "Motor SIEM & Validador de Regras (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o stream JSONL em http://$ALVO:8087/api/logs/cenario-05-yara-artifact e filtre com jq para achar a 1ª flag e o IOC principal.",
+    "Envie sua regra em JSON via POST http://$ALVO:8087/api/validar-regra. Use all_of com marcadores exclusivos presentes nos artefatos maliciosos sintéticos (ex: 'X-AMNH-BEACON-V2' e 'stage_dropper_sim') evitando scripts de backup legítimos.",
+    "Depois de confirmar o IOC exato nos logs, chame GET http://$ALVO:8087/api/contencao/cenario-05-yara-artifact?ioc=<IOC> para liberar a flag de contenção."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8087/api/logs/cenario-05-yara-artifact | jq .",
+      "objetivo": "Inspecionar os eventos JSONL do cenário e localizar a flag de hunting e o IOC"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-05-yara-artifact\",\"regra\":{\"all_of\":[\"X-AMNH-BEACON-V2\",\"stage_dropper_sim\"]}}' | jq .",
+      "objetivo": "Validar regra de detecção defensiva no motor SIEM (exige Precision >= 90% e Recall 100%)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS 'http://$ALVO:8087/api/contencao/cenario-05-yara-artifact?ioc=X-AMNH-BEACON-V2' | jq .",
+      "objetivo": "Aplicar contenção com o IOC confirmado e obter a 3ª flag"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-457-siem-yara-assinaturas-f1",
+      "titulo": "Etapa 1 — Threat Hunting nos Logs JSONL",
+      "descricao": "Extraia a flag de triagem escondida nos eventos maliciosos do cenário.",
+      "pontos": 55,
+      "sha256": "cd746941429d387ca91393b23666ff6a67c9581d6bd65138adb272d0840db241"
+    },
+    {
+      "id": "blue-457-siem-yara-assinaturas-f2",
+      "titulo": "Etapa 2 — Regra SIEM Aprovada (Precision >= 90%, Recall 100%)",
+      "descricao": "Valide uma regra cirúrgica em POST /api/validar-regra sem falsos positivos.",
+      "pontos": 70,
+      "sha256": "19811eabf13e9bf69b24eaf8f337579da2066666bf84a4e3afccc25305c75a89"
+    },
+    {
+      "id": "blue-457-siem-yara-assinaturas-f3",
+      "titulo": "Etapa 3 — Contenção & IOC Confirmado",
+      "descricao": "Confirme o IOC principal no endpoint /api/contencao/<cenario>?ioc=...",
+      "pontos": 55,
+      "sha256": "da9b2a0bcf6c19859697f5b358a107733ec41a62adc5e4aa7720a0367fe85553"
+    }
+  ],
+  "conteudo": "## Cenário Blue Team SIEM — Assinatura YARA Defensiva: Triagem de Scripts Suspeitos\n\nO container **amanhecer-siem-lab** (`porta 8087`) executa um motor real de avaliação de regras defensivas.\n\n### Fluxo de Engenharia de Detecção\n1. **Coleta & Hunting:** baixe os eventos em `GET http://$ALVO:8087/api/logs/cenario-05-yara-artifact` e analise os campos com `jq`.\n2. **Engenharia de Regra:** envie uma regra JSON para `POST http://$ALVO:8087/api/validar-regra` usando `filtros` (match por campo), `all_of`, `any_of`, `contem` ou `not_contains`.\n   - O motor calcula ao vivo **TP, FP, TN, FN, Precision e Recall**.\n   - A flag da etapa 2 só é liberada com **Recall = 100%** e **Precision ≥ 90%**.\n3. **Contenção:** identifique o IOC principal nos logs e valide em `GET http://$ALVO:8087/api/contencao/cenario-05-yara-artifact?ioc=<valor>`.\n",
+  "gabarito": "### Gabarito Defensivo Completo (Kali)\n```bash\n# 1) Triagem nos logs JSONL\ncurl -sS http://$ALVO:8087/api/logs/cenario-05-yara-artifact | jq .\n\n# 2) Validação da regra no motor SIEM\ncurl -sS -X POST http://$ALVO:8087/api/validar-regra \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"cenario\":\"cenario-05-yara-artifact\",\"regra\":{\"all_of\":[\"X-AMNH-BEACON-V2\",\"stage_dropper_sim\"]}}' | jq .\n\n# 3) Confirmação de contenção pelo IOC extraído\ncurl -sS 'http://$ALVO:8087/api/contencao/cenario-05-yara-artifact?ioc=X-AMNH-BEACON-V2' | jq .\n```\n"
+}

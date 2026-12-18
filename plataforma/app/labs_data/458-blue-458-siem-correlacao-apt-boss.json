@@ -1,0 +1,99 @@
+{
+  "id": "blue-458-siem-correlacao-apt-boss",
+  "ordem": 458,
+  "codigo": "BLUE-458",
+  "trilha_id": "trilha-blue-siem-live",
+  "equipe": "blue",
+  "is_boss": true,
+  "titulo": "BOSS SIEM: Correlação Multi-Estágio & Erradicação",
+  "resumo": "Correlacione acesso inicial, persistência systemd e beacon C2 no motor SIEM ao vivo, entregue regra com Precision >= 90% / Recall 100% e confirme a contenção do serviço.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o motor amanhecer-siem-lab (porta 8087) e interaja via curl/jq no Kali.",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8087,
+        "nome": "Motor SIEM & Validador de Regras (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o stream JSONL em http://$ALVO:8087/api/logs/cenario-06-cadeia-apt-boss e filtre com jq para achar a 1ª flag e o IOC principal.",
+    "Envie sua regra em JSON via POST http://$ALVO:8087/api/validar-regra. Correlacione o ator através do marcador comum da cadeia (actor_tag='SHADOW-OPS-9' ou service='svc-updater-shadow' / host='srv-core-07' com severity='high').",
+    "Depois de confirmar o IOC exato nos logs, chame GET http://$ALVO:8087/api/contencao/cenario-06-cadeia-apt-boss?ioc=<IOC> para liberar a flag de contenção."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8087/api/logs/cenario-06-cadeia-apt-boss | jq .",
+      "objetivo": "Inspecionar os eventos JSONL do cenário e localizar a flag de hunting e o IOC"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-06-cadeia-apt-boss\",\"regra\":{\"filtros\":{\"actor_tag\":\"SHADOW-OPS-9\",\"severity\":\"high\"}}}' | jq .",
+      "objetivo": "Validar regra de detecção defensiva no motor SIEM (exige Precision >= 90% e Recall 100%)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS 'http://$ALVO:8087/api/contencao/cenario-06-cadeia-apt-boss?ioc=svc-updater-shadow' | jq .",
+      "objetivo": "Aplicar contenção com o IOC confirmado e obter a 3ª flag"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-458-siem-correlacao-apt-boss-f1",
+      "titulo": "Etapa 1 — Threat Hunting nos Logs JSONL",
+      "descricao": "Extraia a flag de triagem escondida nos eventos maliciosos do cenário.",
+      "pontos": 80,
+      "sha256": "660174f1cca6bfaafb9d14bfc2ff38be8896b11eef134fd06dc773fcbb205d86"
+    },
+    {
+      "id": "blue-458-siem-correlacao-apt-boss-f2",
+      "titulo": "Etapa 2 — Regra SIEM Aprovada (Precision >= 90%, Recall 100%)",
+      "descricao": "Valide uma regra cirúrgica em POST /api/validar-regra sem falsos positivos.",
+      "pontos": 95,
+      "sha256": "ebdeefcb90c3f53c19bef47af5d052b9035204dfb78e805301d86c3c5bce17a4"
+    },
+    {
+      "id": "blue-458-siem-correlacao-apt-boss-f3",
+      "titulo": "Etapa 3 — Contenção & IOC Confirmado",
+      "descricao": "Confirme o IOC principal no endpoint /api/contencao/<cenario>?ioc=...",
+      "pontos": 80,
+      "sha256": "780f954c83f2a77e5189a9be502451b06004548606057ab9b40c3f862cca8e94"
+    }
+  ],
+  "conteudo": "## Cenário Blue Team SIEM — BOSS SIEM: Correlação Multi-Estágio (Acesso → Persistência → Beacon)\n\nO container **amanhecer-siem-lab** (`porta 8087`) executa um motor real de avaliação de regras defensivas.\n\n### Fluxo de Engenharia de Detecção\n1. **Coleta & Hunting:** baixe os eventos em `GET http://$ALVO:8087/api/logs/cenario-06-cadeia-apt-boss` e analise os campos com `jq`.\n2. **Engenharia de Regra:** envie uma regra JSON para `POST http://$ALVO:8087/api/validar-regra` usando `filtros` (match por campo), `all_of`, `any_of`, `contem` ou `not_contains`.\n   - O motor calcula ao vivo **TP, FP, TN, FN, Precision e Recall**.\n   - A flag da etapa 2 só é liberada com **Recall = 100%** e **Precision ≥ 90%**.\n3. **Contenção:** identifique o IOC principal nos logs e valide em `GET http://$ALVO:8087/api/contencao/cenario-06-cadeia-apt-boss?ioc=<valor>`.\n",
+  "gabarito": "### Gabarito Defensivo Completo (Kali)\n```bash\n# 1) Triagem nos logs JSONL\ncurl -sS http://$ALVO:8087/api/logs/cenario-06-cadeia-apt-boss | jq .\n\n# 2) Validação da regra no motor SIEM\ncurl -sS -X POST http://$ALVO:8087/api/validar-regra \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"cenario\":\"cenario-06-cadeia-apt-boss\",\"regra\":{\"filtros\":{\"actor_tag\":\"SHADOW-OPS-9\",\"severity\":\"high\"}}}' | jq .\n\n# 3) Confirmação de contenção pelo IOC extraído\ncurl -sS 'http://$ALVO:8087/api/contencao/cenario-06-cadeia-apt-boss?ioc=svc-updater-shadow' | jq .\n```\n",
+  "quiz": [
+    {
+      "id": "q-blue458-1",
+      "pergunta": "Na engenharia de detecção SIEM, o que significa uma regra alcançar Recall 100% mas Precision 40%?",
+      "opcoes": [
+        "Ela detectou todos os eventos maliciosos, mas gerou muitos falsos positivos em eventos legítimos",
+        "Ela perdeu 60% dos ataques reais e não disparou nenhum falso positivo",
+        "O SIEM está desligado e descartou 40% dos logs recebidos",
+        "A regra bloqueou automaticamente todos os usuários administradores"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Recall mede a fração de ameaças reais detectadas (TP/(TP+FN)); Precision mede quantos alertas disparados eram realmente maliciosos (TP/(TP+FP)). Baixa precisão causa fadiga de alertas no SOC.",
+      "pontos": 25
+    },
+    {
+      "id": "q-blue458-2",
+      "pergunta": "Qual técnica reduz falsos positivos em regras Sigma/YARA sem perder cobertura de detecção?",
+      "opcoes": [
+        "Combinar múltiplos campos contextuais (ex: parent_image + cmdline) e cláusulas de exclusão específicas",
+        "Alertar apenas uma palavra genérica como 'admin' ou 'union' em qualquer campo",
+        "Desativar logs de processos e confiar apenas em firewalls de perímetro",
+        "Aumentar o intervalo de retenção dos logs para 1 ano"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Correlacionar campos específicos (como processo pai + argumentos suspeitos) com exclusões cirúrgicas mantém Recall 100% elevando a Precision para perto de 100%.",
+      "pontos": 25
+    }
+  ]
+}

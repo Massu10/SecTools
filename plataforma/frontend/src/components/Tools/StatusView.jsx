@@ -1,12 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   PxRefresh,
   PxContainer,
   PxPlay,
   PxSquare,
   PxCompass,
+  PxActivity,
+  PxCopy,
+  PxCheck,
 } from "../Common/PixelUiIcons";
 import { RetroLabStatusLed, RetroPixelIcon } from "../Common/RetroIcons";
+import { api } from "../../api";
 
 export default function StatusView({
   statusData,
@@ -16,12 +20,42 @@ export default function StatusView({
   onGoHome,
   onStopActiveLab,
 }) {
+  const [diagData, setDiagData] = useState(null);
+  const [diagLoading, setDiagLoading] = useState(false);
+  const [diagErro, setDiagErro] = useState("");
+  const [cmdCopiado, setCmdCopiado] = useState(false);
+  const [checkMarcados, setCheckMarcados] = useState({});
+
   const banco = statusData?.banco || {};
   const servicos = statusData?.servicos || [];
   const containersLabs = statusData?.containers_labs || [];
   const labAtivo = statusData?.lab_ativo || {};
   const host = statusData?.host || "alvo-rede";
   const emDocker = statusData?.modo_execucao === "docker";
+
+  async function handleTestarConectividade() {
+    setDiagLoading(true);
+    setDiagErro("");
+    try {
+      const res = await api.obterDiagnosticoRede();
+      setDiagData(res);
+    } catch (err) {
+      setDiagErro(err.message || "Não foi possível executar o diagnóstico de rede.");
+    } finally {
+      setDiagLoading(false);
+    }
+  }
+
+  function handleCopiarComandoKali() {
+    if (!diagData?.comando_kali) return;
+    navigator.clipboard?.writeText(diagData.comando_kali);
+    setCmdCopiado(true);
+    setTimeout(() => setCmdCopiado(false), 1600);
+  }
+
+  function toggleCheckItem(idx) {
+    setCheckMarcados((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  }
 
   return (
     <section>
@@ -158,6 +192,168 @@ export default function StatusView({
               ))}
             </div>
           </>
+        )}
+      </div>
+
+      {/* Card de Diagnóstico 1-Clique Kali <-> Host */}
+      <div className="card diag-card">
+        <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+          <div>
+            <h2 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+              <PxActivity size={18} />
+              Diagnóstico 1-Clique Kali ↔ Host
+            </h2>
+            <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.86rem" }}>
+              Sonda os containers alvo, verifica portas TCP acessíveis e gera o bloco pronto de
+              verificação para a VM Kali Linux.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-cyan btn-sm"
+            disabled={diagLoading}
+            onClick={handleTestarConectividade}
+          >
+            {diagLoading ? (
+              <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+            ) : (
+              <PxActivity size={14} />
+            )}
+            {diagLoading ? "Testando..." : "Testar Conectividade"}
+          </button>
+        </div>
+
+        {diagErro && <div className="alert error">{diagErro}</div>}
+
+        {!diagData && !diagLoading && (
+          <div className="diag-empty">
+            Clique em <strong>Testar Conectividade</strong> para inspecionar os containers, testar as
+            portas TCP e gerar o comando pronto para o seu Kali Linux.
+          </div>
+        )}
+
+        {diagData && (
+          <div className="diag-results">
+            <div className="row" style={{ gap: 8, marginBottom: 14 }}>
+              <span className="badge neon">Host Kali: {diagData.host_kali || "192.168.56.1"}</span>
+              <span className={`badge ${diagData.modo_execucao === "docker" ? "ok" : "warn"}`}>
+                Modo: {diagData.modo_execucao || "local"}
+              </span>
+              {diagData.lab_ativo?.lab_id ? (
+                <span className="badge ok">
+                  Lab Ativo: {diagData.lab_ativo.titulo || diagData.lab_ativo.lab_id}
+                </span>
+              ) : (
+                <span className="badge">Nenhum lab ativo (Standby)</span>
+              )}
+            </div>
+
+            <div className="diag-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Container Alvo</th>
+                    <th>Hostname / IP Interno</th>
+                    <th>Status</th>
+                    <th>Portas TCP</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(diagData.alvos || []).map((alvo) => (
+                    <tr key={alvo.container}>
+                      <td>
+                        <div className="row" style={{ gap: 8 }}>
+                          <RetroLabStatusLed online={Boolean(alvo.ativo)} size={13} />
+                          <strong>{alvo.container}</strong>
+                        </div>
+                      </td>
+                      <td>
+                        <code>{alvo.hostname}</code>
+                        {alvo.ip_interno && (
+                          <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
+                            {alvo.ip_interno}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <span className={`badge ${alvo.ativo ? "ok" : "neon"}`}>
+                          {alvo.ativo ? "Online" : alvo.status || "Standby"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="diag-ports-list">
+                          {(alvo.portas || []).length === 0 ? (
+                            <span style={{ color: "var(--muted)", fontSize: "0.78rem" }}>—</span>
+                          ) : (
+                            (alvo.portas || []).map((p) => (
+                              <span
+                                key={`${alvo.container}-${p.porta}`}
+                                className={`badge ${p.acessivel ? "ok" : "danger"}`}
+                                title={
+                                  p.acessivel
+                                    ? `Porta TCP ${p.porta} acessível`
+                                    : `Porta TCP ${p.porta} fechada / container em standby`
+                                }
+                              >
+                                {p.porta}/{p.protocolo || "tcp"} · {p.acessivel ? "OK" : "OFF"}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {diagData.comando_kali && (
+              <div className="diag-kali-block">
+                <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+                  <strong style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.88rem" }}>
+                    <RetroPixelIcon name="terminal" size={16} />
+                    Comando pronto para colar no Kali Linux
+                  </strong>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${cmdCopiado ? "btn-cyan" : "btn-sec"}`}
+                    onClick={handleCopiarComandoKali}
+                  >
+                    {cmdCopiado ? <PxCheck size={13} /> : <PxCopy size={13} />}
+                    {cmdCopiado ? "Copiado!" : "Copiar comando"}
+                  </button>
+                </div>
+                <pre className="cheatsheet-code">
+                  <code>{diagData.comando_kali}</code>
+                </pre>
+              </div>
+            )}
+
+            {Array.isArray(diagData.checklist) && diagData.checklist.length > 0 && (
+              <div className="diag-checklist-box">
+                <strong style={{ display: "block", marginBottom: 8, fontSize: "0.88rem" }}>
+                  Checklist Interativo de Troubleshooting
+                </strong>
+                <ul className="diag-checklist">
+                  {diagData.checklist.map((item, idx) => {
+                    const checked = Boolean(checkMarcados[idx]);
+                    return (
+                      <li key={idx} className={checked ? "is-checked" : ""}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleCheckItem(idx)}
+                          />
+                          <span>{item}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </section>

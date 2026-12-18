@@ -69,5 +69,33 @@
   ],
   "conteudo": "# PURPLE 278 (BOSS Purple 03) — Programa de Engenharia de Detecção\n\n## Cenário (Capstone Purple 03)\nChefão da Purple 03: una cobertura de telemetria, tuning de ruído, testes de regressão e métricas MTTD/MTTR.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/purple03/deteccao-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/purple03/deteccao-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/purple03/deteccao-boss` com `curl -sI` para coletar `X-Purple03-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
   "gabarito": "# Gabarito — PURPLE 278\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Purple03-Boss):\ncurl -sI http://$ALVO/purple03/deteccao-boss | grep -i X-Purple03-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/purple03/deteccao-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/purple03/deteccao-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Mapa de telemetria; Ciclo contínuo de tuning; Testes automatizados de regras; KPIs MTTD/MTTR\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-purple-278-1",
+      "pergunta": "Por que gerenciar regras de detecção como código (Detection-as-Code) com revisão e testes de regressão melhora o desempenho do SOC?",
+      "opcoes": [
+        "Porque dispensa a coleta de logs nos endpoints monitorados",
+        "Porque garante versionamento, valida que alterações não quebrem detecções existentes e facilita o tuning contínuo contra falsos positivos",
+        "Porque bloqueia automaticamente todos os alertas de baixa severidade sem revisão",
+        "Porque elimina a necessidade de analistas na triagem de incidentes"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Aplicar práticas de engenharia de software às regras de detecção eleva confiabilidade, rastreabilidade e redução sustentável de ruído.",
+      "pontos": 25
+    },
+    {
+      "id": "q-purple-278-2",
+      "pergunta": "O que representam respectivamente as métricas MTTD e MTTR na gestão operacional de defesa cibernética?",
+      "opcoes": [
+        "Tempo médio de compilação do software e taxa de compressão de logs",
+        "Número total de regras no SIEM e quantidade de firewalls ativos",
+        "Custo médio de licenças de segurança e tempo de expiração de senhas",
+        "Tempo médio para detectar um incidente (Mean Time to Detect) e tempo médio para responder/recuperar (Mean Time to Respond/Recover)"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "MTTD e MTTR medem a rapidez com que a organização percebe e contém ameaças, orientando investimentos em telemetria e automação.",
+      "pontos": 25
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   PxPlay,
   PxSquare,
@@ -44,12 +44,32 @@ function carregarEquipe() {
   }
 }
 
+function obterAlvoLab(lab) {
+  const host = lab?.como_rodar?.alvo_host;
+  if (
+    host === "web-labs" ||
+    host === "app-interativo" ||
+    host === "alvo-rede" ||
+    host === "siem-lab" ||
+    host === "linux-box"
+  ) {
+    return host;
+  }
+  const containers = lab?.como_rodar?.containers || [];
+  if (containers.includes("amanhecer-siem-lab")) return "siem-lab";
+  if (containers.includes("amanhecer-linux-box")) return "linux-box";
+  if (containers.includes("amanhecer-app-interativo")) return "app-interativo";
+  if (containers.includes("amanhecer-web-labs")) return "web-labs";
+  return "alvo-rede";
+}
+
 export default function TracksView({
   usuarioAtivo,
   trilhas,
   labs,
   carreiras = [],
   missaoDiaria = null,
+  desafioSemanal = null,
   modoLivre = false,
   labAtivo,
   labAcaoId,
@@ -60,6 +80,7 @@ export default function TracksView({
   onStopActiveLab,
   onGoUsers,
   onToggleModoLivre,
+  onToggleFavorito,
 }) {
   const [abertas, setAbertas] = useState(carregarAbertas);
   const [equipeFiltro, setEquipeFiltro] = useState(carregarEquipe);
@@ -67,12 +88,36 @@ export default function TracksView({
   const [carreiraTrilhasAbertas, setCarreiraTrilhasAbertas] = useState({});
   const [buscaTexto, setBuscaTexto] = useState("");
   const [toolFiltro, setToolFiltro] = useState("");
+  const [statusFiltro, setStatusFiltro] = useState("todos");
+  const [alvoFiltro, setAlvoFiltro] = useState("todos");
+  const [frameworkFiltro, setFrameworkFiltro] = useState("todos");
   const [togglingLivre, setTogglingLivre] = useState(false);
+
+  useEffect(() => {
+    function handleFocusSearch() {
+      setModoVisao("divisoes");
+      setTimeout(() => {
+        const el = document.getElementById("busca-global-labs");
+        if (el) {
+          el.focus();
+          el.select?.();
+        }
+      }, 40);
+    }
+    window.addEventListener("amanhecer:focus-search", handleFocusSearch);
+    return () => window.removeEventListener("amanhecer:focus-search", handleFocusSearch);
+  }, []);
 
   const concluidos = useMemo(
     () => new Set(usuarioAtivo?.labs_concluidos || []),
     [usuarioAtivo?.labs_concluidos]
   );
+  const favoritosSet = useMemo(
+    () => new Set(usuarioAtivo?.favoritos || []),
+    [usuarioAtivo?.favoritos]
+  );
+  const notasDebriefing = usuarioAtivo?.notas_debriefing || {};
+  const writeupsMap = usuarioAtivo?.writeups || {};
   const flagsPorLab = usuarioAtivo?.flags_capturadas || {};
 
   const { totalFlagsGlobal, totalFlagsCapturadas } = useMemo(() => {
@@ -142,12 +187,65 @@ export default function TracksView({
       usuarioAtivo.missao_diaria_concluida.includes(missaoDiaria.data)
   );
 
+  const chaveSemana = desafioSemanal?.semana || "";
+  const metaSemanal = Number(desafioSemanal?.meta || 3);
+  const progressoSemanalAtual = chaveSemana
+    ? Number(usuarioAtivo?.progresso_semanal?.[chaveSemana] || 0)
+    : 0;
+  const semanalConcluido = Boolean(
+    chaveSemana &&
+      Array.isArray(usuarioAtivo?.desafio_semanal_concluido) &&
+      usuarioAtivo.desafio_semanal_concluido.includes(chaveSemana)
+  );
+  const pctSemanal =
+    metaSemanal > 0 ? Math.min(100, Math.round((progressoSemanalAtual / metaSemanal) * 100)) : 0;
+
   const streakAtual = Number(usuarioAtivo?.streak_atual || 0);
   const melhorStreak = Number(usuarioAtivo?.melhor_streak || 0);
 
-  const filtroAtivo = Boolean(buscaTexto.trim() || toolFiltro);
+  const filtroAtivo = Boolean(
+    buscaTexto.trim() ||
+      toolFiltro ||
+      statusFiltro !== "todos" ||
+      alvoFiltro !== "todos" ||
+      frameworkFiltro !== "todos"
+  );
 
   function labCombinaFiltro(lab) {
+    if (statusFiltro !== "todos") {
+      const done = concluidos.has(lab.id);
+      const capCount = (flagsPorLab[lab.id] || []).length;
+      const rodando = labAtivo?.lab_id === lab.id;
+      const isFav = favoritosSet.has(lab.id);
+      const temWriteup = Boolean((writeupsMap[lab.id] || "").trim());
+
+      if (statusFiltro === "nao_iniciados" && (done || capCount > 0 || rodando)) return false;
+      if (statusFiltro === "em_andamento" && (done || (capCount === 0 && !rodando))) return false;
+      if (statusFiltro === "concluidos" && !done) return false;
+      if (statusFiltro === "favoritos" && !isFav) return false;
+      if (statusFiltro === "sem_writeup" && temWriteup) return false;
+    }
+
+    if (alvoFiltro !== "todos") {
+      if (obterAlvoLab(lab) !== alvoFiltro) return false;
+    }
+
+    if (frameworkFiltro !== "todos") {
+      const fw = lab.frameworks || {};
+      const mitre = fw.mitre || [];
+      const owasp = fw.owasp || [];
+      const certs = fw.certificacoes || [];
+      if (frameworkFiltro === "MITRE") {
+        if (mitre.length === 0) return false;
+      } else if (frameworkFiltro === "OWASP") {
+        if (owasp.length === 0) return false;
+      } else {
+        const alvoFw = frameworkFiltro.toLowerCase();
+        const todasTags = [...certs, ...owasp, ...mitre];
+        if (!todasTags.some((t) => String(t).toLowerCase().includes(alvoFw))) return false;
+      }
+    }
+
     if (toolFiltro) {
       const tools = lab.ferramentas || [];
       const blob = `${lab.titulo} ${lab.resumo}`.toLowerCase();
@@ -155,10 +253,23 @@ export default function TracksView({
     }
     const q = buscaTexto.trim().toLowerCase();
     if (q) {
-      const blob = `${lab.codigo} ${lab.titulo} ${lab.resumo} ${(lab.ferramentas || []).join(" ")}`.toLowerCase();
+      const fwBlob = [
+        ...(lab.frameworks?.mitre || []),
+        ...(lab.frameworks?.owasp || []),
+        ...(lab.frameworks?.certificacoes || []),
+      ].join(" ");
+      const blob = `${lab.codigo} ${lab.titulo} ${lab.resumo} ${(lab.ferramentas || []).join(" ")} ${fwBlob}`.toLowerCase();
       if (!blob.includes(q)) return false;
     }
     return true;
+  }
+
+  function limparFiltros() {
+    setBuscaTexto("");
+    setToolFiltro("");
+    setStatusFiltro("todos");
+    setAlvoFiltro("todos");
+    setFrameworkFiltro("todos");
   }
 
   const trilhasRenderizaveis = trilhasVisiveis
@@ -331,6 +442,38 @@ export default function TracksView({
             </>
           ) : (
             <small style={{ color: "var(--muted)" }}>Missão diária em preparo...</small>
+          )}
+        </div>
+
+        {/* 2b. Desafio Semanal */}
+        <div className={`spotlight-card weekly-challenge-banner ${semanalConcluido ? "is-done" : ""}`}>
+          <div className="spotlight-eyebrow">
+            <PxTrophy size={13} />
+            Desafio Semanal {chaveSemana ? `· ${chaveSemana}` : ""}
+          </div>
+          {desafioSemanal ? (
+            <>
+              <strong className="spotlight-title" title={desafioSemanal.descricao || desafioSemanal.titulo}>
+                {desafioSemanal.titulo}
+              </strong>
+              <div className="weekly-progress-track" aria-label={`Progresso semanal ${progressoSemanalAtual} de ${metaSemanal}`}>
+                <div className="weekly-progress-fill" style={{ width: `${pctSemanal}%` }} />
+              </div>
+              <div className="spotlight-footer">
+                <span className="badge neon">
+                  {Math.min(progressoSemanalAtual, metaSemanal)}/{metaSemanal}
+                </span>
+                {semanalConcluido ? (
+                  <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    <PxCheckCircle size={12} /> Concluído!
+                  </span>
+                ) : (
+                  <span className="badge reward">+{desafioSemanal.bonus_xp || 200} XP</span>
+                )}
+              </div>
+            </>
+          ) : (
+            <small style={{ color: "var(--muted)" }}>Desafio semanal em preparo...</small>
           )}
         </div>
 
@@ -592,13 +735,16 @@ export default function TracksView({
             divisaoShort={divisaoAtual.short}
             buscaTexto={buscaTexto}
             toolFiltro={toolFiltro}
+            statusFiltro={statusFiltro}
+            alvoFiltro={alvoFiltro}
+            frameworkFiltro={frameworkFiltro}
             totalEncontrados={totalEncontradosFiltro}
             onBuscaChange={setBuscaTexto}
             onToolToggle={(tool) => setToolFiltro((prev) => (prev === tool ? "" : tool))}
-            onClear={() => {
-              setBuscaTexto("");
-              setToolFiltro("");
-            }}
+            onStatusChange={setStatusFiltro}
+            onAlvoChange={setAlvoFiltro}
+            onFrameworkChange={setFrameworkFiltro}
+            onClear={limparFiltros}
           />
 
           <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
@@ -644,10 +790,7 @@ export default function TracksView({
                   <button
                     type="button"
                     className="btn btn-sec btn-sm"
-                    onClick={() => {
-                      setBuscaTexto("");
-                      setToolFiltro("");
-                    }}
+                    onClick={limparFiltros}
                   >
                     Limpar filtros
                   </button>
@@ -671,6 +814,8 @@ export default function TracksView({
                       info={info}
                       isOpen={isOpen}
                       concluidos={concluidos}
+                      favoritosSet={favoritosSet}
+                      notasDebriefing={notasDebriefing}
                       flagsPorLab={flagsPorLab}
                       labAtivo={labAtivo}
                       labAcaoId={labAcaoId}
@@ -678,6 +823,7 @@ export default function TracksView({
                       onSelectLab={onSelectLab}
                       onStartLab={onStartLab}
                       onStopActiveLab={onStopActiveLab}
+                      onToggleFavorito={onToggleFavorito}
                     />
                   );
                 })

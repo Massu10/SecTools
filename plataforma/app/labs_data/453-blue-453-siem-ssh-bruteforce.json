@@ -1,0 +1,71 @@
+{
+  "id": "blue-453-siem-ssh-bruteforce",
+  "ordem": 453,
+  "codigo": "BLUE-453",
+  "trilha_id": "trilha-blue-siem-live",
+  "equipe": "blue",
+  "is_boss": false,
+  "titulo": "SIEM Live: Detecção de Força Bruta SSH (TP/FP)",
+  "resumo": "Baixe telemetria JSONL de autenticação SSH no motor SIEM local (porta 8087), identifique o IP atacante e envie uma regra sem falsos positivos.",
+  "modo": "Prática Ao Vivo",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o motor amanhecer-siem-lab (porta 8087) e interaja via curl/jq no Kali.",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8087,
+        "nome": "Motor SIEM & Validador de Regras (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o stream JSONL em http://$ALVO:8087/api/logs/cenario-01-bruteforce-ssh e filtre com jq para achar a 1ª flag e o IOC principal.",
+    "Envie sua regra em JSON via POST http://$ALVO:8087/api/validar-regra. Filtre eventos com event_type='ssh_auth_fail' e src_ip='198.51.100.77' (ou reason='invalid_password' + tentativas repetidas) sem disparar em logins válidos.",
+    "Depois de confirmar o IOC exato nos logs, chame GET http://$ALVO:8087/api/contencao/cenario-01-bruteforce-ssh?ioc=<IOC> para liberar a flag de contenção."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8087/api/logs/cenario-01-bruteforce-ssh | jq .",
+      "objetivo": "Inspecionar os eventos JSONL do cenário e localizar a flag de hunting e o IOC"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-01-bruteforce-ssh\",\"regra\":{\"filtros\":{\"event_type\":\"ssh_auth_fail\",\"src_ip\":\"198.51.100.77\"}}}' | jq .",
+      "objetivo": "Validar regra de detecção defensiva no motor SIEM (exige Precision >= 90% e Recall 100%)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS 'http://$ALVO:8087/api/contencao/cenario-01-bruteforce-ssh?ioc=198.51.100.77' | jq .",
+      "objetivo": "Aplicar contenção com o IOC confirmado e obter a 3ª flag"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-453-siem-ssh-bruteforce-f1",
+      "titulo": "Etapa 1 — Threat Hunting nos Logs JSONL",
+      "descricao": "Extraia a flag de triagem escondida nos eventos maliciosos do cenário.",
+      "pontos": 55,
+      "sha256": "88894190a454dc083b268554dfd22b9cbbc757a85ce66b79a99e2e8572f679ad"
+    },
+    {
+      "id": "blue-453-siem-ssh-bruteforce-f2",
+      "titulo": "Etapa 2 — Regra SIEM Aprovada (Precision >= 90%, Recall 100%)",
+      "descricao": "Valide uma regra cirúrgica em POST /api/validar-regra sem falsos positivos.",
+      "pontos": 70,
+      "sha256": "8304bb0def74812476c86d77141e9ef42f24169d6a46ee168639d70ab169808e"
+    },
+    {
+      "id": "blue-453-siem-ssh-bruteforce-f3",
+      "titulo": "Etapa 3 — Contenção & IOC Confirmado",
+      "descricao": "Confirme o IOC principal no endpoint /api/contencao/<cenario>?ioc=...",
+      "pontos": 55,
+      "sha256": "6d730bd70908b30113a7f98912bf6d29a9939dce34ab2c4767f391ec3659d755"
+    }
+  ],
+  "conteudo": "## Cenário Blue Team SIEM — Triagem & Detecção de Força Bruta SSH\n\nO container **amanhecer-siem-lab** (`porta 8087`) executa um motor real de avaliação de regras defensivas.\n\n### Fluxo de Engenharia de Detecção\n1. **Coleta & Hunting:** baixe os eventos em `GET http://$ALVO:8087/api/logs/cenario-01-bruteforce-ssh` e analise os campos com `jq`.\n2. **Engenharia de Regra:** envie uma regra JSON para `POST http://$ALVO:8087/api/validar-regra` usando `filtros` (match por campo), `all_of`, `any_of`, `contem` ou `not_contains`.\n   - O motor calcula ao vivo **TP, FP, TN, FN, Precision e Recall**.\n   - A flag da etapa 2 só é liberada com **Recall = 100%** e **Precision ≥ 90%**.\n3. **Contenção:** identifique o IOC principal nos logs e valide em `GET http://$ALVO:8087/api/contencao/cenario-01-bruteforce-ssh?ioc=<valor>`.\n",
+  "gabarito": "### Gabarito Defensivo Completo (Kali)\n```bash\n# 1) Triagem nos logs JSONL\ncurl -sS http://$ALVO:8087/api/logs/cenario-01-bruteforce-ssh | jq .\n\n# 2) Validação da regra no motor SIEM\ncurl -sS -X POST http://$ALVO:8087/api/validar-regra \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"cenario\":\"cenario-01-bruteforce-ssh\",\"regra\":{\"filtros\":{\"event_type\":\"ssh_auth_fail\",\"src_ip\":\"198.51.100.77\"}}}' | jq .\n\n# 3) Confirmação de contenção pelo IOC extraído\ncurl -sS 'http://$ALVO:8087/api/contencao/cenario-01-bruteforce-ssh?ioc=198.51.100.77' | jq .\n```\n"
+}

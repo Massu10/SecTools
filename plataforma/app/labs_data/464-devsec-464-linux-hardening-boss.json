@@ -1,0 +1,104 @@
+{
+  "id": "devsec-464-linux-hardening-boss",
+  "ordem": 464,
+  "codigo": "DEVSEC-464",
+  "is_boss": true,
+  "titulo": "BOSS Linux SSH: Integridade SHA-256, CIS Benchmark & Resposta a Incidentes",
+  "resumo": "Feche a operação no amanhecer-linux-box validando integridade com sha256sum -c, correlacionando a linha do tempo do incidente e selando o checklist CIS.",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o container amanhecer-linux-box (SSH porta 2222 + Manifesto HTTP 8088). Credenciais do aluno: analista / amanhecer2026.",
+    "alvo_host": "linux-box",
+    "containers": [
+      "amanhecer-linux-box"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "OpenSSH Defensivo (usuário analista)"
+      },
+      {
+        "porta": 8088,
+        "nome": "Manifesto HTTP de Auditoria Linux"
+      }
+    ]
+  },
+  "dicas": [
+    "Dentro do SSH (ssh -p 2222 analista@$ALVO), execute sha256sum -c /opt/auditoria/integridade/manifesto.sha256 e leia arquivo_alvo.txt.",
+    "Inspecione a pasta /opt/auditoria/boss/ (linha_tempo_incidente.log, checklist_hardening.txt e selo_final.txt)."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "sha256sum",
+      "parametros": "-c /opt/auditoria/integridade/manifesto.sha256",
+      "objetivo": "Validar integridade criptográfica do arquivo crítico no container Linux"
+    },
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@$ALVO 'cat /opt/auditoria/boss/*.log /opt/auditoria/boss/*.txt'",
+      "objetivo": "Correlacionar timeline de incidente, checklist CIS e selo final Boss"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-464-f1",
+      "titulo": "Etapa 1 — Verificação de Integridade SHA-256",
+      "descricao": "Valide manifesto.sha256 e extraia o selo de /opt/auditoria/integridade/arquivo_alvo.txt.",
+      "pontos": 70,
+      "sha256": "b9563c70fd09b73d2723f3e617d7ecf82e29bd80793d8005ec9c67e5e58e505e"
+    },
+    {
+      "id": "devsec-464-f2",
+      "titulo": "Etapa 2 — Linha do Tempo do Incidente",
+      "descricao": "Correlacione os 4 estágios em /opt/auditoria/boss/linha_tempo_incidente.log.",
+      "pontos": 75,
+      "sha256": "2418c11cacd411c41f6e9d5863776c3e9db4cc4326b1744c63b31c7a983b978f"
+    },
+    {
+      "id": "devsec-464-f3",
+      "titulo": "Etapa 3 — Checklist CIS Linux Benchmark",
+      "descricao": "Revise os controles em /opt/auditoria/boss/checklist_hardening.txt.",
+      "pontos": 75,
+      "sha256": "ce6e1ac883979cb46a3a9a1e26ecf7d317bb9e1345f172c95d6e70056c0e2095"
+    },
+    {
+      "id": "devsec-464-f4",
+      "titulo": "Etapa 4 — Selo Guardião Linux (Boss)",
+      "descricao": "Conclua o relatório final em /opt/auditoria/boss/selo_final.txt.",
+      "pontos": 90,
+      "sha256": "cd8f97a70925b4d8e1c7425a928742530414306c54076756d211bccca7cb201e"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-devsec464-1",
+      "pergunta": "Qual combinação de configurações representa hardening essencial do OpenSSH em servidores Linux de produção?",
+      "opcoes": [
+        "PermitRootLogin no, autenticação por chaves ED25519 (PasswordAuthentication no) e AllowUsers restrito",
+        "PermitRootLogin yes com senha curta para facilitar recuperação emergencial",
+        "Habilitar chaves ssh-dss legadas e remover MaxAuthTries",
+        "Expor a porta SSH em 0.0.0.0 sem firewall nem fail2ban"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Desabilitar login direto de root, exigir chaves criptográficas modernas (ED25519) e restringir usuários autorizados reduz drasticamente a superfície de brute-force.",
+      "pontos": 25
+    },
+    {
+      "id": "q-devsec464-2",
+      "pergunta": "Por que arquivos contendo credenciais ou chaves privadas no Linux devem receber permissão 0600 (rw-------)?",
+      "opcoes": [
+        "Para que apenas o proprietário leia e grave o arquivo, impedindo leitura por outros usuários locais e processos não privilegiados",
+        "Para tornar o arquivo executável por qualquer usuário do sistema",
+        "Para permitir que o daemon cron edite automaticamente as chaves",
+        "Porque o protocolo TLS exige permissão 0777 em certificados"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "A permissão 0600 aplica o princípio do menor privilégio no filesystem, bloqueando exposição lateral de segredos caso outra conta local seja comprometida.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "## BOSS DevSec 04 — Hardening Linux CIS & Resposta a Incidentes\n\nConecte-se via `ssh -p 2222 analista@$ALVO` (senha `amanhecer2026`) e execute o fechamento completo de auditoria:\n1. Valide a integridade do arquivo crítico com `sha256sum -c /opt/auditoria/integridade/manifesto.sha256`.\n2. Correlacione todos os eventos em `/opt/auditoria/boss/linha_tempo_incidente.log`.\n3. Revise o resumo CIS em `/opt/auditoria/boss/checklist_hardening.txt` e colete o selo final em `selo_final.txt`.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@$ALVO\nsha256sum -c /opt/auditoria/integridade/manifesto.sha256\ncat /opt/auditoria/integridade/arquivo_alvo.txt\ncat /opt/auditoria/boss/linha_tempo_incidente.log\ncat /opt/auditoria/boss/checklist_hardening.txt\ncat /opt/auditoria/boss/selo_final.txt\n```\n",
+  "trilha_id": "trilha-devsec-linux-ssh-live",
+  "equipe": "devsecops",
+  "modo": "Desafio Final (Boss)"
+}

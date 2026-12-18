@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# DEVSEC 135 — Hardening de Container Isolado\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nChefão da trilha DevSec 01: combine auditoria de Dockerfile, .env e Compose em um checklist de produção endurecida.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/dockerfile-audit`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/devsec/dockerfile-audit`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": "# Gabarito — DEVSEC 135\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-135-hardening-container-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-135-hardening-container-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-135-hardening-container-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — DEVSEC 135\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-135-hardening-container-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-135-hardening-container-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-135-hardening-container-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-devsec-135-1",
+      "pergunta": "Qual ganho de segurança é obtido ao executar containers com usuário não-root, capacidades Linux mínimas e sistema de arquivos raiz somente-leitura?",
+      "opcoes": [
+        "A imagem passa a não precisar de atualizações de segurança",
+        "Os segredos gravados em variáveis de ambiente tornam-se criptografados automaticamente",
+        "O tráfego entre containers dispensa políticas de rede",
+        "Reduz drasticamente o impacto de um eventual comprometimento da aplicação, dificultando alterações persistentes e escalação de privilégios"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Menor privilégio e imutabilidade do sistema de arquivos restringem ações pós-comprometimento dentro do container.",
+      "pontos": 25
+    },
+    {
+      "id": "q-devsec-135-2",
+      "pergunta": "Por que senhas e chaves de API não devem ser inseridas em instruções ENV/ARG de um Dockerfile nem versionadas em arquivos .env no Git?",
+      "opcoes": [
+        "Porque arquivos .env impedem o build multi-stage do Docker",
+        "Porque permanecem gravadas no histórico de camadas da imagem e no histórico do repositório, expondo credenciais a qualquer pessoa com acesso",
+        "Porque o Docker ignora variáveis definidas em arquivos .env",
+        "Porque variáveis de ambiente não funcionam em containers Linux"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Segredos devem ser injetados em tempo de execução por meio de cofres ou gerenciadores de segredos, nunca embutidos em imagens ou código.",
+      "pontos": 25
+    }
+  ]
 }

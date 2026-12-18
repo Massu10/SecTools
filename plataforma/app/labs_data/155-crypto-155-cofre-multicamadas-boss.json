@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# CRYPTO 155 — Cofre Criptográfico Multicamadas\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nChefão da trilha Crypto 01: encadeie decodificação Hex, Base64, cifra de César e XOR para abrir o cofre sintético.\n\n- **Página na rede local:** `http://127.0.0.1:8085/crypto/cifras`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/crypto/cifras`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": "# Gabarito — CRYPTO 155\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — CRYPTO 155\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-155-cofre-multicamadas-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-crypto-155-1",
+      "pergunta": "Qual é a diferença fundamental entre codificação (como Hex ou Base64) e criptografia autenticada moderna?",
+      "opcoes": [
+        "Base64 utiliza chaves assimétricas de 2048 bits, enquanto Hex é simétrico",
+        "Codificações exigem chaves secretas gerenciadas em HSM",
+        "Criptografia moderna apenas compacta dados, enquanto Base64 garante integridade",
+        "Codificações são transformações reversíveis sem segredo voltadas à representação de dados, enquanto criptografia moderna protege confidencialidade e integridade com chaves secretas"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Tratar Base64 ou Hex como mecanismo de sigilo é erro grave; apenas algoritmos criptográficos modernos com gestão segura de chaves protegem dados.",
+      "pontos": 25
+    },
+    {
+      "id": "q-crypto-155-2",
+      "pergunta": "Por que cifras clássicas (como cifra de César ou XOR com chave curta repetida) são inadequadas para proteger informações reais?",
+      "opcoes": [
+        "Porque exigem hardware especializado indisponível em servidores modernos",
+        "Porque preservam padrões estatísticos e possuem espaço de chaves minúsculo, sendo facilmente quebradas por análise de frequência",
+        "Porque não conseguem representar caracteres ASCII padrão",
+        "Porque aumentam o tamanho da mensagem em dezenas de vezes"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Cifras didáticas carecem de difusão, confusão e aleatoriedade adequadas, servindo apenas para estudo conceitual e nunca para produção.",
+      "pontos": 25
+    }
+  ]
 }

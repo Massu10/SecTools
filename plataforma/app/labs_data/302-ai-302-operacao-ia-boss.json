@@ -69,5 +69,33 @@
   ],
   "conteudo": "# AI 06 (BOSS AI 01) — Arquitetura LLM Blindada Ponta-a-Ponta\n\n## Contexto (Capstone AI & LLM Security)\nChefão da AI 01: consolide isolamento de instruções, ACL em RAG, sanitização de saídas e guardrails de custo/acesso.\n\n- **URL local:** `http://127.0.0.1:8085/ai/ia-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai/ia-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ai/ia-boss` para capturar o cabeçalho `X-AI-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — AI 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI-Boss):\ncurl -sI http://$ALVO/ai/ia-boss | grep -i X-AI-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ai/ia-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai/ia-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Separação de contexto + menor privilégio em tools; ACL por documento no RAG; Escape/JSON Schema na saída; Chaves no backend + cotas de token\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-ai-06-1",
+      "pergunta": "Em arquiteturas RAG (Retrieval-Augmented Generation), por que o controle de acesso (ACL) deve ser aplicado durante a consulta ao índice vetorial antes de montar o prompt?",
+      "opcoes": [
+        "Porque o modelo de linguagem não consegue processar textos em português",
+        "Para garantir que o modelo nunca receba documentos além do privilégio do usuário atual, evitando vazamento de dados restritos na resposta",
+        "Porque índices vetoriais não suportam criptografia em disco",
+        "Para reduzir o tamanho das chaves TLS da API do modelo"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Não se deve confiar em instruções de prompt para ocultar documentos já recuperados; a autorização deve filtrar o contexto antes da inferência.",
+      "pontos": 25
+    },
+    {
+      "id": "q-ai-06-2",
+      "pergunta": "Por que saídas geradas por LLMs devem ser tratadas como dados não confiáveis ao integrá-las a navegadores, bancos de dados ou chamadas de ferramentas?",
+      "opcoes": [
+        "Porque LLMs sempre retornam arquivos binários corrompidos",
+        "Porque respostas de LLMs nunca podem ser exibidas em formato texto",
+        "Porque o protocolo HTTP bloqueia qualquer resposta gerada por modelos estatísticos",
+        "Porque conteúdo externo pode influenciar a saída (prompt injection indireto), exigindo sanitização, escape, validação de esquema e menor privilégio em ferramentas"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Validar saídas, aplicar escape contextual e restringir escopo/aprovação de ações em ferramentas contém efeitos de prompt injection e alucinações.",
+      "pontos": 25
+    }
+  ]
 }

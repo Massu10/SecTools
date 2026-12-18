@@ -64,5 +64,33 @@
     }
   ],
   "conteudo": "# BLUE 236 (BOSS) — Correlação de Artefato, Logs & Contenção\n\n## Desafio Final da Trilha Blue 08\nFeche o ciclo de resposta defensiva correlacionando artefatos estáticos e registros de acesso em `/blue08/operacao-triagem-boss`.\n\n## Etapas do Boss\n1. Inspecione o cabeçalho `X-Blue-Case`.\n2. Decodifique `correlacao_b64`.\n3. Decodifique `contencao_hex` e revise a sequência correta de contenção e lições aprendidas.\n",
-  "gabarito": "# Gabarito — BLUE 236 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/blue08/operacao-triagem-boss | grep -i X-Blue-Case\ncurl -s http://$ALVO/blue08/operacao-triagem-boss | jq -r '.correlacao_b64' | base64 -d; echo\ncurl -s http://$ALVO/blue08/operacao-triagem-boss | jq -r '.contencao_hex' | xxd -r -p; echo\n```\n"
+  "gabarito": "# Gabarito — BLUE 236 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/blue08/operacao-triagem-boss | grep -i X-Blue-Case\ncurl -s http://$ALVO/blue08/operacao-triagem-boss | jq -r '.correlacao_b64' | base64 -d; echo\ncurl -s http://$ALVO/blue08/operacao-triagem-boss | jq -r '.contencao_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-blue-236-1",
+      "pergunta": "Qual é a vantagem principal de realizar triagem estática (hashes, strings, metadados e regras de assinatura) antes de qualquer análise dinâmica de um artefato suspeito?",
+      "opcoes": [
+        "Permitir executar o artefato diretamente na estação de produção com segurança",
+        "Garantir a remoção automática do arquivo de todos os servidores da empresa",
+        "Classificar riscos e extrair indicadores iniciais sem executar código potencialmente malicioso, preservando segurança e rapidez",
+        "Decriptar automaticamente comunicações TLS sem acesso a chaves"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "A análise estática oferece sinais rápidos e seguros sem acionar efeitos colaterais, orientando se há necessidade de sandbox isolada.",
+      "pontos": 25
+    },
+    {
+      "id": "q-blue-236-2",
+      "pergunta": "Diante da confirmação de um artefato malicioso em um lote de arquivos, qual sequência representa uma contenção defensiva apropriada?",
+      "opcoes": [
+        "Isolar a origem/host afetado, colocar o artefato em quarentena preservando evidências, buscar ocorrências correlatas em logs e revisar controles preventivos",
+        "Excluir silenciosamente o arquivo sem registrar hashes nem verificar outros hosts",
+        "Enviar o artefato original por e-mail aberto para toda a empresa como aviso",
+        "Reiniciar o servidor sem preservar logs ou cópia forense"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Contenção eficaz interrompe a propagação sem perder evidências necessárias para escopo, erradicação e prevenção futura.",
+      "pontos": 25
+    }
+  ]
 }

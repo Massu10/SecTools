@@ -69,5 +69,33 @@
   ],
   "conteudo": "# RED 260 (BOSS Red 07) — Relatório Final de Operação Caixa-Preta\n\n## Cenário (Capstone Red 07)\nChefão da Red 07: feche a operação consolidando evidências técnicas, impacto ao negócio e plano de correção priorizado.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/reforco/red07-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/reforco/red07-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/reforco/red07-boss` com `curl -sI` para coletar `X-Red07-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
   "gabarito": "# Gabarito — RED 260\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Red07-Boss):\ncurl -sI http://$ALVO/reforco/red07-boss | grep -i X-Red07-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reforco/red07-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reforco/red07-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Segmentação de rede; Autenticação forte; Monitoramento contínuo\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-red-260-1",
+      "pergunta": "Em uma avaliação de segurança caixa-preta autorizada, por que respeitar rigorosamente o escopo e as regras de engajamento (RoE) é indispensável?",
+      "opcoes": [
+        "Para assegurar respaldo legal, evitar impactos a terceiros ou sistemas críticos fora do escopo e manter transparência com o contratante",
+        "Para impedir que vulnerabilidades reais sejam documentadas no relatório",
+        "Porque avaliações caixa-preta dispensam qualquer autorização formal",
+        "Para limitar o relatório apenas a falhas cosméticas de interface"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Escopo claro, autorização escrita e regras de engajamento definem os limites éticos, jurídicos e operacionais de qualquer avaliação.",
+      "pontos": 25
+    },
+    {
+      "id": "q-red-260-2",
+      "pergunta": "Qual característica torna o plano de correção de um relatório caixa-preta verdadeiramente acionável para a equipe de engenharia?",
+      "opcoes": [
+        "Listar apenas nomes genéricos de falhas sem evidências ou localização",
+        "Recomendar sempre a reescrita completa da aplicação para qualquer achado",
+        "Apresentar prioridade clara, causa raiz, correção recomendada (curto e longo prazo) e critério objetivo de reteste",
+        "Omitir o impacto ao negócio para evitar envolvimento da gestão"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Correções priorizadas com causa raiz e critério verificável de reteste aceleram o fechamento sustentável das vulnerabilidades.",
+      "pontos": 25
+    }
+  ]
 }

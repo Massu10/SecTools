@@ -64,5 +64,33 @@
     }
   ],
   "conteudo": "# RED 225 (BOSS) — Pipeline Completo de Auditoria & Relatório\n\n## Desafio Final da Trilha Red 09\nConsolide tudo o que praticou em Shell Script e Python: consulte `/red09/relatorio-boss`, capture metadados de cabeçalho, valide os 4 achados críticos correlacionados e produza um resumo objetivo de remediação.\n\n## Etapas do Boss\n1. **Coleta HTTP:** Inspecione o cabeçalho `X-Boss-Phase1`.\n2. **Correlação em Script:** Processe `rotas_correlacionadas` e decodifique `evidencia_correlacao_b64`.\n3. **Entrega Final:** Decodifique `fechamento_hex` e gere seu resumo de hardening priorizado.\n",
-  "gabarito": "# Gabarito — RED 225 (BOSS)\n\n```bash\n# Etapa 1:\ncurl -sI http://$ALVO/red09/relatorio-boss | grep -i X-Boss-Phase1\n\n# Etapas 2 e 3:\ncurl -s http://$ALVO/red09/relatorio-boss | python3 -c \"\nimport sys, json, base64\nd = json.load(sys.stdin)\nprint('Etapa 2:', base64.b64decode(d['evidencia_correlacao_b64']).decode())\nprint('Etapa 3:', bytes.fromhex(d['fechamento_hex']).decode())\n\"\n```\n"
+  "gabarito": "# Gabarito — RED 225 (BOSS)\n\n```bash\n# Etapa 1:\ncurl -sI http://$ALVO/red09/relatorio-boss | grep -i X-Boss-Phase1\n\n# Etapas 2 e 3:\ncurl -s http://$ALVO/red09/relatorio-boss | python3 -c \"\nimport sys, json, base64\nd = json.load(sys.stdin)\nprint('Etapa 2:', base64.b64decode(d['evidencia_correlacao_b64']).decode())\nprint('Etapa 3:', bytes.fromhex(d['fechamento_hex']).decode())\n\"\n```\n",
+  "quiz": [
+    {
+      "id": "q-red-225-1",
+      "pergunta": "Ao construir um pipeline automatizado de auditoria web em Bash/Python, por que limitar a taxa de requisições e configurar timeouts é obrigatório?",
+      "opcoes": [
+        "Para impedir que o servidor retorne cabeçalhos HTTP completos",
+        "Para evitar sobrecarga ou indisponibilidade no ambiente auditado e garantir execução previsível mesmo diante de serviços lentos",
+        "Para burlar controles de registro de logs do servidor",
+        "Para transformar consultas somente-leitura em testes de carga"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Auditorias éticas e defensivas preservam a estabilidade operacional do alvo com concorrência controlada, timeouts e tratamento de erros.",
+      "pontos": 25
+    },
+    {
+      "id": "q-red-225-2",
+      "pergunta": "Como manter baselines versionadas das auditorias automatizadas auxilia equipes de segurança e desenvolvimento?",
+      "opcoes": [
+        "Eliminando a necessidade de corrigir falhas antigas",
+        "Permitindo apagar relatórios anteriores após cada execução",
+        "Impedindo que novos endpoints sejam criados na API",
+        "Facilitando detectar regressões de configuração (configuration drift) entre releases e comprovar a evolução do hardening"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Comparar snapshots versionados evidencia rapidamente quando um cabeçalho defensivo desaparece ou uma nova exposição surge após um deploy.",
+      "pontos": 25
+    }
+  ]
 }

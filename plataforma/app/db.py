@@ -139,6 +139,22 @@ class UserRepository:
         out.setdefault("writeups", {})
         out.setdefault("quizzes_concluidos", {})
         out.setdefault("labs_dica_parcial", [])
+        out.setdefault("modo_leitura_limpa", False)
+        out.setdefault("favoritos", [])
+        out.setdefault("combo_atual", 0)
+        out.setdefault("melhor_combo", 0)
+        out.setdefault("bonus_combo_total", 0)
+        out.setdefault("desafio_semanal_concluido", [])
+        out.setdefault("progresso_semanal", {})
+        out.setdefault("bonus_semanal_total", 0)
+        out.setdefault("first_bloods", [])
+        out.setdefault("bonus_first_blood_total", 0)
+        out.setdefault("notas_debriefing", {})
+        out.setdefault("certificados", [])
+        out.setdefault("exames_historico", [])
+        out.setdefault("srs_cards", {})
+        out.setdefault("bonus_exames_total", 0)
+        out.setdefault("bonus_srs_total", 0)
         return out
 
     def _obter_bruto_por_id(self, user_id: str) -> dict[str, Any] | None:
@@ -216,6 +232,8 @@ class UserRepository:
                     "nivel": u.get("nivel", "Iniciante"),
                     "titulo_equipado": u.get("titulo_equipado", ""),
                     "streak_atual": int(u.get("streak_atual", 0)),
+                    "melhor_combo": int(u.get("melhor_combo", 0)),
+                    "first_bloods": len(u.get("first_bloods", []) or []),
                     "pontos": int(u.get("pontos", 0)),
                     "total_flags": total_flags,
                     "labs_concluidos": u.get("labs_concluidos", []),
@@ -268,6 +286,22 @@ class UserRepository:
             "titulo_equipado": "",
             "modo_livre": False,
             "som_ativo": True,
+            "modo_leitura_limpa": False,
+            "favoritos": [],
+            "combo_atual": 0,
+            "melhor_combo": 0,
+            "bonus_combo_total": 0,
+            "desafio_semanal_concluido": [],
+            "progresso_semanal": {},
+            "bonus_semanal_total": 0,
+            "first_bloods": [],
+            "bonus_first_blood_total": 0,
+            "notas_debriefing": {},
+            "certificados": [],
+            "exames_historico": [],
+            "srs_cards": {},
+            "bonus_exames_total": 0,
+            "bonus_srs_total": 0,
             "ultimo_lab_id": "",
             "writeups": {},
             "quizzes_concluidos": {},
@@ -472,9 +506,21 @@ class UserRepository:
         labs_dica_parcial = set(usuario.get("labs_dica_parcial", []))
         quizzes_ok = dict(usuario.get("quizzes_concluidos", {}))
         bonus_diario_total = int(usuario.get("bonus_diario_total", 0))
+        bonus_combo_total = int(usuario.get("bonus_combo_total", 0))
+        bonus_semanal_total = int(usuario.get("bonus_semanal_total", 0))
+        bonus_first_blood_total = int(usuario.get("bonus_first_blood_total", 0))
+        bonus_exames_total = int(usuario.get("bonus_exames_total", 0))
+        bonus_srs_total = int(usuario.get("bonus_srs_total", 0))
         antes = concluidos_antes if concluidos_antes is not None else set(usuario.get("labs_concluidos", []))
 
-        total_pontos = bonus_diario_total
+        total_pontos = (
+            bonus_diario_total
+            + bonus_combo_total
+            + bonus_semanal_total
+            + bonus_first_blood_total
+            + bonus_exames_total
+            + bonus_srs_total
+        )
         for q_list in quizzes_ok.values():
             if isinstance(q_list, list):
                 total_pontos += len(set(q_list)) * 25
@@ -545,6 +591,26 @@ class UserRepository:
             "pontos_base_lab_atual": pontos_base_lab_atual,
         }
 
+    def _outro_usuario_concluiu_lab(self, lab_id: str, user_id: str) -> bool:
+        if self._col is not None:
+            try:
+                return self._col.find_one({"id": {"$ne": user_id}, "labs_concluidos": lab_id}) is not None
+            except PyMongoError:
+                self._conectar_mongo()
+        with self._lock:
+            for u in self._ler_json():
+                if u.get("id") != user_id and lab_id in (u.get("labs_concluidos") or []):
+                    return True
+        return False
+
+    def resetar_combo(self, user_id: str) -> dict[str, Any] | None:
+        usuario = self._obter_bruto_por_id(user_id)
+        if not usuario:
+            return None
+        if int(usuario.get("combo_atual", 0)) == 0:
+            return self._sanitizar(usuario)
+        return self._sanitizar(self._atualizar_campos(user_id, {"combo_atual": 0}))
+
     def registrar_flag(
         self,
         user_id: str,
@@ -554,6 +620,8 @@ class UserRepository:
         mapa_trilhas: dict[str, list[str]] | None = None,
         tempo_segundos: int | None = None,
         missao_diaria_lab_id: str | None = None,
+        desafio_semanal: dict[str, Any] | None = None,
+        is_boss_lab: bool = False,
     ) -> dict[str, Any] | None:
         usuario = self._obter_bruto_por_id(user_id)
         if not usuario:
@@ -562,6 +630,7 @@ class UserRepository:
         capturadas = dict(usuario.get("flags_capturadas", {}))
         flags_com_gabarito = dict(usuario.get("flags_com_gabarito", {}))
         gabaritos_abertos = set(usuario.get("gabaritos_abertos", []))
+        dicas_usadas = dict(usuario.get("dicas_usadas", {}))
         tempos_labs = dict(usuario.get("tempos_labs", {}))
         concluidos_antes = set(usuario.get("labs_concluidos", []))
 
@@ -575,9 +644,24 @@ class UserRepository:
             gab_set.add(flag_id)
             flags_com_gabarito[lab_id] = sorted(gab_set)
 
+        # Combo arcade: acertos seguidos sem erro
+        combo_atual = int(usuario.get("combo_atual", 0))
+        melhor_combo = int(usuario.get("melhor_combo", 0))
+        bonus_combo_total = int(usuario.get("bonus_combo_total", 0))
+        bonus_combo_agora = 0
+        if not ja_capturada:
+            combo_atual += 1
+            melhor_combo = max(melhor_combo, combo_atual)
+            if combo_atual >= 5:
+                bonus_combo_agora = 30
+            elif combo_atual >= 3:
+                bonus_combo_agora = 15
+            bonus_combo_total += bonus_combo_agora
+
         usuario_tmp = dict(usuario)
         usuario_tmp["flags_capturadas"] = capturadas
         usuario_tmp["flags_com_gabarito"] = flags_com_gabarito
+        usuario_tmp["bonus_combo_total"] = bonus_combo_total
 
         calc = self._recalcular_progresso(
             usuario_tmp,
@@ -607,6 +691,76 @@ class UserRepository:
             bonus_missao_hoje = int(calc["pontos_base_lab_atual"])
             bonus_diario_total += bonus_missao_hoje
 
+        # First Blood (+50 XP para o 1º operador a concluir o lab no servidor)
+        first_bloods = list(usuario.get("first_bloods", []))
+        bonus_first_blood_total = int(usuario.get("bonus_first_blood_total", 0))
+        eh_first_blood = False
+        bonus_fb_agora = 0
+        if acabou_de_concluir and lab_id not in first_bloods and not self._outro_usuario_concluiu_lab(lab_id, user_id):
+            first_bloods.append(lab_id)
+            eh_first_blood = True
+            bonus_fb_agora = 50
+            bonus_first_blood_total += bonus_fb_agora
+
+        # Desafio Semanal
+        semanais_ok = list(usuario.get("desafio_semanal_concluido", []))
+        progresso_semanal = dict(usuario.get("progresso_semanal", {}))
+        bonus_semanal_total = int(usuario.get("bonus_semanal_total", 0))
+        bonus_semanal_agora = 0
+        if acabou_de_concluir and desafio_semanal and desafio_semanal.get("semana"):
+            chave_sem = str(desafio_semanal["semana"])
+            abriu_gab_atual = lab_id in gabaritos_abertos
+            conta_sem = True
+            if desafio_semanal.get("somente_boss") and not is_boss_lab:
+                conta_sem = False
+            if desafio_semanal.get("sem_gabarito") and abriu_gab_atual:
+                conta_sem = False
+            if conta_sem:
+                progresso_semanal[chave_sem] = int(progresso_semanal.get(chave_sem, 0)) + 1
+                meta_sem = int(desafio_semanal.get("meta", 3))
+                if progresso_semanal[chave_sem] >= meta_sem and chave_sem not in semanais_ok:
+                    semanais_ok.append(chave_sem)
+                    bonus_semanal_agora = int(desafio_semanal.get("bonus_xp", 200))
+                    bonus_semanal_total += bonus_semanal_agora
+
+        # Mission Debriefing Rank (S / A / B / C)
+        notas_debriefing = dict(usuario.get("notas_debriefing", {}))
+        debriefing: dict[str, Any] | None = None
+        if acabou_de_concluir:
+            abriu_gab_atual = lab_id in gabaritos_abertos
+            qtd_dicas_atual = len(dicas_usadas.get(lab_id) or [])
+            if abriu_gab_atual:
+                rank = "C"
+            elif qtd_dicas_atual >= 2:
+                rank = "B"
+            elif qtd_dicas_atual == 1:
+                rank = "A"
+            else:
+                rank = "S"
+            notas_debriefing[lab_id] = rank
+            debriefing = {
+                "rank": rank,
+                "lab_id": lab_id,
+                "tempo_segundos": int(tempo_segundos or 0),
+                "dicas_usadas": qtd_dicas_atual,
+                "abriu_gabarito": abriu_gab_atual,
+                "pontos_base": int(calc["pontos_base_lab_atual"]),
+                "pontos_flag": int(calc["pontos_flag_atual"]),
+                "bonus_sem_spoiler": int(calc["bonus_lab_atual"]),
+                "bonus_combo": bonus_combo_agora,
+                "bonus_missao_diaria": bonus_missao_hoje,
+                "bonus_semanal": bonus_semanal_agora,
+                "bonus_first_blood": bonus_fb_agora,
+                "first_blood": eh_first_blood,
+                "combo_atual": combo_atual,
+                "total_xp_lab": int(calc["pontos_base_lab_atual"])
+                + int(calc["bonus_lab_atual"])
+                + bonus_missao_hoje
+                + bonus_semanal_agora
+                + bonus_fb_agora
+                + bonus_combo_agora,
+            }
+
         campos_update: dict[str, Any] = {
             "flags_capturadas": capturadas,
             "flags_com_gabarito": flags_com_gabarito,
@@ -616,9 +770,18 @@ class UserRepository:
             "labs_concluidos": calc["labs_concluidos"],
             "trilhas_concluidas": calc["trilhas_concluidas"],
             "nivel": calc["nivel"],
-            "pontos": calc["total_pontos"] + bonus_missao_hoje,
+            "pontos": calc["total_pontos"] + bonus_missao_hoje + bonus_fb_agora + bonus_semanal_agora,
             "missao_diaria_concluida": missoes_ok,
             "bonus_diario_total": bonus_diario_total,
+            "combo_atual": combo_atual,
+            "melhor_combo": melhor_combo,
+            "bonus_combo_total": bonus_combo_total,
+            "first_bloods": first_bloods,
+            "bonus_first_blood_total": bonus_first_blood_total,
+            "desafio_semanal_concluido": semanais_ok,
+            "progresso_semanal": progresso_semanal,
+            "bonus_semanal_total": bonus_semanal_total,
+            "notas_debriefing": notas_debriefing,
             "ultimo_lab_id": lab_id,
         }
         if not ja_capturada:
@@ -633,18 +796,25 @@ class UserRepository:
             "pontos_flag": calc["pontos_flag_atual"],
             "bonus_sem_spoiler": calc["bonus_lab_atual"],
             "bonus_missao_diaria": bonus_missao_hoje,
+            "bonus_combo": bonus_combo_agora,
+            "bonus_semanal": bonus_semanal_agora,
+            "bonus_first_blood": bonus_fb_agora,
+            "first_blood": eh_first_blood,
+            "combo_atual": combo_atual,
+            "debriefing": debriefing,
             "sem_spoiler": lab_id in set(calc["labs_sem_spoiler"]),
             "dica_parcial": lab_id in set(calc["labs_dica_parcial"]),
             "nivel_atual": calc["nivel"],
         }
 
-    # --- Preferências, Write-ups, Quiz, Backup & Speedrun ---
+    # --- Preferências, Favoritos, Write-ups, Quiz, Backup & Speedrun ---
     def atualizar_preferencias(
         self,
         user_id: str,
         titulo_equipado: str | None = None,
         modo_livre: bool | None = None,
         som_ativo: bool | None = None,
+        modo_leitura_limpa: bool | None = None,
         ultimo_lab_id: str | None = None,
     ) -> dict[str, Any] | None:
         campos: dict[str, Any] = {}
@@ -654,11 +824,28 @@ class UserRepository:
             campos["modo_livre"] = bool(modo_livre)
         if som_ativo is not None:
             campos["som_ativo"] = bool(som_ativo)
+        if modo_leitura_limpa is not None:
+            campos["modo_leitura_limpa"] = bool(modo_leitura_limpa)
         if ultimo_lab_id is not None:
             campos["ultimo_lab_id"] = ultimo_lab_id.strip()[:80]
         if not campos:
             return self.obter(user_id)
         return self._sanitizar(self._atualizar_campos(user_id, campos))
+
+    def alternar_favorito(self, user_id: str, lab_id: str) -> dict[str, Any] | None:
+        usuario = self._obter_bruto_por_id(user_id)
+        if not usuario:
+            return None
+        favs = list(usuario.get("favoritos", []))
+        if lab_id in favs:
+            favs = [f for f in favs if f != lab_id]
+            adicionado = False
+        else:
+            if len(favs) < 200:
+                favs.append(lab_id)
+            adicionado = True
+        atualizado = self._atualizar_campos(user_id, {"favoritos": favs})
+        return {"usuario": self._sanitizar(atualizado), "favorito": adicionado}
 
     def salvar_writeup(self, user_id: str, lab_id: str, conteudo: str) -> dict[str, Any] | None:
         usuario = self._obter_bruto_por_id(user_id)
@@ -706,6 +893,200 @@ class UserRepository:
             "pontos_ganhos": 0 if ja_respondido else 25,
         }
 
+    # --- Revisão Espaçada (SRS SM-2) & Exames / Certificados ---
+    def registrar_erro_quiz(self, user_id: str, lab_id: str, quiz_id: str) -> dict[str, Any] | None:
+        """Coloca automaticamente uma questão errada na fila prioritária de Flashcards SRS."""
+        usuario = self._obter_bruto_por_id(user_id)
+        if not usuario:
+            return None
+        card_id = f"{lab_id}::{quiz_id}"
+        srs = dict(usuario.get("srs_cards", {}))
+        atual = dict(
+            srs.get(
+                card_id,
+                {"repeticoes": 0, "intervalo_dias": 0, "facilidade": 2.5, "erros": 0, "acertos": 0},
+            )
+        )
+        atual["repeticoes"] = 0
+        atual["intervalo_dias"] = 0
+        atual["erros"] = int(atual.get("erros", 0)) + 1
+        atual["proxima_revisao"] = _agora().date().isoformat()
+        srs[card_id] = atual
+        return self._sanitizar(self._atualizar_campos(user_id, {"srs_cards": srs}))
+
+    def registrar_revisao_srs(
+        self,
+        user_id: str,
+        card_id: str,
+        qualidade: int,
+        mapa_flags: dict[str, list[dict[str, Any]]],
+        mapa_trilhas: dict[str, list[str]] | None = None,
+    ) -> dict[str, Any] | None:
+        """Aplica o algoritmo SM-2 (qualidade 0=Errei, 3=Difícil, 4=Bom, 5=Fácil) e concede +5 XP."""
+        usuario = self._obter_bruto_por_id(user_id)
+        if not usuario:
+            return None
+        q = max(0, min(5, int(qualidade)))
+        srs = dict(usuario.get("srs_cards", {}))
+        card = dict(
+            srs.get(
+                card_id,
+                {"repeticoes": 0, "intervalo_dias": 0, "facilidade": 2.5, "erros": 0, "acertos": 0},
+            )
+        )
+        reps = int(card.get("repeticoes", 0))
+        intervalo = int(card.get("intervalo_dias", 0))
+        ef = float(card.get("facilidade", 2.5))
+
+        if q < 3:
+            reps = 0
+            intervalo = 1
+            card["erros"] = int(card.get("erros", 0)) + 1
+        else:
+            if reps == 0:
+                intervalo = 1
+            elif reps == 1:
+                intervalo = 6
+            else:
+                intervalo = max(1, round(intervalo * ef))
+            reps += 1
+            card["acertos"] = int(card.get("acertos", 0)) + 1
+
+        ef = max(1.3, round(ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)), 2))
+        hoje_dt = _agora().date()
+        card["repeticoes"] = reps
+        card["intervalo_dias"] = intervalo
+        card["facilidade"] = ef
+        card["ultima_revisao"] = hoje_dt.isoformat()
+        card["proxima_revisao"] = (hoje_dt + timedelta(days=intervalo)).isoformat()
+        srs[card_id] = card
+
+        bonus_srs = int(usuario.get("bonus_srs_total", 0))
+        ganho = 5 if q >= 3 else 0
+        bonus_srs = min(bonus_srs + ganho, 5000)
+
+        usuario_tmp = dict(usuario)
+        usuario_tmp["bonus_srs_total"] = bonus_srs
+        calc = self._recalcular_progresso(usuario_tmp, mapa_flags, mapa_trilhas)
+
+        campos: dict[str, Any] = {
+            "srs_cards": srs,
+            "bonus_srs_total": bonus_srs,
+            "pontos": calc["total_pontos"],
+        }
+        campos.update(self._registrar_atividade_diaria(usuario))
+        atualizado = self._atualizar_campos(user_id, campos)
+        return {
+            "usuario": self._sanitizar(atualizado),
+            "card": card,
+            "pontos_ganhos": ganho,
+        }
+
+    def registrar_resultado_exame(
+        self,
+        user_id: str,
+        carreira: dict[str, Any],
+        acertos: int,
+        total_questoes: int,
+        nota_percentual: int,
+        aprovado: bool,
+        tempo_segundos: int,
+        mapa_flags: dict[str, list[dict[str, Any]]],
+        mapa_trilhas: dict[str, list[str]] | None = None,
+    ) -> dict[str, Any] | None:
+        usuario = self._obter_bruto_por_id(user_id)
+        if not usuario:
+            return None
+
+        emitido_em = _agora_iso()
+        historico = list(usuario.get("exames_historico", []))
+        historico.insert(
+            0,
+            {
+                "carreira_id": carreira["carreira_id"],
+                "carreira_titulo": carreira["carreira_titulo"],
+                "acertos": acertos,
+                "total_questoes": total_questoes,
+                "nota_percentual": nota_percentual,
+                "aprovado": aprovado,
+                "tempo_segundos": max(0, int(tempo_segundos)),
+                "realizado_em": emitido_em,
+            },
+        )
+        historico = historico[:40]
+
+        certificados = list(usuario.get("certificados", []))
+        bonus_exames_total = int(usuario.get("bonus_exames_total", 0))
+        certificado_emitido: dict[str, Any] | None = None
+        pontos_ganhos = 0
+
+        if aprovado:
+            ja_possui = next((c for c in certificados if c.get("carreira_id") == carreira["carreira_id"]), None)
+            semente = f"amanhecer-cert|{user_id}|{carreira['carreira_id']}|{emitido_em}|{nota_percentual}"
+            digest = hashlib.sha256(semente.encode("utf-8")).hexdigest().upper()
+            codigo = f"AMNH-{digest[:4]}-{digest[4:8]}-{digest[8:12]}"
+            novo_cert = {
+                "codigo_verificacao": codigo,
+                "sha256_assinatura": digest[:32],
+                "carreira_id": carreira["carreira_id"],
+                "carreira_titulo": carreira["carreira_titulo"],
+                "badge": carreira.get("badge", "CERT"),
+                "cor": carreira.get("cor", "#05D9E8"),
+                "apelido": usuario.get("apelido", ""),
+                "nota_percentual": nota_percentual,
+                "acertos": acertos,
+                "total_questoes": total_questoes,
+                "emitido_em": emitido_em,
+            }
+            if ja_possui:
+                # Atualiza se tirou nota maior, mantendo código anterior se preferível ou emitindo renovado
+                if nota_percentual >= int(ja_possui.get("nota_percentual", 0)):
+                    certificados = [
+                        novo_cert if c.get("carreira_id") == carreira["carreira_id"] else c
+                        for c in certificados
+                    ]
+                    certificado_emitido = novo_cert
+                else:
+                    certificado_emitido = ja_possui
+            else:
+                certificados.append(novo_cert)
+                certificado_emitido = novo_cert
+                pontos_ganhos = 300
+                bonus_exames_total += pontos_ganhos
+
+        usuario_tmp = dict(usuario)
+        usuario_tmp["bonus_exames_total"] = bonus_exames_total
+        calc = self._recalcular_progresso(usuario_tmp, mapa_flags, mapa_trilhas)
+
+        campos: dict[str, Any] = {
+            "exames_historico": historico,
+            "certificados": certificados,
+            "bonus_exames_total": bonus_exames_total,
+            "pontos": calc["total_pontos"],
+        }
+        campos.update(self._registrar_atividade_diaria(usuario))
+        atualizado = self._atualizar_campos(user_id, campos)
+        return {
+            "usuario": self._sanitizar(atualizado),
+            "certificado": certificado_emitido,
+            "pontos_ganhos": pontos_ganhos,
+        }
+
+    def verificar_certificado_por_codigo(self, codigo: str) -> dict[str, Any] | None:
+        alvo = codigo.strip().upper()
+        if not alvo:
+            return None
+        for u in self.listar():
+            for cert in u.get("certificados") or []:
+                if str(cert.get("codigo_verificacao", "")).upper() == alvo:
+                    return {
+                        "valido": True,
+                        "certificado": cert,
+                        "operador": u.get("apelido", ""),
+                        "nivel": u.get("nivel", ""),
+                    }
+        return None
+
     def exportar_backup(self, user_id: str) -> dict[str, Any] | None:
         u = self.obter(user_id)
         if not u:
@@ -731,6 +1112,11 @@ class UserRepository:
                 "titulo_equipado": u.get("titulo_equipado", ""),
                 "modo_livre": u.get("modo_livre", False),
                 "som_ativo": u.get("som_ativo", True),
+                "modo_leitura_limpa": u.get("modo_leitura_limpa", False),
+                "favoritos": u.get("favoritos", []),
+                "notas_debriefing": u.get("notas_debriefing", {}),
+                "certificados": u.get("certificados", []),
+                "srs_cards": u.get("srs_cards", {}),
             },
         }
 
@@ -741,63 +1127,120 @@ class UserRepository:
         mapa_flags: dict[str, list[dict[str, Any]]],
         mapa_trilhas: dict[str, list[str]] | None = None,
     ) -> dict[str, Any] | None:
+        if not isinstance(progresso, dict):
+            raise ValueError("Estrutura de backup inválida.")
         usuario = self._obter_bruto_por_id(user_id)
         if not usuario:
             return None
 
-        # Filtra apenas lab_ids e flag_ids existentes no catálogo oficial (anti-forja)
+        # Filtra apenas lab_ids e flag_ids existentes no catálogo oficial (anti-forja + limite de tamanho)
         flags_validas: dict[str, list[str]] = {}
         bruto_flags = progresso.get("flags_capturadas") or {}
         if isinstance(bruto_flags, dict):
-            for lid, fids in bruto_flags.items():
+            for lid, fids in list(bruto_flags.items())[:1000]:
                 if lid in mapa_flags and isinstance(fids, list):
                     valid_set = {f["id"] for f in mapa_flags[lid]}
-                    limpos = sorted({str(x) for x in fids if str(x) in valid_set})
+                    limpos = sorted({str(x) for x in fids[:20] if str(x) in valid_set})
                     if limpos:
                         flags_validas[lid] = limpos
 
         writeups_limpos: dict[str, str] = {}
         bruto_wu = progresso.get("writeups") or {}
         if isinstance(bruto_wu, dict):
-            for lid, txt in bruto_wu.items():
-                if isinstance(lid, str) and isinstance(txt, str) and txt.strip():
+            for lid, txt in list(bruto_wu.items())[:600]:
+                if isinstance(lid, str) and lid in mapa_flags and isinstance(txt, str) and txt.strip():
                     writeups_limpos[lid[:80]] = txt.strip()[:16000]
 
         tempos_limpos: dict[str, int] = {}
         bruto_t = progresso.get("tempos_labs") or {}
         if isinstance(bruto_t, dict):
-            for lid, seg in bruto_t.items():
+            for lid, seg in list(bruto_t.items())[:1000]:
                 if lid in mapa_flags and isinstance(seg, (int, float)) and 0 < int(seg) <= 86400:
                     tempos_limpos[lid] = int(seg)
 
+        favs_limpos: list[str] = []
+        bruto_favs = progresso.get("favoritos") or []
+        if isinstance(bruto_favs, list):
+            favs_limpos = sorted({str(lid) for lid in bruto_favs[:200] if str(lid) in mapa_flags})
+
+        notas_limpas: dict[str, str] = {}
+        bruto_notas = progresso.get("notas_debriefing") or {}
+        if isinstance(bruto_notas, dict):
+            for lid, nota in list(bruto_notas.items())[:1000]:
+                if lid in mapa_flags and nota in ("S", "A", "B", "C"):
+                    notas_limpas[lid] = nota
+
+        # Sanitiza gabaritos, dicas e quizzes contra lab_ids reais
+        flags_gab_limpo: dict[str, list[str]] = {}
+        bruto_fgab = progresso.get("flags_com_gabarito") or {}
+        if isinstance(bruto_fgab, dict):
+            for lid, fids in list(bruto_fgab.items())[:1000]:
+                if lid in mapa_flags and isinstance(fids, list):
+                    valid_set = {f["id"] for f in mapa_flags[lid]}
+                    limpos = sorted({str(x) for x in fids[:20] if str(x) in valid_set})
+                    if limpos:
+                        flags_gab_limpo[lid] = limpos
+
+        dicas_limpas: dict[str, list[int]] = {}
+        bruto_dicas = progresso.get("dicas_usadas") or {}
+        if isinstance(bruto_dicas, dict):
+            for lid, idxs in list(bruto_dicas.items())[:1000]:
+                if lid in mapa_flags and isinstance(idxs, list):
+                    dicas_limpas[lid] = sorted({int(i) for i in idxs[:30] if isinstance(i, int) and 0 <= i <= 50})
+
+        gabaritos_limpos = (
+            sorted({str(x) for x in progresso.get("gabaritos_abertos", [])[:1000] if str(x) in mapa_flags})
+            if isinstance(progresso.get("gabaritos_abertos"), list)
+            else []
+        )
+        sem_spoiler_limpo = (
+            sorted({str(x) for x in progresso.get("labs_sem_spoiler", [])[:1000] if str(x) in mapa_flags})
+            if isinstance(progresso.get("labs_sem_spoiler"), list)
+            else []
+        )
+        dica_parcial_limpo = (
+            sorted({str(x) for x in progresso.get("labs_dica_parcial", [])[:1000] if str(x) in mapa_flags})
+            if isinstance(progresso.get("labs_dica_parcial"), list)
+            else []
+        )
+        quizzes_limpos: dict[str, list[str]] = {}
+        bruto_q = progresso.get("quizzes_concluidos") or {}
+        if isinstance(bruto_q, dict):
+            for lid, qids in list(bruto_q.items())[:1000]:
+                if lid in mapa_flags and isinstance(qids, list):
+                    quizzes_limpos[lid] = sorted({str(q)[:64] for q in qids[:10] if isinstance(q, str)})
+
         usuario_tmp = dict(usuario)
         usuario_tmp["flags_capturadas"] = flags_validas
-        usuario_tmp["flags_com_gabarito"] = progresso.get("flags_com_gabarito") if isinstance(progresso.get("flags_com_gabarito"), dict) else {}
-        usuario_tmp["dicas_usadas"] = progresso.get("dicas_usadas") if isinstance(progresso.get("dicas_usadas"), dict) else {}
-        usuario_tmp["gabaritos_abertos"] = progresso.get("gabaritos_abertos") if isinstance(progresso.get("gabaritos_abertos"), list) else []
-        usuario_tmp["labs_sem_spoiler"] = progresso.get("labs_sem_spoiler") if isinstance(progresso.get("labs_sem_spoiler"), list) else []
-        usuario_tmp["labs_dica_parcial"] = progresso.get("labs_dica_parcial") if isinstance(progresso.get("labs_dica_parcial"), list) else []
-        usuario_tmp["quizzes_concluidos"] = progresso.get("quizzes_concluidos") if isinstance(progresso.get("quizzes_concluidos"), dict) else {}
+        usuario_tmp["flags_com_gabarito"] = flags_gab_limpo
+        usuario_tmp["dicas_usadas"] = dicas_limpas
+        usuario_tmp["gabaritos_abertos"] = gabaritos_limpos
+        usuario_tmp["labs_sem_spoiler"] = sem_spoiler_limpo
+        usuario_tmp["labs_dica_parcial"] = dica_parcial_limpo
+        usuario_tmp["quizzes_concluidos"] = quizzes_limpos
 
         calc = self._recalcular_progresso(usuario_tmp, mapa_flags, mapa_trilhas, concluidos_antes=set())
 
         campos = {
             "flags_capturadas": flags_validas,
-            "flags_com_gabarito": usuario_tmp["flags_com_gabarito"],
-            "dicas_usadas": usuario_tmp["dicas_usadas"],
-            "gabaritos_abertos": usuario_tmp["gabaritos_abertos"],
+            "flags_com_gabarito": flags_gab_limpo,
+            "dicas_usadas": dicas_limpas,
+            "gabaritos_abertos": gabaritos_limpos,
             "labs_sem_spoiler": calc["labs_sem_spoiler"],
             "labs_dica_parcial": calc["labs_dica_parcial"],
             "tempos_labs": tempos_limpos,
             "writeups": writeups_limpos,
-            "quizzes_concluidos": usuario_tmp["quizzes_concluidos"],
+            "quizzes_concluidos": quizzes_limpos,
+            "favoritos": favs_limpos,
+            "notas_debriefing": notas_limpas,
             "atividade_diaria": progresso.get("atividade_diaria") if isinstance(progresso.get("atividade_diaria"), dict) else usuario.get("atividade_diaria", {}),
-            "streak_atual": int(progresso.get("streak_atual", usuario.get("streak_atual", 0))),
-            "melhor_streak": int(progresso.get("melhor_streak", usuario.get("melhor_streak", 0))),
+            "streak_atual": max(0, min(3650, int(progresso.get("streak_atual", usuario.get("streak_atual", 0))))),
+            "melhor_streak": max(0, min(3650, int(progresso.get("melhor_streak", usuario.get("melhor_streak", 0))))),
             "ultimo_dia_ativo": str(progresso.get("ultimo_dia_ativo", usuario.get("ultimo_dia_ativo", "")))[:16],
             "titulo_equipado": str(progresso.get("titulo_equipado", ""))[:48],
             "modo_livre": bool(progresso.get("modo_livre", False)),
             "som_ativo": bool(progresso.get("som_ativo", True)),
+            "modo_leitura_limpa": bool(progresso.get("modo_leitura_limpa", False)),
             "labs_concluidos": calc["labs_concluidos"],
             "trilhas_concluidas": calc["trilhas_concluidas"],
             "nivel": calc["nivel"],

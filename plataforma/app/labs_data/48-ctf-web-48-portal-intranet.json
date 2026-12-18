@@ -72,5 +72,33 @@
     }
   ],
   "conteudo": "# CTF 48 — Inventário Completo da Intranet\n\n## Cenário na Rede Interna\n\nCorrelacione links, comentários e cabeçalhos da página inicial para mapear toda a aplicação interna.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/`\n- **Endereço no container atacante:** `http://web-labs:8085/`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/` (ou via `curl -i http://web-labs:8085/`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
-  "gabarito": "# Gabarito — CTF 48\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-48-portal-intranet | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-48-portal-intranet | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-48-portal-intranet | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — CTF 48\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-48-portal-intranet | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-48-portal-intranet | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-48-portal-intranet | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-ctf-48-1",
+      "pergunta": "Por que comentários HTML de desenvolvimento e rotas ocultas presentes no código-fonte aumentam a superfície de ataque de uma intranet?",
+      "opcoes": [
+        "Porque comentários HTML elevam o uso de CPU do servidor web em requisições GET",
+        "Porque revelam endpoints internos, versões e premissas de implementação que facilitam o mapeamento da aplicação",
+        "Porque impedem o navegador de negociar conexões HTTPS com o servidor",
+        "Porque desativam automaticamente a autenticação em cookies de sessão"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Comentários residuais e links não publicados no front-end vazam contexto arquitetural; a defesa exige limpeza no build e controle de acesso no servidor.",
+      "pontos": 25
+    },
+    {
+      "id": "q-ctf-48-2",
+      "pergunta": "Qual prática defensiva reduz a exposição de detalhes técnicos nos cabeçalhos HTTP de resposta de uma aplicação interna?",
+      "opcoes": [
+        "Adicionar cabeçalhos X-Powered-By detalhados para facilitar auditorias manuais",
+        "Substituir todos os códigos de status HTTP por 200 OK",
+        "Suprimir banners de versão em cabeçalhos Server/X-Powered-By e padronizar cabeçalhos de segurança no proxy reverso",
+        "Transferir a validação de autenticação para comentários HTML ocultos"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Minimizar banners de servidor e aplicar cabeçalhos de segurança padronizados no proxy reverso dificulta o fingerprinting e fortalece a postura defensiva.",
+      "pontos": 25
+    }
+  ]
 }

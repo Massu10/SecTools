@@ -72,5 +72,33 @@
     }
   ],
   "conteudo": "# CTF 86 — Operação Sol Nascente — Mestre Web\n\n## Cenário na Rede Interna\n\nDesafio final das trilhas web da Amanhecer Labs: auditoria completa de ponta a ponta na rede isolada.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/op-sol-nascente`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/op-sol-nascente`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/op-sol-nascente` (ou via `curl -i http://web-labs:8085/lab/op-sol-nascente`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
-  "gabarito": "# Gabarito — CTF 86\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-86-op-sol-nascente | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-86-op-sol-nascente | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-86-op-sol-nascente | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — CTF 86\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-86-op-sol-nascente | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-86-op-sol-nascente | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-86-op-sol-nascente | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-ctf-86-1",
+      "pergunta": "Na defesa em profundidade para aplicações web, por que a validação de entradas e a autorização devem ocorrer no servidor mesmo quando já existem controles no front-end?",
+      "opcoes": [
+        "Porque validações no navegador aumentam o consumo de memória no servidor",
+        "Porque clientes HTTP apenas suportam validação em formulários HTML5",
+        "Porque o servidor não consegue enviar mensagens de erro estruturadas ao cliente",
+        "Porque controles no cliente são facilmente contornados por requisições diretas à API, sendo apenas auxiliares de usabilidade"
+      ],
+      "resposta_correta": 3,
+      "explicacao": "Todo dado originado do cliente é não confiável; regras de negócio, autenticação e autorização precisam ser impostas exclusivamente no lado servidor.",
+      "pontos": 25
+    },
+    {
+      "id": "q-ctf-86-2",
+      "pergunta": "Qual conjunto de medidas sintetiza uma blindagem web de ponta a ponta coerente com boas práticas OWASP?",
+      "opcoes": [
+        "Ocultar URLs administrativas e depender apenas de firewall perimetral",
+        "Aplicar menor privilégio, autenticação robusta, cabeçalhos defensivos, validação no servidor e monitoramento contínuo de logs",
+        "Desabilitar HTTPS na intranet e concentrar permissões em uma conta administrativa compartilhada",
+        "Substituir testes de segurança periódicos por ofuscação de JavaScript"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Segurança web sustentável combina controles preventivos em múltiplas camadas com visibilidade contínua sobre eventos e anomalias.",
+      "pontos": 25
+    }
+  ]
 }

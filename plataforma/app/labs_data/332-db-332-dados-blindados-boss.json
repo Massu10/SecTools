@@ -69,5 +69,33 @@
   ],
   "conteudo": "# DB 06 (BOSS DB 01) — Arquitetura de Dados Blindada\n\n## Contexto (Capstone Database Security)\nChefão da DB 01: consolide menor privilégio, NoSQL autenticado, prepared statements, TDE/mascaramento e backups auditados.\n\n- **URL local:** `http://127.0.0.1:8085/database/db-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/database/db-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/database/db-boss` para capturar o cabeçalho `X-DB-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
   "gabarito": "# Gabarito — DB 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB-Boss):\ncurl -sI http://$ALVO/database/db-boss | grep -i X-DB-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/database/db-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/database/db-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Roles mínimas; Bind privado + Auth + TLS; Consultas parametrizadas; TDE + mascaramento + backups criptografados\n",
-  "is_boss": true
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "q-db-06-1",
+      "pergunta": "Por que consultas parametrizadas (prepared statements) constituem a principal defesa estrutural contra injeção em bancos de dados relacionais?",
+      "opcoes": [
+        "Porque separam estritamente a estrutura do comando SQL dos valores fornecidos pelo usuário, impedindo que entradas sejam interpretadas como código",
+        "Porque criptografam todas as tabelas do banco em disco automaticamente",
+        "Porque eliminam a necessidade de aplicar menor privilégio à conta do banco",
+        "Porque impedem consultas SELECT em tabelas com dados pessoais"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Na consulta parametrizada, o mecanismo do banco compila o plano da query separadamente dos parâmetros, neutralizando manipulação sintática.",
+      "pontos": 25
+    },
+    {
+      "id": "q-db-06-2",
+      "pergunta": "Qual é a diferença prática entre criptografia transparente em repouso (TDE) e controle de acesso granular/mascaramento de dados?",
+      "opcoes": [
+        "TDE substitui senhas de usuários e elimina necessidade de auditoria",
+        "Mascaramento protege apenas contra roubo físico de discos desligados",
+        "TDE protege arquivos e backups contra acesso físico/em disco, enquanto RBAC e mascaramento limitam quais dados usuários ou apps autenticados podem visualizar",
+        "Ambos oferecem exatamente a mesma proteção contra abuso de contas privilegiadas"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "TDE não impede leitura por uma conta autenticada autorizada; é necessário combinar criptografia em repouso com menor privilégio, mascaramento e auditoria.",
+      "pontos": 25
+    }
+  ]
 }

@@ -67,5 +67,33 @@
     }
   ],
   "conteudo": "# LAB 94 — Triagem Completa da Caixa Postal\n\n## Objetivo do Cenário\n\nClassifique todas as 6 mensagens da caixa de entrada interna entre legítimas e suspeitas, justificando por SPF/DKIM/DMARC.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": "# Gabarito — LAB 94\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-mail-94-triagem-caixa-completa | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-94-triagem-caixa-completa | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-94-triagem-caixa-completa | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — LAB 94\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-mail-94-triagem-caixa-completa | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-94-triagem-caixa-completa | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-94-triagem-caixa-completa | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-lab-94-1",
+      "pergunta": "Como SPF, DKIM e DMARC operam de forma complementar para mitigar falsificação de remetente (spoofing) em e-mails corporativos?",
+      "opcoes": [
+        "SPF valida IPs autorizados, DKIM garante integridade criptográfica da mensagem e DMARC exige alinhamento de domínio com política de ação",
+        "SPF criptografa o corpo do e-mail, DKIM bloqueia anexos executáveis e DMARC substitui o antivírus do endpoint",
+        "SPF substitui o protocolo TLS, DKIM valida a senha do usuário e DMARC remove cabeçalhos Received",
+        "Todos os três mecanismos atuam exclusivamente no cliente de e-mail após o usuário abrir o anexo"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "A tríade autentica origem de envio (SPF), integridade/assinatura (DKIM) e alinhamento do remetente visível com política e relatórios (DMARC).",
+      "pontos": 25
+    },
+    {
+      "id": "q-lab-94-2",
+      "pergunta": "Ao receber uma mensagem que falha na verificação de alinhamento DMARC de um domínio configurado com política p=reject, qual comportamento é esperado?",
+      "opcoes": [
+        "Entregar normalmente na caixa de entrada sem qualquer alerta ao usuário",
+        "Reencaminhar automaticamente a mensagem para todos os contatos do domínio",
+        "Rejeitar a entrega da mensagem no servidor destinatário e reportar a falha nos relatórios configurados",
+        "Converter o conteúdo HTML em anexo PDF antes de entregar"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "A política p=reject instrui provedores receptores a recusarem e-mails não autenticados que tentem se passar pelo domínio protegido.",
+      "pontos": 25
+    }
+  ]
 }

@@ -63,5 +63,33 @@
     }
   ],
   "conteudo": "# APPSEC 07 (BOSS Red 05) — Auditoria de CORS, CSP & Isolamento\n\n## Desafio Final da Trilha Red 05 (AppSec Web)\nAvalie os riscos de `Access-Control-Allow-Origin: *`, ausência de `Content-Security-Policy` e falta de proteção anti-clickjacking em `/reforco/appsec-cors-csp`.\n\n## Etapas do Boss\n1. Inspecione os cabeçalhos HTTP (`Access-Control-Allow-Origin` e `X-AppSec-Boss`).\n2. Decodifique `politica_csp_b64`.\n3. Decodifique `hardening_web_hex` e revise o conjunto completo de cabeçalhos de isolamento.\n",
-  "gabarito": "# Gabarito — APPSEC 07 (BOSS Red 05)\n\n```bash\ncurl -sI http://$ALVO/reforco/appsec-cors-csp | grep -i X-AppSec-Boss\ncurl -s http://$ALVO/reforco/appsec-cors-csp | jq -r '.politica_csp_b64' | base64 -d; echo\ncurl -s http://$ALVO/reforco/appsec-cors-csp | jq -r '.hardening_web_hex' | xxd -r -p; echo\n```\n"
+  "gabarito": "# Gabarito — APPSEC 07 (BOSS Red 05)\n\n```bash\ncurl -sI http://$ALVO/reforco/appsec-cors-csp | grep -i X-AppSec-Boss\ncurl -s http://$ALVO/reforco/appsec-cors-csp | jq -r '.politica_csp_b64' | base64 -d; echo\ncurl -s http://$ALVO/reforco/appsec-cors-csp | jq -r '.hardening_web_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-appsec-07-1",
+      "pergunta": "Qual risco grave surge quando uma API autenticada reflete origens arbitrárias no cabeçalho Access-Control-Allow-Origin junto com Access-Control-Allow-Credentials: true?",
+      "opcoes": [
+        "Sites externos maliciosos podem instruir o navegador da vítima a ler respostas autenticadas da API usando cookies ou credenciais da sessão ativa",
+        "O servidor passa a recusar todas as requisições legítimas do próprio domínio",
+        "O certificado TLS da API é revogado automaticamente pelo navegador",
+        "Os cookies marcados como Secure são convertidos em texto claro na URL"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "CORS deve usar lista estrita de origens confiáveis (allowlist exata), evitando reflexão dinâmica insegura com credenciais habilitadas.",
+      "pontos": 25
+    },
+    {
+      "id": "q-appsec-07-2",
+      "pergunta": "Como uma política Content-Security-Policy (CSP) bem configurada ajuda a conter impactos de Cross-Site Scripting (XSS)?",
+      "opcoes": [
+        "Substituindo o escape contextual de saídas HTML no backend",
+        "Criptografando o código JavaScript armazenado no servidor web",
+        "Restringindo origens autorizadas de scripts e bloqueando execução inline arbitrária (ex.: via nonces/hashes estritos)",
+        "Impedindo que o servidor responda requisições com método POST"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "CSP atua como camada adicional no navegador, reduzindo drasticamente a execução de scripts não autorizados mesmo se houver falha de sanitização.",
+      "pontos": 25
+    }
+  ]
 }

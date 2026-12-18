@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# OSINT 150 — Caso Arquivado Amanhecer: Investigação Final\n\n## Cenário (OSINT · Investigação & Mistério)\n\nChefão da divisão OSINT: conecte todas as fontes abertas internas para encerrar o caso arquivado e redigir o dossiê final.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/vazamento-simulado`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/osint/vazamento-simulado`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": "# Gabarito — OSINT 150\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-150-caso-arquivado-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-150-caso-arquivado-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-150-caso-arquivado-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
+  "gabarito": "# Gabarito — OSINT 150\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-150-caso-arquivado-boss | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-150-caso-arquivado-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-150-caso-arquivado-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
+  "quiz": [
+    {
+      "id": "q-osint-150-1",
+      "pergunta": "Qual controle preventivo evita o vazamento acidental de autores internos, caminhos de rede e histórico de revisões em documentos publicados externamente?",
+      "opcoes": [
+        "Sanitizar metadados de arquivos (PDF, DOCX, imagens) automaticamente antes da publicação e aplicar revisão de classificação da informação",
+        "Renomear o arquivo para um código numérico mantendo seus metadados intactos",
+        "Compactar o documento em formato ZIP sem alterar o conteúdo",
+        "Publicar o documento em uma subpasta não listada no menu principal"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "A remoção automatizada de metadados e a classificação prévia impedem que documentos públicos revelem detalhes internos sensíveis.",
+      "pontos": 25
+    },
+    {
+      "id": "q-osint-150-2",
+      "pergunta": "Por que manter um inventário contínuo de ativos públicos (domínios, repositórios e perfis institucionais) é chave para mitigar riscos revelados por OSINT?",
+      "opcoes": [
+        "Porque impede mecanismos de busca de indexar a página inicial da empresa",
+        "Porque elimina a necessidade de autenticação em portais corporativos",
+        "Porque permite identificar e descomissionar ativos esquecidos, vazamentos em repositórios e contas órfãs antes que sejam abusados",
+        "Porque substitui criptografia em trânsito nas APIs externas"
+      ],
+      "resposta_correta": 2,
+      "explicacao": "Não é possível proteger ativos desconhecidos; gestão contínua da superfície externa fecha brechas operacionais descobertas em fontes abertas.",
+      "pontos": 25
+    }
+  ]
 }

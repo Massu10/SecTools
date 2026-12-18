@@ -1,0 +1,71 @@
+{
+  "id": "blue-455-siem-sysmon-powershell",
+  "ordem": 455,
+  "codigo": "BLUE-455",
+  "trilha_id": "trilha-blue-siem-live",
+  "equipe": "blue",
+  "is_boss": false,
+  "titulo": "SIEM Live: Regra Sigma para PowerShell Ofuscado (Sysmon)",
+  "resumo": "Correlacione árvore de processos (WINWORD.EXE -> powershell.exe -EncodedCommand) nos logs Sysmon e ajuste sua regra para zerar falsos positivos em scripts de TI.",
+  "modo": "Prática Ao Vivo",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir o motor amanhecer-siem-lab (porta 8087) e interaja via curl/jq no Kali.",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8087,
+        "nome": "Motor SIEM & Validador de Regras (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o stream JSONL em http://$ALVO:8087/api/logs/cenario-03-powershell-encoded e filtre com jq para achar a 1ª flag e o IOC principal.",
+    "Envie sua regra em JSON via POST http://$ALVO:8087/api/validar-regra. Combine parent_image='WINWORD.EXE' com image='powershell.exe' ou cmdline contendo '-EncodedCommand' sem alertar scripts assinados do TI.",
+    "Depois de confirmar o IOC exato nos logs, chame GET http://$ALVO:8087/api/contencao/cenario-03-powershell-encoded?ioc=<IOC> para liberar a flag de contenção."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8087/api/logs/cenario-03-powershell-encoded | jq .",
+      "objetivo": "Inspecionar os eventos JSONL do cenário e localizar a flag de hunting e o IOC"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-03-powershell-encoded\",\"regra\":{\"filtros\":{\"parent_image\":\"WINWORD.EXE\",\"image\":\"powershell.exe\"},\"contem\":\"-EncodedCommand\"}}' | jq .",
+      "objetivo": "Validar regra de detecção defensiva no motor SIEM (exige Precision >= 90% e Recall 100%)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS 'http://$ALVO:8087/api/contencao/cenario-03-powershell-encoded?ioc=WINWORD.EXE' | jq .",
+      "objetivo": "Aplicar contenção com o IOC confirmado e obter a 3ª flag"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-455-siem-sysmon-powershell-f1",
+      "titulo": "Etapa 1 — Threat Hunting nos Logs JSONL",
+      "descricao": "Extraia a flag de triagem escondida nos eventos maliciosos do cenário.",
+      "pontos": 55,
+      "sha256": "42fb82bad35c818cf289b212fa1f2ff7cedeeaadf90eb92392a84452ad357e1c"
+    },
+    {
+      "id": "blue-455-siem-sysmon-powershell-f2",
+      "titulo": "Etapa 2 — Regra SIEM Aprovada (Precision >= 90%, Recall 100%)",
+      "descricao": "Valide uma regra cirúrgica em POST /api/validar-regra sem falsos positivos.",
+      "pontos": 70,
+      "sha256": "bc649576957e898e91a41a6825807f6431b731ed43040a5a9a822cb2a08916d2"
+    },
+    {
+      "id": "blue-455-siem-sysmon-powershell-f3",
+      "titulo": "Etapa 3 — Contenção & IOC Confirmado",
+      "descricao": "Confirme o IOC principal no endpoint /api/contencao/<cenario>?ioc=...",
+      "pontos": 55,
+      "sha256": "8abb250343e800bd270cf024209fd23fb0c891ba29d7db440938e6c62804717c"
+    }
+  ],
+  "conteudo": "## Cenário Blue Team SIEM — Detecção Sysmon: PowerShell Ofuscado via Macro\n\nO container **amanhecer-siem-lab** (`porta 8087`) executa um motor real de avaliação de regras defensivas.\n\n### Fluxo de Engenharia de Detecção\n1. **Coleta & Hunting:** baixe os eventos em `GET http://$ALVO:8087/api/logs/cenario-03-powershell-encoded` e analise os campos com `jq`.\n2. **Engenharia de Regra:** envie uma regra JSON para `POST http://$ALVO:8087/api/validar-regra` usando `filtros` (match por campo), `all_of`, `any_of`, `contem` ou `not_contains`.\n   - O motor calcula ao vivo **TP, FP, TN, FN, Precision e Recall**.\n   - A flag da etapa 2 só é liberada com **Recall = 100%** e **Precision ≥ 90%**.\n3. **Contenção:** identifique o IOC principal nos logs e valide em `GET http://$ALVO:8087/api/contencao/cenario-03-powershell-encoded?ioc=<valor>`.\n",
+  "gabarito": "### Gabarito Defensivo Completo (Kali)\n```bash\n# 1) Triagem nos logs JSONL\ncurl -sS http://$ALVO:8087/api/logs/cenario-03-powershell-encoded | jq .\n\n# 2) Validação da regra no motor SIEM\ncurl -sS -X POST http://$ALVO:8087/api/validar-regra \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"cenario\":\"cenario-03-powershell-encoded\",\"regra\":{\"filtros\":{\"parent_image\":\"WINWORD.EXE\",\"image\":\"powershell.exe\"},\"contem\":\"-EncodedCommand\"}}' | jq .\n\n# 3) Confirmação de contenção pelo IOC extraído\ncurl -sS 'http://$ALVO:8087/api/contencao/cenario-03-powershell-encoded?ioc=WINWORD.EXE' | jq .\n```\n"
+}
