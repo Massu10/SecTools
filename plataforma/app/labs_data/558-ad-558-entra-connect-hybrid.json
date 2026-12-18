@@ -1,0 +1,71 @@
+{
+  "id": "ad-558-entra-connect-hybrid",
+  "ordem": 558,
+  "codigo": "AD-558",
+  "trilha_id": "trilha-ad-tier0-paw-bloodhound",
+  "equipe": "ad",
+  "is_boss": false,
+  "titulo": "AD 03.4 — Hardening do Entra ID Connect & Identidade Híbrida",
+  "resumo": "Trate servidores de sincronização como Tier 0, aplicando separação de contas sync e monitoramento de alterações.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ad03/hybrid-sync com curl -isS e observe o header X-AD03-Hybrid.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ad03/hybrid-sync | grep -i 'X-AD03-Hybrid'",
+      "objetivo": "Inspecionar cabeçalho X-AD03-Hybrid (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/hybrid-sync | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/hybrid-sync | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-558-entra-connect-hybrid-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-AD03-Hybrid)",
+      "descricao": "Capture a flag no cabeçalho X-AD03-Hybrid.",
+      "pontos": 50,
+      "sha256": "31d988502b73231f331220fa507972c30f39f65f0cc573ee6473293d811f2631"
+    },
+    {
+      "id": "ad-558-entra-connect-hybrid-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "6b3fafe51c83604d603b1392bf40fee2fd59878c568c4529140c4bbc6202c6a7"
+    },
+    {
+      "id": "ad-558-entra-connect-hybrid-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "3b72cb1f9d7e6ab219c392aa290b50f2b8622347006f3bd01341054521aced0b"
+    }
+  ],
+  "conteudo": "## AD 03.4 — Hardening do Entra ID Connect & Identidade Híbrida\n\nTrate servidores de sincronização como Tier 0, aplicando separação de contas sync e monitoramento de alterações.\n\n### Controles Defensivos\n- Servidor Entra Connect isolado como Tier 0\n- Desabilitar sincronização de contas admin em nuvem\n- Alerta para alterações em regras de sync\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ad03/hybrid-sync | grep -i 'X-AD03-Hybrid'\ncurl -sS http://$ALVO:8085/ad03/hybrid-sync | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ad03/hybrid-sync | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

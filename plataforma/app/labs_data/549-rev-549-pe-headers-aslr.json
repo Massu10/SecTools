@@ -1,0 +1,71 @@
+{
+  "id": "rev-549-pe-headers-aslr",
+  "ordem": 549,
+  "codigo": "REV-549",
+  "trilha_id": "trilha-reversa-pe-macros-memory",
+  "equipe": "reversing",
+  "is_boss": false,
+  "titulo": "Rev 03.1 — Cabeçalhos PE Windows: ASLR, DEP, CFG & Authenticode",
+  "resumo": "Audite binários Windows em análise estática checando flags de mitigação (DYNAMIC_BASE, NX_COMPAT, GUARD_CF) e assinatura.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/rev03/pe-headers com curl -isS e observe o header X-Rev03-PE.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/rev03/pe-headers | grep -i 'X-Rev03-PE'",
+      "objetivo": "Inspecionar cabeçalho X-Rev03-PE (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/rev03/pe-headers | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/rev03/pe-headers | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-549-pe-headers-aslr-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Rev03-PE)",
+      "descricao": "Capture a flag no cabeçalho X-Rev03-PE.",
+      "pontos": 50,
+      "sha256": "52811ff264ccda515ada57d5386626425c67be0b21d4d9127517ab75ea661bf4"
+    },
+    {
+      "id": "rev-549-pe-headers-aslr-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "ef7ea0fbeec390b43adf5f92bc3356083cd36d6d4431a08e7bbe3d5241c1ae0f"
+    },
+    {
+      "id": "rev-549-pe-headers-aslr-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "d106116394b860e781bddc5f6129573fe3d45576940985fae6cdcb7ada74b1cc"
+    }
+  ],
+  "conteudo": "## Rev 03.1 — Cabeçalhos PE Windows: ASLR, DEP, CFG & Authenticode\n\nAudite binários Windows em análise estática checando flags de mitigação (DYNAMIC_BASE, NX_COMPAT, GUARD_CF) e assinatura.\n\n### Controles Defensivos\n- Confirmar ASLR, DEP e Control Flow Guard\n- Validar assinatura digital Authenticode\n- Identificar seções com alta entropia\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/rev03/pe-headers | grep -i 'X-Rev03-PE'\ncurl -sS http://$ALVO:8085/rev03/pe-headers | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/rev03/pe-headers | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

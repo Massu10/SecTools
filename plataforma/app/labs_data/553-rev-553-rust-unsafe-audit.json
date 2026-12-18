@@ -1,0 +1,71 @@
+{
+  "id": "rev-553-rust-unsafe-audit",
+  "ordem": 553,
+  "codigo": "REV-553",
+  "trilha_id": "trilha-reversa-pe-macros-memory",
+  "equipe": "reversing",
+  "is_boss": false,
+  "titulo": "Rev 03.5 — Migração Incremental de Parsers Críticos para Rust",
+  "resumo": "Adote linguagens memory-safe em parsers expostos, isolando e documentando todo bloco unsafe com invariantes.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/rev03/rust-safe com curl -isS e observe o header X-Rev03-Rust.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/rev03/rust-safe | grep -i 'X-Rev03-Rust'",
+      "objetivo": "Inspecionar cabeçalho X-Rev03-Rust (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/rev03/rust-safe | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/rev03/rust-safe | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-553-rust-unsafe-audit-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Rev03-Rust)",
+      "descricao": "Capture a flag no cabeçalho X-Rev03-Rust.",
+      "pontos": 50,
+      "sha256": "32c4425997aa1eb6329fb6b0c9cf727883ea7dfa1dca222b1d91102d2e2dfb95"
+    },
+    {
+      "id": "rev-553-rust-unsafe-audit-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "a4bade887422e0e06d9eba66110495529628ee315fc81770abdd1110044f9521"
+    },
+    {
+      "id": "rev-553-rust-unsafe-audit-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "a0d41710474106428b4067f38285931a45cacb00c0a2fad818c9f8d5e743e916"
+    }
+  ],
+  "conteudo": "## Rev 03.5 — Migração Incremental de Parsers Críticos para Rust\n\nAdote linguagens memory-safe em parsers expostos, isolando e documentando todo bloco unsafe com invariantes.\n\n### Controles Defensivos\n- Reescrever parsers de rede/arquivo em Rust\n- Restringir e revisar 100% dos blocos unsafe\n- Usar cargo-audit e fuzzing contínuo\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/rev03/rust-safe | grep -i 'X-Rev03-Rust'\ncurl -sS http://$ALVO:8085/rev03/rust-safe | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/rev03/rust-safe | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

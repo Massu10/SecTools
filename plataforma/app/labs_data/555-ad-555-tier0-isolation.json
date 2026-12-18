@@ -1,0 +1,71 @@
+{
+  "id": "ad-555-tier0-isolation",
+  "ordem": 555,
+  "codigo": "AD-555",
+  "trilha_id": "trilha-ad-tier0-paw-bloodhound",
+  "equipe": "ad",
+  "is_boss": false,
+  "titulo": "AD 03.1 — Modelo Enterprise Access: Isolamento Tier 0",
+  "resumo": "Defina fronteiras rígidas impedindo credenciais Tier 0 (Domain Controllers, ADFS, Entra Connect) em máquinas comuns.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ad03/tier0-model com curl -isS e observe o header X-AD03-Tier0.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ad03/tier0-model | grep -i 'X-AD03-Tier0'",
+      "objetivo": "Inspecionar cabeçalho X-AD03-Tier0 (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/tier0-model | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/tier0-model | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-555-tier0-isolation-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-AD03-Tier0)",
+      "descricao": "Capture a flag no cabeçalho X-AD03-Tier0.",
+      "pontos": 50,
+      "sha256": "853df691b06349d44a591aeac77c6550c95f7fa826fc444f1d79851e1a5da9a3"
+    },
+    {
+      "id": "ad-555-tier0-isolation-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "efa8120bdcf4e1a743f72db69f9e31798404806ffc2c67c2b4fadac1e832f3bf"
+    },
+    {
+      "id": "ad-555-tier0-isolation-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "00b75fca493d4e25f3928cf7c7d4a126318c08a36050798ec0c29d78336ad91b"
+    }
+  ],
+  "conteudo": "## AD 03.1 — Modelo Enterprise Access: Isolamento Tier 0\n\nDefina fronteiras rígidas impedindo credenciais Tier 0 (Domain Controllers, ADFS, Entra Connect) em máquinas comuns.\n\n### Controles Defensivos\n- Zero logon Tier 0 em estações Tier 2\n- Protected Users group para contas privilegiadas\n- Separar administração em contas dedicadas\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ad03/tier0-model | grep -i 'X-AD03-Tier0'\ncurl -sS http://$ALVO:8085/ad03/tier0-model | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ad03/tier0-model | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

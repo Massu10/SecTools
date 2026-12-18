@@ -1,0 +1,71 @@
+{
+  "id": "ot-546-bacnet-predial",
+  "ordem": 546,
+  "codigo": "OT-546",
+  "trilha_id": "trilha-ot-protocolos-iec62443",
+  "equipe": "ot",
+  "is_boss": false,
+  "titulo": "OT 03.4 — Segurança Predial (BACnet/SC & HVAC)",
+  "resumo": "Proteja sistemas de automação predial isolando VLANs BMS, migrando para BACnet/SC (TLS) e eliminando exposição à internet.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ot03/bacnet-bms com curl -isS e observe o header X-OT03-BACnet.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ot03/bacnet-bms | grep -i 'X-OT03-BACnet'",
+      "objetivo": "Inspecionar cabeçalho X-OT03-BACnet (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/bacnet-bms | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/bacnet-bms | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-546-bacnet-predial-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-OT03-BACnet)",
+      "descricao": "Capture a flag no cabeçalho X-OT03-BACnet.",
+      "pontos": 50,
+      "sha256": "edd231d90de0cc2ab89ccb5ab6d08c34746ef6213bc3e7fea16dec576e5cee0d"
+    },
+    {
+      "id": "ot-546-bacnet-predial-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "e393da78fc867694999f466a555c0ac8398456f43a1b98b6e0d81fc14b588ba8"
+    },
+    {
+      "id": "ot-546-bacnet-predial-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "9a7695eaecd6b1a12d53a459ddd52430dbd18fa038a83289ea033dac206dceb3"
+    }
+  ],
+  "conteudo": "## OT 03.4 — Segurança Predial (BACnet/SC & HVAC)\n\nProteja sistemas de automação predial isolando VLANs BMS, migrando para BACnet/SC (TLS) e eliminando exposição à internet.\n\n### Controles Defensivos\n- Nunca expor porta UDP 47808 publicamente\n- Adoção gradual de BACnet/SC (TLS)\n- Acesso de manutenção apenas via jump host MFA\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ot03/bacnet-bms | grep -i 'X-OT03-BACnet'\ncurl -sS http://$ALVO:8085/ot03/bacnet-bms | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ot03/bacnet-bms | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

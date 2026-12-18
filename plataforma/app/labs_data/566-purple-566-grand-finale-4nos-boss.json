@@ -1,0 +1,141 @@
+{
+  "id": "purple-566-grand-finale-4nos-boss",
+  "ordem": 566,
+  "codigo": "MESTRE",
+  "is_boss": true,
+  "titulo": "BOSS FINAL (4 Nós) — Operação Mestre Amanhecer",
+  "resumo": "O desafio máximo da plataforma com 4 containers simultâneos (web-labs, linux-box, siem-lab e cloud-api-lab): valide PKI/PQC, servidor Linux SSH, detecção YARA/SIEM e remediação Cloud/K8s.",
+  "como_rodar": {
+    "resumo": "Topologia suprema com 4 nós simultâneos na mesma rede isolada: web-labs (8085), linux-box (2222/8088), siem-lab (8087) e cloud-api-lab (8089).",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-linux-box",
+      "amanhecer-siem-lab",
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Nó 1 · Web Artefatos (PQC/Custódia)",
+        "alvo_host": "web-labs",
+        "container": "amanhecer-web-labs"
+      },
+      {
+        "porta": 2222,
+        "nome": "Nó 2 · Linux Box OpenSSH",
+        "alvo_host": "linux-box",
+        "container": "amanhecer-linux-box"
+      },
+      {
+        "porta": 8088,
+        "nome": "Nó 2 · Linux Manifesto HTTP",
+        "alvo_host": "linux-box",
+        "container": "amanhecer-linux-box"
+      },
+      {
+        "porta": 8087,
+        "nome": "Nó 3 · Motor SIEM / YARA",
+        "alvo_host": "siem-lab",
+        "container": "amanhecer-siem-lab"
+      },
+      {
+        "porta": 8089,
+        "nome": "Nó 4 · Remediação Cloud/K8s",
+        "alvo_host": "cloud-api-lab",
+        "container": "amanhecer-cloud-api-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "Nó 1 (web-labs:8085): leia /artefatos/pki-pqc-manifest.json.",
+    "Nó 2 (linux-box:2222): leia /opt/auditoria/boss/checklist_hardening.txt via SSH.",
+    "Nó 3 (siem-lab:8087): aprove a regra YARA em cenario-05-yara-artifact (all_of: ['X-AMNH-BEACON-V2','stage_dropper_sim']).",
+    "Nó 4 (cloud-api-lab:8089): aprove a remediação tripla em POST /cloud/boss/validar."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://web-labs:8085/artefatos/pki-pqc-manifest.json | jq .",
+      "objetivo": "Nó 1: auditar manifesto PKI/PQC"
+    },
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@linux-box 'cat /opt/auditoria/boss/checklist_hardening.txt'",
+      "objetivo": "Nó 2: confirmar checklist CIS Linux"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-05-yara-artifact\",\"regra\":{\"all_of\":[\"X-AMNH-BEACON-V2\",\"stage_dropper_sim\"]}}' | jq .",
+      "objetivo": "Nó 3: aprovar assinatura YARA no SIEM"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://cloud-api-lab:8089/cloud/boss/validar -H 'Content-Type: application/json' -d '{\"iam\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]},\"storage\":{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true},\"k8s_yaml\":\"runAsNonRoot: true\\nallowPrivilegeEscalation: false\\nreadOnlyRootFilesystem: true\\ncapabilities:\\n  drop: [ALL]\"}' | jq .",
+      "objetivo": "Nó 4: validar remediação Cloud/K8s"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-566-f1",
+      "titulo": "Nó 1 — Manifesto PKI/PQC (web-labs:8085)",
+      "descricao": "Flag em /artefatos/pki-pqc-manifest.json.",
+      "pontos": 100,
+      "sha256": "996e3891c1cf6f537a0254f4ca47a8c0ae71286be9cc523dfa5131f075a856d9"
+    },
+    {
+      "id": "purple-566-f2",
+      "titulo": "Nó 2 — CIS Linux Hardening (linux-box:2222)",
+      "descricao": "Flag em /opt/auditoria/boss/checklist_hardening.txt.",
+      "pontos": 100,
+      "sha256": "ce6e1ac883979cb46a3a9a1e26ecf7d317bb9e1345f172c95d6e70056c0e2095"
+    },
+    {
+      "id": "purple-566-f3",
+      "titulo": "Nó 3 — Assinatura YARA Elite (siem-lab:8087)",
+      "descricao": "Flag em POST /api/validar-regra (cenario-05-yara-artifact).",
+      "pontos": 110,
+      "sha256": "19811eabf13e9bf69b24eaf8f337579da2066666bf84a4e3afccc25305c75a89"
+    },
+    {
+      "id": "purple-566-f4",
+      "titulo": "Nó 4 — Guardião da Nuvem (cloud-api-lab:8089)",
+      "descricao": "Flag final em POST /cloud/boss/validar.",
+      "pontos": 120,
+      "sha256": "430416d01273efe6c3063b04119da095802bfeebd760b185d49f91c79152c2ab"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-cap566-1",
+      "pergunta": "Na defesa em profundidade de uma operação completa (Endpoint + Rede + SIEM + Cloud), qual princípio garante resiliência mesmo se uma camada falhar?",
+      "opcoes": [
+        "Combinar controles independentes (preventivos, detectivos e corretivos) em cada camada com menor privilégio",
+        "Concentrar toda a segurança apenas no firewall de borda",
+        "Desativar logs quando os controles preventivos estiverem ligados",
+        "Conceder permissões globais para simplificar auditorias"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Defesa em profundidade assegura múltiplas barreiras e detecção rápida se qualquer controle isolado for contornado.",
+      "pontos": 25
+    },
+    {
+      "id": "q-cap566-2",
+      "pergunta": "Por que integrar verificação contínua (CI/CD + Policy-as-Code + testes de detecção) é essencial após responder a um incidente?",
+      "opcoes": [
+        "Para impedir regressões e transformar cada lição aprendida em controle automatizado permanente",
+        "Para eliminar a necessidade de backups imutáveis",
+        "Para substituir a equipe de resposta a incidentes",
+        "Para evitar documentar o post-mortem"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Automação de políticas e regras de detecção fecha o ciclo de melhoria contínua após o post-mortem.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "## OPERAÇÃO MESTRE AMANHECER — Grande Final (4 Nós)\n\nTopologia ativa: **`web-labs:8085` ⇄ `linux-box:2222/8088` ⇄ `siem-lab:8087` ⇄ `cloud-api-lab:8089`**.\n\nConquiste os 4 selos em paralelo para encerrar a jornada completa da **Amanhecer Labs**!\n",
+  "gabarito": "```bash\ncurl -sS http://web-labs:8085/artefatos/pki-pqc-manifest.json | jq .\nssh -p 2222 analista@linux-box 'cat /opt/auditoria/boss/checklist_hardening.txt'\ncurl -sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-05-yara-artifact\",\"regra\":{\"all_of\":[\"X-AMNH-BEACON-V2\",\"stage_dropper_sim\"]}}' | jq .\ncurl -sS -X POST http://cloud-api-lab:8089/cloud/boss/validar -H 'Content-Type: application/json' -d '{\"iam\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]},\"storage\":{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true},\"k8s_yaml\":\"runAsNonRoot: true\\nallowPrivilegeEscalation: false\\nreadOnlyRootFilesystem: true\\ncapabilities:\\n  drop: [ALL]\"}' | jq .\n```\n",
+  "trilha_id": "trilha-purple-capstone-final",
+  "equipe": "purple",
+  "modo": "Boss Final (4 Nós)"
+}

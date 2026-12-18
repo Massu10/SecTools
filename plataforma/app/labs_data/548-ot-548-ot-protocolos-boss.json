@@ -1,0 +1,104 @@
+{
+  "id": "ot-548-ot-protocolos-boss",
+  "ordem": 548,
+  "codigo": "OT-548",
+  "trilha_id": "trilha-ot-protocolos-iec62443",
+  "equipe": "ot",
+  "is_boss": true,
+  "titulo": "BOSS OT 03 — Planta Segmentada IEC 62443 & Protocolos Protegidos",
+  "resumo": "Conclua OT 03 combinando monitoramento Modbus, DNP3/OPC UA seguros, isolamento BACnet e arquitetura de zonas.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ot03/ot-boss com curl -isS e observe o header X-OT03-Boss.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ot03/ot-boss | grep -i 'X-OT03-Boss'",
+      "objetivo": "Inspecionar cabeçalho X-OT03-Boss (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/ot-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/ot-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/modbus-telemetry.csv",
+      "objetivo": "Baixar artefato real complementar (/artefatos/modbus-telemetry.csv)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-548-ot-protocolos-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-OT03-Boss)",
+      "descricao": "Capture a flag no cabeçalho X-OT03-Boss.",
+      "pontos": 75,
+      "sha256": "797b3d643a83a681e0b307216eb8c50a5ed1fa779c53a074d3eae1bbc9b6a488"
+    },
+    {
+      "id": "ot-548-ot-protocolos-boss-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 75,
+      "sha256": "d02ac049ce45e0c9b12b910ae6cf254f51465d782b6026dbb600cc68b0914e09"
+    },
+    {
+      "id": "ot-548-ot-protocolos-boss-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 80,
+      "sha256": "d50bd4258936b5cead934b4fb3dc982ad8b8ee6e148112faf6eb31a30f018fae"
+    }
+  ],
+  "conteudo": "## BOSS OT 03 — Planta Segmentada IEC 62443 & Protocolos Protegidos\n\nConclua OT 03 combinando monitoramento Modbus, DNP3/OPC UA seguros, isolamento BACnet e arquitetura de zonas.\n\n### Controles Defensivos\n- Inspeção passiva de Modbus/DNP3\n- OPC UA sem SecurityPolicy None\n- DMZ industrial com jump host MFA\n\n### Artefato Real\nBaixe `/artefatos/modbus-telemetry.csv` em `http://$ALVO:8085/artefatos/modbus-telemetry.csv`.\n\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ot03/ot-boss | grep -i 'X-OT03-Boss'\ncurl -sS http://$ALVO:8085/ot03/ot-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ot03/ot-boss | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/modbus-telemetry.csv\n```\n",
+  "quiz": [
+    {
+      "id": "q-ot548-1",
+      "pergunta": "Qual medida compensatória protege protocolos industriais legados sem autenticação nativa como o Modbus TCP?",
+      "opcoes": [
+        "Segmentação por zonas/conduítes (IEC 62443), allowlist de Function Codes em firewall ICS e monitoramento passivo",
+        "Expor o CLP diretamente na internet com senha simples",
+        "Desativar switches industriais",
+        "Permitir escritas livres a partir da rede Wi-Fi de visitantes"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Como Modbus TCP não autentica nativamente, a proteção vem do isolamento de rede e filtragem de comandos permitidos.",
+      "pontos": 25
+    },
+    {
+      "id": "q-ot548-2",
+      "pergunta": "No OPC UA, qual configuração nunca deve permanecer ativa em produção?",
+      "opcoes": [
+        "SecurityPolicy None com autenticação anônima habilitada",
+        "SignAndEncrypt com Basic256Sha256",
+        "Lista controlada de certificados confiáveis",
+        "Acesso segregado em VLAN industrial"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "SecurityPolicy None trafega dados e comandos sem criptografia nem autenticação criptográfica.",
+      "pontos": 25
+    }
+  ]
+}

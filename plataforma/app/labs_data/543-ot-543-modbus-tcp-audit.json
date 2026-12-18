@@ -1,0 +1,76 @@
+{
+  "id": "ot-543-modbus-tcp-audit",
+  "ordem": 543,
+  "codigo": "OT-543",
+  "trilha_id": "trilha-ot-protocolos-iec62443",
+  "equipe": "ot",
+  "is_boss": false,
+  "titulo": "OT 03.1 — Análise Defensiva de Modbus TCP (Function Codes)",
+  "resumo": "Inspecione telemetria real Modbus TCP separando leituras esperadas (FC 3) de escritas não autorizadas (FC 6/16) (inclui CSV real).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ot03/modbus-tcp com curl -isS e observe o header X-OT03-Modbus.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ot03/modbus-tcp | grep -i 'X-OT03-Modbus'",
+      "objetivo": "Inspecionar cabeçalho X-OT03-Modbus (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/modbus-tcp | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/modbus-tcp | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/modbus-telemetry.csv",
+      "objetivo": "Baixar artefato real complementar (/artefatos/modbus-telemetry.csv)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-543-modbus-tcp-audit-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-OT03-Modbus)",
+      "descricao": "Capture a flag no cabeçalho X-OT03-Modbus.",
+      "pontos": 50,
+      "sha256": "7aa9ceb82feeaf3c373b159a0a569871861c3bcfe4a8392336ff94949a71c92b"
+    },
+    {
+      "id": "ot-543-modbus-tcp-audit-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "d7deb0d7bcdd6a5242acbd5d274783e4f94629a5bcebeb228540084320446e1d"
+    },
+    {
+      "id": "ot-543-modbus-tcp-audit-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "18ceae79352528cba604031ca0ec37fc942806786ea1793b319fa4c531a85be4"
+    }
+  ],
+  "conteudo": "## OT 03.1 — Análise Defensiva de Modbus TCP (Function Codes)\n\nInspecione telemetria real Modbus TCP separando leituras esperadas (FC 3) de escritas não autorizadas (FC 6/16) (inclui CSV real).\n\n### Controles Defensivos\n- Allowlist de Function Codes por equipamento\n- Detecção passiva de escritas fora de janela\n- Isolamento de CLPs sem auth nativa\n\n### Artefato Real\nBaixe `/artefatos/modbus-telemetry.csv` em `http://$ALVO:8085/artefatos/modbus-telemetry.csv`.\n\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ot03/modbus-tcp | grep -i 'X-OT03-Modbus'\ncurl -sS http://$ALVO:8085/ot03/modbus-tcp | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ot03/modbus-tcp | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/modbus-telemetry.csv\n```\n"
+}

@@ -1,0 +1,99 @@
+{
+  "id": "ad-560-ad-tier0-boss",
+  "ordem": 560,
+  "codigo": "AD-560",
+  "trilha_id": "trilha-ad-tier0-paw-bloodhound",
+  "equipe": "ad",
+  "is_boss": true,
+  "titulo": "BOSS AD 03 — Arquitetura de Identidade Resiliente (Tier 0)",
+  "resumo": "Integre Tier 0/PAW, poda de caminhos em grafos defensivos, Entra Connect seguro e plano de recuperação de floresta.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ad03/ad-boss com curl -isS e observe o header X-AD03-Boss.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ad03/ad-boss | grep -i 'X-AD03-Boss'",
+      "objetivo": "Inspecionar cabeçalho X-AD03-Boss (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/ad-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/ad-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-560-ad-tier0-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-AD03-Boss)",
+      "descricao": "Capture a flag no cabeçalho X-AD03-Boss.",
+      "pontos": 75,
+      "sha256": "125403a0c8ec4e59c9a9e48a43ea325a77886684bd870177d6ef381f2bb65415"
+    },
+    {
+      "id": "ad-560-ad-tier0-boss-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 75,
+      "sha256": "ad8f579dc9521146169922dad7544f4963810301d8fda9f086cdc14d3327317b"
+    },
+    {
+      "id": "ad-560-ad-tier0-boss-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 80,
+      "sha256": "37979e74fa13ab4e1c1b082f826485f6970acb75f80284e16df5c2193c7be491"
+    }
+  ],
+  "conteudo": "## BOSS AD 03 — Arquitetura de Identidade Resiliente (Tier 0)\n\nIntegre Tier 0/PAW, poda de caminhos em grafos defensivos, Entra Connect seguro e plano de recuperação de floresta.\n\n### Controles Defensivos\n- Fronteiras Tier 0 verificadas\n- Zero caminhos indiretos para Domain Admin\n- Plano de Forest Recovery testado\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ad03/ad-boss | grep -i 'X-AD03-Boss'\ncurl -sS http://$ALVO:8085/ad03/ad-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ad03/ad-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-ad560-1",
+      "pergunta": "Por que um servidor Entra ID Connect deve ser classificado como ativo Tier 0?",
+      "opcoes": [
+        "Porque seu comprometimento pode impactar tanto identidades on-premises quanto a nuvem sincronizada",
+        "Porque ele não utiliza autenticação",
+        "Porque só armazena arquivos temporários de impressora",
+        "Porque fica exposto na DMZ pública"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Servidores de sincronização híbrida detêm privilégios críticos entre AD local e identidade em nuvem.",
+      "pontos": 25
+    },
+    {
+      "id": "q-ad560-2",
+      "pergunta": "Qual característica define uma Privileged Access Workstation (PAW)?",
+      "opcoes": [
+        "Estação endurecida e dedicada exclusivamente a tarefas administrativas, sem acesso a e-mail ou navegação comum",
+        "Notebook pessoal compartilhado com toda a equipe",
+        "Servidor web público usado também para RDP",
+        "VM sem antivírus e sem BitLocker"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Separar tarefas cotidianas de alto risco (e-mail/web) da administração Tier 0 reduz drasticamente roubo de sessão.",
+      "pontos": 25
+    }
+  ]
+}

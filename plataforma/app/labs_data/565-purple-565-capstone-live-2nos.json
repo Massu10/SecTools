@@ -1,0 +1,75 @@
+{
+  "id": "purple-565-capstone-live-2nos",
+  "ordem": 565,
+  "codigo": "CAP-05",
+  "is_boss": false,
+  "titulo": "Capstone 05 (2 Nós) — API SQLite + Remediação SecArch ao Vivo",
+  "resumo": "Suba app-interativo (8086) e cloud-api-lab (8089) juntos: extraia a claim JWT auditada e aprove o portão arquitetural completo (CORS + SQL + PKCE S256).",
+  "como_rodar": {
+    "resumo": "Sobe simultaneamente amanhecer-app-interativo (8086) e amanhecer-cloud-api-lab (8089).",
+    "alvo_host": "app-interativo",
+    "containers": [
+      "amanhecer-app-interativo",
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8086,
+        "nome": "Nó 1 · API SQLite/JWT",
+        "alvo_host": "app-interativo",
+        "container": "amanhecer-app-interativo"
+      },
+      {
+        "porta": 8089,
+        "nome": "Nó 2 · Portão SecArch (PKCE/CORS/SQL)",
+        "alvo_host": "cloud-api-lab",
+        "container": "amanhecer-cloud-api-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça login em POST http://app-interativo:8086/api/v1/login (analista / AmanhecerLab2026!) e decodifique o payload JWT.",
+    "Consulte GET http://cloud-api-lab:8089/secarch/boss-info.",
+    "Envie CORS + código parametrizado + PKCE S256 em POST http://cloud-api-lab:8089/secarch/boss/validar."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://app-interativo:8086/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}' | jq -r '.token'",
+      "objetivo": "Nó 1: obter token JWT e decodificar audit_flag"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://cloud-api-lab:8089/secarch/boss-info | jq .",
+      "objetivo": "Nó 2: obter briefing do portão SecArch"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-565-f1",
+      "titulo": "Nó 1 — Claim JWT (app-interativo:8086)",
+      "descricao": "Extraia audit_flag do payload JWT.",
+      "pontos": 85,
+      "sha256": "070d56abe9cd091e603f1ad624fb76909762743a6295a6f2811c0f651aff2ec7"
+    },
+    {
+      "id": "purple-565-f2",
+      "titulo": "Nó 2 — Briefing SecArch (cloud-api-lab:8089)",
+      "descricao": "Extraia audit_checkpoint em /secarch/boss-info.",
+      "pontos": 85,
+      "sha256": "4850f7840c3e7e91ec5e321f177168695c793babe7fbadca833a2e22687b221d"
+    },
+    {
+      "id": "purple-565-f3",
+      "titulo": "Nó 2 — Arquiteto Elite (cloud-api-lab:8089)",
+      "descricao": "Obtenha flag_boss em POST /secarch/boss/validar.",
+      "pontos": 95,
+      "sha256": "f2eb2ae922957be3702dd009e1bbb5ce4f4728050ed8347a3eb8fef31a687edd"
+    }
+  ],
+  "conteudo": "## Capstone 05 — API JWT + Portão SecArch (2 Nós)\n\nCombine auditoria de token real na API SQLite com validação criptográfica PKCE S256, CORS e SQL parametrizado.\n",
+  "gabarito": "```bash\ncurl -sS -X POST http://app-interativo:8086/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}' | jq .\ncurl -sS http://cloud-api-lab:8089/secarch/boss-info | jq .\n# Envie cors + codigo_python + pkce validos em POST http://cloud-api-lab:8089/secarch/boss/validar\n```\n",
+  "trilha_id": "trilha-purple-capstone-final",
+  "equipe": "purple",
+  "modo": "CTF Capstone"
+}

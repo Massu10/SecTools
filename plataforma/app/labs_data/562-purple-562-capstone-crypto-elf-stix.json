@@ -1,0 +1,71 @@
+{
+  "id": "purple-562-capstone-crypto-elf-stix",
+  "ordem": 562,
+  "codigo": "CAP-02",
+  "is_boss": false,
+  "titulo": "Capstone 02 — Reversa, PKI & Threat Intel (ELF64 + .pem + STIX 2.1)",
+  "resumo": "Correlacione um binário ELF64, um certificado X.509 PEM real e um bundle STIX 2.1 de inteligência de ameaças.",
+  "como_rodar": {
+    "resumo": "Sobe amanhecer-web-labs (porta 8085) com os 19 artefatos reais baixáveis.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Biblioteca de Artefatos Reais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Use strings/readelf em /artefatos/amostra-elf64.bin.",
+    "Use openssl x509 -in certificado-lab.pem -subject -noout.",
+    "Inspecione labels em /artefatos/pacote-stix21.json com jq."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "strings",
+      "parametros": "amostra-elf64.bin",
+      "objetivo": "Extrair checkpoint do cabeçalho ELF64 sintético"
+    },
+    {
+      "ferramenta": "openssl",
+      "parametros": "x509 -in certificado-lab.pem -subject -noout",
+      "objetivo": "Ler OU do certificado X.509 real"
+    },
+    {
+      "ferramenta": "jq",
+      "parametros": ".objects[].labels pacote-stix21.json",
+      "objetivo": "Extrair indicador do bundle STIX 2.1"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-562-f1",
+      "titulo": "Evidência 1 — Amostra ELF64",
+      "descricao": "Flag em /artefatos/amostra-elf64.bin.",
+      "pontos": 75,
+      "sha256": "7b6b43736ff598e776ca66bc5bc599b9bb8da4b9581c69635b02017c0057cb17"
+    },
+    {
+      "id": "purple-562-f2",
+      "titulo": "Evidência 2 — Certificado X.509",
+      "descricao": "Flag no Subject OU de /artefatos/certificado-lab.pem.",
+      "pontos": 75,
+      "sha256": "4ae062033510497e1a7edcd3e62dbae76790b57f2ff86b89ae5ff64aa276db9e"
+    },
+    {
+      "id": "purple-562-f3",
+      "titulo": "Evidência 3 — Bundle STIX 2.1",
+      "descricao": "Flag em /artefatos/pacote-stix21.json.",
+      "pontos": 75,
+      "sha256": "6370f80cbafac87775adb023a1ed79f152534739aa74038827a86a642cb44d1c"
+    }
+  ],
+  "conteudo": "## Capstone 02 — Binário, Certificado & Inteligência\n\nBaixe e audite `amostra-elf64.bin`, `certificado-lab.pem` e `pacote-stix21.json` em `http://$ALVO:8085/artefatos/`.\n",
+  "gabarito": "```bash\ncurl -sSLO http://$ALVO:8085/artefatos/amostra-elf64.bin && strings amostra-elf64.bin | grep FLAG\ncurl -sSLO http://$ALVO:8085/artefatos/certificado-lab.pem && openssl x509 -in certificado-lab.pem -subject -noout\ncurl -sS http://$ALVO:8085/artefatos/pacote-stix21.json | jq .\n```\n",
+  "trilha_id": "trilha-purple-capstone-final",
+  "equipe": "purple",
+  "modo": "CTF Capstone"
+}

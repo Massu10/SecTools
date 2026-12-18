@@ -1,0 +1,76 @@
+{
+  "id": "mob-537-android-manifest-real",
+  "ordem": 537,
+  "codigo": "MOB-537",
+  "trilha_id": "trilha-mobile-webviews-pinning-attest",
+  "equipe": "mobile",
+  "is_boss": false,
+  "titulo": "Mobile 03.1 — Auditoria Real de AndroidManifest.xml",
+  "resumo": "Inspecione flags allowBackup, debuggable, usesCleartextTraffic e componentes exportados (inclui artefato XML real).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/mob03/manifest-audit com curl -isS e observe o header X-Mob03-Manifest.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/mob03/manifest-audit | grep -i 'X-Mob03-Manifest'",
+      "objetivo": "Inspecionar cabeçalho X-Mob03-Manifest (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/manifest-audit | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/manifest-audit | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/android-manifest.xml",
+      "objetivo": "Baixar artefato real complementar (/artefatos/android-manifest.xml)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mob-537-android-manifest-real-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Mob03-Manifest)",
+      "descricao": "Capture a flag no cabeçalho X-Mob03-Manifest.",
+      "pontos": 50,
+      "sha256": "7d56f7541e8250158ba621e0e60a8a62b44e6b31750c6ef89340428b0a304106"
+    },
+    {
+      "id": "mob-537-android-manifest-real-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "3fb8cbd7979f4fdf965589f53ea28af6ae4252ac64d8035f6bd954d9125b6279"
+    },
+    {
+      "id": "mob-537-android-manifest-real-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "df7b70719d1ace8df2347402eddf337cc79230574a051c189c5daf2e9f567b79"
+    }
+  ],
+  "conteudo": "## Mobile 03.1 — Auditoria Real de AndroidManifest.xml\n\nInspecione flags allowBackup, debuggable, usesCleartextTraffic e componentes exportados (inclui artefato XML real).\n\n### Controles Defensivos\n- android:allowBackup='false'\n- android:debuggable='false'\n- android:usesCleartextTraffic='false'\n\n### Artefato Real\nBaixe `/artefatos/android-manifest.xml` em `http://$ALVO:8085/artefatos/android-manifest.xml`.\n\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/mob03/manifest-audit | grep -i 'X-Mob03-Manifest'\ncurl -sS http://$ALVO:8085/mob03/manifest-audit | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/mob03/manifest-audit | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/android-manifest.xml\n```\n"
+}

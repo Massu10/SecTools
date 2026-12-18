@@ -1,0 +1,71 @@
+{
+  "id": "ot-547-iec62443-zonas",
+  "ordem": 547,
+  "codigo": "OT-547",
+  "trilha_id": "trilha-ot-protocolos-iec62443",
+  "equipe": "ot",
+  "is_boss": false,
+  "titulo": "OT 03.5 — Zonas, Conduítes & Níveis de Segurança IEC 62443",
+  "resumo": "Modele zonas por criticidade e conduítes filtrados (unidirecionais/DMZ) definindo metas SL1–SL4.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ot03/iec62443 com curl -isS e observe o header X-OT03-IEC.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ot03/iec62443 | grep -i 'X-OT03-IEC'",
+      "objetivo": "Inspecionar cabeçalho X-OT03-IEC (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/iec62443 | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/iec62443 | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-547-iec62443-zonas-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-OT03-IEC)",
+      "descricao": "Capture a flag no cabeçalho X-OT03-IEC.",
+      "pontos": 50,
+      "sha256": "b01b6f529691081dfc31bee6e96c2ccf4eeb5a94c33fc35bd42bd0493df2ccfa"
+    },
+    {
+      "id": "ot-547-iec62443-zonas-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "403fa8551f9fc424e3130af360b58e69ff05e4e53a5c6bb422bdd0e85c99dd5a"
+    },
+    {
+      "id": "ot-547-iec62443-zonas-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "3113b7979255bdfea83319788f3c752c8e84323d36fa554769660b79640d10ef"
+    }
+  ],
+  "conteudo": "## OT 03.5 — Zonas, Conduítes & Níveis de Segurança IEC 62443\n\nModele zonas por criticidade e conduítes filtrados (unidirecionais/DMZ) definindo metas SL1–SL4.\n\n### Controles Defensivos\n- Inventário de ativos por zona\n- Conduítes com inspeção profunda ICS\n- Diodo de dados para telemetria ao SOC\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ot03/iec62443 | grep -i 'X-OT03-IEC'\ncurl -sS http://$ALVO:8085/ot03/iec62443 | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ot03/iec62443 | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

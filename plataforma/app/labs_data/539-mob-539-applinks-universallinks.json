@@ -1,0 +1,76 @@
+{
+  "id": "mob-539-applinks-universallinks",
+  "ordem": 539,
+  "codigo": "MOB-539",
+  "trilha_id": "trilha-mobile-webviews-pinning-attest",
+  "equipe": "mobile",
+  "is_boss": false,
+  "titulo": "Mobile 03.3 — App Links (Android) & Universal Links (iOS)",
+  "resumo": "Substitua esquemas customizados ambíguos por App Links verificados via Digital Asset Links e validação de parâmetros.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/mob03/deep-links com curl -isS e observe o header X-Mob03-Links.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/mob03/deep-links | grep -i 'X-Mob03-Links'",
+      "objetivo": "Inspecionar cabeçalho X-Mob03-Links (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/deep-links | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/deep-links | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/android-manifest.xml",
+      "objetivo": "Baixar artefato real complementar (/artefatos/android-manifest.xml)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mob-539-applinks-universallinks-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Mob03-Links)",
+      "descricao": "Capture a flag no cabeçalho X-Mob03-Links.",
+      "pontos": 50,
+      "sha256": "8f26fcc0ca60292bba2294211dd97c13730e5b5b58b9ca359c3a92a009fdbaf2"
+    },
+    {
+      "id": "mob-539-applinks-universallinks-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "7693f83b41775e9dd9fa0dd895c5bd05d2c0b3f7d714a260b3a4f9c266adae32"
+    },
+    {
+      "id": "mob-539-applinks-universallinks-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "f00a712e20cef82e7e97b6001583e4d88ce58b63483e25042d68723929c67a14"
+    }
+  ],
+  "conteudo": "## Mobile 03.3 — App Links (Android) & Universal Links (iOS)\n\nSubstitua esquemas customizados ambíguos por App Links verificados via Digital Asset Links e validação de parâmetros.\n\n### Controles Defensivos\n- android:autoVerify='true' com assetlinks.json\n- Sanitizar todos os parâmetros recebidos via Intent\n- Nunca repassar tokens em URLs de deep link\n\n### Artefato Real\nBaixe `/artefatos/android-manifest.xml` em `http://$ALVO:8085/artefatos/android-manifest.xml`.\n\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/mob03/deep-links | grep -i 'X-Mob03-Links'\ncurl -sS http://$ALVO:8085/mob03/deep-links | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/mob03/deep-links | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/android-manifest.xml\n```\n"
+}
