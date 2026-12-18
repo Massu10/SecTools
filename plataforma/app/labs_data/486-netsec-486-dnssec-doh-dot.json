@@ -1,0 +1,71 @@
+{
+  "id": "netsec-486-dnssec-doh-dot",
+  "ordem": 486,
+  "codigo": "NET-486",
+  "trilha_id": "trilha-netsec-perimetro-vpn",
+  "equipe": "netsec",
+  "is_boss": false,
+  "titulo": "NetSec 04 — DNSSEC, DoT/DoH & Proteção de Resolução",
+  "resumo": "Valide cadeias de assinatura DNSSEC (RRSIG/DNSKEY/DS) e políticas de DNS criptografado corporativo com filtragem RPZ.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/netsec01/dnssec-dot e observe o cabeçalho X-NetSec-DNSSEC.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/netsec01/dnssec-dot | grep -i 'X-NetSec-DNSSEC'",
+      "objetivo": "Inspecionar cabeçalho X-NetSec-DNSSEC (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec01/dnssec-dot | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec01/dnssec-dot | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "netsec-486-dnssec-doh-dot-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-NetSec-DNSSEC)",
+      "descricao": "Capture a flag no cabeçalho X-NetSec-DNSSEC de /netsec01/dnssec-dot.",
+      "pontos": 45,
+      "sha256": "2d431491e91836700656c0f3155eb7e908b57058da5a4248da809e201c615e2a"
+    },
+    {
+      "id": "netsec-486-dnssec-doh-dot-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "e4ad76493332cdcd1f910d7fdcbc6577ec647ebc66ac13b5a03c63dfd29edf5f"
+    },
+    {
+      "id": "netsec-486-dnssec-doh-dot-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "e8df5d9b4e515553ffb14b2495ee568110450b0a1d2796ac3abc9948a96b4754"
+    }
+  ],
+  "conteudo": "## NetSec 04 — DNSSEC, DoT/DoH & Proteção de Resolução\n\nValide cadeias de assinatura DNSSEC (RRSIG/DNSKEY/DS) e políticas de DNS criptografado corporativo com filtragem RPZ.\n\n### Controles Defensivos Avaliados\n- Validação DNSSEC no resolver recursivo\n- Política RPZ contra domínios suspeitos\n- Egress DNS restrito ao resolver interno\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/netsec01/dnssec-dot` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/netsec01/dnssec-dot | grep -i 'X-NetSec-DNSSEC'\ncurl -sS http://$ALVO:8085/netsec01/dnssec-dot | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/netsec01/dnssec-dot | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

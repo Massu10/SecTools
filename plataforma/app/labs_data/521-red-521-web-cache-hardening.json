@@ -1,0 +1,71 @@
+{
+  "id": "red-521-web-cache-hardening",
+  "ordem": 521,
+  "codigo": "RED-521",
+  "trilha_id": "trilha-red-clientside-codereview",
+  "equipe": "red",
+  "is_boss": false,
+  "titulo": "Red 12.3 — Proteção de CDN & Cache Web (Cache-Control/Vary)",
+  "resumo": "Mitigue risco de envenenamento e vazamento em caches compartilhados configurando Cache-Control: private/no-store e Vary correto.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/red12/cache-hardening e observe o cabeçalho X-Red12-Cache.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/red12/cache-hardening | grep -i 'X-Red12-Cache'",
+      "objetivo": "Inspecionar cabeçalho X-Red12-Cache (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/red12/cache-hardening | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/red12/cache-hardening | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-521-web-cache-hardening-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Red12-Cache)",
+      "descricao": "Capture a flag no cabeçalho X-Red12-Cache de /red12/cache-hardening.",
+      "pontos": 45,
+      "sha256": "622d516a7579965c2748bfbc0d8d095e7187636503864bc3254c437661395086"
+    },
+    {
+      "id": "red-521-web-cache-hardening-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "4222de4e953d24325c4ad046286937a417371298b0dda4e346726bca63e9de1f"
+    },
+    {
+      "id": "red-521-web-cache-hardening-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "ec05c26c0794569608e27b7b8fdfc9d349d4114031b70bd2330e46bb26c8ef38"
+    }
+  ],
+  "conteudo": "## Red 12.3 — Proteção de CDN & Cache Web (Cache-Control/Vary)\n\nMitigue risco de envenenamento e vazamento em caches compartilhados configurando Cache-Control: private/no-store e Vary correto.\n\n### Controles Defensivos Avaliados\n- Cache-Control: no-store em respostas autenticadas\n- Chave de cache restrita a parâmetros normalizados\n- Ignorar headers não confiáveis na geração de links\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/red12/cache-hardening` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/red12/cache-hardening | grep -i 'X-Red12-Cache'\ncurl -sS http://$ALVO:8085/red12/cache-hardening | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/red12/cache-hardening | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

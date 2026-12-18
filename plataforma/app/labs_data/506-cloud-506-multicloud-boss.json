@@ -1,0 +1,99 @@
+{
+  "id": "cloud-506-multicloud-boss",
+  "ordem": 506,
+  "codigo": "CLOUD-506",
+  "trilha_id": "trilha-cloud-multicloud-azure-gcp",
+  "equipe": "cloud",
+  "is_boss": true,
+  "titulo": "BOSS Cloud 05 — Arquitetura de Identidade & Postura Multi-Cloud",
+  "resumo": "Consolide Acesso Condicional Azure, Org Policies/WIF no GCP e CSPM unificado em uma única política corporativa.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/cloud05/multicloud-boss e observe o cabeçalho X-Cloud05-Boss.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/cloud05/multicloud-boss | grep -i 'X-Cloud05-Boss'",
+      "objetivo": "Inspecionar cabeçalho X-Cloud05-Boss (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/multicloud-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/multicloud-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-506-multicloud-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Cloud05-Boss)",
+      "descricao": "Capture a flag no cabeçalho X-Cloud05-Boss de /cloud05/multicloud-boss.",
+      "pontos": 70,
+      "sha256": "bcf3fc0c00736de7b8c4ed071f5a857457aea363580164ea80d63c1915316e8d"
+    },
+    {
+      "id": "cloud-506-multicloud-boss-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 70,
+      "sha256": "f885382b0e0ad632e6a3fe3706154fb774d28e795d05cd371b47118def89b517"
+    },
+    {
+      "id": "cloud-506-multicloud-boss-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 75,
+      "sha256": "80d8757c42f117584effcdc31910543f92e347bdce91d30d569bd26b1b4be577"
+    }
+  ],
+  "conteudo": "## BOSS Cloud 05 — Arquitetura de Identidade & Postura Multi-Cloud\n\nConsolide Acesso Condicional Azure, Org Policies/WIF no GCP e CSPM unificado em uma única política corporativa.\n\n### Controles Defensivos Avaliados\n- PIM + Conditional Access no Entra ID\n- WIF sem chaves fixas no GCP\n- Remediação automatizada de drift\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/cloud05/multicloud-boss` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/cloud05/multicloud-boss | grep -i 'X-Cloud05-Boss'\ncurl -sS http://$ALVO:8085/cloud05/multicloud-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/cloud05/multicloud-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-cloud506-1",
+      "pergunta": "Qual problema a Workload Identity Federation (WIF/OIDC) resolve em pipelines CI/CD multi-cloud?",
+      "opcoes": [
+        "Elimina chaves JSON/segredos estáticos de longa duração usando tokens efêmeros federados por identidade",
+        "Aumenta o limite de banda do storage",
+        "Permite usar roles/owner com segurança",
+        "Dispensa autenticação no repositório Git"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Federação OIDC reduz drasticamente o risco de vazamento permanente de credenciais de serviço.",
+      "pontos": 25
+    },
+    {
+      "id": "q-cloud506-2",
+      "pergunta": "No Azure Entra ID, qual é a boa prática para contas com papel Global Administrator?",
+      "opcoes": [
+        "Exigir MFA resistente a phishing via Conditional Access e conceder o papel de forma temporária via PIM",
+        "Manter 10 contas permanentes com autenticação legada ativa",
+        "Compartilhar uma única conta entre toda a equipe de TI",
+        "Desabilitar logs de SigninLogs"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Acesso Just-In-Time (PIM) aliado a Conditional Access reduz drasticamente a janela de exposição de privilégios máximos.",
+      "pontos": 25
+    }
+  ]
+}

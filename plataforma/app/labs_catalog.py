@@ -118,6 +118,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#00F090",
     },
+    {
+        "id": "trilha-red-clientside-codereview",
+        "equipe": "red",
+        "titulo": "Red 12 — Client-Side Moderno & Secure Code Review Multi-Linguagem",
+        "descricao": "Audite WebSockets, postMessage, SameSite/CSRF, cache poisoning e revisão defensiva de código em JS/TS, Go, Java e C++/Rust (memory safety).",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#e11d48",
+    },
     # ================= BLUE TEAM — DEFENSIVE =================
     {
         "id": "trilha-investigacao",
@@ -198,6 +206,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Baixe telemetria JSONL ao vivo no container amanhecer-siem-lab (porta 8087), escreva regras Sigma/YARA reais e alcance Precision >= 90% e Recall 100%.",
         "nivel": "Nível 6 · Especialista",
         "cor": "#0284c7",
+    },
+    {
+        "id": "trilha-blue-kql-hardening",
+        "equipe": "blue",
+        "titulo": "Blue 11 — Queries KQL/SPL/Wazuh, Sysmon XML & Hardening Windows/Linux",
+        "descricao": "Domine consultas KQL (Sentinel) e SPL (Splunk), OpenTelemetry/Wazuh, baseline Sysmon XML, GPO/AppLocker/WDAC no Windows e SELinux/AppArmor/eBPF no Linux.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#0ea5e9",
     },
     # ================= PURPLE TEAM — MITRE & DETECÇÃO =================
     {
@@ -315,6 +331,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 6 · Especialista",
         "cor": "#f472b6",
     },
+    {
+        "id": "trilha-crypto-pki-pqc",
+        "equipe": "crypto",
+        "titulo": "Crypto 04 — PKI Enterprise, mTLS, ACME & Criptografia Pós-Quântica (PQC)",
+        "descricao": "Projete hierarquia CA raiz/intermediária, OCSP/CRL, mTLS com rotação ACME, HSM e migração para algoritmos NIST FIPS 203/204 (ML-KEM e ML-DSA).",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#ec4899",
+    },
     # ================= CLOUD SECURITY — IAM, STORAGE & LOGS =================
     {
         "id": "trilha-cloud-iam-storage",
@@ -348,6 +372,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 6 · Especialista",
         "cor": "#0369a1",
     },
+    {
+        "id": "trilha-cloud-multicloud-azure-gcp",
+        "equipe": "cloud",
+        "titulo": "Cloud 05 — Multi-Cloud: Azure Entra ID, GCP IAM & Workload Identity",
+        "descricao": "Domine equivalentes de segurança em nuvem além da AWS: Azure Entra ID/Conditional Access, NSG/Private Link, GCP Org Policies, WIF e CSPM unificado.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#0284c7",
+    },
     # ================= AI & LLM SECURITY =================
     {
         "id": "trilha-ai-llm-seguranca",
@@ -364,6 +396,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Consolide governança de IA: menor privilégio em ferramentas de agentes, procedência e integridade SHA-256 de modelos, redação de PII, logs sem vazamento e regressão de guardrails.",
         "nivel": "Nível 5 · Avançado",
         "cor": "#8b5cf6",
+    },
+    {
+        "id": "trilha-ai-rag-atlas-mcp",
+        "equipe": "ai",
+        "titulo": "AI 03 — MITRE ATLAS, Segurança de RAG, Vector DBs & Ferramentas MCP",
+        "descricao": "Aplique MITRE ATLAS, isolamento por tenant em pipelines RAG/embeddings, segurança em servidores MCP/tool-use e métricas defensivas de guardrails.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#7c3aed",
     },
     # ================= ACTIVE DIRECTORY & IDENTITY =================
     {
@@ -467,6 +507,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#eab308",
     },
+    {
+        "id": "trilha-grc-crise-forense-legal",
+        "equipe": "grc",
+        "titulo": "GRC 03 — Forense Judicial, Cadeia de Custódia & Crise Ransomware (ANPD)",
+        "descricao": "Conduza resposta jurídica e executiva: cadeia de custódia com hash, playbook de ransomware, notificação ANPD/LGPD (72h) e recuperação limpa de backups imutáveis.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#ca8a04",
+    },
     # ================= OT / ICS & REDES INDUSTRIAIS =================
     {
         "id": "trilha-ot-ics-industrial",
@@ -560,6 +608,23 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#22c55e",
     },
+    # ================= NETWORK SECURITY & PERIMETER (20ª DIVISÃO) =================
+    {
+        "id": "trilha-netsec-perimetro-vpn",
+        "equipe": "netsec",
+        "titulo": "NetSec 01 — Redes Corporativas: VLANs, Firewalls, WireGuard & DNSSEC",
+        "descricao": "Defenda o perímetro e o campus corporativo: 802.1X/NAC, políticas nftables/NGFW, VPNs WireGuard/IPsec, DNSSEC, segurança IPv6 e proteção de roteamento BGP/OSPF.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#14b8a6",
+    },
+    {
+        "id": "trilha-netsec-wireless-voip",
+        "equipe": "netsec",
+        "titulo": "NetSec 02 — Wireless Enterprise (WPA3/802.1X), BLE & Segurança VoIP/SIP",
+        "descricao": "Proteja redes sem fio e telefonia IP: WPA3 Enterprise, mitigação BLE, segmentação VoIP/PBX, criptografia SIP/SRTP e prevenção de fraude telecom.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#0d9488",
+    },
 ]
 
 
@@ -577,8 +642,10 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-blue-soc-dfir",
             "trilha-blue-windows-memoria",
             "trilha-blue-siem-live",
+            "trilha-blue-kql-hardening",
             "trilha-purple-mitre",
             "trilha-purple-cyber-range",
+            "trilha-netsec-perimetro-vpn",
             "trilha-cti-inteligencia-ameacas",
         ],
     },
@@ -615,6 +682,7 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-cloud-redes-vpc",
             "trilha-cloud-kubernetes-serverless",
             "trilha-cloud-remediacao-live",
+            "trilha-cloud-multicloud-azure-gcp",
             "trilha-database-data-security",
         ],
     },
@@ -631,8 +699,11 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-red-api-security",
             "trilha-mobile-masvs-fundamentos",
             "trilha-ai-llm-seguranca",
+            "trilha-ai-rag-atlas-mcp",
             "trilha-crypto-moderna-assinaturas",
+            "trilha-crypto-pki-pqc",
             "trilha-grc-lgpd-compliance",
+            "trilha-grc-crise-forense-legal",
         ],
     },
 ]
@@ -733,6 +804,11 @@ FRAMEWORK_POR_EQUIPE: dict[str, dict[str, list[str]]] = {
         "mitre": ["TA0040 Impacto", "TA0004 Escalação de Privilégios"],
         "owasp": ["A04 Design Inseguro", "A01 Controle de Acesso"],
         "certificacoes": ["CISSP", "GSEC"],
+    },
+    "netsec": {
+        "mitre": ["TA0007 Descoberta", "TA0008 Movimentação Lateral", "TA0011 Comando e Controle"],
+        "owasp": ["A05 Configuração Incorreta", "A02 Falhas Criptográficas"],
+        "certificacoes": ["Security+", "GSEC", "eJPT", "CISSP"],
     },
 }
 
@@ -989,6 +1065,7 @@ def trilhas_desbloqueadas_para_usuario(labs_concluidos: list[str] | set[str]) ->
         "cti",
         "soceng",
         "web3",
+        "netsec",
     ):
         grupo = [t for t in TRILHAS if t.get("equipe", "red") == equipe]
         anterior_desbloqueada = True

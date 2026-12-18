@@ -1,0 +1,71 @@
+{
+  "id": "cloud-503-gcp-iam-orgpolicy",
+  "ordem": 503,
+  "codigo": "CLOUD-503",
+  "trilha_id": "trilha-cloud-multicloud-azure-gcp",
+  "equipe": "cloud",
+  "is_boss": false,
+  "titulo": "Cloud 05.3 — GCP IAM, Service Accounts & Org Policies",
+  "resumo": "Aplique hierarquia de pastas/projetos, guardrails via Organization Policies e elimine chaves JSON estáticas de Service Accounts.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/cloud05/gcp-iam e observe o cabeçalho X-Cloud05-GCP.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/cloud05/gcp-iam | grep -i 'X-Cloud05-GCP'",
+      "objetivo": "Inspecionar cabeçalho X-Cloud05-GCP (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/gcp-iam | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/gcp-iam | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-503-gcp-iam-orgpolicy-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Cloud05-GCP)",
+      "descricao": "Capture a flag no cabeçalho X-Cloud05-GCP de /cloud05/gcp-iam.",
+      "pontos": 45,
+      "sha256": "72440964b7b199ad936fa45455b768b189ac18aa8c3acc89053430d50da9638a"
+    },
+    {
+      "id": "cloud-503-gcp-iam-orgpolicy-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "7bb1249ae558572f1e63b57d3c566088c4e89a1f770dc7b6c57dfacae56766a9"
+    },
+    {
+      "id": "cloud-503-gcp-iam-orgpolicy-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "72d9ce00a7533c669ae98f30b27503880d4284f85da9716517478047cd067450"
+    }
+  ],
+  "conteudo": "## Cloud 05.3 — GCP IAM, Service Accounts & Org Policies\n\nAplique hierarquia de pastas/projetos, guardrails via Organization Policies e elimine chaves JSON estáticas de Service Accounts.\n\n### Controles Defensivos Avaliados\n- Desabilitar criação de chaves estáticas via Org Policy\n- Menor privilégio (evitar roles/owner)\n- Uniform Bucket-Level Access no Cloud Storage\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/cloud05/gcp-iam` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/cloud05/gcp-iam | grep -i 'X-Cloud05-GCP'\ncurl -sS http://$ALVO:8085/cloud05/gcp-iam | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/cloud05/gcp-iam | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

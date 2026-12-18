@@ -60,7 +60,7 @@ export function calcularProximaPatente(trilhasConcluidasCount = 0, totalTrilhas 
 export const RADAR_EIXOS = [
   { id: "ofensivo", label: "Ofensivo", divisoes: ["red", "ad", "web3"] },
   { id: "defensivo", label: "Defensivo & SOC", divisoes: ["blue", "purple", "cti"] },
-  { id: "cloud", label: "Cloud & Infra", divisoes: ["cloud", "devsecops", "database", "ot"] },
+  { id: "cloud", label: "Cloud & Infra", divisoes: ["cloud", "devsecops", "netsec", "database", "ot"] },
   { id: "forense", label: "Forense & Crypto", divisoes: ["crypto", "reversing", "osint", "iot"] },
   { id: "appsec", label: "AppSec, IA & GRC", divisoes: ["secarch", "ai", "mobile", "grc", "soceng"] },
 ];
@@ -307,6 +307,15 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
       titulo: "Auditor Web3",
       descricao: "Conclua 100% da trilha Web3 01 (Reentrância, Oráculos & Multisig).",
       desbloqueada: trilhasOk.has("trilha-web3-smart-contracts"),
+      raridade: "epico",
+    },
+    {
+      id: "netsec-01",
+      icone: "🌐",
+      iconName: "netsec",
+      titulo: "Guardião do Perímetro",
+      descricao: "Conclua 100% da trilha NetSec 01 (VLANs, nftables, WireGuard, DNSSEC & BGP).",
+      desbloqueada: trilhasOk.has("trilha-netsec-perimetro-vpn"),
       raridade: "epico",
     },
     {

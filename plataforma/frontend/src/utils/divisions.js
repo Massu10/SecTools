@@ -189,6 +189,16 @@ export const DIVISIONS = [
       "Auditoria defensiva de contratos inteligentes: reentrância, controle de acesso, oráculos de preço e governança multisig.",
     badgeLabel: "Web3 · Smart Contracts",
   },
+  {
+    id: "netsec",
+    short: "NETSEC",
+    title: "NetSec · Redes & Perímetro",
+    subtitle: "VLAN/802.1X, nftables, WireGuard, DNSSEC, WPA3 & VoIP",
+    sectionTitle: "NetSec — Segurança de Redes Corporativas & Perímetro",
+    sectionDesc:
+      "Arquitetura e operação segura de redes: segmentação VLAN, firewalls default-deny, VPNs WireGuard/IPsec, DNSSEC, IPv6, Wi-Fi WPA3 e SIP/SRTP.",
+    badgeLabel: "NetSec · Redes & Perímetro",
+  },
 ];
 
 export const DIVISION_IDS = DIVISIONS.map((d) => d.id);

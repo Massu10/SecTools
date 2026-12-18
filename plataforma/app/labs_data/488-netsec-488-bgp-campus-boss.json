@@ -1,0 +1,99 @@
+{
+  "id": "netsec-488-bgp-campus-boss",
+  "ordem": 488,
+  "codigo": "NET-488",
+  "trilha_id": "trilha-netsec-perimetro-vpn",
+  "equipe": "netsec",
+  "is_boss": true,
+  "titulo": "BOSS NetSec 01 — BGP/OSPF (RPKI) & Arquitetura Campus/DMZ",
+  "resumo": "Proteja roteamento com RPKI/ROA, autenticação OSPF e segmentação em camadas DMZ/Core para concluir NetSec 01.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/netsec01/bgp-dmz-boss e observe o cabeçalho X-NetSec-Boss1.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/netsec01/bgp-dmz-boss | grep -i 'X-NetSec-Boss1'",
+      "objetivo": "Inspecionar cabeçalho X-NetSec-Boss1 (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec01/bgp-dmz-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec01/bgp-dmz-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "netsec-488-bgp-campus-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-NetSec-Boss1)",
+      "descricao": "Capture a flag no cabeçalho X-NetSec-Boss1 de /netsec01/bgp-dmz-boss.",
+      "pontos": 70,
+      "sha256": "22f28327c54b5af81402f6709da619c4c77fac9fe47f3908a1ed3f2da46fd2de"
+    },
+    {
+      "id": "netsec-488-bgp-campus-boss-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 70,
+      "sha256": "26579c903378a397a51500db827cb32ba07014a283da1e56a132653b2e4c33ba"
+    },
+    {
+      "id": "netsec-488-bgp-campus-boss-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 75,
+      "sha256": "ac806ec5344bd3a503c7c226648e87e1e7bb58d71b6f3356eb6ce12eeaeb3717"
+    }
+  ],
+  "conteudo": "## BOSS NetSec 01 — BGP/OSPF (RPKI) & Arquitetura Campus/DMZ\n\nProteja roteamento com RPKI/ROA, autenticação OSPF e segmentação em camadas DMZ/Core para concluir NetSec 01.\n\n### Controles Defensivos Avaliados\n- RPKI/ROA para validação de origem BGP\n- Prefix-lists e Max-Prefix\n- DMZ isolada sem rota direta para bancos\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/netsec01/bgp-dmz-boss` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/netsec01/bgp-dmz-boss | grep -i 'X-NetSec-Boss1'\ncurl -sS http://$ALVO:8085/netsec01/bgp-dmz-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/netsec01/bgp-dmz-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-net488-1",
+      "pergunta": "Qual mecanismo criptográfico valida se um Sistema Autônomo (AS) está autorizado a anunciar um prefixo IP no BGP?",
+      "opcoes": [
+        "RPKI (Resource Public Key Infrastructure) com registros ROA",
+        "DHCP Snooping",
+        "Port Security em camada 2",
+        "Sticky bit no diretório /tmp"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "RPKI/ROA permite que roteadores validem criptograficamente a origem de anúncios BGP, mitigando sequestro acidental ou malicioso de rotas.",
+      "pontos": 25
+    },
+    {
+      "id": "q-net488-2",
+      "pergunta": "Por que ambientes dual-stack exigem atenção redobrada ao firewall?",
+      "opcoes": [
+        "Porque regras aplicadas apenas a IPv4 podem deixar serviços acessíveis via IPv6 sem proteção equivalente",
+        "Porque IPv6 não suporta criptografia TLS",
+        "Porque pacotes IPv6 ignoram automaticamente VLANs",
+        "Porque switches não encaminham tráfego IPv6"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "A paridade de controles IPv4/IPv6 evita túneis implícitos ou exposições não monitoradas no perímetro.",
+      "pontos": 25
+    }
+  ]
+}

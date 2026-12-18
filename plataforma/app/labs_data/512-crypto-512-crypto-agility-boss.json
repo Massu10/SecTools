@@ -1,0 +1,104 @@
+{
+  "id": "crypto-512-crypto-agility-boss",
+  "ordem": 512,
+  "codigo": "CRYPTO-512",
+  "trilha_id": "trilha-crypto-pki-pqc",
+  "equipe": "crypto",
+  "is_boss": true,
+  "titulo": "BOSS Crypto 04 — Crypto-Agility & Plano de Migração PKI/PQC",
+  "resumo": "Entregue o roadmap completo de PKI corporativa, mTLS automatizado, HSM e transição híbrida para PQC.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/crypto04/pqc-boss e observe o cabeçalho X-Crypto04-Boss.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/crypto04/pqc-boss | grep -i 'X-Crypto04-Boss'",
+      "objetivo": "Inspecionar cabeçalho X-Crypto04-Boss (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/pqc-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/pqc-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/pki-pqc-manifest.json",
+      "objetivo": "Baixar artefato prático real associado (/artefatos/pki-pqc-manifest.json)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-512-crypto-agility-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Crypto04-Boss)",
+      "descricao": "Capture a flag no cabeçalho X-Crypto04-Boss de /crypto04/pqc-boss.",
+      "pontos": 70,
+      "sha256": "b5117c0d7e61cc23bfb5571a89e499607c0037d25ee71fc5456787a271f12cdf"
+    },
+    {
+      "id": "crypto-512-crypto-agility-boss-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 70,
+      "sha256": "efc5217a3e7f22b923ad5f818ab6cbdd94cf16f44f32541633a9be97164d5117"
+    },
+    {
+      "id": "crypto-512-crypto-agility-boss-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 75,
+      "sha256": "5e960f52c500995f5beadecf5b51eaa5beac5043449516a882094748330536cd"
+    }
+  ],
+  "conteudo": "## BOSS Crypto 04 — Crypto-Agility & Plano de Migração PKI/PQC\n\nEntregue o roadmap completo de PKI corporativa, mTLS automatizado, HSM e transição híbrida para PQC.\n\n### Controles Defensivos Avaliados\n- Abstração de algoritmos (crypto-agility)\n- Modo híbrido X25519+ML-KEM\n- Rotação automática sem downtime\n\n### Artefato Real para Prática Complementar\nBaixe `/artefatos/pki-pqc-manifest.json` em `http://$ALVO:8085/artefatos/pki-pqc-manifest.json` para inspecionar a configuração/telemetria real no Kali.\n\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/crypto04/pqc-boss` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/crypto04/pqc-boss | grep -i 'X-Crypto04-Boss'\ncurl -sS http://$ALVO:8085/crypto04/pqc-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/crypto04/pqc-boss | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/pki-pqc-manifest.json\n```\n",
+  "quiz": [
+    {
+      "id": "q-cry512-1",
+      "pergunta": "Qual ameaça motiva a migração antecipada para ML-KEM (FIPS 203) mesmo antes de computadores quânticos práticos?",
+      "opcoes": [
+        "'Harvest now, decrypt later': tráfego cifrado hoje pode ser armazenado e decifrado no futuro",
+        "Quebra instantânea de SHA-256 em smartphones",
+        "Incompatibilidade do AES-256-GCM com HTTPS",
+        "Falta de suporte a JSON em certificados"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Dados com longa vida útil de sigilo precisam de troca de chaves pós-quântica híbrida desde já.",
+      "pontos": 25
+    },
+    {
+      "id": "q-cry512-2",
+      "pergunta": "Por que a Root CA de uma PKI corporativa deve permanecer offline?",
+      "opcoes": [
+        "Para proteger a âncora máxima de confiança; em caso de comprometimento operacional, apenas a intermediária precisa ser revogada",
+        "Para acelerar o handshake TLS de cada requisição web",
+        "Para permitir que qualquer serviço emita certificados raiz",
+        "Porque o protocolo ACME só funciona em máquinas desligadas"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Isolar a CA raiz offline limita o impacto e preserva toda a cadeia de confiança da organização.",
+      "pontos": 25
+    }
+  ]
+}

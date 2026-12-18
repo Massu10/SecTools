@@ -1,0 +1,71 @@
+{
+  "id": "grc-529-backups-imutaveis",
+  "ordem": 529,
+  "codigo": "GRC-529",
+  "trilha_id": "trilha-grc-crise-forense-legal",
+  "equipe": "grc",
+  "is_boss": false,
+  "titulo": "GRC 03.5 — Recuperação Limpa & Backups Imutáveis (3-2-1-1-0)",
+  "resumo": "Valide cópias imutáveis (Object Lock/WORM), testes periódicos de restore e reconstrução em ambiente limpo (clean room).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/grc03/backup-imutavel e observe o cabeçalho X-GRC03-Backup.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/grc03/backup-imutavel | grep -i 'X-GRC03-Backup'",
+      "objetivo": "Inspecionar cabeçalho X-GRC03-Backup (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/backup-imutavel | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/backup-imutavel | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-529-backups-imutaveis-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-GRC03-Backup)",
+      "descricao": "Capture a flag no cabeçalho X-GRC03-Backup de /grc03/backup-imutavel.",
+      "pontos": 45,
+      "sha256": "7dc7028afc609b13ce101e8dcc671b4a21a3f1daca52333b78f3510132eb3358"
+    },
+    {
+      "id": "grc-529-backups-imutaveis-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "ebe332ed789620221c9fe00dca2232a6377ea6ab7a62c2b050a382861f066f4b"
+    },
+    {
+      "id": "grc-529-backups-imutaveis-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "26b577bfee067a4b6df451f2fea2da52820d3f9a3ca022cc8977dd6ca0fb870f"
+    }
+  ],
+  "conteudo": "## GRC 03.5 — Recuperação Limpa & Backups Imutáveis (3-2-1-1-0)\n\nValide cópias imutáveis (Object Lock/WORM), testes periódicos de restore e reconstrução em ambiente limpo (clean room).\n\n### Controles Defensivos Avaliados\n- Regra 3-2-1-1-0 com 1 cópia imutável/offline\n- Restore testado regularmente com cálculo de RTO\n- Varredura antes da reconexão em produção\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/grc03/backup-imutavel` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/grc03/backup-imutavel | grep -i 'X-GRC03-Backup'\ncurl -sS http://$ALVO:8085/grc03/backup-imutavel | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/grc03/backup-imutavel | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "cloud-504-gcp-wif-oidc",
+  "ordem": 504,
+  "codigo": "CLOUD-504",
+  "trilha_id": "trilha-cloud-multicloud-azure-gcp",
+  "equipe": "cloud",
+  "is_boss": false,
+  "titulo": "Cloud 05.4 — Workload Identity Federation (CI/CD sem Segredos)",
+  "resumo": "Substitua credenciais de longa duração no GitHub Actions/Kubernetes por federação OIDC efêmera (WIF).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/cloud05/gcp-wif e observe o cabeçalho X-Cloud05-WIF.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/cloud05/gcp-wif | grep -i 'X-Cloud05-WIF'",
+      "objetivo": "Inspecionar cabeçalho X-Cloud05-WIF (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/gcp-wif | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/gcp-wif | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-504-gcp-wif-oidc-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Cloud05-WIF)",
+      "descricao": "Capture a flag no cabeçalho X-Cloud05-WIF de /cloud05/gcp-wif.",
+      "pontos": 45,
+      "sha256": "0e2b814de26927916a421f99bd6bad4218e8b835ded3329c02294ae5cf8a2fe3"
+    },
+    {
+      "id": "cloud-504-gcp-wif-oidc-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "0996a547a2c9d3e5934cc836401a5ae37c74e3ae84b1bc6eff1c13eaaf9c601e"
+    },
+    {
+      "id": "cloud-504-gcp-wif-oidc-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "f3441c1103f0d7cc896a6f95f8bf0c97cbd0795637159f6f768ecf97c1aaf5d2"
+    }
+  ],
+  "conteudo": "## Cloud 05.4 — Workload Identity Federation (CI/CD sem Segredos)\n\nSubstitua credenciais de longa duração no GitHub Actions/Kubernetes por federação OIDC efêmera (WIF).\n\n### Controles Defensivos Avaliados\n- Tokens OIDC de curta duração\n- Restrição por repositório/branch no trust policy\n- Zero service account keys no Git\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/cloud05/gcp-wif` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/cloud05/gcp-wif | grep -i 'X-Cloud05-WIF'\ncurl -sS http://$ALVO:8085/cloud05/gcp-wif | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/cloud05/gcp-wif | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

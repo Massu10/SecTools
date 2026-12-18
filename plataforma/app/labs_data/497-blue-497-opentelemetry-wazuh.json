@@ -1,0 +1,71 @@
+{
+  "id": "blue-497-opentelemetry-wazuh",
+  "ordem": 497,
+  "codigo": "BLUE-497",
+  "trilha_id": "trilha-blue-kql-hardening",
+  "equipe": "blue",
+  "is_boss": false,
+  "titulo": "Blue 11.3 — Telemetria Unificada com OpenTelemetry & Wazuh",
+  "resumo": "Normalize logs, métricas e traces estruturados com OpenTelemetry e ative FIM (File Integrity Monitoring) via Wazuh.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/blue11/otel-wazuh e observe o cabeçalho X-Blue11-Wazuh.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/blue11/otel-wazuh | grep -i 'X-Blue11-Wazuh'",
+      "objetivo": "Inspecionar cabeçalho X-Blue11-Wazuh (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/otel-wazuh | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/otel-wazuh | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-497-opentelemetry-wazuh-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Blue11-Wazuh)",
+      "descricao": "Capture a flag no cabeçalho X-Blue11-Wazuh de /blue11/otel-wazuh.",
+      "pontos": 45,
+      "sha256": "3d29a0a448ff16fe85e1b40c799157042db5ea037b1291b28ba1b33e2bb5799e"
+    },
+    {
+      "id": "blue-497-opentelemetry-wazuh-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "4e850f9f9587b36d87a98782cdf396a38318b321a45be5b5d18b91b3ee1ed0f9"
+    },
+    {
+      "id": "blue-497-opentelemetry-wazuh-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "ecbd6c12b21e3ceb75452d6acf86f2e57379571361478163d95ee2e199e51724"
+    }
+  ],
+  "conteudo": "## Blue 11.3 — Telemetria Unificada com OpenTelemetry & Wazuh\n\nNormalize logs, métricas e traces estruturados com OpenTelemetry e ative FIM (File Integrity Monitoring) via Wazuh.\n\n### Controles Defensivos Avaliados\n- Logs estruturados em JSON com trace_id\n- Redação de tokens e PII no collector\n- FIM em /etc e binários críticos\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/blue11/otel-wazuh` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/blue11/otel-wazuh | grep -i 'X-Blue11-Wazuh'\ncurl -sS http://$ALVO:8085/blue11/otel-wazuh | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/blue11/otel-wazuh | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

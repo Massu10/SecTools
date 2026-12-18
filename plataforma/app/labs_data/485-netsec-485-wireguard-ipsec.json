@@ -1,0 +1,76 @@
+{
+  "id": "netsec-485-wireguard-ipsec",
+  "ordem": 485,
+  "codigo": "NET-485",
+  "trilha_id": "trilha-netsec-perimetro-vpn",
+  "equipe": "netsec",
+  "is_boss": false,
+  "titulo": "NetSec 03 — VPNs Seguras com WireGuard & IPsec IKEv2",
+  "resumo": "Compare túneis modernos (WireGuard ChaCha20-Poly1305) e IPsec IKEv2, rotação de chaves e split-tunneling controlado.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/netsec01/vpn-wireguard e observe o cabeçalho X-NetSec-VPN.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/netsec01/vpn-wireguard | grep -i 'X-NetSec-VPN'",
+      "objetivo": "Inspecionar cabeçalho X-NetSec-VPN (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec01/vpn-wireguard | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec01/vpn-wireguard | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/politica-nftables-wg.conf",
+      "objetivo": "Baixar artefato prático real associado (/artefatos/politica-nftables-wg.conf)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "netsec-485-wireguard-ipsec-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-NetSec-VPN)",
+      "descricao": "Capture a flag no cabeçalho X-NetSec-VPN de /netsec01/vpn-wireguard.",
+      "pontos": 45,
+      "sha256": "26b3e2a42fdb042a1e560f93800c568d11a3064ab2d246544ce63abd37b7f31c"
+    },
+    {
+      "id": "netsec-485-wireguard-ipsec-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "93b0eabe0795acfbf558d8ceddda62b72917a76f50bac732a1917edf89c64166"
+    },
+    {
+      "id": "netsec-485-wireguard-ipsec-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "df1af1ff4b39ad4add27c64676ba34d283ef62249641bdbffc4312fa44d71f71"
+    }
+  ],
+  "conteudo": "## NetSec 03 — VPNs Seguras com WireGuard & IPsec IKEv2\n\nCompare túneis modernos (WireGuard ChaCha20-Poly1305) e IPsec IKEv2, rotação de chaves e split-tunneling controlado.\n\n### Controles Defensivos Avaliados\n- WireGuard com chaves ED25519/Curve25519\n- IKEv2 com PFS e rotação de SA\n- Acesso mínimo via AllowedIPs\n\n### Artefato Real para Prática Complementar\nBaixe `/artefatos/politica-nftables-wg.conf` em `http://$ALVO:8085/artefatos/politica-nftables-wg.conf` para inspecionar a configuração/telemetria real no Kali.\n\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/netsec01/vpn-wireguard` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/netsec01/vpn-wireguard | grep -i 'X-NetSec-VPN'\ncurl -sS http://$ALVO:8085/netsec01/vpn-wireguard | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/netsec01/vpn-wireguard | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/politica-nftables-wg.conf\n```\n"
+}

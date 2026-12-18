@@ -1,0 +1,71 @@
+{
+  "id": "red-519-websockets-postmessage",
+  "ordem": 519,
+  "codigo": "RED-519",
+  "trilha_id": "trilha-red-clientside-codereview",
+  "equipe": "red",
+  "is_boss": false,
+  "titulo": "Red 12.1 — Segurança de WebSockets & postMessage",
+  "resumo": "Valide origem estrita (Origin) em handshakes WebSocket e em listeners window.addEventListener('message') com schema rígido.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/red12/ws-postmessage e observe o cabeçalho X-Red12-Client.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/red12/ws-postmessage | grep -i 'X-Red12-Client'",
+      "objetivo": "Inspecionar cabeçalho X-Red12-Client (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/red12/ws-postmessage | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/red12/ws-postmessage | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-519-websockets-postmessage-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Red12-Client)",
+      "descricao": "Capture a flag no cabeçalho X-Red12-Client de /red12/ws-postmessage.",
+      "pontos": 45,
+      "sha256": "bc19a6301c82fb0d1e7c3490ce5738baea3f07a6812180352c944efaef92a7b2"
+    },
+    {
+      "id": "red-519-websockets-postmessage-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "d2c422472c8a8d06e4cab018495528ce8d99df7368f75fdd2dc8825aad0e2fe3"
+    },
+    {
+      "id": "red-519-websockets-postmessage-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "8cfb59ce11157d3710503fc16fbbb446ed4700673870ed56d539748f0407b661"
+    }
+  ],
+  "conteudo": "## Red 12.1 — Segurança de WebSockets & postMessage\n\nValide origem estrita (Origin) em handshakes WebSocket e em listeners window.addEventListener('message') com schema rígido.\n\n### Controles Defensivos Avaliados\n- Checagem exata de event.origin (sem substring)\n- Validação de Origin + sessão no upgrade WebSocket\n- Nunca usar targetOrigin '*' em mensagens sensíveis\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/red12/ws-postmessage` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/red12/ws-postmessage | grep -i 'X-Red12-Client'\ncurl -sS http://$ALVO:8085/red12/ws-postmessage | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/red12/ws-postmessage | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

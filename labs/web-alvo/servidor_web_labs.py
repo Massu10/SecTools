@@ -1295,6 +1295,15 @@ try:
 except ImportError:
     pass
 
+try:
+    from rotas_abrangencia_total import construir_rotas_abrangencia_total
+
+    _rotas_abr, _headers_abr = construir_rotas_abrangencia_total()
+    ROTAS_TEXTO.update(_rotas_abr)
+    ROTAS_HEADERS.update(_headers_abr)
+except ImportError:
+    pass
+
 ROTAS_BINARIAS: dict[str, tuple[str, bytes]] = {}
 try:
     from gerador_artefatos_web import construir_artefatos_binarios

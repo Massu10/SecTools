@@ -1,0 +1,76 @@
+{
+  "id": "crypto-511-pqc-mlkem-mldsa",
+  "ordem": 511,
+  "codigo": "CRYPTO-511",
+  "trilha_id": "trilha-crypto-pki-pqc",
+  "equipe": "crypto",
+  "is_boss": false,
+  "titulo": "Crypto 04.5 — Criptografia Pós-Quântica (ML-KEM & ML-DSA)",
+  "resumo": "Planeje defesa contra 'harvest now, decrypt later' inventariando criptografia assimétrica e adotando padrões NIST FIPS 203/204 (inclui artefato).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/crypto04/pqc-fips e observe o cabeçalho X-Crypto04-PQC.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/crypto04/pqc-fips | grep -i 'X-Crypto04-PQC'",
+      "objetivo": "Inspecionar cabeçalho X-Crypto04-PQC (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/pqc-fips | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/pqc-fips | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/pki-pqc-manifest.json",
+      "objetivo": "Baixar artefato prático real associado (/artefatos/pki-pqc-manifest.json)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-511-pqc-mlkem-mldsa-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Crypto04-PQC)",
+      "descricao": "Capture a flag no cabeçalho X-Crypto04-PQC de /crypto04/pqc-fips.",
+      "pontos": 45,
+      "sha256": "fb5cb68e15f9df17af5096d1bc61a8d7e4d2ab5fdcbfa9b7036ce61b1f6f402b"
+    },
+    {
+      "id": "crypto-511-pqc-mlkem-mldsa-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "e01a78c5569959b542bd30f6f6a1921ebcc9b3b5a865d963df8acd204bcbaad3"
+    },
+    {
+      "id": "crypto-511-pqc-mlkem-mldsa-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "59f764660879414c0f60eb1952f619675bf8973f4cd13b1f4bebd999274d2350"
+    }
+  ],
+  "conteudo": "## Crypto 04.5 — Criptografia Pós-Quântica (ML-KEM & ML-DSA)\n\nPlaneje defesa contra 'harvest now, decrypt later' inventariando criptografia assimétrica e adotando padrões NIST FIPS 203/204 (inclui artefato).\n\n### Controles Defensivos Avaliados\n- ML-KEM-768 (FIPS 203) para troca de chaves híbrida\n- ML-DSA-65 (FIPS 204) para assinaturas\n- Inventário CBOM (Cryptographic Bill of Materials)\n\n### Artefato Real para Prática Complementar\nBaixe `/artefatos/pki-pqc-manifest.json` em `http://$ALVO:8085/artefatos/pki-pqc-manifest.json` para inspecionar a configuração/telemetria real no Kali.\n\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/crypto04/pqc-fips` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/crypto04/pqc-fips | grep -i 'X-Crypto04-PQC'\ncurl -sS http://$ALVO:8085/crypto04/pqc-fips | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/crypto04/pqc-fips | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/pki-pqc-manifest.json\n```\n"
+}

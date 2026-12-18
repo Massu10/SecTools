@@ -1,0 +1,71 @@
+{
+  "id": "grc-528-comunicacao-executiva",
+  "ordem": 528,
+  "codigo": "GRC-528",
+  "trilha_id": "trilha-grc-crise-forense-legal",
+  "equipe": "grc",
+  "is_boss": false,
+  "titulo": "GRC 03.4 — Comunicação de Crise, Imprensa & Conselho",
+  "resumo": "Redija briefings objetivos (BLUF), alinhados ao jurídico, sem especulações técnicas prematuras durante incidentes ativos.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/grc03/comunicacao-crise e observe o cabeçalho X-GRC03-Comms.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/grc03/comunicacao-crise | grep -i 'X-GRC03-Comms'",
+      "objetivo": "Inspecionar cabeçalho X-GRC03-Comms (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/comunicacao-crise | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/comunicacao-crise | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-528-comunicacao-executiva-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-GRC03-Comms)",
+      "descricao": "Capture a flag no cabeçalho X-GRC03-Comms de /grc03/comunicacao-crise.",
+      "pontos": 45,
+      "sha256": "46a8b65c2fb36c16bf9e7f4b4a62f5bf3a54471e85576fed7f405391b26b5d8f"
+    },
+    {
+      "id": "grc-528-comunicacao-executiva-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "93aaaf11b39d7e0741ded89907f71f20756f32856f85637522a843a53be28572"
+    },
+    {
+      "id": "grc-528-comunicacao-executiva-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "88d4e5b50ca70592ff6c2ac281b8298e1c219c2418d5786ac4fcf5ba00c8c72e"
+    }
+  ],
+  "conteudo": "## GRC 03.4 — Comunicação de Crise, Imprensa & Conselho\n\nRedija briefings objetivos (BLUF), alinhados ao jurídico, sem especulações técnicas prematuras durante incidentes ativos.\n\n### Controles Defensivos Avaliados\n- Briefing BLUF com fatos confirmados vs hipóteses\n- Porta-voz único aprovado pela diretoria\n- Cadência fixa de atualização (ex.: a cada 2h)\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/grc03/comunicacao-crise` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/grc03/comunicacao-crise | grep -i 'X-GRC03-Comms'\ncurl -sS http://$ALVO:8085/grc03/comunicacao-crise | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/grc03/comunicacao-crise | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

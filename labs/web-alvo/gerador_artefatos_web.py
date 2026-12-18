@@ -412,9 +412,140 @@ def _gerar_evidencias_dfir_jsonl() -> bytes:
     return ("\n".join(json.dumps(e, ensure_ascii=False) for e in eventos) + "\n").encode("utf-8")
 
 
-def construir_artefatos_binarios() -> dict[str, tuple[str, bytes]]:
-    """Retorna mapa {rota: (content_type, bytes)} dos 8 artefatos binários/estruturados reais."""
+def _gerar_artefatos_abrangencia() -> dict[str, tuple[str, bytes]]:
+    """11 artefatos defensivos estruturados cobrindo NetSec, Blue, CTI, DevSecOps/GRC, Mobile, AI, OT, Cloud e Crypto."""
+    nft_wg = (
+        "# Politica sintetica nftables + WireGuard — Amanhecer Labs (NetSec)\n"
+        "table inet filter {\n"
+        "  chain input {\n"
+        "    type filter hook input priority 0; policy drop;\n"
+        "    iif lo accept\n"
+        "    ct state established,related accept\n"
+        "    udp dport 51820 accept  # WireGuard VPN\n"
+        "    tcp dport 22 ip saddr 10.10.0.0/16 accept\n"
+        "  }\n"
+        "}\n"
+        "[Interface]\n"
+        "PrivateKey = <GERAR_COM_WG_GENKEY_NO_HOST>\n"
+        "Address = 10.99.0.1/24\n"
+        "# AUDIT_MARKER=FLAG{artefato_nftables_wg_484}\n"
+    )
+    sysmon_xml = (
+        "<Sysmon schemaversion=\"4.90\">\n"
+        "  <EventFiltering>\n"
+        "    <RuleGroup groupRelation=\"or\">\n"
+        "      <ProcessCreate onmatch=\"include\">\n"
+        "        <ParentImage condition=\"end with\">WINWORD.EXE</ParentImage>\n"
+        "        <CommandLine condition=\"contains\">-EncodedCommand</CommandLine>\n"
+        "      </ProcessCreate>\n"
+        "      <!-- AuditTag: FLAG{artefato_sysmon_xml_498} -->\n"
+        "    </RuleGroup>\n"
+        "  </EventFiltering>\n"
+        "</Sysmon>\n"
+    )
+    kql_spl = (
+        "// KQL (Microsoft Sentinel) — Tentativas repetidas de autenticacao\n"
+        "SigninLogs | where ResultType != 0 | summarize falhas=count() by UserPrincipalName, IPAddress, bin(TimeGenerated, 10m) | where falhas >= 10\n\n"
+        "# SPL (Splunk) — Criacao de servico suspeito (EventCode 7045)\n"
+        "index=windows EventCode=7045 | stats count by host, ServiceName, ImagePath\n\n"
+        "# AUDIT_MARKER: FLAG{artefato_kql_spl_495}\n"
+    )
+    stix21 = json.dumps(
+        {
+            "type": "bundle",
+            "id": "bundle--amanhecer-cti-2026",
+            "spec_version": "2.1",
+            "objects": [
+                {
+                    "type": "indicator",
+                    "id": "indicator--11111111-2222-3333-4444-555555555555",
+                    "pattern_type": "stix",
+                    "pattern": "[domain-name:value = 'beacon-sintetico.invalid']",
+                    "labels": ["tlp:amber", "audit:FLAG{artefato_stix21_bundle}"],
+                }
+            ],
+        },
+        ensure_ascii=False,
+        indent=2,
+    ) + "\n"
+    rego_pol = (
+        "package amanhecer.kubernetes\n\n"
+        "deny[msg] {\n"
+        "  input.spec.securityContext.privileged == true\n"
+        "  msg := \"Containers privilegiados proibidos pela politica OPA (FLAG{artefato_opa_rego_policy})\"\n"
+        "}\n"
+    )
+    android_manifest = (
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"local.amanhecer.app\">\n"
+        "  <application android:allowBackup=\"false\" android:debuggable=\"false\" android:usesCleartextTraffic=\"false\">\n"
+        "    <meta-data android:name=\"audit_checkpoint\" android:value=\"FLAG{artefato_android_manifest}\" />\n"
+        "    <activity android:name=\".MainActivity\" android:exported=\"true\">\n"
+        "      <intent-filter android:autoVerify=\"true\">\n"
+        "        <action android:name=\"android.intent.action.VIEW\" />\n"
+        "        <data android:scheme=\"https\" android:host=\"app.amanhecer.local\" />\n"
+        "      </intent-filter>\n"
+        "    </activity>\n"
+        "  </application>\n"
+        "</manifest>\n"
+    )
+    rag_jsonl = "\n".join(
+        [
+            json.dumps({"chunk_id": "doc-01", "classificacao": "publico", "tenant": "corp", "texto": "Manual de boas praticas de senhas com MFA/FIDO2."}, ensure_ascii=False),
+            json.dumps({"chunk_id": "doc-02", "classificacao": "restrito_pii", "tenant": "rh", "texto": "ACHADO_RAG: chunk restrito sem filtro ACL por tenant | FLAG{artefato_rag_acl_515}"}, ensure_ascii=False),
+        ]
+    ) + "\n"
+    modbus_csv = (
+        "ts,src_ip,dst_ip,unit_id,function_code,register,status,audit_note\n"
+        "2026-12-18T14:00:01Z,10.80.1.10,10.80.2.50,1,3,40001,ok,leitura_baseline_ihm\n"
+        "2026-12-18T14:00:04Z,198.51.100.88,10.80.2.50,1,6,40005,blocked_dmz,escrita_nao_autorizada_FLAG{artefato_modbus_csv_ot}\n"
+    )
+    azure_entra = json.dumps(
+        {
+            "displayName": "CA-Exigir-MFA-Admin-e-Bloqueio-Legado",
+            "state": "enabled",
+            "conditions": {"clientAppTypes": ["exchangeActiveSync", "other"], "users": {"includeRoles": ["Global Administrator"]}},
+            "grantControls": {"operator": "AND", "builtInControls": ["mfa", "compliantDevice"]},
+            "auditCheckpoint": "FLAG{artefato_azure_entra_501}",
+        },
+        ensure_ascii=False,
+        indent=2,
+    ) + "\n"
+    pki_pqc = json.dumps(
+        {
+            "ca_hierarquia": ["Amanhecer Root CA (offline)", "Amanhecer Intermediate CA (ACME/mTLS)"],
+            "revogacao": ["OCSP Stapling", "CRL curta 24h"],
+            "plano_pqc": {"kem": "ML-KEM-768 (FIPS 203)", "assinatura": "ML-DSA-65 (FIPS 204)", "crypto_agility": True},
+            "audit_checkpoint": "FLAG{artefato_pki_pqc_511}",
+        },
+        ensure_ascii=False,
+        indent=2,
+    ) + "\n"
+    custodia_txt = (
+        "TERMO SINTETICO DE CADEIA DE CUSTODIA DIGITAL — AMANHECER LABS\n"
+        "Caso: INC-2026-525 | Classificacao: TLP:AMBER\n"
+        "Hash SHA-256 registrado no lacre inicial e conferido antes da analise.\n"
+        "Prazo regulatorio de notificacao preliminar (LGPD/ANPD): ate 3 dias uteis / 72h conforme criticidade.\n"
+        "Selo de integridade: FLAG{artefato_custodia_anpd_525}\n"
+    )
     return {
+        "/artefatos/politica-nftables-wg.conf": ("text/plain; charset=utf-8", nft_wg.encode("utf-8")),
+        "/artefatos/sysmon-baseline.xml": ("application/xml; charset=utf-8", sysmon_xml.encode("utf-8")),
+        "/artefatos/consultas-kql-spl.txt": ("text/plain; charset=utf-8", kql_spl.encode("utf-8")),
+        "/artefatos/pacote-stix21.json": ("application/json; charset=utf-8", stix21.encode("utf-8")),
+        "/artefatos/politica-opa.rego": ("text/plain; charset=utf-8", rego_pol.encode("utf-8")),
+        "/artefatos/android-manifest.xml": ("application/xml; charset=utf-8", android_manifest.encode("utf-8")),
+        "/artefatos/rag-corpus-audit.jsonl": ("application/x-ndjson; charset=utf-8", rag_jsonl.encode("utf-8")),
+        "/artefatos/modbus-telemetry.csv": ("text/csv; charset=utf-8", modbus_csv.encode("utf-8")),
+        "/artefatos/azure-entra-policy.json": ("application/json; charset=utf-8", azure_entra.encode("utf-8")),
+        "/artefatos/pki-pqc-manifest.json": ("application/json; charset=utf-8", pki_pqc.encode("utf-8")),
+        "/artefatos/incidente-laudo-custodia.txt": ("text/plain; charset=utf-8", custodia_txt.encode("utf-8")),
+    }
+
+
+def construir_artefatos_binarios() -> dict[str, tuple[str, bytes]]:
+    """Retorna mapa {rota: (content_type, bytes)} dos 19 artefatos reais baixáveis."""
+    base = {
         "/artefatos/captura-rede.pcap": ("application/vnd.tcpdump.pcap", _gerar_captura_pcap()),
         "/artefatos/evidencia-exif.png": ("image/png", _gerar_evidencia_png()),
         "/artefatos/auditoria-pacote.zip": ("application/zip", _gerar_pacote_zip()),
@@ -424,3 +555,5 @@ def construir_artefatos_binarios() -> dict[str, tuple[str, bytes]]:
         "/artefatos/infra-audit-bundle.tar.gz": ("application/gzip", _gerar_infra_audit_bundle()),
         "/artefatos/evidencias-dfir.jsonl": ("application/x-ndjson", _gerar_evidencias_dfir_jsonl()),
     }
+    base.update(_gerar_artefatos_abrangencia())
+    return base

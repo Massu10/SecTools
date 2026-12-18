@@ -1,0 +1,71 @@
+{
+  "id": "crypto-507-ca-hierarquia",
+  "ordem": 507,
+  "codigo": "CRYPTO-507",
+  "trilha_id": "trilha-crypto-pki-pqc",
+  "equipe": "crypto",
+  "is_boss": false,
+  "titulo": "Crypto 04.1 — Hierarquia PKI: CA Raiz Offline & Intermediárias",
+  "resumo": "Proteja a âncora de confiança mantendo a Root CA offline em cofre e emitindo certificados operacionais via CAs intermediárias.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/crypto04/ca-hierarquia e observe o cabeçalho X-Crypto04-CA.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/crypto04/ca-hierarquia | grep -i 'X-Crypto04-CA'",
+      "objetivo": "Inspecionar cabeçalho X-Crypto04-CA (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/ca-hierarquia | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/ca-hierarquia | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-507-ca-hierarquia-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Crypto04-CA)",
+      "descricao": "Capture a flag no cabeçalho X-Crypto04-CA de /crypto04/ca-hierarquia.",
+      "pontos": 45,
+      "sha256": "760c351e7aec9e1ce664e1e61f54bb9681ef403d67a7cf9d9456c8ef68450053"
+    },
+    {
+      "id": "crypto-507-ca-hierarquia-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "710d900fd6673fe40b3a439896f11b4bd79fc439e8e7dbbd71d878880da7faca"
+    },
+    {
+      "id": "crypto-507-ca-hierarquia-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "9f1120c4a2dfdde7c9243316039fc20a585c5aec95bccb2cd6785f145f957f4b"
+    }
+  ],
+  "conteudo": "## Crypto 04.1 — Hierarquia PKI: CA Raiz Offline & Intermediárias\n\nProteja a âncora de confiança mantendo a Root CA offline em cofre e emitindo certificados operacionais via CAs intermediárias.\n\n### Controles Defensivos Avaliados\n- Root CA desconectada da rede (offline)\n- Pathlen e Name Constraints em intermediárias\n- Política CPS/CP documentada\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/crypto04/ca-hierarquia` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/crypto04/ca-hierarquia | grep -i 'X-Crypto04-CA'\ncurl -sS http://$ALVO:8085/crypto04/ca-hierarquia | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/crypto04/ca-hierarquia | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "netsec-492-sip-tls-srtp",
+  "ordem": 492,
+  "codigo": "NET-492",
+  "trilha_id": "trilha-netsec-wireless-voip",
+  "equipe": "netsec",
+  "is_boss": false,
+  "titulo": "NetSec 10 — Criptografia de Sinalização SIP-TLS & Mídia SRTP",
+  "resumo": "Elimine sinalização e áudio em texto claro usando SIP sobre TLS 1.3 e SRTP com chaves negociadas de forma autenticada.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/netsec02/sip-srtp e observe o cabeçalho X-NetSec-SIP.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/netsec02/sip-srtp | grep -i 'X-NetSec-SIP'",
+      "objetivo": "Inspecionar cabeçalho X-NetSec-SIP (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec02/sip-srtp | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec02/sip-srtp | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "netsec-492-sip-tls-srtp-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-NetSec-SIP)",
+      "descricao": "Capture a flag no cabeçalho X-NetSec-SIP de /netsec02/sip-srtp.",
+      "pontos": 45,
+      "sha256": "ecb254a5590d42ad3c12effe3fd3309d03a121b8609c027edef5b09061e5f18b"
+    },
+    {
+      "id": "netsec-492-sip-tls-srtp-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "0b4873c7118550d6920e8a5792c4b4ae4bcdca94fa374021972086fe953f4841"
+    },
+    {
+      "id": "netsec-492-sip-tls-srtp-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "89b6df3135f44d566ba22700546b143f4f818a74edfd5795411eaa075dc8df24"
+    }
+  ],
+  "conteudo": "## NetSec 10 — Criptografia de Sinalização SIP-TLS & Mídia SRTP\n\nElimine sinalização e áudio em texto claro usando SIP sobre TLS 1.3 e SRTP com chaves negociadas de forma autenticada.\n\n### Controles Defensivos Avaliados\n- Sinalização SIP sobre TLS (porta 5061)\n- Mídia criptografada com SRTP\n- Rejeitar métodos SIP não utilizados\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/netsec02/sip-srtp` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/netsec02/sip-srtp | grep -i 'X-NetSec-SIP'\ncurl -sS http://$ALVO:8085/netsec02/sip-srtp | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/netsec02/sip-srtp | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}
