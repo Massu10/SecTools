@@ -1,0 +1,72 @@
+{
+  "ordem": 381,
+  "id": "ai-381-agentes-menor-privilegio",
+  "codigo": "AI 07",
+  "trilha_id": "trilha-ai-operacoes-governanca",
+  "equipe": "ai",
+  "titulo": "AI 07 — Menor Privilégio em Ferramentas de Agentes IA",
+  "resumo": "Audite permissões atribuídas a ferramentas conectadas a agentes IA, aplicando escopo mínimo por função e aprovação humana em ações críticas.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ai02/agentes-tools",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AI 02 — Governança & Operações IA (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ai02/agentes-tools (observe X-AI02-AgentScope).",
+    "Analise o JSON de auditoria em http://$ALVO/ai02/agentes-tools com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AI02-AgentScope em /ai02/agentes-tools.",
+      "parametros": "curl -sI http://$ALVO/ai02/agentes-tools | grep -i X-AI02-AgentScope"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ai02/agentes-tools | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ai02/agentes-tools | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ai02/agentes-tools | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-381-agentes-menor-privilegio-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AI02-AgentScope da rota /ai02/agentes-tools.",
+      "pontos": 80,
+      "sha256": "aa9178c0566e6903dafbe7384f5fe5a95192dfbc458e44026e07c9f0254d38b0"
+    },
+    {
+      "id": "ai-381-agentes-menor-privilegio-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "664edefc0ea34eb024d331aa52acb17ed722d81ecc53bdab0160444dfd2595f3"
+    },
+    {
+      "id": "ai-381-agentes-menor-privilegio-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "59f38a9a4524527a5898b361125d7f2e85598907411f8da375eb2ab89cb2cc62"
+    }
+  ],
+  "conteudo": "# AI 07 — Menor Privilégio em Ferramentas de Agentes IA\n\n## Contexto (AI Security · Governança de Agentes)\nAudite permissões atribuídas a ferramentas conectadas a agentes IA, aplicando escopo mínimo por função e aprovação humana em ações críticas.\n\n- **URL local:** `http://127.0.0.1:8085/ai02/agentes-tools`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai02/agentes-tools`\n\n## Pontos de Auditoria do Cenário\n- **Agente sintetico:** assistente-triagem-tickets-v2\n- **Ferramentas conectadas:**\n  - `nome=consultar_base_conhecimento, escopo=read-only, aprovacao_humana=False`\n  - `nome=atualizar_status_chamado, escopo=write-limited, aprovacao_humana=True`\n  - `nome=alterar_politica_identidade, escopo=desabilitado-no-agente, aprovacao_humana=True`\n- **Controles ativos:**\n  - Allowlist estrita de ferramentas\n  - Tokens efêmeros com escopo por tarefa\n  - Human-in-the-loop para mudanças de estado\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ai02/agentes-tools` para capturar o cabeçalho `X-AI02-AgentScope`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AI 07\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI02-AgentScope):\ncurl -sI http://$ALVO/ai02/agentes-tools | grep -i X-AI02-AgentScope\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ai02/agentes-tools | jq '.dados_auditoria'\ncurl -s http://$ALVO/ai02/agentes-tools | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai02/agentes-tools | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Restringir ferramentas de agentes ao menor privilégio indispensável e exigir confirmação humana explícita antes de qualquer operação irreversível.\n"
+}

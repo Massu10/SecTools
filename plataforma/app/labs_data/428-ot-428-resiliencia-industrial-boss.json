@@ -1,0 +1,88 @@
+{
+  "ordem": 428,
+  "id": "ot-428-resiliencia-industrial-boss",
+  "codigo": "OT 12",
+  "trilha_id": "trilha-ot-resposta-resiliencia",
+  "equipe": "ot",
+  "titulo": "OT 12 (BOSS OT 02) — Resposta & Resiliência Industrial",
+  "resumo": "Chefão da OT 02: integre hardening de IHM, monitoramento passivo, contenção orientada a Safety, governança de fornecedores e exercícios conjuntos Planta-SOC.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ot02/ot02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador OT 02 — Resposta & Hardening Industrial (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ot02/ot02-boss (observe X-OT02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/ot02/ot02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-OT02-Boss em /ot02/ot02-boss.",
+      "parametros": "curl -sI http://$ALVO/ot02/ot02-boss | grep -i X-OT02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ot02/ot02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ot02/ot02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ot02/ot02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-428-resiliencia-industrial-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OT02-Boss da rota /ot02/ot02-boss.",
+      "pontos": 100,
+      "sha256": "cd2544269f22a0462416bbdd5728c0c253056a9ea8f8e2efbbe2a6d8e90dab30"
+    },
+    {
+      "id": "ot-428-resiliencia-industrial-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "dbce8f297870f7f9a2b63482758cb5853381df8a5412848f4cbe8bc502767985"
+    },
+    {
+      "id": "ot-428-resiliencia-industrial-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "6338cddf8cec0ef4c1114850e74f960a675bbfb845edd9e67f1cee6d166b2edb"
+    }
+  ],
+  "conteudo": "# OT 12 (BOSS OT 02) — Resposta & Resiliência Industrial\n\n## Contexto (Capstone OT Resilience & Response)\nChefão da OT 02: integre hardening de IHM, monitoramento passivo, contenção orientada a Safety, governança de fornecedores e exercícios conjuntos Planta-SOC.\n\n- **URL local:** `http://127.0.0.1:8085/ot02/ot02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot02/ot02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Plano integrado de resiliência cibernética industrial alinhado à IEC 62443\n- **Pilares validados:**\n  - IHMs endurecidas e portas USB controladas\n  - Detecção passiva sem interferência em tempo real de processo\n  - Contenção segura preservando Safety e SIS\n  - Acesso de fornecedores auditado e tabletop recorrente Planta + SOC\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ot02/ot02-boss` para capturar o cabeçalho `X-OT02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — OT 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT02-Boss):\ncurl -sI http://$ALVO/ot02/ot02-boss | grep -i X-OT02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ot02/ot02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/ot02/ot02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot02/ot02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Subordinar toda operação cibernética industrial à segurança física da planta, à segmentação em zonas/conduits e à colaboração contínua entre TI e OT.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-ot02-boss-1",
+      "pergunta": "Durante a contenção de um incidente em ambiente industrial (OT/ICS), qual prioridade técnica deve orientar a equipe de resposta?",
+      "opcoes": [
+        "Executar varreduras ativas agressivas nos CLPs e desligar o Sistema Instrumentado de Segurança (SIS) imediatamente",
+        "Usar monitoramento passivo de rede (SPAN/TAP) e coordenar contenção com a engenharia de planta preservando a integridade física e os sistemas de segurança (Safety/SIS)",
+        "Conectar laptops corporativos diretamente às IHMs via USB para coletar logs mais rápido",
+        "Unificar as redes de TI corporativa e Nível 1 do Modelo Purdue durante a crise"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Em OT, disponibilidade e segurança física (Safety) são prioritárias. Sondagens ativas podem travar CLPs legados; a resposta usa sensores passivos e procedimentos coordenados sem comprometer o SIS.",
+      "pontos": 25
+    }
+  ]
+}

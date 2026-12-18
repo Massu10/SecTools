@@ -1,0 +1,100 @@
+{
+  "ordem": 345,
+  "id": "secarch-345-stride-dfd",
+  "codigo": "ARCH 01",
+  "trilha_id": "trilha-secarch-threat-modeling",
+  "equipe": "secarch",
+  "titulo": "ARCH 01 — Modelagem de Ameaças STRIDE em Diagrama de Fluxo de Dados",
+  "resumo": "Analise um Diagrama de Fluxo de Dados (DFD) corporativo aplicando a taxonomia STRIDE para identificar lacunas de autenticação, integridade e auditoria antes da implementação.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch/stride-dfd",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Security Architecture & Threat Modeling (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch/stride-dfd (observe X-SecArch-STRIDE).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch/stride-dfd com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-SecArch-STRIDE em /secarch/stride-dfd.",
+      "parametros": "curl -sI http://$ALVO/secarch/stride-dfd | grep -i X-SecArch-STRIDE"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Arquitetura Segura · Threat Modeling (STRIDE)) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/secarch/stride-dfd | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch/stride-dfd | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch/stride-dfd | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-345-stride-dfd-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-SecArch-STRIDE da rota /secarch/stride-dfd.",
+      "pontos": 70,
+      "sha256": "e5f073b8730b356a2aad95735910e49a2cd253184db6ac9eedceb9466de0b483"
+    },
+    {
+      "id": "secarch-345-stride-dfd-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "1895e6d03669d016bdeab5d1c69b183dafd99837cc71bd637aafd614f5032597"
+    },
+    {
+      "id": "secarch-345-stride-dfd-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "55378267893d1303ae2b2b77a553d31f3d0eddbe5318e2c33d8bedc67f58fbbd"
+    }
+  ],
+  "conteudo": "# ARCH 01 — Modelagem de Ameaças STRIDE em Diagrama de Fluxo de Dados\n\n## Contexto (Arquitetura Segura · Threat Modeling (STRIDE))\nAnalise um Diagrama de Fluxo de Dados (DFD) corporativo aplicando a taxonomia STRIDE para identificar lacunas de autenticação, integridade e auditoria antes da implementação.\n\n- **URL local:** `http://127.0.0.1:8085/secarch/stride-dfd`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch/stride-dfd`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/secarch/stride-dfd` para capturar o cabeçalho `X-SecArch-STRIDE`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — ARCH 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SecArch-STRIDE):\ncurl -sI http://$ALVO/secarch/stride-dfd | grep -i X-SecArch-STRIDE\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/secarch/stride-dfd | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch/stride-dfd | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Mapear cada fluxo do DFD às seis categorias STRIDE e vincular controles preventivos e detectivos diretamente ao backlog de arquitetura.\n",
+  "quiz": [
+    {
+      "id": "quiz-secarch-345-1",
+      "pergunta": "Na taxonomia STRIDE aplicada a um Diagrama de Fluxo de Dados (DFD), quais categorias avaliam respectivamente falsificação de identidade e negação de ações realizadas?",
+      "opcoes": [
+        "Tampering e Denial of Service",
+        "Spoofing e Repudiation",
+        "Information Disclosure e Elevation of Privilege",
+        "Availability e Confidentiality"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "STRIDE mapeia: Spoofing (autenticação), Tampering (integridade), Repudiation (não-repúdio/auditoria), Information Disclosure (confidencialidade), DoS (disponibilidade) e Elevation of Privilege (autorização).",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-secarch-345-2",
+      "pergunta": "Por que traçar 'Trust Boundaries' (fronteiras de confiança) no DFD é essencial durante o design de arquitetura segura?",
+      "opcoes": [
+        "Para definir as cores dos ícones de banco de dados no diagrama",
+        "Para evidenciar exatamente onde dados cruzam zonas de confiança distintas e exigir autenticação, autorização e validação nessas transições",
+        "Para eliminar a necessidade de testes automatizados após o lançamento",
+        "Para remover logs de auditoria entre microsserviços internos"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "As ameaças mais críticas concentram-se nos cruzamentos de fronteiras de confiança (ex.: cliente externo -> API Gateway -> serviço interno), orientando os controles arquiteturais.",
+      "pontos": 25
+    }
+  ]
+}

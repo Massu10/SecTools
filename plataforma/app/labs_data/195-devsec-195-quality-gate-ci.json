@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/devsec/terraform-plan",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/devsec-195-quality-gate-ci",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/devsec-195-quality-gate-ci"
+    },
     {
       "ferramenta": "python3",
       "uso": "Avaliar JSONs /devsec/sast-report e /devsec/terraform-plan em pipeline.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Quality Gate Automatizado de Segurança em CI.",
       "pontos": 80,
-      "sha256": "c6389b600ccc9b75be273c1a42323f9500d04ed7268bb570fa47ef392f41491d"
+      "sha256": "ef8dc9d00a8b28541276992ba9829050e6a942c41696b1f0a39e2148cf55f796"
     },
     {
       "id": "devsec-195-quality-gate-ci-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Quality Gate Automatizado de Segurança em CI.",
       "pontos": 100,
-      "sha256": "58aeb36c77e5356b9b290b14ec16f8fddd0d5b7a684acbd3bd68d843a7b2939d"
+      "sha256": "37feea010a90da06fc36458685097b1b2ea12dc660a11134c85b2e73ca1bab44"
     },
     {
       "id": "devsec-195-quality-gate-ci-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Quality Gate Automatizado de Segurança em CI.",
       "pontos": 130,
-      "sha256": "24331a26b44dcf7aa0fc76bbac302ea43f7e3be74f8464bc37d65af305cd7379"
+      "sha256": "fc916a757677522cbd6ec59ddff426c7a8b55927cbdfeb5c2eddd3fc60a2c894"
     }
   ],
   "conteudo": "# DEVSEC 195 — Quality Gate Automatizado de Segurança em CI\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nCrie um script Python que falha o build (exit 1) automaticamente sempre que houver achado CRITICAL no SAST ou Terraform.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/terraform-plan`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/terraform-plan`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — DEVSEC 195\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-195-quality-gate-ci | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-195-quality-gate-ci | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-195-quality-gate-ci | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

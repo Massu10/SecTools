@@ -87,4 +87,32 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ lab_id: labId, tipo, indice }),
     }),
+
+  // Preferências, Write-ups, Quiz, Backup & Speedrun
+  atualizarPreferencias: (userId, payload) =>
+    request(`/api/usuarios/${userId}/preferencias`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  salvarWriteup: (userId, labId, conteudo) =>
+    request(`/api/usuarios/${userId}/writeup/${labId}`, {
+      method: "PUT",
+      body: JSON.stringify({ conteudo }),
+    }),
+  responderQuiz: (userId, labId, quizId, opcaoIndice) =>
+    request(`/api/usuarios/${userId}/responder-quiz`, {
+      method: "POST",
+      body: JSON.stringify({
+        lab_id: labId,
+        quiz_id: quizId,
+        opcao_indice: opcaoIndice,
+      }),
+    }),
+  exportarBackup: (userId) => request(`/api/usuarios/${userId}/backup`),
+  restaurarBackup: (userId, progresso) =>
+    request(`/api/usuarios/${userId}/restaurar-backup`, {
+      method: "POST",
+      body: JSON.stringify({ progresso }),
+    }),
+  rankingSpeedrun: () => request("/api/ranking/speedrun"),
 };

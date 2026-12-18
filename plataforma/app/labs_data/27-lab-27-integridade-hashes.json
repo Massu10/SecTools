@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-27-integridade-hashes"
   },
   "dicas": [
     "Comece pela etapa 'Criação de linha de base SHA-256' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Automação de checagem de integridade' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-27-integridade-hashes"
+    },
     {
       "ferramenta": "sha256sum",
       "uso": "Gerar manifesto de hashes e validar integridade dos arquivos posteriormente.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Criação de linha de base SHA-256",
       "descricao": "Flag obtida ao concluir a etapa de criação de linha de base sha-256.",
       "pontos": 80,
-      "sha256": "700f4d85ad01b64828be1d82f91bfe8493eebacf927d9b69b95f7ea5430f3d88"
+      "sha256": "440f8d8a89bcc058161ef51f487aa1c240d261f253ff73200e57641375f4e2e7"
     },
     {
       "id": "lab-27-integridade-hashes-etapa2",
       "titulo": "Etapa 2 — Detecção de arquivo adulterado",
       "descricao": "Flag obtida ao concluir a etapa de detecção de arquivo adulterado.",
       "pontos": 110,
-      "sha256": "efe1f2e1aa2ad44c250655e1086e99d94f825a5c534c9c3dff0cebf11bbb8f7c"
+      "sha256": "b4b6fc6df1128624a94afea1a6f88a2510d9ecb4186a256e9730f7958c4b02e2"
     },
     {
       "id": "lab-27-integridade-hashes-etapa3",
       "titulo": "Etapa 3 — Automação de checagem de integridade",
       "descricao": "Flag final do laboratório ao concluir automação de checagem de integridade.",
       "pontos": 130,
-      "sha256": "6e9cfc2dccda5ccb1ea6a8032209f8b5c712532e4426b8bf0b6302e63f1ccc10"
+      "sha256": "11a3676df0a5585d001f868c5ae997142b018fad3048c285a55837a26d34415c"
     }
   ],
   "conteudo": "# LAB 27 — Integridade de Arquivos & Linha de Base\n\n## Visão Geral\n\nCrie e valide baselines criptográficas com SHA-256 para detectar alterações não autorizadas em arquivos críticos.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Criação de linha de base SHA-256\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em criação de linha de base sha-256.\n\n### Etapa 2 — Detecção de arquivo adulterado\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar detecção de arquivo adulterado.\n\n### Etapa 3 — Automação de checagem de integridade\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para automação de checagem de integridade.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 27\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-27-integridade-hashes | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-27-integridade-hashes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-27-integridade-hashes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

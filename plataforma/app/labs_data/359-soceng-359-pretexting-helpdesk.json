@@ -1,0 +1,72 @@
+{
+  "ordem": 359,
+  "id": "soceng-359-pretexting-helpdesk",
+  "codigo": "SOCENG 03",
+  "trilha_id": "trilha-soceng-defesa-humana",
+  "equipe": "soceng",
+  "titulo": "SOCENG 03 — Proteção do Helpdesk contra Pretexting em Reset de MFA",
+  "resumo": "Revise o playbook de atendimento de Service Desk para impedir que atendentes redefinam senhas ou dispositivos MFA sem verificação rigorosa de identidade.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/soceng/helpdesk-verif",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Defesa contra Engenharia Social (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/soceng/helpdesk-verif (observe X-SocEng-Helpdesk).",
+    "Analise o JSON de auditoria em http://$ALVO/soceng/helpdesk-verif com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-SocEng-Helpdesk em /soceng/helpdesk-verif.",
+      "parametros": "curl -sI http://$ALVO/soceng/helpdesk-verif | grep -i X-SocEng-Helpdesk"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Defesa Humana · Processos de Suporte) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/soceng/helpdesk-verif | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/soceng/helpdesk-verif | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/soceng/helpdesk-verif | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "soceng-359-pretexting-helpdesk-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-SocEng-Helpdesk da rota /soceng/helpdesk-verif.",
+      "pontos": 50,
+      "sha256": "bee33cc98ae31a86663aa6912711f7233defc9572d11f35d81fc73a46518048e"
+    },
+    {
+      "id": "soceng-359-pretexting-helpdesk-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 70,
+      "sha256": "9f1c3a50645b60eb0dd21bf5e918468cad53c93476586bc04623e8620eba5994"
+    },
+    {
+      "id": "soceng-359-pretexting-helpdesk-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 90,
+      "sha256": "573e52f68642cd5ea7b438e3eb30b9e456650b662b7899004cdd30fa810c51b5"
+    }
+  ],
+  "conteudo": "# SOCENG 03 — Proteção do Helpdesk contra Pretexting em Reset de MFA\n\n## Contexto (Defesa Humana · Processos de Suporte)\nRevise o playbook de atendimento de Service Desk para impedir que atendentes redefinam senhas ou dispositivos MFA sem verificação rigorosa de identidade.\n\n- **URL local:** `http://127.0.0.1:8085/soceng/helpdesk-verif`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng/helpdesk-verif`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/soceng/helpdesk-verif` para capturar o cabeçalho `X-SocEng-Helpdesk`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — SOCENG 03\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SocEng-Helpdesk):\ncurl -sI http://$ALVO/soceng/helpdesk-verif | grep -i X-SocEng-Helpdesk\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/soceng/helpdesk-verif | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng/helpdesk-verif | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar redefinições de senha e MFA no helpdesk como operações críticas com verificação multifonte e aprovação gerencial.\n"
+}

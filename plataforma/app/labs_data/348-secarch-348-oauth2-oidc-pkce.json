@@ -1,0 +1,72 @@
+{
+  "ordem": 348,
+  "id": "secarch-348-oauth2-oidc-pkce",
+  "codigo": "ARCH 04",
+  "trilha_id": "trilha-secarch-threat-modeling",
+  "equipe": "secarch",
+  "titulo": "ARCH 04 — Design Seguro OAuth 2.0 + OIDC com PKCE & State",
+  "resumo": "Audite o fluxo de autorização de uma aplicação moderna para garantir uso de Authorization Code com PKCE, parâmetro state e allowlist estrita de redirect_uri.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch/oauth2-oidc",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Security Architecture & Threat Modeling (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch/oauth2-oidc (observe X-SecArch-OAuth).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch/oauth2-oidc com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-SecArch-OAuth em /secarch/oauth2-oidc.",
+      "parametros": "curl -sI http://$ALVO/secarch/oauth2-oidc | grep -i X-SecArch-OAuth"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Arquitetura de Identidade · OAuth 2.0 & OIDC) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/secarch/oauth2-oidc | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch/oauth2-oidc | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch/oauth2-oidc | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-348-oauth2-oidc-pkce-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-SecArch-OAuth da rota /secarch/oauth2-oidc.",
+      "pontos": 70,
+      "sha256": "cd235f188af045b9a45a0b2e07b46762ac7dcefbf2f3c7ef53e571f8334848c9"
+    },
+    {
+      "id": "secarch-348-oauth2-oidc-pkce-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "68c0d9ff47bcd6eee18bfad212dd4b888bef4d497043ebab8b510734c5a42403"
+    },
+    {
+      "id": "secarch-348-oauth2-oidc-pkce-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "66da8fb65a0783c1b69e6b45969377428f4cd7515df87747ca7f67ee6ed33721"
+    }
+  ],
+  "conteudo": "# ARCH 04 — Design Seguro OAuth 2.0 + OIDC com PKCE & State\n\n## Contexto (Arquitetura de Identidade · OAuth 2.0 & OIDC)\nAudite o fluxo de autorização de uma aplicação moderna para garantir uso de Authorization Code com PKCE, parâmetro state e allowlist estrita de redirect_uri.\n\n- **URL local:** `http://127.0.0.1:8085/secarch/oauth2-oidc`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch/oauth2-oidc`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/secarch/oauth2-oidc` para capturar o cabeçalho `X-SecArch-OAuth`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — ARCH 04\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SecArch-OAuth):\ncurl -sI http://$ALVO/secarch/oauth2-oidc | grep -i X-SecArch-OAuth\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/secarch/oauth2-oidc | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch/oauth2-oidc | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Adotar Authorization Code com PKCE (S256), validar state/nonce por sessão e restringir redirect_uri por correspondência exata.\n"
+}

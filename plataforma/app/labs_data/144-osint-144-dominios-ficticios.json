@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/osint/dns-whois",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/osint-144-dominios-ficticios",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/osint-144-dominios-ficticios"
+    },
     {
       "ferramenta": "curl",
       "uso": "Ler a zona DNS e registros WHOIS fictícios da intranet.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Reconhecimento",
       "descricao": "Flag da etapa inicial de Reconstrução de Domínios & Subdomínios Fictícios.",
       "pontos": 50,
-      "sha256": "4dd1726d19e08808fe1b87a02bccb3ce16594bf89264f8f5413cc334824106f9"
+      "sha256": "4b695f0ead5e36e1be95133211a9c96071a1879b66303fdb98a4fe6cd133c77f"
     },
     {
       "id": "osint-144-dominios-ficticios-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag da análise técnica intermediária de Reconstrução de Domínios & Subdomínios Fictícios.",
       "pontos": 65,
-      "sha256": "ba6e777ee5285a0d8ace55b984470626487e7c86b4330c10fda84c22c5a76a55"
+      "sha256": "5e1640189dc9595edc56df3a47e6f7c541a015830e734d83aec767e02efc4e44"
     },
     {
       "id": "osint-144-dominios-ficticios-etapa3",
       "titulo": "Etapa 3 — Conclusão da Missão",
       "descricao": "Flag final consolidando Reconstrução de Domínios & Subdomínios Fictícios.",
       "pontos": 85,
-      "sha256": "68e13c6db1eea75aabd6ae06b5775d1d2afb03bf0ad209e71f4f993d04deac8f"
+      "sha256": "4820a553b4a40163838200c72709ebd96448e44ce41f072fc469ace7da64e88c"
     }
   ],
   "conteudo": "# OSINT 144 — Reconstrução de Domínios & Subdomínios Fictícios\n\n## Cenário (OSINT · Investigação & Mistério)\n\nMapeie subdomínios internos mencionados em arquivos de texto, XML e cabeçalhos sem precisar de força bruta.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/dns-whois`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/osint/dns-whois`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — OSINT 144\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-144-dominios-ficticios | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-144-dominios-ficticios | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-144-dominios-ficticios | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

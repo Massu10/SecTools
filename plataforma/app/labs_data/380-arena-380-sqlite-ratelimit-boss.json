@@ -1,0 +1,88 @@
+{
+  "ordem": 380,
+  "id": "arena-380-sqlite-ratelimit-boss",
+  "codigo": "ARENA 06",
+  "trilha_id": "trilha-red-arena-interativa",
+  "equipe": "red",
+  "titulo": "ARENA 06 (BOSS Red 11) — Persistência SQLite Segura, Escape HTML & Rate Limit 429",
+  "resumo": "Chefão da Arena Prática: envie notas via POST /api/v1/comentarios observando escape HTML e SQLite parametrizado, e dispare 6 requisições em <15s contra /api/v1/rate-check para acionar HTTP 429.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para garantir o container amanhecer-app-interativo ativo na porta 8086/tcp.",
+    "containers": [
+      "amanhecer-app-interativo"
+    ],
+    "alvo_host": "app-interativo",
+    "alvo_ip": "app-interativo (172.29.0.40:8086)",
+    "url_local": "http://127.0.0.1:8086/",
+    "portas": [
+      {
+        "porta": 8086,
+        "nome": "API Interativa REST/SQLite (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Envie um POST JSON para /api/v1/comentarios com os campos autor e texto (ex.: contendo '<script>teste</script>') e inspecione o cabeçalho X-State-Audit.",
+    "Execute um laço rápido de 6 chamadas em menos de 15 segundos contra GET /api/v1/rate-check para atingir o limite de 5 requisições e receber HTTP 429.",
+    "Na resposta 429 Too Many Requests, capture o cabeçalho X-RateLimit-Audit e decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Persistir comentário em POST /api/v1/comentarios verificando escape HTML e X-State-Audit.",
+      "parametros": "curl -si -X POST http://$ALVO/api/v1/comentarios -H 'Content-Type: application/json' -d '{\"autor\":\"analista\",\"texto\":\"Teste <script>safe</script>\"}'"
+    },
+    {
+      "ferramenta": "bash + curl",
+      "uso": "Disparar 6 requisições sequenciais em <15s em /api/v1/rate-check para acionar HTTP 429 e ver X-RateLimit-Audit.",
+      "parametros": "for i in $(seq 1 6); do echo \"--- Req $i ---\"; curl -si http://$ALVO/api/v1/rate-check; echo; done"
+    },
+    {
+      "ferramenta": "jq + xxd",
+      "uso": "Extrair e decodificar hardening_hex retornado quando o rate limit 429 estiver ativo.",
+      "parametros": "curl -s http://$ALVO/api/v1/rate-check | jq -r '.hardening_hex' | xxd -r -p; echo"
+    }
+  ],
+  "flags": [
+    {
+      "id": "arena-380-etapa1",
+      "titulo": "Etapa 1 — Persistência Segura SQLite (X-State-Audit)",
+      "descricao": "Flag recebida no cabeçalho X-State-Audit após POST /api/v1/comentarios.",
+      "pontos": 100,
+      "sha256": "4c4d273c348d2475f8d7817c4e4969547056c0f02891be121657c22e3b2e8870"
+    },
+    {
+      "id": "arena-380-etapa2",
+      "titulo": "Etapa 2 — Bloqueio Rate Limit 429 (X-RateLimit-Audit)",
+      "descricao": "Flag retornada no cabeçalho X-RateLimit-Audit quando /api/v1/rate-check responde HTTP 429.",
+      "pontos": 120,
+      "sha256": "589c550e4ced8c55515ea8d80d9326e4e7a4cc8d92460b9722c3d451cfbce8cb"
+    },
+    {
+      "id": "arena-380-etapa3",
+      "titulo": "Etapa 3 — Capstone Arena Prática (hardening_hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex no JSON da resposta 429.",
+      "pontos": 140,
+      "sha256": "cf83fcb4536b0572c91edd0a9348614ea65e7dac13cbbb1a00aadb974f181c9d"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "quiz-arena-380-1",
+      "pergunta": "Como a combinação de consultas parametrizadas, escape HTML e rate limiting protege simultaneamente uma API que persiste entradas de usuários?",
+      "opcoes": [
+        "Consultas parametrizadas mitigam SQL Injection, escape HTML mitiga XSS armazenado e rate limiting com HTTP 429 mitiga abuso e enumeração automatizada",
+        "Rate limiting criptografa o banco SQLite enquanto o escape HTML bloqueia ataques de camada de rede",
+        "Consultas parametrizadas eliminam a necessidade de autenticação enquanto o escape HTML substitui o TLS",
+        "Todas as três técnicas servem exclusivamente para comprimir respostas JSON em alta carga"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Cada controle atua em uma camada distinta: placeholders SQL separam código de dados, escape/sanitização neutraliza markup ativo e janelas deslizantes (HTTP 429 + Retry-After) contêm abuso de volume.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "# ARENA 06 (BOSS Red 11) — Persistência SQLite Segura, Escape HTML & Rate Limit `429`\n\n## Cenário\nNo desafio final da Arena Prática, você auditará dois controles críticos em tempo real no `amanhecer-app-interativo` (`8086/tcp`): persistência segura de entradas no SQLite (`POST /api/v1/comentarios`) e controle de taxa em janela deslizante (`GET /api/v1/rate-check`, limite de 5 requisições em 15 segundos).\n\n- **URL local:** `http://127.0.0.1:8086/`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>`\n\n## Roteiro Prático\n### Etapa 1 — Persistência segura com escape HTML\n```bash\ncurl -si -X POST http://$ALVO/api/v1/comentarios \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"autor\":\"analista\",\"texto\":\"Teste <script>xss</script> em SQLite\"}'\n```\nObserve que os caracteres `<` e `>` são escapados para `&lt;` e `&gt;`, a query usa parâmetros `?` e o cabeçalho `X-State-Audit` entrega a flag da **Etapa 1**.\n\n### Etapa 2 — Acionamento de Rate Limit (`429 Too Many Requests`)\n```bash\nfor i in $(seq 1 6); do\n  echo \"=== Requisicao $i ===\"\n  curl -si http://$ALVO/api/v1/rate-check\n  echo\ndone\n```\nA partir da 6ª requisição dentro de 15 segundos, o endpoint retorna `HTTP/1.1 429 Too Many Requests`, `Retry-After: 15` e `X-RateLimit-Audit` (**Etapa 2**).\n\n### Etapa 3 — Decodificação do `hardening_hex`\n```bash\ncurl -s http://$ALVO/api/v1/rate-check | jq -r '.hardening_hex' | xxd -r -p; echo\n```\nDecodifique o campo `hardening_hex` da resposta `429` para concluir o Chefão da Arena!\n",
+  "gabarito": "# Gabarito — ARENA 06 (BOSS)\n\n```bash\n# Etapa 1 (X-State-Audit):\ncurl -si -X POST http://$ALVO/api/v1/comentarios -H 'Content-Type: application/json' -d '{\"autor\":\"analista\",\"texto\":\"Auditoria defensiva\"}'\n\n# Etapas 2 e 3 (6+ reqs em <15s -> HTTP 429 + X-RateLimit-Audit + hardening_hex):\nfor i in $(seq 1 6); do curl -si http://$ALVO/api/v1/rate-check; done\ncurl -s http://$ALVO/api/v1/rate-check | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Flags\n- **Etapa 1:** `FLAG{inter_sqlite_post_380}`\n- **Etapa 2:** `FLAG{inter_ratelimit_429_380}`\n- **Etapa 3:** `FLAG{inter_api_arena_380}`\n",
+  "is_boss": true
+}

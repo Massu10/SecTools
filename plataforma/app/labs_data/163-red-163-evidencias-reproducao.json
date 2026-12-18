@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/portal-avisos/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-163-evidencias-reproducao",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-163-evidencias-reproducao"
+    },
     {
       "ferramenta": "curl",
       "uso": "Capturar cabeçalhos e respostas sanitizadas como evidência.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Padronização de Evidências & Passos de Reprodução.",
       "pontos": 80,
-      "sha256": "dc048c25dadf7b496df1785d8bf5fd2dd687e24754cb306a26fe3b0e82d6bd16"
+      "sha256": "89774bc2394a602da943588200658d09771bb5317e530292b0e860810b56a323"
     },
     {
       "id": "red-163-evidencias-reproducao-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Padronização de Evidências & Passos de Reprodução.",
       "pontos": 100,
-      "sha256": "4a697cb22f9c9cd096a788e77df287cf136d9051798aafdf500e280a28abeca1"
+      "sha256": "0e9cad0b531e650f387dfd5f91a4c343b631a05cc666a3231b4db78de58b4f13"
     },
     {
       "id": "red-163-evidencias-reproducao-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Padronização de Evidências & Passos de Reprodução.",
       "pontos": 120,
-      "sha256": "5f4cd691ab1ab60311fbcd74f8a16e95b424946bf4c345c321b10304cd0afe0b"
+      "sha256": "3f429629d01c1c5e99c5c9a44c8c70182a772788306dc5a3a003b0b1a900b416"
     }
   ],
   "conteudo": "# RED 163 — Padronização de Evidências & Passos de Reprodução\n\n## Cenário (Red Team · Offensive)\n\nDocumente achados com timestamps, requisições HTTP limpas e provas verificáveis sem incluir dados sensíveis desnecessários.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/portal-avisos/`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/portal-avisos/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 163\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-163-evidencias-reproducao | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-163-evidencias-reproducao | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-163-evidencias-reproducao | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

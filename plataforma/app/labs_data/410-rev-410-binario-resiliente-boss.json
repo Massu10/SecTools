@@ -1,0 +1,88 @@
+{
+  "ordem": 410,
+  "id": "rev-410-binario-resiliente-boss",
+  "codigo": "REV 12",
+  "trilha_id": "trilha-reversa-hardening-analise",
+  "equipe": "reversing",
+  "titulo": "REV 12 (BOSS Rev 02) — Ciclo Completo de Segurança de Binários",
+  "resumo": "Chefão da Rev 02: consolide sanitizers em CI, fuzzing defensivo contínuo, assinatura digital, sandboxing seccomp e hardening de compilação.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/rev02/rev02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Rev 02 — Sanitizers, Fuzzing & Assinatura (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/rev02/rev02-boss (observe X-Rev02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/rev02/rev02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Rev02-Boss em /rev02/rev02-boss.",
+      "parametros": "curl -sI http://$ALVO/rev02/rev02-boss | grep -i X-Rev02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/rev02/rev02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/rev02/rev02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/rev02/rev02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-410-binario-resiliente-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Rev02-Boss da rota /rev02/rev02-boss.",
+      "pontos": 100,
+      "sha256": "ad4a6abb2f9a4dff179c87ced7d21d93599bab30c533c7ec40973a656cb1fa67"
+    },
+    {
+      "id": "rev-410-binario-resiliente-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "ce6d8366e0979cd205824cff57a61216ccef200a6b0f74d8542774c262437989"
+    },
+    {
+      "id": "rev-410-binario-resiliente-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "4e911ddf65fddb258a1cba1eba7fa998a584e0717944eeaaeeed43ea220d596a"
+    }
+  ],
+  "conteudo": "# REV 12 (BOSS Rev 02) — Ciclo Completo de Segurança de Binários\n\n## Contexto (Capstone Binary Security & Hardening)\nChefão da Rev 02: consolide sanitizers em CI, fuzzing defensivo contínuo, assinatura digital, sandboxing seccomp e hardening de compilação.\n\n- **URL local:** `http://127.0.0.1:8085/rev02/rev02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/rev02/rev02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Selo de maturidade defensiva para software nativo corporativo\n- **Etapas ciclo:**\n  - ASan/UBSan e fuzzing contínuo no pipeline de CI\n  - Flags de compilação seguras (Full RELRO, PIE, Canary, FORTIFY)\n  - Confinamento em execução via seccomp e drop de capabilities\n  - Binário assinado digitalmente com verificação de integridade\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/rev02/rev02-boss` para capturar o cabeçalho `X-Rev02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — REV 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev02-Boss):\ncurl -sI http://$ALVO/rev02/rev02-boss | grep -i X-Rev02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/rev02/rev02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/rev02/rev02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/rev02/rev02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Combinar prevenção em tempo de compilação, testes dinâmicos em CI e contenção em runtime para elevar a resiliência de componentes nativos.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-rev02-boss-1",
+      "pergunta": "Por que combinar ASan/UBSan + fuzzing contínuo no CI com flags de hardening (Full RELRO, PIE, Stack Canary) e seccomp em runtime eleva a segurança de binários nativos?",
+      "opcoes": [
+        "Sanitizers e fuzzing detectam corrupções de memória antes do release, enquanto flags de compilação e seccomp reduzem o impacto caso uma falha ocorra em produção",
+        "Full RELRO e PIE substituem completamente a necessidade de validação de entrada e limites de buffer",
+        "Seccomp criptografa o binário ELF em disco impedindo análise estática",
+        "Stack Canary elimina condições de corrida em aplicações multithread automaticamente"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Defesa em profundidade em código nativo une detecção precoce no pipeline (sanitizers e fuzzing), mitigação de exploração no binário (RELRO/PIE/Canary/FORTIFY) e menor privilégio de syscalls em execução (seccomp).",
+      "pontos": 25
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import {
 } from "../Common/PixelUiIcons";
 import AmanhecerIcon from "../Common/AmanhecerIcon";
 import { RetroLabStatusLed, RetroPixelIcon } from "../Common/RetroIcons";
+import { calcularProximaPatente } from "../../utils/achievements";
 
 function SidebarGroup({ title, count, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -37,6 +38,7 @@ function SidebarGroup({ title, count, defaultOpen = true, children }) {
 export default function Sidebar({
   open,
   usuarioAtivo,
+  trilhas = [],
   view,
   labAtivo,
   labAcaoId,
@@ -46,9 +48,16 @@ export default function Sidebar({
   onSelectLab,
   onStopActiveLab,
   onToggleSidebar,
+  onToggleSom,
   onLogout,
 }) {
   const parandoAtivo = labAcaoId === "__parar__";
+  const somAtivo = usuarioAtivo?.som_ativo !== false;
+  const streakAtual = Number(usuarioAtivo?.streak_atual || 0);
+  const patente = calcularProximaPatente(
+    (usuarioAtivo?.trilhas_concluidas || []).length,
+    trilhas.length
+  );
 
   return (
     <aside className={`sidebar ${open ? "is-open" : "is-hidden"}`} aria-hidden={!open}>
@@ -138,7 +147,7 @@ export default function Sidebar({
               <span>Conquistas &amp; Portfólio</span>
             </span>
             <span className="badge neon">
-              {medalhasResumo ? `${medalhasResumo.desbloqueadas}/${medalhasResumo.total}` : "0/16"}
+              {medalhasResumo ? `${medalhasResumo.desbloqueadas}/${medalhasResumo.total}` : "0/0"}
             </span>
           </button>
         </SidebarGroup>
@@ -173,6 +182,11 @@ export default function Sidebar({
               >
                 {usuarioAtivo ? `@${usuarioAtivo.apelido}` : "Visitante"}
               </strong>
+              {usuarioAtivo?.titulo_equipado && (
+                <div className="sidebar-user-title" title={usuarioAtivo.titulo_equipado}>
+                  « {usuarioAtivo.titulo_equipado} »
+                </div>
+              )}
               <small>
                 {usuarioAtivo
                   ? `${usuarioAtivo.nivel || "Iniciante"} • ${usuarioAtivo.pontos || 0} PTS`
@@ -188,6 +202,36 @@ export default function Sidebar({
               <PxLogOut size={15} />
             </button>
           </div>
+
+          {usuarioAtivo && (
+            <>
+              <div className="sidebar-meta-row">
+                <span className={`streak-badge ${streakAtual > 0 ? "is-hot" : ""}`} title="Ofensiva diária">
+                  🔥 {streakAtual}d
+                </span>
+                <button
+                  type="button"
+                  className={`sidebar-sound-btn ${somAtivo ? "on" : "off"}`}
+                  onClick={() => onToggleSom?.(!somAtivo)}
+                  title="Ativar ou desativar efeitos sonoros 8-bit"
+                >
+                  {somAtivo ? "🔊 Som 8-bit: ON" : "🔇 Som 8-bit: OFF"}
+                </button>
+              </div>
+
+              <div className="sidebar-patent-box">
+                <div className="sidebar-patent-head">
+                  <span>
+                    {patente.proxima ? `Próx.: ${patente.proxima}` : "Patente Máxima!"}
+                  </span>
+                  <strong>{patente.proxima ? `-${patente.faltam} trilha(s)` : "100%"}</strong>
+                </div>
+                <div className="sidebar-patent-bar">
+                  <div className="sidebar-patent-fill" style={{ width: `${patente.pct}%` }} />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </aside>

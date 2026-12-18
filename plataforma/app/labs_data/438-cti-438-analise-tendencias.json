@@ -1,0 +1,72 @@
+{
+  "ordem": 438,
+  "id": "cti-438-analise-tendencias",
+  "codigo": "CTI 10",
+  "trilha_id": "trilha-cti-operacionalizacao",
+  "equipe": "cti",
+  "titulo": "CTI 10 — Tendências Setoriais & Superfícies Prioritárias",
+  "resumo": "Correlacione tendências trimestrais de incidentes no setor com o inventário interno de superfícies expostas para orientar programas preventivos de hardening.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cti02/sector-trends",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador CTI 02 — Operacionalização & Feeds (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cti02/sector-trends (observe X-CTI02-Trends).",
+    "Analise o JSON de auditoria em http://$ALVO/cti02/sector-trends com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-CTI02-Trends em /cti02/sector-trends.",
+      "parametros": "curl -sI http://$ALVO/cti02/sector-trends | grep -i X-CTI02-Trends"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/cti02/sector-trends | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/cti02/sector-trends | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/cti02/sector-trends | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cti-438-analise-tendencias-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-CTI02-Trends da rota /cti02/sector-trends.",
+      "pontos": 80,
+      "sha256": "d039be62b3a3ea7938e81a69ac8e196e4045eebdfa95cc331f8e0cc4cce49a98"
+    },
+    {
+      "id": "cti-438-analise-tendencias-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "b54871d7781939c1889180a21e965a19a8a4e81ed6edf46adcfc618fa3913e7c"
+    },
+    {
+      "id": "cti-438-analise-tendencias-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "67c36c1df34254f2a7a3190307995371affd2ce5364c2e31da3afdbced56707b"
+    }
+  ],
+  "conteudo": "# CTI 10 — Tendências Setoriais & Superfícies Prioritárias\n\n## Contexto (Threat Intelligence · Análise Estratégica)\nCorrelacione tendências trimestrais de incidentes no setor com o inventário interno de superfícies expostas para orientar programas preventivos de hardening.\n\n- **URL local:** `http://127.0.0.1:8085/cti02/sector-trends`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cti02/sector-trends`\n\n## Pontos de Auditoria do Cenário\n- **Setor:** Serviços Financeiros & Tecnologia\n- **Tendencias observadas:**\n  - `tema=Aumento de incidentes via fornecedores SaaS, acao_defensiva=Revisão de integrações OAuth e inventário de terceiros`\n  - `tema=Foco em credenciais não humanas e tokens de CI/CD, acao_defensiva=Migração acelerada para OIDC e varredura de segredos`\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/cti02/sector-trends` para capturar o cabeçalho `X-CTI02-Trends`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — CTI 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-CTI02-Trends):\ncurl -sI http://$ALVO/cti02/sector-trends | grep -i X-CTI02-Trends\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/cti02/sector-trends | jq '.dados_auditoria'\ncurl -s http://$ALVO/cti02/sector-trends | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cti02/sector-trends | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Cruzar relatórios setoriais com a arquitetura interna real da organização para antecipar controles preventivos antes da exposição.\n"
+}

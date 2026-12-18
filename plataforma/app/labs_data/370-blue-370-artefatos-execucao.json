@@ -1,0 +1,72 @@
+{
+  "ordem": 370,
+  "id": "blue-370-artefatos-execucao",
+  "codigo": "BLUE 370",
+  "trilha_id": "trilha-blue-windows-memoria",
+  "equipe": "blue",
+  "titulo": "BLUE 370 — Análise Forense de Artefatos de Execução & Linha do Tempo",
+  "resumo": "Interprete metadados conceituais de artefatos de execução no Windows (Prefetch, Amcache, ShimCache e UserAssist) para comprovar se um binário foi executado e quando.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue09/win-artefatos",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Blue Team 09 — Windows DFIR & Memória (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/blue09/win-artefatos (observe X-Blue09-Exec).",
+    "Analise o JSON de auditoria em http://$ALVO/blue09/win-artefatos com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Blue09-Exec em /blue09/win-artefatos.",
+      "parametros": "curl -sI http://$ALVO/blue09/win-artefatos | grep -i X-Blue09-Exec"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Blue Team DFIR · Artefatos de Execução) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/blue09/win-artefatos | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/blue09/win-artefatos | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/blue09/win-artefatos | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-370-artefatos-execucao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Blue09-Exec da rota /blue09/win-artefatos.",
+      "pontos": 80,
+      "sha256": "766a4bbe434d49416a6cf2a3d5e4f3a111ab2488d2201e32981376b1896045c7"
+    },
+    {
+      "id": "blue-370-artefatos-execucao-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "581f767d29b0496ac65f79c8c307b371c0567308d328107d0475bc501823cccd"
+    },
+    {
+      "id": "blue-370-artefatos-execucao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "2ce927e150dce7ee640babc775cf9d48aacbf8cce17794d71ebad36a17cc1609"
+    }
+  ],
+  "conteudo": "# BLUE 370 — Análise Forense de Artefatos de Execução & Linha do Tempo\n\n## Contexto (Blue Team DFIR · Artefatos de Execução)\nInterprete metadados conceituais de artefatos de execução no Windows (Prefetch, Amcache, ShimCache e UserAssist) para comprovar se um binário foi executado e quando.\n\n- **URL local:** `http://127.0.0.1:8085/blue09/win-artefatos`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/blue09/win-artefatos`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/blue09/win-artefatos` para capturar o cabeçalho `X-Blue09-Exec`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — BLUE 370\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Blue09-Exec):\ncurl -sI http://$ALVO/blue09/win-artefatos | grep -i X-Blue09-Exec\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/blue09/win-artefatos | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/blue09/win-artefatos | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Construir super-timeline combinando múltiplos artefatos independentes antes de concluir execução.\n"
+}

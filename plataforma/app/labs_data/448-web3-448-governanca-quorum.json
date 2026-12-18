@@ -1,0 +1,72 @@
+{
+  "ordem": 448,
+  "id": "web3-448-governanca-quorum",
+  "codigo": "WEB3 08",
+  "trilha_id": "trilha-web3-governanca-monitoramento",
+  "equipe": "web3",
+  "titulo": "WEB3 08 — Proteção de Governança Contra Votação Relâmpago",
+  "resumo": "Verifique mecanismos defensivos de governança on-chain: registro histórico de poder de voto por snapshot em bloco anterior, atraso de votação e quórum mínimo.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/web302/dao-gov",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Web3 02 — Monitoramento & Governança (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/web302/dao-gov (observe X-W302-DAOGov).",
+    "Analise o JSON de auditoria em http://$ALVO/web302/dao-gov com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-W302-DAOGov em /web302/dao-gov.",
+      "parametros": "curl -sI http://$ALVO/web302/dao-gov | grep -i X-W302-DAOGov"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/web302/dao-gov | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/web302/dao-gov | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/web302/dao-gov | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "web3-448-governanca-quorum-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-W302-DAOGov da rota /web302/dao-gov.",
+      "pontos": 80,
+      "sha256": "93fcc23bad52c223943ea0feabd6f7e92a9195c2774c64b76c3a3b46374348f4"
+    },
+    {
+      "id": "web3-448-governanca-quorum-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "0dc8debcda346c7b3fce03b777db2c4333f598207afd750643329bc18b116dab"
+    },
+    {
+      "id": "web3-448-governanca-quorum-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "f5ce25719dcb76ffaab4e12bd3da499939747f2ca133c1ed2a76b5b77b4fade8"
+    }
+  ],
+  "conteudo": "# WEB3 08 — Proteção de Governança Contra Votação Relâmpago\n\n## Contexto (Web3 Security · Governança On-Chain)\nVerifique mecanismos defensivos de governança on-chain: registro histórico de poder de voto por snapshot em bloco anterior, atraso de votação e quórum mínimo.\n\n- **URL local:** `http://127.0.0.1:8085/web302/dao-gov`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web302/dao-gov`\n\n## Pontos de Auditoria do Cenário\n- **Modulo governanca:** GovernorTimelockControl-v5\n- **Parametros defensivos:**\n  - `voting_delay_blocos`: 7200\n  - `snapshot_bloco_anterior`: ERC20Votes getPastVotes obrigatório\n  - `quorum_minimo_pct`: 10\n  - `timelock_execucao_horas`: 72\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/web302/dao-gov` para capturar o cabeçalho `X-W302-DAOGov`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — WEB3 08\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-W302-DAOGov):\ncurl -sI http://$ALVO/web302/dao-gov | grep -i X-W302-DAOGov\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/web302/dao-gov | jq '.dados_auditoria'\ncurl -s http://$ALVO/web302/dao-gov | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web302/dao-gov | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Basear peso de voto exclusivamente em snapshots históricos anteriores à proposta e impor atrasos adequados entre proposição, votação e execução.\n"
+}

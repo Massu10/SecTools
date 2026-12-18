@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/cookies-demo/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-auto-109-python-auditor-cookies-jwt",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-auto-109-python-auditor-cookies-jwt"
+    },
     {
       "ferramenta": "python3 (base64 + json)",
       "uso": "Decodificar segmento Base64URL do payload JWT e validar campos obrigatórios.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 90,
-      "sha256": "785bbdea76d3d130333f8c84e298d8f747158927ccdfc8fcaef66f1a69703948"
+      "sha256": "e048ea0d134800b20f3a44c0ab29f92e27c69e863d9fe4f71d3bde7e4ee93f5c"
     },
     {
       "id": "ctf-auto-109-python-auditor-cookies-jwt-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 130,
-      "sha256": "4064034ad0be0b02de4fae0c68b843039d34889647b0fedc39bb260e5c255a7f"
+      "sha256": "b502b4d4bf453690073e550fb30f55796579ae128ceb519e8dfa876b3111f7d0"
     },
     {
       "id": "ctf-auto-109-python-auditor-cookies-jwt-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Script Python: Auditor de Cookies & Claims JWT.",
       "pontos": 145,
-      "sha256": "87ac422281fa4ae7bf53f9d01d6998163e1153c2724b186314780e3113e3ff40"
+      "sha256": "4150ccf84232b32a3dcbe79354494c68f5da2f6b776775701028902382545f07"
     }
   ],
   "conteudo": "# LAB 109 — Script Python: Auditor de Cookies & Claims JWT\n\n## Objetivo do Cenário\n\nImplemente um script Python que capture Set-Cookie e X-Token-Demo em /cookies-demo/, verifique flags HttpOnly/Secure/SameSite e decodifique o payload JWT para checar expiração (exp).\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/cookies-demo/`\n- **Endereço no container atacante:** `http://web-labs:8085/cookies-demo/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 109\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-auto-109-python-auditor-cookies-jwt | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-109-python-auditor-cookies-jwt | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-109-python-auditor-cookies-jwt | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

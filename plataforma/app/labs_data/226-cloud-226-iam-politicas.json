@@ -63,5 +63,33 @@
     }
   ],
   "conteudo": "# CLOUD 01 — Auditoria de Políticas IAM & Menor Privilégio\n\n## Cenário (Cloud Security)\nPermissões excessivas em IAM (`Action: *`, `Resource: *`) são uma das principais causas de escalonamento de privilégios em nuvem (categoria *Broken Access Control / Misconfiguration*). Audite a política da role `role-relatorios-app` em `/cloud/iam-policy`.\n\n## Etapas Práticas\n### Etapa 1 — Metadados da Conta\nExecute `curl -si http://$ALVO/cloud/iam-policy` e anote o valor de `X-Cloud-Account`.\n\n### Etapa 2 — Identificação de Curingas\nLocalize o `Statement` que concede acesso irrestrito sem `Condition` (como MFA) e decodifique `AuditTagB64`.\n\n### Etapa 3 — Remediação IAM\nDecodifique `least_privilege_hex` e revise como restringir ações apenas ao bucket e prefixo estritamente necessários.\n",
-  "gabarito": "# Gabarito — CLOUD 01\n\n```bash\ncurl -sI http://$ALVO/cloud/iam-policy | grep -i X-Cloud-Account\ncurl -s http://$ALVO/cloud/iam-policy | jq -r '.policy_document.Statement[] | select(.Action==\"*\") | .AuditTagB64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/iam-policy | jq -r '.recomendacao.least_privilege_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Substituir `Action: *` e `Resource: *` por ações granulares e ARNs específicos.\n- Exigir MFA em operações administrativas e aplicar *Permission Boundaries* / SCPs.\n"
+  "gabarito": "# Gabarito — CLOUD 01\n\n```bash\ncurl -sI http://$ALVO/cloud/iam-policy | grep -i X-Cloud-Account\ncurl -s http://$ALVO/cloud/iam-policy | jq -r '.policy_document.Statement[] | select(.Action==\"*\") | .AuditTagB64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/iam-policy | jq -r '.recomendacao.least_privilege_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Substituir `Action: *` e `Resource: *` por ações granulares e ARNs específicos.\n- Exigir MFA em operações administrativas e aplicar *Permission Boundaries* / SCPs.\n",
+  "quiz": [
+    {
+      "id": "quiz-cloud-226-1",
+      "pergunta": "Ao revisar uma política IAM JSON na nuvem, qual padrão viola diretamente o princípio de menor privilégio?",
+      "opcoes": [
+        "Restringir `Action` a `s3:GetObject` em um prefixo específico com condição de MFA",
+        "Declarar `Effect: Allow`, `Action: \"*\"` e `Resource: \"*\"` sem condições restritivas",
+        "Usar papéis temporários (STS) vinculados a uma conta de serviço específica",
+        "Aplicar `Deny` explícito para regiões não aprovadas pela governança"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Curingas totais em `Action` e `Resource` concedem controle administrativo irrestrito, ampliando drasticamente o raio de impacto em caso de vazamento de credenciais.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-cloud-226-2",
+      "pergunta": "Qual prática fortalece o acesso humano e de cargas de trabalho no IAM em nuvem?",
+      "opcoes": [
+        "Compartilhar chaves de acesso estáticas da conta root entre administradores",
+        "Exigir MFA para sessões privilegiadas e usar identidades federadas/roles com credenciais temporárias de curta duração",
+        "Desativar o CloudTrail para evitar registro de chamadas `AssumeRole`",
+        "Incorporar chaves `AKIA...` diretamente no repositório Git privado"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Credenciais temporárias, MFA obrigatório e segregação de funções eliminam chaves estáticas de longa duração e facilitam auditoria.",
+      "pontos": 25
+    }
+  ]
 }

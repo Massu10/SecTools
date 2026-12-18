@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# AI 01 — Auditoria de Prompt Injection & Isolamento de Instruções\n\n## Contexto (OWASP LLM · Prompt Injection)\nAnalise a arquitetura de um assistente LLM simulado onde dados externos são concatenados diretamente ao prompt de sistema sem delimitadores nem validação.\n\n- **URL local:** `http://127.0.0.1:8085/ai/prompt-audit`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai/prompt-audit`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ai/prompt-audit` para capturar o cabeçalho `X-AI-PromptAudit`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — AI 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI-PromptAudit):\ncurl -sI http://$ALVO/ai/prompt-audit | grep -i X-AI-PromptAudit\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ai/prompt-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai/prompt-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar entradas externas como dados não confiáveis, separar papéis de mensagem e aplicar menor privilégio nas chamadas de ferramentas (tools).\n"
+  "gabarito": "# Gabarito — AI 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI-PromptAudit):\ncurl -sI http://$ALVO/ai/prompt-audit | grep -i X-AI-PromptAudit\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ai/prompt-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai/prompt-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar entradas externas como dados não confiáveis, separar papéis de mensagem e aplicar menor privilégio nas chamadas de ferramentas (tools).\n",
+  "quiz": [
+    {
+      "id": "quiz-ai-297-1",
+      "pergunta": "Por que concatenar texto externo não confiável diretamente nas instruções de sistema de um LLM cria risco de Prompt Injection?",
+      "opcoes": [
+        "O modelo não separa nativamente instruções privilegiadas de dados externos no mesmo fluxo de tokens, podendo obedecer comandos embutidos nos dados",
+        "A concatenação converte automaticamente o modelo para código binário ELF",
+        "O texto externo reduz o tamanho da janela de contexto para zero bytes",
+        "Tokens JSON sempre executam código Python no servidor de inferência"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "LLMs processam contexto como sequência unificada; misturar instruções confiáveis e conteúdo não confiável permite sequestro de comportamento do assistente.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-ai-297-2",
+      "pergunta": "Qual arquitetura mitiga o impacto de Prompt Injection em assistentes conectados a ferramentas ou dados corporativos?",
+      "opcoes": [
+        "Conceder acesso administrativo irrestrito ao LLM em todos os bancos internos",
+        "Isolar dados não confiáveis, validar saídas, aplicar menor privilégio nas ferramentas invocadas e exigir confirmação humana em ações sensíveis",
+        "Pedir educadamente no prompt de sistema para o modelo ignorar ataques",
+        "Remover autenticação do usuário antes de consultar o assistente"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Defesa eficaz assume que o texto externo pode tentar manipular o modelo e limita o impacto por meio de autorização determinística, validação e human-in-the-loop.",
+      "pontos": 25
+    }
+  ]
 }

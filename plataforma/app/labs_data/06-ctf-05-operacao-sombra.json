@@ -10,20 +10,16 @@
     "resumo": "Clique no botão Iniciar Lab no topo da página para subir automaticamente o alvo isolado (alvo-rede / 172.29.0.20) e o container atacante (172.29.0.10).",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ],
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash"
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-05-operacao-sombra"
   },
   "dicas": [
     "Siga a ordem de metodologia: reconhecimento de portas, enumeração de serviços e coleta de artefatos.",
@@ -36,26 +32,31 @@
       "titulo": "Etapa 1 — Reconhecimento (Caixa-Preta)",
       "descricao": "Primeira flag da operação obtida na fase de reconhecimento inicial.",
       "pontos": 70,
-      "sha256": "3986ac2e472f32e4ac9fa2b2823c97e41b8a1217bfb772de7be7fe1e8c35e3d8"
+      "sha256": "5de6a1bdb7f1b230ade82f58d2f8d724b82852c4757cae40bcf9fee1ee4f46fa"
     },
     {
       "id": "ctf05-etapa2",
       "titulo": "Etapa 2 — Correlação de Evidências",
       "descricao": "Segunda flag obtida ao conectar pistas de serviços, arquivos e logs.",
       "pontos": 80,
-      "sha256": "150f5c097e19379bb5f387371223631bcdec8c2e89da017e66283b05db3a8567"
+      "sha256": "8843a67ea2306d5e1d2b9df2b8b62264033289e98bd7bf362e237383097cd9c9"
     },
     {
       "id": "ctf05-etapa3",
       "titulo": "Etapa 3 — Operação Concluída",
       "descricao": "Flag final do desafio caixa-preta da Amanhecer Labs.",
       "pontos": 100,
-      "sha256": "656acd2f540002c60c6faabceaec73413dbe34270bd150678117d451ba681b68"
+      "sha256": "00987a4de09dd6663c1b3241372df52812d500ac91dfd347de3b297623d74b0e"
     }
   ],
   "conteudo": "# CTF 05 (Caixa-Preta) — Operação Sombra\n\n## Contexto da história\n\nNeste último cenário da trilha, não há passo a passo pré-definido. Você recebe apenas o endereço IP do ambiente isolado do laboratório e precisa conduzir uma investigação completa do início ao fim, aplicando a metodologia praticada nos cenários 01 a 04.\n\n## Regras do desafio caixa-preta\n\n- Trabalhe apenas dentro do ambiente isolado do laboratório (`$ALVO`).\n- Registre suas anotações em um caderno de investigação (serviços encontrados, arquivos analisados, hipóteses e conclusões).\n- Ao finalizar, produza um breve relatório técnico listando cada falha identificada e a respectiva recomendação defensiva.\n\n## Metodologia sugerida (sem roteiro fixo)\n\n1. **Reconhecimento:** Mapeie portas, protocolos e serviços ativos no alvo.\n2. **Enumeração:** Investigue banners, respostas HTTP, arquivos disponíveis e metadados.\n3. **Correlação:** Conecte as pistas encontradas em documentos, logs e capturas de rede para avançar pelas camadas do ambiente.\n4. **Relatório final:** Valide o marco final do cenário (`<conceptual_placeholder>`) e documente como cada elo da cadeia poderia ser corrigido em um sistema real.\n",
-  "gabarito": "",
+  "gabarito": "# Gabarito — LAB 31\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-05-operacao-sombra | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-05-operacao-sombra | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-05-operacao-sombra | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n",
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-05-operacao-sombra"
+    },
     {
       "ferramenta": "Descoberta (nmap / nc)",
       "uso": "Mapear serviços ativos, protocolos TCP/UDP e banners do ambiente.",

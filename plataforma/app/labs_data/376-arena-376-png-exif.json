@@ -1,0 +1,74 @@
+{
+  "ordem": 376,
+  "id": "arena-376-png-exif",
+  "codigo": "ARENA 02",
+  "trilha_id": "trilha-red-arena-interativa",
+  "equipe": "red",
+  "titulo": "ARENA 02 — Imagem PNG Real: Extração de Metadados tEXt/EXIF",
+  "resumo": "Baixe uma imagem PNG válida com chunks tEXt embutidos (Author, GPS e Comment) e utilize exiftool e strings para auditar vazamento de metadados.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para disponibilizar o artefato PNG na porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/artefatos/evidencia-exif.png",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor de Artefatos Binários (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o arquivo com: curl -sO http://$ALVO/artefatos/evidencia-exif.png e valide com file evidencia-exif.png.",
+    "Execute exiftool evidencia-exif.png para listar os campos Author (clara.mendes), GPS (-25.4284,-49.2733) e Comment.",
+    "Como alternativa sem exiftool, execute strings evidencia-exif.png | grep FLAG."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Baixar a imagem PNG real de evidencia-exif.png.",
+      "parametros": "curl -sO http://$ALVO/artefatos/evidencia-exif.png"
+    },
+    {
+      "ferramenta": "exiftool",
+      "uso": "Inspecionar todos os metadados EXIF/XMP e chunks tEXt da imagem.",
+      "parametros": "exiftool evidencia-exif.png"
+    },
+    {
+      "ferramenta": "strings + grep",
+      "uso": "Localizar textos legíveis nos chunks tEXt do PNG.",
+      "parametros": "strings evidencia-exif.png | grep FLAG"
+    }
+  ],
+  "flags": [
+    {
+      "id": "arena-376-png-etapa1",
+      "titulo": "Etapa 1 — Metadado Comment no PNG",
+      "descricao": "Flag extraída do chunk tEXt Comment da imagem evidencia-exif.png.",
+      "pontos": 80,
+      "sha256": "c11b6bbb84de018b16a15020098bf0def9ec8ec0ab48ed307afa25c75dbb5cfd"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "quiz-arena-376-1",
+      "pergunta": "Uma equipe publica fotos e capturas de tela em um portal público sem sanitização prévia. Qual risco de privacidade e OPSEC ocorre e como mitigá-lo no pipeline de publicação?",
+      "opcoes": [
+        "Vazamento de autor, modelo de dispositivo e coordenadas GPS; mitigar removendo metadados com exiftool -all= ou reprocessamento server-side",
+        "Corrupção automática dos pixels RGB do PNG; mitigar convertendo a imagem para BMP",
+        "Execução automática de JavaScript ao abrir o arquivo no visualizador padrão; mitigar renomeando para .jpg",
+        "Exposição da chave privada TLS do servidor web; mitigar ativando compressão gzip"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Chunks EXIF/XMP/tEXt frequentemente preservam autoria, software interno e geolocalização. A remoção automática de metadados no upload (ex.: exiftool -all=) evita exposição acidental.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "# ARENA 02 — Imagem PNG Real: Extração de Metadados `tEXt`/EXIF\n\n## Cenário\nImagens enviadas por colaboradores frequentemente carregam metadados ocultos em chunks `tEXt` ou tags EXIF. Baixe `/artefatos/evidencia-exif.png` e audite quais informações sensíveis permanecem no arquivo.\n\n- **URL local:** `http://127.0.0.1:8085/artefatos/evidencia-exif.png`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>`\n\n## Roteiro Prático\n```bash\ncurl -sO http://$ALVO/artefatos/evidencia-exif.png\nfile evidencia-exif.png\nexiftool evidencia-exif.png\nstrings evidencia-exif.png | grep FLAG\n```\nObserve os metadados `Author=clara.mendes`, `GPS=-25.4284,-49.2733` e `Comment=FLAG{...}`.\n",
+  "gabarito": "# Gabarito — ARENA 02\n\n```bash\ncurl -sO http://$ALVO/artefatos/evidencia-exif.png\nexiftool evidencia-exif.png\nstrings evidencia-exif.png | grep FLAG\n```\n\n## Flag\n- **Etapa 1:** `FLAG{png_exif_real_376}`\n\n## Mitigação defensiva\n- Remover metadados antes da publicação com `exiftool -all= evidencia-exif.png` ou stripper no upload da aplicação.\n",
+  "is_boss": false
+}

@@ -1,0 +1,88 @@
+{
+  "ordem": 416,
+  "id": "db-416-governanca-dados-boss",
+  "codigo": "DB 12",
+  "trilha_id": "trilha-database-resiliencia-auditoria",
+  "equipe": "database",
+  "titulo": "DB 12 (BOSS DB 02) — Governança & Resiliência de Dados",
+  "resumo": "Chefão da DB 02: una isolamento por Row Level Security, DLP e mascaramento, credenciais dinâmicas, limites de disponibilidade e recuperação PITR validada.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/db02/db02-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador DB 02 — RLS, DLP & Resiliência (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/db02/db02-boss (observe X-DB02-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/db02/db02-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-DB02-Boss em /db02/db02-boss.",
+      "parametros": "curl -sI http://$ALVO/db02/db02-boss | grep -i X-DB02-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/db02/db02-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/db02/db02-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/db02/db02-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-416-governanca-dados-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-DB02-Boss da rota /db02/db02-boss.",
+      "pontos": 100,
+      "sha256": "c450af8d255daecf149aaff745138eea20db398d53f1ef6f8039ad3eec1f4b09"
+    },
+    {
+      "id": "db-416-governanca-dados-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "acff030b1f8233f3f3434419f343331317cdf670ac65d22a18f80f8ab85b0ada"
+    },
+    {
+      "id": "db-416-governanca-dados-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "09bcf79365c81f5bc2a897b23ba6bb5867b60a12c2ba6643b57201b067131c73"
+    }
+  ],
+  "conteudo": "# DB 12 (BOSS DB 02) — Governança & Resiliência de Dados\n\n## Contexto (Capstone Database Governance & Resilience)\nChefão da DB 02: una isolamento por Row Level Security, DLP e mascaramento, credenciais dinâmicas, limites de disponibilidade e recuperação PITR validada.\n\n- **URL local:** `http://127.0.0.1:8085/db02/db02-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/db02/db02-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Certificação de governança e resiliência para camada crítica de dados\n- **Controles consolidados:**\n  - Isolamento multi-tenant imposto via FORCE RLS\n  - Descoberta contínua de dados sensíveis e anonimização em não-produção\n  - Credenciais dinâmicas via cofre + timeouts de proteção\n  - Backups imutáveis com testes recorrentes de PITR\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/db02/db02-boss` para capturar o cabeçalho `X-DB02-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — DB 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB02-Boss):\ncurl -sI http://$ALVO/db02/db02-boss | grep -i X-DB02-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/db02/db02-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/db02/db02-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/db02/db02-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar segurança de banco de dados como combinação de controle de acesso em profundidade, observabilidade e recuperação comprovada.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-db02-boss-1",
+      "pergunta": "Em bancos PostgreSQL multi-tenant, qual é o papel do comando `FORCE ROW LEVEL SECURITY` aliado a testes recorrentes de PITR em backups imutáveis?",
+      "opcoes": [
+        "FORCE RLS garante que políticas de isolamento por tenant sejam aplicadas inclusive ao dono da tabela, e testes de PITR comprovam recuperação granular até um ponto íntegro no tempo",
+        "FORCE RLS desativa índices para acelerar consultas analíticas cross-tenant",
+        "PITR permite compartilhar senhas estáticas entre todos os microserviços sem cofre",
+        "Backups imutáveis substituem a necessidade de anonimização de dados em ambientes de homologação"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Sem FORCE RLS, o proprietário da tabela pode ignorar políticas de linha; combinado com credenciais dinâmicas, DLP e testes regulares de Point-in-Time Recovery (PITR), assegura isolamento e resiliência.",
+      "pontos": 25
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "ordem": 390,
+  "id": "ad-390-acl-objetos-ad",
+  "codigo": "AD 10",
+  "trilha_id": "trilha-ad-defesa-identidade-avancada",
+  "equipe": "ad",
+  "titulo": "AD 10 — Auditoria de ACLs Excessivas em OUs e Objetos",
+  "resumo": "Analise permissões delegadas em Unidades Organizacionais (OUs) e objetos sensíveis para remover direitos amplos herdados ou concedidos indevidamente.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad02/acl-objetos",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AD 02 — Identidade & ADCS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad02/acl-objetos (observe X-AD02-ACL).",
+    "Analise o JSON de auditoria em http://$ALVO/ad02/acl-objetos com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD02-ACL em /ad02/acl-objetos.",
+      "parametros": "curl -sI http://$ALVO/ad02/acl-objetos | grep -i X-AD02-ACL"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ad02/acl-objetos | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad02/acl-objetos | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad02/acl-objetos | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-390-acl-objetos-ad-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD02-ACL da rota /ad02/acl-objetos.",
+      "pontos": 80,
+      "sha256": "285b60324cf73b6d9831b7042fca3c4f12c339e86546932ef37c6a6cea4b642e"
+    },
+    {
+      "id": "ad-390-acl-objetos-ad-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "0a7f7217d24caf7a923b9daa3fe76c8f5ce65c5cb72f9c4244353ad40017538b"
+    },
+    {
+      "id": "ad-390-acl-objetos-ad-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "de3b60cdf2d7e25208172e1fdfb6cc1891b2a197e3f03d41c9eccc03f3b7fd00"
+    }
+  ],
+  "conteudo": "# AD 10 — Auditoria de ACLs Excessivas em OUs e Objetos\n\n## Contexto (Identity Defense · Governança de ACLs)\nAnalise permissões delegadas em Unidades Organizacionais (OUs) e objetos sensíveis para remover direitos amplos herdados ou concedidos indevidamente.\n\n- **URL local:** `http://127.0.0.1:8085/ad02/acl-objetos`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad02/acl-objetos`\n\n## Pontos de Auditoria do Cenário\n- **Ou auditada:** OU=Servidores-Criticos,DC=amanhecer,DC=local\n- **Desvios encontrados:**\n  - `principal=GRP-Suporte-Legado, direito=WriteDacl em OU, remediacao=Remover delegação e restringir a redefinição básica em OU específica`\n  - `principal=AdminSDHolder, direito=Proteção ativa, remediacao=Conformidade validada`\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ad02/acl-objetos` para capturar o cabeçalho `X-AD02-ACL`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AD 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD02-ACL):\ncurl -sI http://$ALVO/ad02/acl-objetos | grep -i X-AD02-ACL\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ad02/acl-objetos | jq '.dados_auditoria'\ncurl -s http://$ALVO/ad02/acl-objetos | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad02/acl-objetos | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Estabelecer modelo de administração em camadas (Tiering), revisar ACLs não padrão em OUs e monitorar eventos de modificação de diretório (5136).\n"
+}

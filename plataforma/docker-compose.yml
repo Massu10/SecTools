@@ -43,6 +43,20 @@ services:
       amanhecer_net:
         ipv4_address: 172.29.0.30
 
+  app-interativo:
+    image: amanhecer-app-interativo:latest
+    build:
+      context: ../labs/app-interativo
+      dockerfile: Dockerfile
+    container_name: amanhecer-app-interativo
+    hostname: app-interativo
+    restart: "no"
+    ports:
+      - "${LAB_BIND_IP:-0.0.0.0}:8086:8086"
+    networks:
+      amanhecer_net:
+        ipv4_address: 172.29.0.40
+
   atacante:
     profiles: ["atacante"]
     image: amanhecer-lab-atacante:latest
@@ -75,6 +89,7 @@ services:
       MONGO_DB: amanhecer_labs
       LAB_TARGET_HOST: alvo-rede
       WEB_LAB_HOST: web-labs
+      INTERACTIVE_LAB_HOST: app-interativo
       HOST_KALI_IP: ${HOST_KALI_IP:-127.0.0.1}
       RANKING_ONLINE_URL: ${RANKING_ONLINE_URL:-}
       RANKING_SYNC_TOKEN: ${RANKING_SYNC_TOKEN:-}

@@ -1,0 +1,72 @@
+{
+  "ordem": 400,
+  "id": "iot-400-ota-rollback",
+  "codigo": "IOT 08",
+  "trilha_id": "trilha-iot-redes-gestao-frota",
+  "equipe": "iot",
+  "titulo": "IOT 08 — Atualizações OTA Assinadas & Anti-Rollback",
+  "resumo": "Audite o mecanismo de atualização Over-The-Air (OTA) para garantir verificação de assinatura criptográfica, partições A/B e contador monotônico anti-downgrade.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/iot02/ota-rollback",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador IoT 02 — Gestão de Frotas & PKI (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/iot02/ota-rollback (observe X-IoT02-OTA).",
+    "Analise o JSON de auditoria em http://$ALVO/iot02/ota-rollback com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-IoT02-OTA em /iot02/ota-rollback.",
+      "parametros": "curl -sI http://$ALVO/iot02/ota-rollback | grep -i X-IoT02-OTA"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/iot02/ota-rollback | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/iot02/ota-rollback | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/iot02/ota-rollback | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "iot-400-ota-rollback-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-IoT02-OTA da rota /iot02/ota-rollback.",
+      "pontos": 80,
+      "sha256": "e116caa8c1d6ea5747d1c37c4d525de8fb3b0fe26026ff2f9bf22306ab68e515"
+    },
+    {
+      "id": "iot-400-ota-rollback-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "c63e7b0bbbbcc23044163da0e04e6935f8fbd360b8a52b37c9e50e2d70f4dadd"
+    },
+    {
+      "id": "iot-400-ota-rollback-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "9b09f5d65bde106ab18a788667bb9f83798a13bc383ceb8e4301be560c030796"
+    }
+  ],
+  "conteudo": "# IOT 08 — Atualizações OTA Assinadas & Anti-Rollback\n\n## Contexto (IoT Security · Firmware & OTA)\nAudite o mecanismo de atualização Over-The-Air (OTA) para garantir verificação de assinatura criptográfica, partições A/B e contador monotônico anti-downgrade.\n\n- **URL local:** `http://127.0.0.1:8085/iot02/ota-rollback`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot02/ota-rollback`\n\n## Pontos de Auditoria do Cenário\n- **Imagem firmware:** fw-gateway-v2.4.1.signed\n- **Verificacoes bootloader:**\n  - `assinatura_ecdsa_p256`: True\n  - `contador_versao_minima`: 241\n  - `particionamento_ab_failback`: True\n  - `downgrade_bloqueado`: True\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/iot02/ota-rollback` para capturar o cabeçalho `X-IoT02-OTA`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — IOT 08\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT02-OTA):\ncurl -sI http://$ALVO/iot02/ota-rollback | grep -i X-IoT02-OTA\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/iot02/ota-rollback | jq '.dados_auditoria'\ncurl -s http://$ALVO/iot02/ota-rollback | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot02/ota-rollback | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Exigir validação de assinatura pelo bootloader seguro antes da instalação OTA e manter contador de versão mínimo em hardware contra rollback.\n"
+}

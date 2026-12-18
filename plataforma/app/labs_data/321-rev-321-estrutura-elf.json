@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# REV 01 — Anatomia de Binários ELF: Cabeçalhos, Seções & Símbolos\n\n## Contexto (Análise Estática de Binários)\nAnalise a saída simulada de readelf para interpretar cabeçalhos ELF64, seções (.text, .rodata, .data) e símbolos expostos.\n\n- **URL local:** `http://127.0.0.1:8085/reversa/elf-headers`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/reversa/elf-headers`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/reversa/elf-headers` para capturar o cabeçalho `X-Rev-ELF`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — REV 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev-ELF):\ncurl -sI http://$ALVO/reversa/elf-headers | grep -i X-Rev-ELF\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reversa/elf-headers | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reversa/elf-headers | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Remover símbolos de debug desnecessários em builds de produção (strip) mantendo arquivos de símbolo separados para diagnóstico interno.\n"
+  "gabarito": "# Gabarito — REV 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev-ELF):\ncurl -sI http://$ALVO/reversa/elf-headers | grep -i X-Rev-ELF\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reversa/elf-headers | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reversa/elf-headers | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Remover símbolos de debug desnecessários em builds de produção (strip) mantendo arquivos de símbolo separados para diagnóstico interno.\n",
+  "quiz": [
+    {
+      "id": "quiz-rev-321-1",
+      "pergunta": "Ao analisar a saída de `readelf` em um binário ELF64, o que normalmente armazena a seção `.rodata` em comparação com `.text`?",
+      "opcoes": [
+        "`.rodata` contém instruções executáveis de CPU e `.text` guarda apenas variáveis mutáveis",
+        "`.text` contém o código executável de máquina e `.rodata` armazena dados constantes somente leitura (como strings literais)",
+        "Ambas são exclusivamente cabeçalhos de rede TCP/IP",
+        "`.rodata` existe apenas em documentos PDF assinados"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Entender seções ELF (`.text`, `.rodata`, `.data`, `.bss`) ajuda na triagem estática de constantes embutidas, permissões de memória (W^X) e símbolos.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-rev-321-2",
+      "pergunta": "Qual proteção de compilação impede que regiões de dados (como pilha e `.rodata`/heap) sejam marcadas como graváveis e executáveis simultaneamente?",
+      "opcoes": [
+        "Compilar com `gcc -z execstack` e desabilitar ASLR",
+        "NX / DEP (Non-Executable stack/data) combinado com PIE/ASLR e RELRO completo",
+        "Incluir símbolos completos de depuração (`-g`) em binários expostos sem necessidade",
+        "Executar o binário diretamente com `setuid` root"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Mitigações binárias modernas (NX, PIE/ASLR, Full RELRO, Stack Canaries) elevam significativamente o custo de exploração de corrupção de memória.",
+      "pontos": 25
+    }
+  ]
 }

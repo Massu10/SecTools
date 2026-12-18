@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# OT 01 — Segmentação IT/OT & Modelo Purdue (Zonas e Conduítes)\n\n## Contexto (Arquitetura Industrial IT/OT)\nAudite a topologia industrial simulada onde a rede corporativa (IT) alcança diretamente CLPs de chão de fábrica sem DMZ industrial.\n\n- **URL local:** `http://127.0.0.1:8085/ot/purdue-zonas`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot/purdue-zonas`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ot/purdue-zonas` para capturar o cabeçalho `X-OT-Purdue`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — OT 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT-Purdue):\ncurl -sI http://$ALVO/ot/purdue-zonas | grep -i X-OT-Purdue\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ot/purdue-zonas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot/purdue-zonas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Implantar DMZ industrial (Nível 3.5), firewall com inspeção entre zonas e eliminar comunicação direta IT ↔ chão de fábrica.\n"
+  "gabarito": "# Gabarito — OT 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT-Purdue):\ncurl -sI http://$ALVO/ot/purdue-zonas | grep -i X-OT-Purdue\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ot/purdue-zonas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot/purdue-zonas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Implantar DMZ industrial (Nível 3.5), firewall com inspeção entre zonas e eliminar comunicação direta IT ↔ chão de fábrica.\n",
+  "quiz": [
+    {
+      "id": "quiz-ot-339-1",
+      "pergunta": "Segundo o Modelo Purdue (IEC 62443), por que a rede corporativa de TI (Nível 4/5) não deve acessar diretamente CLPs de chão de fábrica (Nível 1)?",
+      "opcoes": [
+        "Porque CLPs industriais usam exclusivamente cabos coaxiais sem suporte a TCP/IP",
+        "Porque acessos diretos eliminam a zona desmilitarizada industrial (IDMZ / Nível 3.5), permitindo que um incidente de TI atinja processos físicos críticos",
+        "Porque o firewall bloqueia automaticamente protocolos industriais somente na camada física",
+        "Porque redes OT exigem acesso direto da internet pública para sincronizar relógios"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Zonas e conduítes mediados por uma IDMZ (Nível 3.5) isolam falhas ou comprometimentos de TI do ambiente ciberfísico de controle e segurança industrial.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-ot-339-2",
+      "pergunta": "Ao projetar acesso remoto de manutenção para sistemas OT/ICS, qual abordagem preserva a segurança operacional?",
+      "opcoes": [
+        "Publicar a porta do CLP diretamente na internet via NAT estático",
+        "Exigir acesso intermediado via bastion/jump host na IDMZ com MFA, aprovação temporal e monitoramento de sessão",
+        "Permitir compartilhamento da mesma senha padrão de fábrica em todos os IHMs",
+        "Desativar o firewall entre o escritório administrativo e o controle supervisório"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Mediação por jump host na IDMZ, MFA, janelas autorizadas e trilha de auditoria evitam conexões diretas não controladas ao chão de fábrica.",
+      "pontos": 25
+    }
+  ]
 }

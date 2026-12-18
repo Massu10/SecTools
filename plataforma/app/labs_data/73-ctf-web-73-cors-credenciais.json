@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/lab/cors-cookies",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-web-73-cors-credenciais",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web Interno do CTF (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-web-73-cors-credenciais"
+    },
     {
       "ferramenta": "curl (Kali)",
       "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
@@ -51,23 +54,23 @@
       "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
       "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/cors-cookies.",
       "pontos": 70,
-      "sha256": "ccd64aabb2d23c920aa2596eaec224f8ae1d1fede8236fdbeff50f16604635d6"
+      "sha256": "d00e3cc1156efbab9a9a0cd3466d8ba43a986cb6413be2f964aa0b88cbaac951"
     },
     {
       "id": "ctf-web-73-cors-credenciais-etapa2",
       "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
       "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
       "pontos": 95,
-      "sha256": "7bae0a90c2b20b88153b053fb6e423bcd90c78e6f66d3ee2b45015ea3ced05e3"
+      "sha256": "c3dedaddf8dda76fa0c16c30eb80dab27df1c058247ee1b84bf24f05a602c81c"
     },
     {
       "id": "ctf-web-73-cors-credenciais-etapa3",
       "titulo": "Etapa 3 — Auditoria Concluída",
       "descricao": "Flag final do cenário Interação entre CORS e Cookies na rede interna.",
       "pontos": 110,
-      "sha256": "246f4fad44f1d441242a4e3b048fc244ee38139449382732141bae168d7b3d31"
+      "sha256": "c6c6f59a5758dbefddb6ee4a40ca023830f6be95ed967457d8a37b2fbcee943e"
     }
   ],
   "conteudo": "# CTF 73 — Interação entre CORS e Cookies\n\n## Cenário na Rede Interna\n\nAvalie o modelo de segurança de origens cruzadas quando aplicações internas dependem de cookies.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/cors-cookies`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/cors-cookies`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/cors-cookies` (ou via `curl -i http://web-labs:8085/lab/cors-cookies`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CTF 73\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-73-cors-credenciais | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-73-cors-credenciais | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-73-cors-credenciais | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

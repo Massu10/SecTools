@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/devsec/sbom-json",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/devsec-194-licencas-dependencias",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/devsec-194-licencas-dependencias"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Listar nome, versão e licença de cada componente no SBOM.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Governança de Licenças & Bibliotecas Transitivas.",
       "pontos": 80,
-      "sha256": "83205167ed0e8dfd0afa39f09fd7ff45b684eebb30861cae2521688bdf3cb4f2"
+      "sha256": "44948c6948d379c12cdaa2274d614eb24badffcc4286d0ce3129ef6fb8240333"
     },
     {
       "id": "devsec-194-licencas-dependencias-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Governança de Licenças & Bibliotecas Transitivas.",
       "pontos": 100,
-      "sha256": "415d615f6744d315bfb6a62688d3459573565ab306d49fd973998705caac5792"
+      "sha256": "cc9cb58262333cefd15305374e7e483ec2424a58b39b277340fc0cae88a6f925"
     },
     {
       "id": "devsec-194-licencas-dependencias-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Governança de Licenças & Bibliotecas Transitivas.",
       "pontos": 130,
-      "sha256": "82574e0b079354042cf47cc2c40a9495ce84c2f666cdc4aa3c008addb2652855"
+      "sha256": "c111f79abff53e3dcd271e397c1280fff8d40da9457053932b7bee09eb1b9ab6"
     }
   ],
   "conteudo": "# DEVSEC 194 — Governança de Licenças & Bibliotecas Transitivas\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nAudite o inventário CycloneDX verificando licenças declaradas, versões defasadas e plano de atualização segura.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — DEVSEC 194\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-194-licencas-dependencias | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-194-licencas-dependencias | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-194-licencas-dependencias | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

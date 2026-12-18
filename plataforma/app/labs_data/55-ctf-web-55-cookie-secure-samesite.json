@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/cookies-demo/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-web-55-cookie-secure-samesite",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web Interno do CTF (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-web-55-cookie-secure-samesite"
+    },
     {
       "ferramenta": "curl (Kali)",
       "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
@@ -51,23 +54,23 @@
       "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
       "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /cookies-demo/.",
       "pontos": 50,
-      "sha256": "a75a4bd45931bdf812eaff4389d0f83892e5482ea907af787f747ba3d3cb721b"
+      "sha256": "65980cdfffe6935fd7c340da5546d78e8dbe59674869040aa0cdb50a4e3a14de"
     },
     {
       "id": "ctf-web-55-cookie-secure-samesite-etapa2",
       "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
       "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
       "pontos": 65,
-      "sha256": "d38abfbe594758bc20219abd2571d4f4e48845797fd74c524a4440f8659f1318"
+      "sha256": "951a7f41161ada1f56da63c15cae18428b79fe02f889fe4e5acde6e59197cc4e"
     },
     {
       "id": "ctf-web-55-cookie-secure-samesite-etapa3",
       "titulo": "Etapa 3 — Auditoria Concluída",
       "descricao": "Flag final do cenário Flags Secure e SameSite em Sessões na rede interna.",
       "pontos": 75,
-      "sha256": "4d6625f88985f9bcd0ca5cd219c1a4cc2ea1596c75c9d8c503eccf96c1919d84"
+      "sha256": "0ff9701d6bbacfd71989e58d356647b672a1a5fab6b578c90c8b841fc516c130"
     }
   ],
   "conteudo": "# CTF 55 — Flags Secure e SameSite em Sessões\n\n## Cenário na Rede Interna\n\nAvalie como Secure e SameSite=Lax/Strict reduzem riscos de interceptação e requisições entre sites.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/cookies-demo/`\n- **Endereço no container atacante:** `http://web-labs:8085/cookies-demo/`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/cookies-demo/` (ou via `curl -i http://web-labs:8085/cookies-demo/`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CTF 55\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-55-cookie-secure-samesite | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-55-cookie-secure-samesite | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-55-cookie-secure-samesite | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

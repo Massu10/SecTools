@@ -1,0 +1,88 @@
+{
+  "ordem": 452,
+  "id": "web3-452-protocolo-seguro-boss",
+  "codigo": "WEB3 12",
+  "trilha_id": "trilha-web3-governanca-monitoramento",
+  "equipe": "web3",
+  "titulo": "WEB3 12 (BOSS Web3 02) — Operação & Governança Segura de Protocolo",
+  "resumo": "Chefão da Web3 02: integre revisão segura de proxies, governança resistente a snapshot instantâneo, monitoramento on-chain, circuit breaker governado e portão pré-deploy.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/web302/w302-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Web3 02 — Monitoramento & Governança (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/web302/w302-boss (observe X-W302-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/web302/w302-boss com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-W302-Boss em /web302/w302-boss.",
+      "parametros": "curl -sI http://$ALVO/web302/w302-boss | grep -i X-W302-Boss"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/web302/w302-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/web302/w302-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/web302/w302-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "web3-452-protocolo-seguro-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-W302-Boss da rota /web302/w302-boss.",
+      "pontos": 100,
+      "sha256": "e555b0fa085f241f5a5b4a2b70fa582e05c84a9dd68ac241793a2dc6af706c11"
+    },
+    {
+      "id": "web3-452-protocolo-seguro-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "16e7ee654cbfdaf7fab9351ab79c9282e7bb8b19a111372dfbb576cbe2ab8216"
+    },
+    {
+      "id": "web3-452-protocolo-seguro-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "351d3d8a68c08042f1c2d0fdf3fef3dd90bb870996b5b3c8f0ea13ea6c870dc3"
+    }
+  ],
+  "conteudo": "# WEB3 12 (BOSS Web3 02) — Operação & Governança Segura de Protocolo\n\n## Contexto (Capstone Web3 Protocol Operations)\nChefão da Web3 02: integre revisão segura de proxies, governança resistente a snapshot instantâneo, monitoramento on-chain, circuit breaker governado e portão pré-deploy.\n\n- **URL local:** `http://127.0.0.1:8085/web302/w302-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web302/w302-boss`\n\n## Pontos de Auditoria do Cenário\n- **Missao:** Selo de prontidão operacional e governança defensiva para protocolo Web3\n- **Controles protocolo:**\n  - Proxies auditados com verificação de storage layout e Timelock\n  - Governança baseada em snapshots históricos, atraso e quórum\n  - Monitoramento on-chain em tempo real + circuit breaker limitado\n  - Invariantes comprovados e revisão independente pré-deploy\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/web302/w302-boss` para capturar o cabeçalho `X-W302-Boss`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — WEB3 12\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-W302-Boss):\ncurl -sI http://$ALVO/web302/w302-boss | grep -i X-W302-Boss\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/web302/w302-boss | jq '.dados_auditoria'\ncurl -s http://$ALVO/web302/w302-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web302/w302-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar segurança de protocolos Web3 de forma contínua — da verificação formal pré-deploy ao monitoramento em tempo real e resposta governada.\n",
+  "is_boss": true,
+  "quiz": [
+    {
+      "id": "quiz-web302-boss-1",
+      "pergunta": "Em um protocolo Web3 com contratos atualizáveis e governança descentralizada, quais salvaguardas reduzem riscos de takeover de governança e falhas pós-upgrade?",
+      "opcoes": [
+        "Permitir upgrades imediatos por uma única chave EOA sem validação de storage layout",
+        "Snapshot histórico de poder de voto resistente a flash-loans, Timelock com atraso público, verificação de storage layout em proxies, sentinela on-chain e circuit breaker limitado",
+        "Desativar testes de invariantes antes do deploy para economizar tempo de auditoria",
+        "Conceder ao circuit breaker permissão para transferir fundos dos usuários diretamente para carteiras externas"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Snapshots passados bloqueiam votos via flash-loan; Timelock dá transparência antes da execução; checagem de storage layout evita corrupção em proxies; e circuit breakers apenas pausam funções críticas sob governança.",
+      "pontos": 25
+    }
+  ]
+}

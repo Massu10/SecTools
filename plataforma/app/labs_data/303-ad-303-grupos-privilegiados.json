@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# AD 01 — Auditoria de Grupos Privilegiados & Modelo Tiering\n\n## Contexto (Segurança de Identidade & Tiering)\nAudite a lista de membros de Domain Admins e identifique contas de uso diário ou estações comuns misturadas com administração Tier 0.\n\n- **URL local:** `http://127.0.0.1:8085/ad/grupos-priv`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/grupos-priv`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/grupos-priv` para capturar o cabeçalho `X-AD-Tiering`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — AD 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-Tiering):\ncurl -sI http://$ALVO/ad/grupos-priv | grep -i X-AD-Tiering\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/grupos-priv | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/grupos-priv | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Adotar modelo em camadas (Tier 0/1/2), separar contas administrativas de contas de e-mail e reduzir Domain Admins ao mínimo.\n"
+  "gabarito": "# Gabarito — AD 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-Tiering):\ncurl -sI http://$ALVO/ad/grupos-priv | grep -i X-AD-Tiering\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/grupos-priv | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/grupos-priv | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Adotar modelo em camadas (Tier 0/1/2), separar contas administrativas de contas de e-mail e reduzir Domain Admins ao mínimo.\n",
+  "quiz": [
+    {
+      "id": "quiz-ad-303-1",
+      "pergunta": "No modelo de Tiering do Active Directory, por que contas `Domain Admins` (Tier 0) não devem fazer logon em estações de trabalho comuns (Tier 2)?",
+      "opcoes": [
+        "Porque estações Windows não suportam resolução DNS do domínio",
+        "Porque credenciais/tokens Tier 0 deixados na memória de estações menos confiáveis permitem movimentação lateral e comprometimento total da floresta",
+        "Porque contas Tier 0 bloqueiam atualizações automáticas do navegador",
+        "Porque o protocolo Kerberos só funciona entre controladores de domínio"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Se um endpoint Tier 2 for comprometido, credenciais privilegiadas em cache ou memória expõem todo o plano de controle Tier 0.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-ad-303-2",
+      "pergunta": "Qual medida reduz o risco de privilégios permanentes excessivos em grupos administrativos do Active Directory?",
+      "opcoes": [
+        "Adicionar todas as contas de suporte ao grupo Domain Admins para agilizar chamados",
+        "Separar contas diárias de contas administrativas dedicadas, usar PAWs (Privileged Access Workstations) e aplicar acesso Just-In-Time",
+        "Desabilitar a expiração de senhas e remover o grupo Protected Users",
+        "Permitir delegação irrestrita (Unconstrained Delegation) em todos os servidores"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Segregação por níveis, estações administrativas dedicadas e elevação temporária reduzem drasticamente a janela de exposição de credenciais críticas.",
+      "pontos": 25
+    }
+  ]
 }

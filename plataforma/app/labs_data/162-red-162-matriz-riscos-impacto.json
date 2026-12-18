@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/api/v1/auditoria",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-162-matriz-riscos-impacto",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-162-matriz-riscos-impacto"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Consultar o resumo de políticas e cabeçalhos em auditoria.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Matriz de Riscos: Probabilidade × Impacto.",
       "pontos": 80,
-      "sha256": "61eb7b3e90987f43678327fcaffd20eda875ba45a74019089e30741e35ef471d"
+      "sha256": "0dc7fbc56ffb3eaeea3ea1db3921402c316bfca29b5e48f95dc9aba264df8aa4"
     },
     {
       "id": "red-162-matriz-riscos-impacto-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Matriz de Riscos: Probabilidade × Impacto.",
       "pontos": 100,
-      "sha256": "9aed0c350afd490863d8d90125d061a1352507afb1006a0a17f3b312af8696c3"
+      "sha256": "352fd6a2bc4177dcbb898a81616b0633ed2803f743681d75ccb44745098b0dff"
     },
     {
       "id": "red-162-matriz-riscos-impacto-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Matriz de Riscos: Probabilidade × Impacto.",
       "pontos": 120,
-      "sha256": "0bc0f8e1c6d1646038693ca82d4173e0d04e0467bf409459cdd8511b5a70d0a4"
+      "sha256": "875e5c34bff5eb165abf79414f354cc0088faf894408c47fec1aa6055c2df86b"
     }
   ],
   "conteudo": "# RED 162 — Matriz de Riscos: Probabilidade × Impacto\n\n## Cenário (Red Team · Offensive)\n\nPriorize achados técnicos cruzando facilidade de descoberta com impacto operacional no ambiente fictício da organização.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/api/v1/auditoria`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/api/v1/auditoria`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 162\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-162-matriz-riscos-impacto | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-162-matriz-riscos-impacto | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-162-matriz-riscos-impacto | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

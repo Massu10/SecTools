@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# DB 01 — Menor Privilégio no PostgreSQL: Roles & Schemas\n\n## Contexto (Controle de Acesso em Bancos SQL)\nAudite a conexão da aplicação web que usa papel SUPERUSER e crie separação entre usuário de migração e usuário operacional da aplicação.\n\n- **URL local:** `http://127.0.0.1:8085/database/pg-roles`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/database/pg-roles`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/database/pg-roles` para capturar o cabeçalho `X-DB-PGRoles`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — DB 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB-PGRoles):\ncurl -sI http://$ALVO/database/pg-roles | grep -i X-DB-PGRoles\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/database/pg-roles | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/database/pg-roles | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Remover SUPERUSER da conta da aplicação, conceder apenas SELECT/INSERT/UPDATE nas tabelas necessárias e usar conta separada para migrations.\n"
+  "gabarito": "# Gabarito — DB 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB-PGRoles):\ncurl -sI http://$ALVO/database/pg-roles | grep -i X-DB-PGRoles\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/database/pg-roles | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/database/pg-roles | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Remover SUPERUSER da conta da aplicação, conceder apenas SELECT/INSERT/UPDATE nas tabelas necessárias e usar conta separada para migrations.\n",
+  "quiz": [
+    {
+      "id": "quiz-db-327-1",
+      "pergunta": "Por que uma aplicação web em produção NÃO deve se conectar ao PostgreSQL usando uma role `SUPERUSER`?",
+      "opcoes": [
+        "Porque `SUPERUSER` não consegue executar comandos `SELECT`",
+        "Porque qualquer falha na aplicação (como SQLi ou vazamento de credencial) concede controle total sobre todos os bancos, roles e extensões da instância",
+        "Porque roles `SUPERUSER` não suportam conexões TLS",
+        "Porque o PostgreSQL limita `SUPERUSER` a 1 conexão por hora"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "O princípio de menor privilégio exige separar a role administrativa/de migração (DDL) da role operacional da aplicação (apenas DML nos objetos necessários).",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-db-327-2",
+      "pergunta": "Além de remover privilégios `SUPERUSER` da aplicação, qual prática reforça o controle de acesso em PostgreSQL?",
+      "opcoes": [
+        "Conceder `ALL PRIVILEGES` no schema `public` para a role `PUBLIC`",
+        "Revogar permissões amplas do schema `public`, usar schemas/roles dedicados e exigir autenticação forte com TLS em `pg_hba.conf`",
+        "Usar método `trust` em `pg_hba.conf` para toda a sub-rede corporativa",
+        "Armazenar a senha do banco em comentário HTML da página inicial"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Restringir `PUBLIC`, isolar schemas e exigir `scram-sha-256` sobre TLS em `pg_hba.conf` reduz superfície de abuso e movimentação lateral no banco.",
+      "pontos": 25
+    }
+  ]
 }

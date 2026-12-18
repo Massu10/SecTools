@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o servidor web isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/lab/op-espelho",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-web-75-op-espelho",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web Interno do CTF (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Compare os cabeçalhos e cookies retornados com a referência em /api/v1/auditoria para consolidar a análise."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-web-75-op-espelho"
+    },
     {
       "ferramenta": "curl (Kali)",
       "uso": "Inspecionar cabeçalhos HTTP, cookies, métodos permitidos e corpo HTML/JSON da página do lab.",
@@ -51,23 +54,23 @@
       "titulo": "Etapa 1 — Inspeção de Cabeçalhos & Página",
       "descricao": "Flag obtida ao inspecionar a resposta HTTP e o código-fonte de /lab/op-espelho.",
       "pontos": 75,
-      "sha256": "006f40fce9f2c6aac0f589cb96c7be1326f26abece2bf715f3f38db94f16541d"
+      "sha256": "10d3cdfe66ede1085c318899be601f1a8ed2cfe375f042dd2a135809ac025355"
     },
     {
       "id": "ctf-web-75-op-espelho-etapa2",
       "titulo": "Etapa 2 — Correlação de Rotas & Artefatos Web",
       "descricao": "Flag obtida ao relacionar rotas auxiliares, cookies, APIs ou arquivos da intranet.",
       "pontos": 105,
-      "sha256": "305b51581119c48032df04455dbc8748a9511a05fac84efa6eb4bad61229dd88"
+      "sha256": "80110187d4d932673530eb4862e07060a40fd00a1a14ef73a636b4e2711006fb"
     },
     {
       "id": "ctf-web-75-op-espelho-etapa3",
       "titulo": "Etapa 3 — Auditoria Concluída",
       "descricao": "Flag final do cenário Operação Espelho — Auditoria Web Full na rede interna.",
       "pontos": 120,
-      "sha256": "496e11143cb71967110310ce0e9930c6faf76a11fab74f95055d3c1cf7ebc32a"
+      "sha256": "c0419c1c4b777fc3791b3946ababb5c2d1494cd43a1f873106de97e83c8f39e6"
     }
   ],
   "conteudo": "# CTF 75 — Operação Espelho — Auditoria Web Full\n\n## Cenário na Rede Interna\n\nAuditoria caixa-preta de uma página interna da rede: mapeie headers, rotas ligadas e recomendações.\n\n- **Página do lab (navegador local):** `http://127.0.0.1:8085/lab/op-espelho`\n- **Endereço no container atacante:** `http://web-labs:8085/lab/op-espelho`\n\n## Etapas da Investigação\n\n### Etapa 1 — Acesso & Coleta de Cabeçalhos\nInicie o laboratório pelo botão **Iniciar Lab**, acesse `http://127.0.0.1:8085/lab/op-espelho` (ou via `curl -i http://web-labs:8085/lab/op-espelho`) e inspecione status HTTP, cabeçalhos e código-fonte.\n\n### Etapa 2 — Análise de Conteúdo & Rotas Relacionadas\nInvestigue links internos, arquivos auxiliares (`/robots.txt`, `/sitemap.xml`, `/api/v1/status`) e artefatos expostos pela página.\n\n### Etapa 3 — Conclusão Defensiva & Flags\nConsolide as falhas de configuração identificadas, submeta as 3 flags na aba **Submeter Flags** e revise as correções recomendadas.\n\n## Recomendações Defensivas\n\n- Remova comentários internos, source maps, backups e rotas legadas antes de publicar.\n- Aplique cabeçalhos de segurança (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) e flags `HttpOnly; Secure; SameSite` em cookies.\n- Restrinja endpoints operacionais (`/metrics`, `/api-docs`, staging) à rede administrativa autenticada.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CTF 75\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-web-75-op-espelho | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-web-75-op-espelho | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-web-75-op-espelho | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

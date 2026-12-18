@@ -1,0 +1,72 @@
+{
+  "ordem": 413,
+  "id": "db-413-rotacao-credenciais-db",
+  "codigo": "DB 09",
+  "trilha_id": "trilha-database-resiliencia-auditoria",
+  "equipe": "database",
+  "titulo": "DB 09 — Credenciais Dinâmicas & Rotação Via Cofre",
+  "resumo": "Substitua senhas estáticas de banco de dados por credenciais dinâmicas efêmeras emitidas sob demanda por um cofre de segredos com revogação automática.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/db02/cred-rotation",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador DB 02 — RLS, DLP & Resiliência (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/db02/cred-rotation (observe X-DB02-CredRot).",
+    "Analise o JSON de auditoria em http://$ALVO/db02/cred-rotation com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-DB02-CredRot em /db02/cred-rotation.",
+      "parametros": "curl -sI http://$ALVO/db02/cred-rotation | grep -i X-DB02-CredRot"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/db02/cred-rotation | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/db02/cred-rotation | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/db02/cred-rotation | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-413-rotacao-credenciais-db-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-DB02-CredRot da rota /db02/cred-rotation.",
+      "pontos": 80,
+      "sha256": "65233a7b93f69ca446edfe6a878d091d9c09382425b06f2fe29bd9a63dce7910"
+    },
+    {
+      "id": "db-413-rotacao-credenciais-db-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "6771b6c17629154ff4060367d50c81a24ef5136fdfd670a1069708f7364c9e10"
+    },
+    {
+      "id": "db-413-rotacao-credenciais-db-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "f47784e075ede88e6a1c0fcfb2975a0682fac68036734fbf5226ac57105b9205"
+    }
+  ],
+  "conteudo": "# DB 09 — Credenciais Dinâmicas & Rotação Via Cofre\n\n## Contexto (Database Security · Gestão de Segredos)\nSubstitua senhas estáticas de banco de dados por credenciais dinâmicas efêmeras emitidas sob demanda por um cofre de segredos com revogação automática.\n\n- **URL local:** `http://127.0.0.1:8085/db02/cred-rotation`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/db02/cred-rotation`\n\n## Pontos de Auditoria do Cenário\n- **Cofre segredos:** vault-db-engine-prod\n- **Perfil dinamico:**\n  - `lease_ttl`: 4h\n  - `max_ttl`: 24h\n  - `revogacao_automatica_expiracao`: True\n  - `privilegio_concedido`: SELECT, INSERT, UPDATE em schema app_core apenas\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/db02/cred-rotation` para capturar o cabeçalho `X-DB02-CredRot`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — DB 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB02-CredRot):\ncurl -sI http://$ALVO/db02/cred-rotation | grep -i X-DB02-CredRot\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/db02/cred-rotation | jq '.dados_auditoria'\ncurl -s http://$ALVO/db02/cred-rotation | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/db02/cred-rotation | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Eliminar senhas estáticas de longa duração em bancos de dados, adotando emissão dinâmica de credenciais efêmeras via cofre ou autenticação IAM.\n"
+}

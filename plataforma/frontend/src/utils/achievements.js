@@ -7,6 +7,85 @@ export function formatarTempo(segundos) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+/**
+ * Calcula patente atual, próxima patente, quantas trilhas faltam e % de progresso no degrau.
+ * Alinhado com db.py: 0=Iniciante, 1=Básico, 4=Intermediário, 8=Intermediário+,
+ * 13=Avançado, 18=Especialista, total=Mestre Amanhecer.
+ */
+export function calcularProximaPatente(trilhasConcluidasCount = 0, totalTrilhas = 0) {
+  const count = Math.max(0, Number(trilhasConcluidasCount) || 0);
+  const total = Math.max(0, Number(totalTrilhas) || 0);
+  const metaMestre = total > 0 ? total : 19;
+
+  const baseDegraus = [
+    { min: 0, nome: "Iniciante" },
+    { min: 1, nome: "Básico" },
+    { min: 4, nome: "Intermediário" },
+    { min: 8, nome: "Intermediário+" },
+    { min: 13, nome: "Avançado" },
+    { min: 18, nome: "Especialista" },
+  ].filter((d) => d.min < metaMestre);
+
+  const degraus = [...baseDegraus, { min: metaMestre, nome: "Mestre Amanhecer" }];
+
+  if (total > 0 && count >= total) {
+    return { atual: "Mestre Amanhecer", proxima: null, faltam: 0, pct: 100 };
+  }
+
+  let idxAtual = 0;
+  for (let i = 0; i < degraus.length; i += 1) {
+    if (count >= degraus[i].min) {
+      idxAtual = i;
+    }
+  }
+
+  const atual = degraus[idxAtual];
+  const prox = degraus[idxAtual + 1] || null;
+  if (!prox) {
+    return { atual: atual.nome, proxima: null, faltam: 0, pct: 100 };
+  }
+
+  const faltam = Math.max(0, prox.min - count);
+  const span = Math.max(1, prox.min - atual.min);
+  const pct = Math.min(100, Math.max(0, Math.round(((count - atual.min) / span) * 100)));
+
+  return {
+    atual: atual.nome,
+    proxima: prox.nome,
+    faltam,
+    pct,
+  };
+}
+
+export const RADAR_EIXOS = [
+  { id: "ofensivo", label: "Ofensivo", divisoes: ["red", "ad", "web3"] },
+  { id: "defensivo", label: "Defensivo & SOC", divisoes: ["blue", "purple", "cti"] },
+  { id: "cloud", label: "Cloud & Infra", divisoes: ["cloud", "devsecops", "database", "ot"] },
+  { id: "forense", label: "Forense & Crypto", divisoes: ["crypto", "reversing", "osint", "iot"] },
+  { id: "appsec", label: "AppSec, IA & GRC", divisoes: ["secarch", "ai", "mobile", "grc", "soceng"] },
+];
+
+export function calcularRadarCompetencias(labs = [], concluidosInput = []) {
+  const concluidos =
+    concluidosInput instanceof Set ? concluidosInput : new Set(concluidosInput || []);
+
+  return RADAR_EIXOS.map((eixo) => {
+    const divSet = new Set(eixo.divisoes);
+    const ls = labs.filter((l) => divSet.has(l.equipe || "red"));
+    const feitos = ls.filter((l) => concluidos.has(l.id)).length;
+    const total = ls.length;
+    const pct = total > 0 ? Math.round((feitos / total) * 100) : 0;
+    return {
+      id: eixo.id,
+      eixo: eixo.label,
+      divisoes: eixo.divisoes,
+      feitos,
+      total,
+      pct,
+    };
+  });
+}
+
 export function calcularMedalhas(usuario, trilhas = [], labs = []) {
   const concluidos = new Set(usuario?.labs_concluidos || []);
   const trilhasOk = new Set(usuario?.trilhas_concluidas || []);
@@ -195,6 +274,42 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
       raridade: "epico",
     },
     {
+      id: "secarch-01",
+      icone: "🏛️",
+      iconName: "secarch",
+      titulo: "Arquiteto Seguro",
+      descricao: "Conclua 100% da trilha SecArch 01 (STRIDE, Trust Boundaries & Zero Trust).",
+      desbloqueada: trilhasOk.has("trilha-secarch-threat-modeling"),
+      raridade: "epico",
+    },
+    {
+      id: "cti-01",
+      icone: "💎",
+      iconName: "cti",
+      titulo: "Analista CTI",
+      descricao: "Conclua 100% da trilha CTI 01 (Diamond Model, Pirâmide da Dor & STIX/TAXII).",
+      desbloqueada: trilhasOk.has("trilha-cti-inteligencia-ameacas"),
+      raridade: "epico",
+    },
+    {
+      id: "soceng-01",
+      icone: "🛡️",
+      iconName: "soceng",
+      titulo: "Escudo Humano",
+      descricao: "Conclua 100% da trilha Eng. Social 01 (Vishing, Smishing, Helpdesk & Cultura).",
+      desbloqueada: trilhasOk.has("trilha-soceng-defesa-humana"),
+      raridade: "raro",
+    },
+    {
+      id: "web3-01",
+      icone: "🧊",
+      iconName: "web3",
+      titulo: "Auditor Web3",
+      descricao: "Conclua 100% da trilha Web3 01 (Reentrância, Oráculos & Multisig).",
+      desbloqueada: trilhasOk.has("trilha-web3-smart-contracts"),
+      raridade: "epico",
+    },
+    {
       id: "dez-labs",
       icone: "🎖️",
       iconName: "sword",
@@ -327,6 +442,18 @@ export function gerarRelatorioMarkdown(usuario, trilhas = [], labs = [], resumoM
       const bossTag = l.is_boss ? " · BOSS" : "";
       const tempoTag = tempos[l.id] ? ` · Tempo: ${formatarTempo(tempos[l.id])}` : "";
       linhas.push(`- **[${l.codigo}] ${l.titulo}** (${l.modo}${bossTag}${soloTag}${tempoTag})`);
+    });
+  }
+
+  const writeupsEntries = Object.entries(usuario?.writeups || {}).filter(
+    ([, txt]) => typeof txt === "string" && txt.trim().length > 0
+  );
+  if (writeupsEntries.length > 0) {
+    linhas.push(``, `## Write-ups & Anotações Técnicas`, ``);
+    writeupsEntries.forEach(([labId, texto]) => {
+      const labRef = labs.find((l) => l.id === labId);
+      const cabecalho = labRef ? `[${labRef.codigo}] ${labRef.titulo}` : labId;
+      linhas.push(`### ${cabecalho}`, ``, texto.trim(), ``);
     });
   }
 

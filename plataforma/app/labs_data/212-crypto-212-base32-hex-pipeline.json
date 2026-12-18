@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/encodings",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-212-base32-hex-pipeline",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-212-base32-hex-pipeline"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Extrair os três vetores de /crypto/encodings.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Pipeline de Decodificação Base32 + Hexadecimal.",
       "pontos": 50,
-      "sha256": "4aa333c4e7f750f3930dceab669ad40dee794693b8155870fe83f6cdec9294a8"
+      "sha256": "bf732ae9e8ad36f21f0ac572d4155a1ee20acf77d426720f0ff19784c45192aa"
     },
     {
       "id": "crypto-212-base32-hex-pipeline-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Pipeline de Decodificação Base32 + Hexadecimal.",
       "pontos": 65,
-      "sha256": "fa8c85704d6220671fb7395b7596d3d59adba8357dd210d1db36debc6be71de3"
+      "sha256": "82566aa27876cf2f8cf9c950aedc66b71bbbf4fe0447342fc109fa0ba0dac68d"
     },
     {
       "id": "crypto-212-base32-hex-pipeline-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Pipeline de Decodificação Base32 + Hexadecimal.",
       "pontos": 85,
-      "sha256": "09b2cbb5e1ea20f1086aaf2cc96e677e3d32bcf3aa2e09c792148ce732353863"
+      "sha256": "cd0571eb546fcf1742b0010db6a5c783cf215ffe84b5410e824bafcb816901af"
     }
   ],
   "conteudo": "# CRYPTO 212 — Pipeline de Decodificação Base32 + Hexadecimal\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nIdentifique rapidamente a diferença visual entre Base64, Base32 (A-Z2-7 com =) e Hex, decodificando tudo na sua VM Kali.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/encodings`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/crypto/encodings`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 212\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-212-base32-hex-pipeline | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-212-base32-hex-pipeline | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-212-base32-hex-pipeline | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/headers-audit/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-kali-97-nikto-whatweb",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-kali-97-nikto-whatweb"
+    },
     {
       "ferramenta": "whatweb",
       "uso": "Detectar tecnologias, headers de servidor e cookies em uma URL local.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 55,
-      "sha256": "27c6c2a3593175e75195b10f3f563c15f04100fabf075323af9d510a5a35c0e6"
+      "sha256": "4d4f4a31d25f1351df023a4af5db4167c9d2ec54d05a28abe43910934823bd9d"
     },
     {
       "id": "ctf-kali-97-nikto-whatweb-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 75,
-      "sha256": "e162eabc6cce45dafeaa6e409372b47dc00842a8fdea7ee3b6196d185bd1352b"
+      "sha256": "962a9e967af75dcd181c685de47201e9fb32d2c5b2158c2f0ef4cf6a761c9dc3"
     },
     {
       "id": "ctf-kali-97-nikto-whatweb-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Fingerprinting & Auditoria Web com WhatWeb e Nikto.",
       "pontos": 85,
-      "sha256": "4f21db60cd1d6262822de3e43bd7eca386bb1f9e4b52e21863e3fa2e0e12f6a1"
+      "sha256": "83b04aac98df6a59b04fb68154e5c539d36429648ec90423ff120fa8a6024080"
     }
   ],
   "conteudo": "# LAB 97 — Fingerprinting & Auditoria Web com WhatWeb e Nikto\n\n## Objetivo do Cenário\n\nIdentifique tecnologias, cabeçalhos faltantes e arquivos interessantes usando WhatWeb e Nikto na intranet isolada.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/headers-audit/`\n- **Endereço no container atacante:** `http://web-labs:8085/headers-audit/`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 97\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-kali-97-nikto-whatweb | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-97-nikto-whatweb | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-kali-97-nikto-whatweb | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

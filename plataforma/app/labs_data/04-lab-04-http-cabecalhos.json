@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-04-http-cabecalhos"
   },
   "dicas": [
     "Comece pela etapa 'Inspeção de cabeçalhos Server/X-Powered-By' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Checklist de endurecimento HTTP' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-04-http-cabecalhos"
+    },
     {
       "ferramenta": "curl",
       "uso": "Consultar endpoints HTTP exibindo cabeçalhos completos e código de status.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Inspeção de cabeçalhos Server/X-Powered-By",
       "descricao": "Flag obtida ao concluir a etapa de inspeção de cabeçalhos server/x-powered-by.",
       "pontos": 30,
-      "sha256": "25c80d8df9708a47f3a65de11c0d19fd79d5351bc4d422eba4b8d466fa34e33d"
+      "sha256": "e9d8b7b7e749863fc710fbc43086ba654df830017f46771c88201371ede63874"
     },
     {
       "id": "lab-04-http-cabecalhos-etapa2",
       "titulo": "Etapa 2 — Mapeamento de códigos HTTP",
       "descricao": "Flag obtida ao concluir a etapa de mapeamento de códigos http.",
       "pontos": 40,
-      "sha256": "f519051de10b031ba1064051c3606f0758053e1a4cb6f3a9b0c43f69c1c25ce3"
+      "sha256": "4cc2243be56ddaf88184670a97732f67294e7423f40b923ee84676d642ea339a"
     },
     {
       "id": "lab-04-http-cabecalhos-etapa3",
       "titulo": "Etapa 3 — Checklist de endurecimento HTTP",
       "descricao": "Flag final do laboratório ao concluir checklist de endurecimento http.",
       "pontos": 50,
-      "sha256": "26c89f8ce95220c795b9ba11b75eb466750b8b1cc6db8564e855bd5b82a0fce3"
+      "sha256": "4f1e4590b8ae0be97cbf989347d248bc4bdd26907739d3e255a4c35c4572d1a4"
     }
   ],
   "conteudo": "# LAB 04 — HTTP Manual & Cabeçalhos\n\n## Visão Geral\n\nInspecione requisições e respostas HTTP puras para reconhecer servidores, redirecionamentos e cabeçalhos expostos.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Inspeção de cabeçalhos Server/X-Powered-By\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em inspeção de cabeçalhos server/x-powered-by.\n\n### Etapa 2 — Mapeamento de códigos HTTP\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar mapeamento de códigos http.\n\n### Etapa 3 — Checklist de endurecimento HTTP\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para checklist de endurecimento http.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 04\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-04-http-cabecalhos | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-04-http-cabecalhos | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-04-http-cabecalhos | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

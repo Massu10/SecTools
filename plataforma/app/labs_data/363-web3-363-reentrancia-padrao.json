@@ -1,0 +1,100 @@
+{
+  "ordem": 363,
+  "id": "web3-363-reentrancia-padrao",
+  "codigo": "WEB3 01",
+  "trilha_id": "trilha-web3-smart-contracts",
+  "equipe": "web3",
+  "titulo": "WEB3 01 — Prevenção de Reentrância: Checks-Effects-Interactions",
+  "resumo": "Audite a lógica de saque de um contrato inteligente sintético onde a atualização de estado ocorre após a chamada externa, aplicando CEI e ReentrancyGuard.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/web3/reentrancia-audit",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Web3 & Smart Contract Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/web3/reentrancia-audit (observe X-Web3-Reentrancy).",
+    "Analise o JSON de auditoria em http://$ALVO/web3/reentrancia-audit com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Web3-Reentrancy em /web3/reentrancia-audit.",
+      "parametros": "curl -sI http://$ALVO/web3/reentrancia-audit | grep -i X-Web3-Reentrancy"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Smart Contracts · Segurança de Estado) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/web3/reentrancia-audit | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/web3/reentrancia-audit | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/web3/reentrancia-audit | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "web3-363-reentrancia-padrao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Web3-Reentrancy da rota /web3/reentrancia-audit.",
+      "pontos": 70,
+      "sha256": "20cfe93a74c7d6871d0043090f9210c1845f75571477b49e44ef5413e7befd0a"
+    },
+    {
+      "id": "web3-363-reentrancia-padrao-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "af4205d60284801e15df97c3a643809d6dee4215b48ed2c9592b49cf13cbeb05"
+    },
+    {
+      "id": "web3-363-reentrancia-padrao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "43a66cd4163847e53c41947cd33cd4d99e42b4e7ecc91e1d486e9e08e891e15b"
+    }
+  ],
+  "conteudo": "# WEB3 01 — Prevenção de Reentrância: Checks-Effects-Interactions\n\n## Contexto (Smart Contracts · Segurança de Estado)\nAudite a lógica de saque de um contrato inteligente sintético onde a atualização de estado ocorre após a chamada externa, aplicando CEI e ReentrancyGuard.\n\n- **URL local:** `http://127.0.0.1:8085/web3/reentrancia-audit`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web3/reentrancia-audit`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/web3/reentrancia-audit` para capturar o cabeçalho `X-Web3-Reentrancy`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — WEB3 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Web3-Reentrancy):\ncurl -sI http://$ALVO/web3/reentrancia-audit | grep -i X-Web3-Reentrancy\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/web3/reentrancia-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web3/reentrancia-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Sempre validar pré-condições e atualizar o estado interno antes de qualquer interação com contratos externos.\n",
+  "quiz": [
+    {
+      "id": "quiz-web3-363-1",
+      "pergunta": "Em contratos inteligentes Solidity, como o padrão Checks-Effects-Interactions (CEI) previne vulnerabilidades de reentrância?",
+      "opcoes": [
+        "Realizando a transferência externa antes de atualizar o saldo interno do usuário",
+        "Validando condições primeiro (Checks), atualizando todo o estado interno antes (Effects) e executando chamadas externas por último (Interactions)",
+        "Removendo completamente o modificador `view` de todas as funções públicas",
+        "Substituindo variáveis `uint256` por `string` nos saldos"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Quando o saldo é zerado/atualizado antes da chamada externa, uma rechamada recursiva encontra o estado já atualizado e falha nas checagens iniciais.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-web3-363-2",
+      "pergunta": "Além do padrão CEI, qual mecanismo adicional de defesa em profundidade protege funções críticas contra reentrância?",
+      "opcoes": [
+        "Aumentar o limite de gás padrão da transação sem checagens de estado",
+        "Aplicar um mutex/trava de reentrância (como `ReentrancyGuard` / `nonReentrant`) e testes de invariantes antes do deploy",
+        "Confiar no uso de `tx.origin` para autenticar contratos chamadores",
+        "Tornar todas as variáveis de estado `public` sem controle de acesso"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "`ReentrancyGuard` bloqueia reentrada inclusive entre funções diferentes que compartilham estado, complementando CEI e verificação formal/testes.",
+      "pontos": 25
+    }
+  ]
+}

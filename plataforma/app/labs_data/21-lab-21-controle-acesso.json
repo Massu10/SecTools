@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-21-controle-acesso"
   },
   "dicas": [
     "Comece pela etapa 'Mapeamento de rotas autenticadas' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Validação server-side de propriedade' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-21-controle-acesso"
+    },
     {
       "ferramenta": "curl -H Authorization",
       "uso": "Comparar respostas de rotas protegidas com e sem credenciais válidas.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Mapeamento de rotas autenticadas",
       "descricao": "Flag obtida ao concluir a etapa de mapeamento de rotas autenticadas.",
       "pontos": 65,
-      "sha256": "2836804ee016c026a24b7ad1d241bfa9f39d04a1b3236f1ea93e229e53cb97a6"
+      "sha256": "ba3d12b7c81807db8cde934cafa795502728cbaeb6872401f8ba6dab82ac38d2"
     },
     {
       "id": "lab-21-controle-acesso-etapa2",
       "titulo": "Etapa 2 — Revisão de escopo por perfil (RBAC)",
       "descricao": "Flag obtida ao concluir a etapa de revisão de escopo por perfil (rbac).",
       "pontos": 90,
-      "sha256": "f295d61da25efba9fb5d166fbade00a48b3f4d5de56897498a4cf3d803c08287"
+      "sha256": "8f638317ad71b805ef57479d9f3ea1067dc113afd2921b6b2ead4e5fff1452cc"
     },
     {
       "id": "lab-21-controle-acesso-etapa3",
       "titulo": "Etapa 3 — Validação server-side de propriedade",
       "descricao": "Flag final do laboratório ao concluir validação server-side de propriedade.",
       "pontos": 105,
-      "sha256": "e6e2c5ccae5b7fc7f32825a3783f688270219f207e4186cf1061b58e57d87fb9"
+      "sha256": "b9c330d737b79449d5c05d8b552b510a45dbe2a2bcb4a3ece06e00a5f3e397ee"
     }
   ],
   "conteudo": "# LAB 21 — Controle de Acesso & Autorização\n\n## Visão Geral\n\nEntenda a diferença entre autenticação e autorização, verificando falhas conceituais de escopo e papéis (RBAC).\n\n## Etapas do Laboratório\n\n### Etapa 1 — Mapeamento de rotas autenticadas\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em mapeamento de rotas autenticadas.\n\n### Etapa 2 — Revisão de escopo por perfil (RBAC)\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar revisão de escopo por perfil (rbac).\n\n### Etapa 3 — Validação server-side de propriedade\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para validação server-side de propriedade.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 21\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-21-controle-acesso | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-21-controle-acesso | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-21-controle-acesso | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

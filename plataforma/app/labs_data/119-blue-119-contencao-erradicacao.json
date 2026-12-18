@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/msg/4",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/blue-119-contencao-erradicacao",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/blue-119-contencao-erradicacao"
+    },
     {
       "ferramenta": "NIST SP 800-61",
       "uso": "Seguir as fases: Preparação -> Detecção -> Contenção -> Erradicação -> Recuperação.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 100,
-      "sha256": "202ea2031fdb0557f04091ae759be3662d7772c1a510a20a5a2957f8574be190"
+      "sha256": "af2f7d86d74f5261b5e1323c30f6f3fef5381153a265b7af934b81ff059594c9"
     },
     {
       "id": "blue-119-contencao-erradicacao-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 145,
-      "sha256": "79ced7681263ad4459e37a07e402ab97972f6912ca6b663a6c47c3e110f9a196"
+      "sha256": "2d04553469a6066e9a2f3b193831146391a435eb24d8b9392fb745e931f69a75"
     },
     {
       "id": "blue-119-contencao-erradicacao-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Playbook de Contenção, Erradicação & Recuperação.",
       "pontos": 165,
-      "sha256": "ec8ddeba6e0a88948e3105823930bd6b6e1b218edf6040b7690721d9d9375d3b"
+      "sha256": "5a00f550d7ed626f990188027ba8fc5e3eb27479061aa216d96aa57e933b936c"
     }
   ],
   "conteudo": "# BLUE 119 — Playbook de Contenção, Erradicação & Recuperação\n\n## Cenário (Blue Team · Defensive)\n\nA partir do incidente em svc_monitor (/webmail/msg/4), execute o ciclo NIST de resposta: conter a conta/rota, erradicar a causa raiz e validar a recuperação.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/webmail/msg/4`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/4`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — BLUE 119\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-119-contencao-erradicacao | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-119-contencao-erradicacao | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-119-contencao-erradicacao | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

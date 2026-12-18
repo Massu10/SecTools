@@ -1,0 +1,100 @@
+{
+  "ordem": 351,
+  "id": "cti-351-ciclo-inteligencia",
+  "codigo": "CTI 01",
+  "trilha_id": "trilha-cti-inteligencia-ameacas",
+  "equipe": "cti",
+  "titulo": "CTI 01 — Ciclo de Inteligência de Ameaças",
+  "resumo": "Estruture as fases do ciclo de inteligência (direção, coleta, processamento, análise, disseminação e retroalimentação) alinhadas a requisitos reais de defesa.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cti/ciclo-intel",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cyber Threat Intelligence (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cti/ciclo-intel (observe X-CTI-Cycle).",
+    "Analise o JSON de auditoria em http://$ALVO/cti/ciclo-intel com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-CTI-Cycle em /cti/ciclo-intel.",
+      "parametros": "curl -sI http://$ALVO/cti/ciclo-intel | grep -i X-CTI-Cycle"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Threat Intelligence · Fundamentos) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/cti/ciclo-intel | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/cti/ciclo-intel | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/cti/ciclo-intel | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cti-351-ciclo-inteligencia-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-CTI-Cycle da rota /cti/ciclo-intel.",
+      "pontos": 60,
+      "sha256": "914dae27c3b8fac1748b48cb5e923f55e9bcf89461b1ab0d8b91060ba9bad4b3"
+    },
+    {
+      "id": "cti-351-ciclo-inteligencia-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "864701f292a9603afb8b500d97a5446a6fbc25d860c18df2709958ed8833e3f7"
+    },
+    {
+      "id": "cti-351-ciclo-inteligencia-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "058314b258b30c72c694c08f7bb485262c0d53c47769ebd428e90b1c494b672f"
+    }
+  ],
+  "conteudo": "# CTI 01 — Ciclo de Inteligência de Ameaças\n\n## Contexto (Threat Intelligence · Fundamentos)\nEstruture as fases do ciclo de inteligência (direção, coleta, processamento, análise, disseminação e retroalimentação) alinhadas a requisitos reais de defesa.\n\n- **URL local:** `http://127.0.0.1:8085/cti/ciclo-intel`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cti/ciclo-intel`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/cti/ciclo-intel` para capturar o cabeçalho `X-CTI-Cycle`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — CTI 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-CTI-Cycle):\ncurl -sI http://$ALVO/cti/ciclo-intel | grep -i X-CTI-Cycle\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cti/ciclo-intel | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cti/ciclo-intel | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Iniciar toda produção de CTI por Requisitos Prioritários de Inteligência (PIRs) claros e mensuráveis.\n",
+  "quiz": [
+    {
+      "id": "quiz-cti-351-1",
+      "pergunta": "No ciclo de inteligência de ameaças (CTI), qual é o papel da fase inicial de 'Direção' (Planning & Direction)?",
+      "opcoes": [
+        "Bloquear aleatoriamente endereços IP sem contexto de negócio",
+        "Definir requisitos de inteligência (PIRs) alinhados aos ativos críticos, ameaças relevantes e decisões dos consumidores",
+        "Converter pacotes PCAP em imagens PNG antes do armazenamento",
+        "Executar varreduras contínuas em redes de terceiros sem escopo"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Sem requisitos claros definidos na etapa de Direção, a coleta gera volume sem foco e baixa utilidade acionável para SOC, engenharia e gestão.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-cti-351-2",
+      "pergunta": "Por que a fase de 'Retroalimentação' (Feedback) fecha o ciclo de CTI?",
+      "opcoes": [
+        "Para apagar todos os indicadores (IoCs) após 24 horas sem revisão",
+        "Para avaliar se os relatórios e detecções entregues foram acionáveis e ajustar prioridades das próximas coletas",
+        "Para substituir o firewall por planilhas manuais",
+        "Para garantir que analistas nunca compartilhem TTPs com a equipe de Blue Team"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "A retroalimentação transforma CTI em processo contínuo, medindo eficácia das regras de detecção e refinando requisitos com as equipes consumidoras.",
+      "pontos": 25
+    }
+  ]
+}

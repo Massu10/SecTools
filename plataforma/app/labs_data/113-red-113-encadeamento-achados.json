@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/portal-avisos/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-113-encadeamento-achados",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-113-encadeamento-achados"
+    },
     {
       "ferramenta": "curl",
       "uso": "Coletar evidências encadeadas entre /portal-avisos/, /backup-publico/ e /diretorio-equipe/.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 80,
-      "sha256": "f73eede4b8fcf158d077434500624ec114df9c65466b21160cbed9c9af961f47"
+      "sha256": "fab3b729d1f5c06a2c3264d070671fec9c10ec81d53d29ed2362497b492c19ef"
     },
     {
       "id": "red-113-encadeamento-achados-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 115,
-      "sha256": "5b2801ce4e657f2ff140d08d0cce1290d060ff63490b1ece38696792bbb7b4fd"
+      "sha256": "a9c922d5b4d5e60e82258a4ef4a3969908474a624249c24d65078e9135f621dd"
     },
     {
       "id": "red-113-encadeamento-achados-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Correlação & Encadeamento de Achados de Risco.",
       "pontos": 135,
-      "sha256": "4499176f7a41c4766d01d0edefd463db176cb92d110cb1c164f9cc4cd6c5dc9f"
+      "sha256": "d4640138be7a44e1924a13405b29e9cafae4df792d69cfbdd681f66f9a21fc61"
     }
   ],
   "conteudo": "# RED 113 — Correlação & Encadeamento de Achados de Risco\n\n## Cenário (Red Team · Offensive)\n\nAprenda a demonstrar impacto de negócio encadeando vulnerabilidades de baixo/médio risco (ex.: diretório exposto + conta legada + headers ausentes).\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/portal-avisos/`\n- **Endereço no container atacante:** `http://web-labs:8085/portal-avisos/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 113\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-113-encadeamento-achados | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-113-encadeamento-achados | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-113-encadeamento-achados | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

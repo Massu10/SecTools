@@ -1,0 +1,72 @@
+{
+  "ordem": 347,
+  "id": "secarch-347-zero-trust",
+  "codigo": "ARCH 03",
+  "trilha_id": "trilha-secarch-threat-modeling",
+  "equipe": "secarch",
+  "titulo": "ARCH 03 — Arquitetura Zero Trust: Verificação Contínua & mTLS",
+  "resumo": "Avalie a transição de uma rede baseada em perímetro para Zero Trust com identidade forte de carga de trabalho, mTLS e microssegmentação.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch/zero-trust",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Security Architecture & Threat Modeling (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch/zero-trust (observe X-SecArch-ZT).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch/zero-trust com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-SecArch-ZT em /secarch/zero-trust.",
+      "parametros": "curl -sI http://$ALVO/secarch/zero-trust | grep -i X-SecArch-ZT"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Arquitetura Segura · Zero Trust) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/secarch/zero-trust | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch/zero-trust | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch/zero-trust | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-347-zero-trust-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-SecArch-ZT da rota /secarch/zero-trust.",
+      "pontos": 70,
+      "sha256": "5e2645b7db7677b8b70bff60005780af23a362366dffa4aaff0699c00b1df547"
+    },
+    {
+      "id": "secarch-347-zero-trust-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "bf38da8b4fd7fb0362f19dbb9cf4996e23ea865d59854e4258ead56f4ec3a947"
+    },
+    {
+      "id": "secarch-347-zero-trust-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "ed8886c266aa9eb3a52429be2c860530a2a9c2b167b9158d041315a5bb2eefdc"
+    }
+  ],
+  "conteudo": "# ARCH 03 — Arquitetura Zero Trust: Verificação Contínua & mTLS\n\n## Contexto (Arquitetura Segura · Zero Trust)\nAvalie a transição de uma rede baseada em perímetro para Zero Trust com identidade forte de carga de trabalho, mTLS e microssegmentação.\n\n- **URL local:** `http://127.0.0.1:8085/secarch/zero-trust`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch/zero-trust`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/secarch/zero-trust` para capturar o cabeçalho `X-SecArch-ZT`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — ARCH 03\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SecArch-ZT):\ncurl -sI http://$ALVO/secarch/zero-trust | grep -i X-SecArch-ZT\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/secarch/zero-trust | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch/zero-trust | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Eliminar confiança implícita por endereço IP e exigir mTLS com certificados efêmeros entre cargas de trabalho.\n"
+}

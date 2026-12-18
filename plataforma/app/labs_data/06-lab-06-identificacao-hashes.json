@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-06-identificacao-hashes"
   },
   "dicas": [
     "Comece pela etapa 'Classificação de formatos com hashid' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Recomendação Argon2id/bcrypt' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-06-identificacao-hashes"
+    },
     {
       "ferramenta": "hashid / hash-identifier",
       "uso": "Identificar o algoritmo provável de hashes coletados no laboratório.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Classificação de formatos com hashid",
       "descricao": "Flag obtida ao concluir a etapa de classificação de formatos com hashid.",
       "pontos": 35,
-      "sha256": "b06d048937b94f5450a8b8ed6b64bcba403d2e6e6a7798b48073b36b6f578c56"
+      "sha256": "c09511e121c52c109375be52f096eb0076bcf052e6a627c8a51788addc320f18"
     },
     {
       "id": "lab-06-identificacao-hashes-etapa2",
       "titulo": "Etapa 2 — Comparação de custo com sal/KDF",
       "descricao": "Flag obtida ao concluir a etapa de comparação de custo com sal/kdf.",
       "pontos": 50,
-      "sha256": "fcfd594d6b5c76a73c6b258e41668dbd4ae691d4c0240cdc54c819ed26c43f47"
+      "sha256": "ccb38db783e51fd412cf733906b1bcafc01e990b94905b833f6c501a306e85bf"
     },
     {
       "id": "lab-06-identificacao-hashes-etapa3",
       "titulo": "Etapa 3 — Recomendação Argon2id/bcrypt",
       "descricao": "Flag final do laboratório ao concluir recomendação argon2id/bcrypt.",
       "pontos": 55,
-      "sha256": "8b39c362c77cafe767994aaeea172b2c55e3ab86000c3b58e3db5ce41f4fffb9"
+      "sha256": "f62958279e7ed7b5b2ba8668180168955e9c7c2a1e4d875a84da400432141b86"
     }
   ],
   "conteudo": "# LAB 06 — Identificação de Hashes & KDFs Modernos\n\n## Visão Geral\n\nDiferencie hashes rápidos sem sal (MD5/SHA-1/SHA-256) de KDFs lentos com sal (Argon2id, bcrypt, sha512crypt) usando ferramentas do Kali.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Classificação de formatos com hashid\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em classificação de formatos com hashid.\n\n### Etapa 2 — Comparação de custo com sal/KDF\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar comparação de custo com sal/kdf.\n\n### Etapa 3 — Recomendação Argon2id/bcrypt\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para recomendação argon2id/bcrypt.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 06\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-06-identificacao-hashes | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-06-identificacao-hashes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-06-identificacao-hashes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

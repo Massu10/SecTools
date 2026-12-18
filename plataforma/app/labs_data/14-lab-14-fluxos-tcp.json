@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-14-fluxos-tcp"
   },
   "dicas": [
     "Comece pela etapa 'Identificação de conexões TCP' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Detecção de tráfego não cifrado' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-14-fluxos-tcp"
+    },
     {
       "ferramenta": "tshark",
       "uso": "Filtrar e acompanhar fluxos TCP completos direto no terminal.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Identificação de conexões TCP",
       "descricao": "Flag obtida ao concluir a etapa de identificação de conexões tcp.",
       "pontos": 50,
-      "sha256": "38ca131db3a6721bf77dee748eb4304488fdb0a09065e7190b874173cef9ac69"
+      "sha256": "d8bb00e43476bfdcb18eabd4a1bf7dc288ae1b5ec9529ba1ab676ac06c5fbc6f"
     },
     {
       "id": "lab-14-fluxos-tcp-etapa2",
       "titulo": "Etapa 2 — Reconstrução de fluxo ASCII",
       "descricao": "Flag obtida ao concluir a etapa de reconstrução de fluxo ascii.",
       "pontos": 65,
-      "sha256": "ccff485480913ec6b40978c5239b148d3f449397defe62d95fe5b725f9f20dca"
+      "sha256": "383e670a439d47a06f02b89045dbfe6b985ed95c8afba86a874bf616c215621b"
     },
     {
       "id": "lab-14-fluxos-tcp-etapa3",
       "titulo": "Etapa 3 — Detecção de tráfego não cifrado",
       "descricao": "Flag final do laboratório ao concluir detecção de tráfego não cifrado.",
       "pontos": 75,
-      "sha256": "16756fcefd0bbebf44f2bff22558856d9c1182bd19d9bae03b082896da4d8487"
+      "sha256": "a30b7b111e3c4df6d5ccf9918c69b9054e1b6e30f6ea2e00a1c8cc8114f3d453"
     }
   ],
   "conteudo": "# LAB 14 — Fluxos TCP & Reconstrução de Conversas\n\n## Visão Geral\n\nAcompanhe handshakes TCP e reconstrua trocas completas de mensagens a partir de capturas .pcap.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Identificação de conexões TCP\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em identificação de conexões tcp.\n\n### Etapa 2 — Reconstrução de fluxo ASCII\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar reconstrução de fluxo ascii.\n\n### Etapa 3 — Detecção de tráfego não cifrado\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para detecção de tráfego não cifrado.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 14\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-14-fluxos-tcp | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-14-fluxos-tcp | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-14-fluxos-tcp | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

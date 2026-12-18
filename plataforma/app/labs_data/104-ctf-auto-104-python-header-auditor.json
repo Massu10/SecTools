@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/api/v1/servicos",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-auto-104-python-header-auditor",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-auto-104-python-header-auditor"
+    },
     {
       "ferramenta": "python3 (urllib)",
       "uso": "Fazer requisições HEAD/GET em lote e verificar presença de headers de segurança.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 80,
-      "sha256": "25d20aead134eff8777326cfb5b3cc9472adeffc29acd6300ae5d7a21e329abc"
+      "sha256": "35321ef1f468dfdf9ecbdd85b8d8f9d24cb0f8d3acd39acf17d079910676fead"
     },
     {
       "id": "ctf-auto-104-python-header-auditor-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 110,
-      "sha256": "92e419ec2ce5eb097e8e48ea75537f29254eeaa913c75cecf461849b83e9ece5"
+      "sha256": "9a397637426787bb6cbf622d2ece08108ea84553ba14554d5fd2dfd347da9163"
     },
     {
       "id": "ctf-auto-104-python-header-auditor-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Script Python: Auditor de Cabeçalhos de Segurança HTTP.",
       "pontos": 125,
-      "sha256": "8763a49b9f7ca913e6e4693d0a76339efaf1de739f73c5666f95252e14558d87"
+      "sha256": "23dd8fa422723b6380dea5ce345a2aa3d7afe8e04c65482b953f24548ac21172"
     }
   ],
   "conteudo": "# LAB 104 — Script Python: Auditor de Cabeçalhos de Segurança HTTP\n\n## Objetivo do Cenário\n\nCrie um script Python (usando urllib.request) que consulte todas as rotas de /api/v1/servicos e gere um relatório dos cabeçalhos ausentes (CSP, HSTS, X-Frame-Options).\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/api/v1/servicos`\n- **Endereço no container atacante:** `http://web-labs:8085/api/v1/servicos`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 104\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-auto-104-python-header-auditor | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-104-python-header-auditor | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-auto-104-python-header-auditor | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

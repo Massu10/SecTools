@@ -8,8 +8,10 @@ Para adicionar um novo lab, basta criar um novo arquivo JSON nessa pasta.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -106,6 +108,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#fb7185",
     },
+    {
+        "id": "trilha-red-arena-interativa",
+        "equipe": "red",
+        "titulo": "Red 11 — Arena Prática: Artefatos Reais (.pcap, .png, .zip, ELF) & API SQLite",
+        "descricao": "Pratique com arquivos binários reais baixáveis (tshark, exiftool, sha256sum, strings) e interaja ao vivo com uma API REST/SQLite com JWT, ownership e rate limit.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#00F090",
+    },
     # ================= BLUE TEAM — DEFENSIVE =================
     {
         "id": "trilha-investigacao",
@@ -170,6 +180,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Pratique triagem estática sem execução: magic bytes, strings, assinaturas conceituais, redução de falsos positivos e resposta a incidentes.",
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#22d3ee",
+    },
+    {
+        "id": "trilha-blue-windows-memoria",
+        "equipe": "blue",
+        "titulo": "Blue 09 — Forense Windows, Artefatos & Análise de Memória RAM",
+        "descricao": "Investigue logs de eventos Windows, artefatos de execução, serviços persistentes, árvore de processos e conexões de rede em memória RAM.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#38bdf8",
     },
     # ================= PURPLE TEAM — MITRE & DETECÇÃO =================
     {
@@ -305,6 +323,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 3 · Intermediário",
         "cor": "#a78bfa",
     },
+    {
+        "id": "trilha-ai-operacoes-governanca",
+        "equipe": "ai",
+        "titulo": "AI 02 — Operações de IA Segura: Agentes, Supply Chain & Auditoria",
+        "descricao": "Consolide governança de IA: menor privilégio em ferramentas de agentes, procedência e integridade SHA-256 de modelos, redação de PII, logs sem vazamento e regressão de guardrails.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#8b5cf6",
+    },
     # ================= ACTIVE DIRECTORY & IDENTITY =================
     {
         "id": "trilha-ad-identity-hardening",
@@ -313,6 +339,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Fortaleça domínios corporativos: modelo em camadas (Tiering), revisão de GPO/SYSVOL, LDAPS/SMB signing, contas gMSA e triagem de logs de domínio.",
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#60a5fa",
+    },
+    {
+        "id": "trilha-ad-defesa-identidade-avancada",
+        "equipe": "ad",
+        "titulo": "AD 02 — Defesa de Domínio Avançada: ADCS, Delegação & Identidade Híbrida",
+        "descricao": "Audite templates ADCS, restrinja delegação Kerberos, proteja servidores de sincronização híbrida, revise ACLs críticas de OUs e valide backups offline de AD.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#3b82f6",
     },
     # ================= MOBILE SECURITY (ANDROID & iOS) =================
     {
@@ -323,6 +357,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 3 · Intermediário",
         "cor": "#34d399",
     },
+    {
+        "id": "trilha-mobile-apis-resiliencia",
+        "equipe": "mobile",
+        "titulo": "Mobile 02 — Resiliência, Biometria, APIs Mobile & CI/CD Mobile",
+        "descricao": "Implemente biometria vinculada a hardware, rotação segura de tokens OAuth2, revisão de SDKs de terceiros, atestação Play Integrity/App Attest e assinatura de releases.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#10b981",
+    },
     # ================= IoT, HARDWARE & WIRELESS =================
     {
         "id": "trilha-iot-hardware-wireless",
@@ -331,6 +373,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Audite redes Wi-Fi (WPA3/PMF), brokers MQTT, firmwares embarcados estaticamente, proteção de UART/JTAG e defesas para BLE, NFC e Sub-GHz.",
         "nivel": "Nível 3 · Intermediário",
         "cor": "#fb923c",
+    },
+    {
+        "id": "trilha-iot-redes-gestao-frota",
+        "equipe": "iot",
+        "titulo": "IoT 02 — Gestão de Frotas IoT, Provisionamento PKI & Monitoramento",
+        "descricao": "Gerencie frotas IoT ponta a ponta: provisionamento PKI X.509/mTLS, atualizações OTA assinadas com anti-rollback, SBOM de firmware, segmentação VLAN e descomissionamento.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#f97316",
     },
     # ================= ENGENHARIA REVERSA & BINÁRIOS =================
     {
@@ -341,6 +391,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#f43f5e",
     },
+    {
+        "id": "trilha-reversa-hardening-analise",
+        "equipe": "reversing",
+        "titulo": "Rev 02 — Análise Estática Avançada, Sanitizers, Fuzzing & Assinatura",
+        "descricao": "Eleve a maturidade de binários nativos: ASan/UBSan em CI, fuzzing contínuo de parsers, flags FORTIFY_SOURCE/CFI, confinamento seccomp e assinatura criptográfica.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#e11d48",
+    },
     # ================= DATABASE & DATA SECURITY =================
     {
         "id": "trilha-database-data-security",
@@ -349,6 +407,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Aplique hardening em PostgreSQL, MongoDB e Redis: menor privilégio, consultas parametrizadas, criptografia TDE, mascaramento e auditoria de dados.",
         "nivel": "Nível 3 · Intermediário",
         "cor": "#2dd4bf",
+    },
+    {
+        "id": "trilha-database-resiliencia-auditoria",
+        "equipe": "database",
+        "titulo": "DB 02 — Alta Disponibilidade, RLS, DLP & Governança de Dados",
+        "descricao": "Aplique isolamento multi-tenant com Row-Level Security (FORCE RLS), descoberta DLP, credenciais dinâmicas, timeouts anti-DoS e recuperação PITR em backups imutáveis.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#14b8a6",
     },
     # ================= GRC, PRIVACIDADE & LGPD =================
     {
@@ -359,6 +425,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 2 · Básico",
         "cor": "#facc15",
     },
+    {
+        "id": "trilha-grc-auditoria-continuidade",
+        "equipe": "grc",
+        "titulo": "GRC 02 — Auditoria Contínua, Continuidade (BCM) & Métricas Executivas",
+        "descricao": "Opere auditoria contínua baseada em evidências automatizadas, planos de continuidade (BIA/RTO/RPO), gestão de exceções de risco, classificação de dados e KRIs executivos.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#eab308",
+    },
     # ================= OT / ICS & REDES INDUSTRIAIS =================
     {
         "id": "trilha-ot-ics-industrial",
@@ -367,6 +441,152 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Proteja ambientes industriais críticos: segmentação IT/OT (Purdue), protocolos legados, acesso remoto seguro, sensores passivos e continuidade operacional.",
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#f97316",
+    },
+    {
+        "id": "trilha-ot-resposta-resiliencia",
+        "equipe": "ot",
+        "titulo": "OT 02 — Resposta a Incidentes Industriais, Hardening IHM & Resiliência",
+        "descricao": "Prepare plantas industriais para incidentes: hardening de IHMs e controle de USB, detecção passiva de tráfego ICS, contenção preservando SIS/Safety e tabletops Planta+SOC.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#ea580c",
+    },
+    # ================= SECURITY ARCHITECTURE & THREAT MODELING =================
+    {
+        "id": "trilha-secarch-threat-modeling",
+        "equipe": "secarch",
+        "titulo": "SecArch 01 — Arquitetura Segura, STRIDE, Zero Trust & OAuth2",
+        "descricao": "Aplique segurança desde o design: modelagem de ameaças STRIDE, fronteiras de confiança, Zero Trust, OAuth2/OIDC com PKCE e Passkeys FIDO2.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#818cf8",
+    },
+    {
+        "id": "trilha-secarch-cloud-resiliencia",
+        "equipe": "secarch",
+        "titulo": "SecArch 02 — Arquitetura Multi-Tenant, ADRs, Segredos & Resiliência",
+        "descricao": "Projete plataformas cloud maduras: ADRs com requisitos de segurança, isolamento multi-tenant, Workload Identity sem segredos fixos, padrões fail-closed e telemetria limpa.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#6366f1",
+    },
+    # ================= CYBER THREAT INTELLIGENCE =================
+    {
+        "id": "trilha-cti-inteligencia-ameacas",
+        "equipe": "cti",
+        "titulo": "CTI 01 — Inteligência de Ameaças: Diamond Model, TLP & STIX",
+        "descricao": "Domine o ciclo de inteligência de ameaças, Diamond Model, Pirâmide da Dor, protocolo TLP 2.0 e pacotes STIX/TAXII.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#e879f9",
+    },
+    {
+        "id": "trilha-cti-operacionalizacao",
+        "equipe": "cti",
+        "titulo": "CTI 02 — Operacionalização de CTI: Feeds, Enriquecimento SOC & Briefings",
+        "descricao": "Transforme CTI em ação defensiva: curadoria de feeds com baixa taxa de falsos positivos, enriquecimento automático no SOC, PIRs, análise de tendências e briefings BLUF.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#d946ef",
+    },
+    # ================= SOCIAL ENGINEERING DEFENSE =================
+    {
+        "id": "trilha-soceng-defesa-humana",
+        "equipe": "soceng",
+        "titulo": "SocEng 01 — Defesa contra Engenharia Social, Vishing & Física",
+        "descricao": "Fortaleça o fator humano contra vishing, smishing/quishing, pretexting no helpdesk, invasão física (tailgating) e mídias USB.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#fb7185",
+    },
+    {
+        "id": "trilha-soceng-simulacoes-metricas",
+        "equipe": "soceng",
+        "titulo": "SocEng 02 — Programa de Conscientização, Verificação & Métricas",
+        "descricao": "Construa cultura defensiva madura: dupla aprovação out-of-band, botão de reporte com cultura não punitiva, métricas de tempo de reporte, treinamento por função e proteção de e-mail.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#f43f5e",
+    },
+    # ================= WEB3 & SMART CONTRACT SECURITY =================
+    {
+        "id": "trilha-web3-smart-contracts",
+        "equipe": "web3",
+        "titulo": "Web3 01 — Segurança de Smart Contracts, Custódia & Transações",
+        "descricao": "Audite vulnerabilidades conceituais em contratos inteligentes (reentrância, controle de acesso, oráculos), custódia multisig/MPC e assinaturas.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#4ade80",
+    },
+    {
+        "id": "trilha-web3-governanca-monitoramento",
+        "equipe": "web3",
+        "titulo": "Web3 02 — Monitoramento On-Chain, Governança, Upgrades & Resposta",
+        "descricao": "Opere protocolos Web3 com segurança: revisão de proxies e storage layout, governança resistente a flash-loans, sentinelas on-chain, circuit breakers e portões de invariantes pré-deploy.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#22c55e",
+    },
+]
+
+
+CARREIRAS: list[dict[str, Any]] = [
+    {
+        "id": "carreira-soc-jr",
+        "titulo": "Analista SOC & Blue Team Júnior",
+        "descricao": "Do básico de logs e anti-phishing até monitoramento de rede, forense Windows/RAM, SOC/DFIR e Inteligência de Ameaças.",
+        "badge": "SOC / DFIR",
+        "cor": "#05D9E8",
+        "trilhas": [
+            "trilha-investigacao",
+            "trilha-email-local",
+            "trilha-redes-pacotes",
+            "trilha-blue-soc-dfir",
+            "trilha-blue-windows-memoria",
+            "trilha-purple-mitre",
+            "trilha-cti-inteligencia-ameacas",
+        ],
+    },
+    {
+        "id": "carreira-pentest-jr",
+        "titulo": "Pentester & Red Team Ético",
+        "descricao": "Domine fundamentos de rede, reconhecimento web, arsenal Kali, OWASP Web/API, automação em Bash/Python e Active Directory.",
+        "badge": "Red Team",
+        "cor": "#FF2A6D",
+        "trilhas": [
+            "trilha-fundamentos",
+            "trilha-web-inspecao",
+            "trilha-kali-arsenal",
+            "trilha-web-headers-apis",
+            "trilha-appsec-web",
+            "trilha-red-automacao-pentest",
+            "trilha-red-api-security",
+            "trilha-red-arena-interativa",
+            "trilha-ad-identity-hardening",
+        ],
+    },
+    {
+        "id": "carreira-cloud-devsecops",
+        "titulo": "Engenheiro Cloud & DevSecOps",
+        "descricao": "Proteja containers, pipelines CI/CD, Kubernetes, Terraform IaC, IAM/Buckets/VPC na nuvem e bancos de dados.",
+        "badge": "Cloud & DevSec",
+        "cor": "#00F090",
+        "trilhas": [
+            "trilha-devsec-containers",
+            "trilha-devsec-cicd",
+            "trilha-devsec-k8s-iac",
+            "trilha-cloud-iam-storage",
+            "trilha-cloud-redes-vpc",
+            "trilha-cloud-kubernetes-serverless",
+            "trilha-database-data-security",
+        ],
+    },
+    {
+        "id": "carreira-appsec-arquitetura",
+        "titulo": "AppSec, Segurança de IA & Arquitetura",
+        "descricao": "Segurança desde o design: STRIDE, Zero Trust, OAuth2/FIDO2, OWASP Web/API/Mobile, Segurança de LLMs, Cripto Moderna e LGPD.",
+        "badge": "AppSec & Arch",
+        "cor": "#9D4EDD",
+        "trilhas": [
+            "trilha-secarch-threat-modeling",
+            "trilha-appsec-web",
+            "trilha-red-api-security",
+            "trilha-mobile-masvs-fundamentos",
+            "trilha-ai-llm-seguranca",
+            "trilha-crypto-moderna-assinaturas",
+            "trilha-grc-lgpd-compliance",
+        ],
     },
 ]
 
@@ -469,6 +689,16 @@ def _garantir_cache() -> dict[str, Any]:
                     "como_rodar": como_rodar_limpo,
                     "dicas": lab.get("dicas", []),
                     "comandos_dicas": lab.get("comandos_dicas", []),
+                    "quiz": [
+                        {
+                            "id": q["id"],
+                            "pergunta": q["pergunta"],
+                            "opcoes": q.get("opcoes", []),
+                            "pontos": int(q.get("pontos", 25)),
+                        }
+                        for q in (lab.get("quiz") or [])
+                        if isinstance(q, dict) and q.get("id") and q.get("pergunta")
+                    ],
                     "conteudo": lab.get("conteudo", ""),
                     "gabarito": lab.get("gabarito", ""),
                     "arquivo_fonte": f"plataforma/app/labs_data/{lab.get('_arquivo', '')}",
@@ -480,7 +710,11 @@ def _garantir_cache() -> dict[str, Any]:
         _CATALOG_CACHE["por_id"] = por_id
         _CATALOG_CACHE["mapa_trilhas"] = mapa_trilhas
         _CATALOG_CACHE["mapa_flags"] = mapa_flags
-        _CATALOG_CACHE["catalogo_publico"] = {"trilhas": trilhas_enriquecidas, "labs": labs_publicos}
+        _CATALOG_CACHE["catalogo_publico"] = {
+            "trilhas": trilhas_enriquecidas,
+            "labs": labs_publicos,
+            "carreiras": CARREIRAS,
+        }
         return _CATALOG_CACHE
 
 
@@ -523,6 +757,10 @@ def trilhas_desbloqueadas_para_usuario(labs_concluidos: list[str] | set[str]) ->
         "database",
         "grc",
         "ot",
+        "secarch",
+        "cti",
+        "soceng",
+        "web3",
     ):
         grupo = [t for t in TRILHAS if t.get("equipe", "red") == equipe]
         anterior_desbloqueada = True
@@ -551,11 +789,17 @@ def trilhas_desbloqueadas_para_usuario(labs_concluidos: list[str] | set[str]) ->
     return status
 
 
-def verificar_acesso_lab(lab_id: str, labs_concluidos: list[str] | set[str]) -> tuple[bool, str]:
-    """Retorna (permitido, mensagem_erro) conforme a progressão sequencial das trilhas."""
+def verificar_acesso_lab(
+    lab_id: str,
+    labs_concluidos: list[str] | set[str],
+    modo_livre: bool = False,
+) -> tuple[bool, str]:
+    """Retorna (permitido, mensagem_erro) conforme a progressão sequencial das trilhas (ou modo livre)."""
     lab = obter_lab_por_id(lab_id)
     if not lab:
         return False, "Laboratório não encontrado."
+    if modo_livre:
+        return True, ""
     tid = lab.get("trilha_id", "")
     progresso = trilhas_desbloqueadas_para_usuario(labs_concluidos)
     info = progresso.get(tid)
@@ -563,9 +807,49 @@ def verificar_acesso_lab(lab_id: str, labs_concluidos: list[str] | set[str]) -> 
         req_titulo = info.get("requisito_trilha_titulo") or "a trilha anterior"
         return (
             False,
-            f"Trilha bloqueada! Conclua todos os labs de '{req_titulo}' para liberar este laboratório.",
+            f"Trilha bloqueada! Conclua todos os labs de '{req_titulo}' (ou ative o Modo Exploração Livre) para liberar este laboratório.",
         )
     return True, ""
+
+
+def obter_quiz_lab(lab_id: str) -> list[dict[str, Any]]:
+    lab = obter_lab_por_id(lab_id)
+    if not lab:
+        return []
+    return [q for q in (lab.get("quiz") or []) if isinstance(q, dict) and q.get("id")]
+
+
+def obter_missao_diaria() -> dict[str, Any] | None:
+    """Seleciona deterministicamente 1 lab acessível (1ª trilha de qualquer divisão) para a Missão do Dia (2× XP)."""
+    cat = _garantir_cache()["catalogo_publico"]
+    trilhas_abertas = set()
+    vistas_eq: set[str] = set()
+    for t in cat["trilhas"]:
+        eq = t.get("equipe", "red")
+        if eq not in vistas_eq:
+            vistas_eq.add(eq)
+            trilhas_abertas.add(t["id"])
+    candidatos = [l for l in cat["labs"] if l.get("trilha_id") in trilhas_abertas and l.get("flags")]
+    if not candidatos:
+        return None
+    hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    digest = int(hashlib.sha256(f"amanhecer-daily-{hoje}".encode("utf-8")).hexdigest()[:8], 16)
+    escolhido = candidatos[digest % len(candidatos)]
+    return {
+        "data": hoje,
+        "lab_id": escolhido["id"],
+        "codigo": escolhido.get("codigo", ""),
+        "titulo": escolhido.get("titulo", escolhido["id"]),
+        "trilha_id": escolhido.get("trilha_id", ""),
+        "equipe": escolhido.get("equipe", "red"),
+        "pontos_base": int(escolhido.get("pontos", 0)),
+        "multiplicador": 2,
+    }
+
+
+def listar_labs_boss() -> list[dict[str, Any]]:
+    cat = _garantir_cache()["catalogo_publico"]
+    return [l for l in cat["labs"] if l.get("is_boss")]
 
 
 def mapa_flags_todos_labs() -> dict[str, list[dict[str, Any]]]:
@@ -628,4 +912,6 @@ def _extrair_ferramentas_lab(lab: dict[str, Any]) -> list[str]:
 
 
 def carregar_catalogo() -> dict[str, Any]:
-    return _garantir_cache()["catalogo_publico"]
+    base = dict(_garantir_cache()["catalogo_publico"])
+    base["missao_diaria"] = obter_missao_diaria()
+    return base

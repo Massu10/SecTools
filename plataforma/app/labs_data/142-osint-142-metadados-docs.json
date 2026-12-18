@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/osint/metadados",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/osint-142-metadados-docs",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/osint-142-metadados-docs"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Ler o dossiê de metadados EXIF/PDF simulados.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Reconhecimento",
       "descricao": "Flag da etapa inicial de Metadados de Documentos & Fotos Corporativas.",
       "pontos": 50,
-      "sha256": "f4e6fbc2e76e6b768861be9041e36aacd67441c859d9e12e4d51497098d7baf8"
+      "sha256": "6bbd4e0da948e76b4bd2957d79db3d9afbd59278453fea7f537f6b704f8bc4d1"
     },
     {
       "id": "osint-142-metadados-docs-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag da análise técnica intermediária de Metadados de Documentos & Fotos Corporativas.",
       "pontos": 65,
-      "sha256": "3c8db4481da17f29293369162d59f3eb4ca02d497e7dd5c46b3b96903a4d5e4e"
+      "sha256": "fc9b6838498768f3ef5d828b286ef1d6dd4e4e384b3da524283d9b9e58d342a7"
     },
     {
       "id": "osint-142-metadados-docs-etapa3",
       "titulo": "Etapa 3 — Conclusão da Missão",
       "descricao": "Flag final consolidando Metadados de Documentos & Fotos Corporativas.",
       "pontos": 85,
-      "sha256": "e8f639069664f0a38f41af058a9b458e8833300776af1720f9ba83f1520224de"
+      "sha256": "6af4087aa64bac268c745f410fd5a31daa6178315ad918d9368d7d35365c204a"
     }
   ],
   "conteudo": "# OSINT 142 — Metadados de Documentos & Fotos Corporativas\n\n## Cenário (OSINT · Investigação & Mistério)\n\nAnalise registros EXIF e propriedades de documentos fictícios para descobrir autor, software de edição e fuso horário.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/metadados`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/osint/metadados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — OSINT 142\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-142-metadados-docs | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-142-metadados-docs | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-142-metadados-docs | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

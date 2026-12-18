@@ -1,0 +1,72 @@
+{
+  "ordem": 417,
+  "id": "grc-417-bia-rto-rpo",
+  "codigo": "GRC 07",
+  "trilha_id": "trilha-grc-auditoria-continuidade",
+  "equipe": "grc",
+  "titulo": "GRC 07 — Análise de Impacto ao Negócio (BIA) & RTO/RPO",
+  "resumo": "Correlacione processos críticos de negócio às metas de Tempo Objetivo de Recuperação (RTO) e Ponto Objetivo de Recuperação (RPO) para priorizar investimentos de continuidade.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/grc02/bia-rto-rpo",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador GRC 02 — Auditoria Contínua & BCM (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/grc02/bia-rto-rpo (observe X-GRC02-BIA).",
+    "Analise o JSON de auditoria em http://$ALVO/grc02/bia-rto-rpo com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-GRC02-BIA em /grc02/bia-rto-rpo.",
+      "parametros": "curl -sI http://$ALVO/grc02/bia-rto-rpo | grep -i X-GRC02-BIA"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/grc02/bia-rto-rpo | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/grc02/bia-rto-rpo | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/grc02/bia-rto-rpo | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-417-bia-rto-rpo-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-GRC02-BIA da rota /grc02/bia-rto-rpo.",
+      "pontos": 60,
+      "sha256": "bb97b5f0bad7fd51d6a6e072cb67e29603d352bada50cc214f40118cf98e2a69"
+    },
+    {
+      "id": "grc-417-bia-rto-rpo-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "c3ee4cdca3b640beb4dc687cb77994f1d9f0bf7b9e1940108aedb1053d85f448"
+    },
+    {
+      "id": "grc-417-bia-rto-rpo-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "77ac38e7a92756237e9738258cb7d51f9e4872617e745fcae6f5fcf678313467"
+    }
+  ],
+  "conteudo": "# GRC 07 — Análise de Impacto ao Negócio (BIA) & RTO/RPO\n\n## Contexto (GRC · Continuidade de Negócios (BIA))\nCorrelacione processos críticos de negócio às metas de Tempo Objetivo de Recuperação (RTO) e Ponto Objetivo de Recuperação (RPO) para priorizar investimentos de continuidade.\n\n- **URL local:** `http://127.0.0.1:8085/grc02/bia-rto-rpo`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc02/bia-rto-rpo`\n\n## Pontos de Auditoria do Cenário\n- **Processos criticos:**\n  - `processo=Processamento de Pagamentos, criticidade=Tier 1, rto_alvo=1h, rpo_alvo=5min`\n  - `processo=Portal de Atendimento, criticidade=Tier 2, rto_alvo=4h, rpo_alvo=30min`\n- **Dependencias mapeadas:**\n  - Provedor de Identidade\n  - Banco Transacional\n  - Link Redundante\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/grc02/bia-rto-rpo` para capturar o cabeçalho `X-GRC02-BIA`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — GRC 07\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC02-BIA):\ncurl -sI http://$ALVO/grc02/bia-rto-rpo | grep -i X-GRC02-BIA\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/grc02/bia-rto-rpo | jq '.dados_auditoria'\ncurl -s http://$ALVO/grc02/bia-rto-rpo | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc02/bia-rto-rpo | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Revisar a BIA anualmente e alinhar testes técnicos de Disaster Recovery diretamente aos alvos de RTO e RPO aprovados pela alta direção.\n"
+}

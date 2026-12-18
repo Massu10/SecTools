@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-28-cron-persistencia"
   },
   "dicas": [
     "Comece pela etapa 'Inspeção de crontabs e timers' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Hardening de tarefas agendadas' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-28-cron-persistencia"
+    },
     {
       "ferramenta": "crontab / /etc/cron*",
       "uso": "Revisar tarefas agendadas do usuário e do sistema.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Inspeção de crontabs e timers",
       "descricao": "Flag obtida ao concluir a etapa de inspeção de crontabs e timers.",
       "pontos": 80,
-      "sha256": "ab5b0b6779d8f7bcb5078290a4557443560878b4436ad0c32dd17dcadff55acd"
+      "sha256": "5abd53f15b6c3167f7b7b10fed9b6ea518df486e9b3f1d3196336f6f0ec4fe8a"
     },
     {
       "id": "lab-28-cron-persistencia-etapa2",
       "titulo": "Etapa 2 — Verificação de scripts referenciados",
       "descricao": "Flag obtida ao concluir a etapa de verificação de scripts referenciados.",
       "pontos": 115,
-      "sha256": "eff7e5644f9091a8c32f537fb3c4bf2ffaf81a8351fd0b7cbad935f4ab6697ea"
+      "sha256": "43d7ca814c5aeb50e40ecb5978a603d5a02fbac1f3dc8b6f2d567794dfeec904"
     },
     {
       "id": "lab-28-cron-persistencia-etapa3",
       "titulo": "Etapa 3 — Hardening de tarefas agendadas",
       "descricao": "Flag final do laboratório ao concluir hardening de tarefas agendadas.",
       "pontos": 135,
-      "sha256": "2efd05cdf803bbdaa6f05b44609c40cda353555cfeebd0508e0c15652fda8e94"
+      "sha256": "2c10b76f5b875c9108db435696bacec6cce115d3e54b5505b025fb269b339262"
     }
   ],
   "conteudo": "# LAB 28 — Cron, Tarefas Agendadas & Inicialização\n\n## Visão Geral\n\nAudite crontabs, timers do systemd e scripts de inicialização em busca de tarefas inesperadas ou permissões fracas.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Inspeção de crontabs e timers\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em inspeção de crontabs e timers.\n\n### Etapa 2 — Verificação de scripts referenciados\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar verificação de scripts referenciados.\n\n### Etapa 3 — Hardening de tarefas agendadas\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para hardening de tarefas agendadas.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 28\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-28-cron-persistencia | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-28-cron-persistencia | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-28-cron-persistencia | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

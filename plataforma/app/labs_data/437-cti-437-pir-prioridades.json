@@ -1,0 +1,72 @@
+{
+  "ordem": 437,
+  "id": "cti-437-pir-prioridades",
+  "codigo": "CTI 09",
+  "trilha_id": "trilha-cti-operacionalizacao",
+  "equipe": "cti",
+  "titulo": "CTI 09 — Definição de PIRs Alinhados ao Negócio",
+  "resumo": "Estruture Requisitos Prioritários de Inteligência (PIRs) junto às áreas de risco, fraude e tecnologia para direcionar esforços de coleta e análise ao que realmente importa.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cti02/pir-reqs",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador CTI 02 — Operacionalização & Feeds (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cti02/pir-reqs (observe X-CTI02-PIR).",
+    "Analise o JSON de auditoria em http://$ALVO/cti02/pir-reqs com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-CTI02-PIR em /cti02/pir-reqs.",
+      "parametros": "curl -sI http://$ALVO/cti02/pir-reqs | grep -i X-CTI02-PIR"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/cti02/pir-reqs | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/cti02/pir-reqs | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/cti02/pir-reqs | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cti-437-pir-prioridades-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-CTI02-PIR da rota /cti02/pir-reqs.",
+      "pontos": 80,
+      "sha256": "eed810190b0cc2eca4de2a337079f2725674b76ce36d17fab38eb6f67e4db4f9"
+    },
+    {
+      "id": "cti-437-pir-prioridades-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "749b2a671db240fa4be68f9854ab993fdabc7f08374f6667c9cc8ccfe7cf6c13"
+    },
+    {
+      "id": "cti-437-pir-prioridades-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "3ee3c13841faa5da1fbb9d100a0d3a24b9e0da088592dca541da77d33d4a9533"
+    }
+  ],
+  "conteudo": "# CTI 09 — Definição de PIRs Alinhados ao Negócio\n\n## Contexto (Threat Intelligence · Direção & PIRs)\nEstruture Requisitos Prioritários de Inteligência (PIRs) junto às áreas de risco, fraude e tecnologia para direcionar esforços de coleta e análise ao que realmente importa.\n\n- **URL local:** `http://127.0.0.1:8085/cti02/pir-reqs`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cti02/pir-reqs`\n\n## Pontos de Auditoria do Cenário\n- **Pirs aprovados:**\n  - `id=PIR-01, pergunta=Quais vetores visam nosso provedor de identidade e acesso remoto neste trimestre?, consumidor=IAM & SOC`\n  - `id=PIR-02, pergunta=Há vulnerabilidades ativamente exploradas em nossa pilha de borda inventariada?, consumidor=Gestão de Vulnerabilidades`\n- **Ciclo revisao:** Trimestral com feedback contínuo de consumidores internos\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/cti02/pir-reqs` para capturar o cabeçalho `X-CTI02-PIR`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — CTI 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-CTI02-PIR):\ncurl -sI http://$ALVO/cti02/pir-reqs | grep -i X-CTI02-PIR\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/cti02/pir-reqs | jq '.dados_auditoria'\ncurl -s http://$ALVO/cti02/pir-reqs | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cti02/pir-reqs | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Vincular cada produto de inteligência a pelo menos um PIR aprovado e medir utilidade real junto às equipes receptoras.\n"
+}

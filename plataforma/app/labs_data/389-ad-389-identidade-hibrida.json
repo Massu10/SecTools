@@ -1,0 +1,72 @@
+{
+  "ordem": 389,
+  "id": "ad-389-identidade-hibrida",
+  "codigo": "AD 09",
+  "trilha_id": "trilha-ad-defesa-identidade-avancada",
+  "equipe": "ad",
+  "titulo": "AD 09 — Proteção de Sincronização Híbrida & MFA Condicional",
+  "resumo": "Endureça o servidor de sincronização entre diretório local e nuvem, separando papéis privilegiados e impondo MFA resistente a phishing no acesso condicional.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad02/hibrido-sync",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AD 02 — Identidade & ADCS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad02/hibrido-sync (observe X-AD02-HybridSync).",
+    "Analise o JSON de auditoria em http://$ALVO/ad02/hibrido-sync com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD02-HybridSync em /ad02/hibrido-sync.",
+      "parametros": "curl -sI http://$ALVO/ad02/hibrido-sync | grep -i X-AD02-HybridSync"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ad02/hibrido-sync | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad02/hibrido-sync | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad02/hibrido-sync | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-389-identidade-hibrida-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD02-HybridSync da rota /ad02/hibrido-sync.",
+      "pontos": 80,
+      "sha256": "ea6f69e801bf950e7a83bfae283fc6d1734b45d666060c7dc3553b348d8173b3"
+    },
+    {
+      "id": "ad-389-identidade-hibrida-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "b18c8c50671259e7cced869c507fcf500bcb33ee5d68562c51036f0a5cafebb0"
+    },
+    {
+      "id": "ad-389-identidade-hibrida-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "e96fadf177c89dc781c00784975538dd9cadeb512ba22e2b2358319698d6d4d4"
+    }
+  ],
+  "conteudo": "# AD 09 — Proteção de Sincronização Híbrida & MFA Condicional\n\n## Contexto (Identity Defense · Identidade Híbrida)\nEndureça o servidor de sincronização entre diretório local e nuvem, separando papéis privilegiados e impondo MFA resistente a phishing no acesso condicional.\n\n- **URL local:** `http://127.0.0.1:8085/ad02/hibrido-sync`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad02/hibrido-sync`\n\n## Pontos de Auditoria do Cenário\n- **Componente:** Directory-Sync-Engine-Tier0\n- **Controles tier0:**\n  - `servidor_dedicado`: True\n  - `administracao_via_paw`: True\n  - `mfa_condicional_nuvem`: FIDO2/Passkeys obrigatório para papéis globais\n  - `separacao_contas`: Contas administrativas locais não sincronizadas com papéis de nuvem\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ad02/hibrido-sync` para capturar o cabeçalho `X-AD02-HybridSync`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AD 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD02-HybridSync):\ncurl -sI http://$ALVO/ad02/hibrido-sync | grep -i X-AD02-HybridSync\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ad02/hibrido-sync | jq '.dados_auditoria'\ncurl -s http://$ALVO/ad02/hibrido-sync | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad02/hibrido-sync | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar componentes de sincronização híbrida como ativos Tier 0 isolados, com monitoramento de alterações e políticas de Acesso Condicional rigorosas.\n"
+}

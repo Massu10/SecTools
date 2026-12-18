@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Sobe ou encerra a stack Docker da Amanhecer Labs (Plataforma + MongoDB) e deixa
     os alvos dos labs em standby, prontos para iniciar com 1 clique pelo botão e acessíveis
@@ -47,8 +47,8 @@ try {
     $env:LAB_BIND_IP = '0.0.0.0'
 
     Write-Host '[info] Preparando imagens dos alvos (standby) e subindo Amanhecer Labs...' -ForegroundColor Cyan
-    docker compose build alvo-rede web-labs plataforma
-    docker compose create alvo-rede web-labs | Out-Null
+    docker compose build alvo-rede web-labs app-interativo plataforma
+    docker compose create alvo-rede web-labs app-interativo | Out-Null
     if ($Rebuild) {
         docker compose up --build -d mongodb plataforma
     } else {

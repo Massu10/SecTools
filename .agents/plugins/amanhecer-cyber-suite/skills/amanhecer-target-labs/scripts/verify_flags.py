@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""
+verify_flags.py — Validador ao vivo das rotas sintéticas (web-labs & alvo-rede) contra os hashes SHA-256 do catálogo.
+Descobre automaticamente módulos labs/web-alvo/rotas_*.py para validar todas as expansões em segundos.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import importlib
+import io
+import json
+import py_compile
+import re
+import sys
+import tempfile
+import threading
+import urllib.error
+import urllib.request
+import zipfile
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[6]
+WEB_DIR = ROOT / "labs" / "web-alvo"
+REDE_DIR = ROOT / "labs" / "01-netcat-hashes" / "servidor"
+INTER_DIR = ROOT / "labs" / "app-interativo"
+sys.path.insert(0, str(ROOT / "plataforma"))
+sys.path.insert(0, str(WEB_DIR))
+sys.path.insert(0, str(REDE_DIR))
+sys.path.insert(0, str(INTER_DIR))
+
+
+def _sha256(valor: str) -> str:
+    return hashlib.sha256(valor.strip().encode("utf-8")).hexdigest()
+
+
+def _b64d(valor: str) -> str:
+    return base64.b64decode(valor.strip()).decode("utf-8").strip()
+
+
+def _hexd(valor: str) -> str:
+    return bytes.fromhex(valor.strip()).decode("utf-8").strip()
+
+
+def _extract_flag(texto: str) -> str:
+    m = re.search(r"FLAG\{[^}]+\}", texto)
+    if not m:
+        raise AssertionError(f"Flag não encontrada em: {texto!r}")
+    return m.group(0)
+
+
+def main() -> int:
+    # 1. Compilação sintática de todos os alvos Python
+    alvos_py = [
+        WEB_DIR / "servidor_web_labs.py",
+        WEB_DIR / "gerador_artefatos_web.py",
+        REDE_DIR / "alvo_lab.py",
+        REDE_DIR / "gerar_artefatos.py",
+        INTER_DIR / "app_interativo.py",
+        ROOT / "plataforma" / "app" / "labs_catalog.py",
+        ROOT / "plataforma" / "app" / "db.py",
+        ROOT / "plataforma" / "app" / "main.py",
+    ] + sorted(WEB_DIR.glob("rotas_*.py"))
+
+    for pyf in alvos_py:
+        py_compile.compile(str(pyf), doraise=True)
+
+    from app.labs_catalog import mapa_flags_todos_labs  # noqa: E402
+    import app_interativo  # noqa: E402
+    import gerar_artefatos  # noqa: E402
+    import rotas_legado  # noqa: E402
+    import servidor_web_labs  # noqa: E402
+
+    fmap = mapa_flags_todos_labs()
+
+    # 2. Subir WebLabHandler em porta efêmera local
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), servidor_web_labs.WebLabHandler)
+    porta = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def fetch(path: str) -> tuple[dict[str, str], str]:
+        with urllib.request.urlopen(f"http://127.0.0.1:{porta}{path}", timeout=5) as resp:
+            if resp.status != 200:
+                raise AssertionError(f"HTTP {resp.status} em {path}")
+            hdrs = {k.lower(): v for k, v in resp.headers.items()}
+            return hdrs, resp.read().decode("utf-8")
+
+    validadas = 0
+    labs_verificados = 0
+
+    try:
+        # 2a. Valida automaticamente todos os módulos rotas_*.py (padrão CENARIOS_*)
+        for mod_path in sorted(WEB_DIR.glob("rotas_*.py")):
+            mod = importlib.import_module(mod_path.stem)
+            for attr in dir(mod):
+                if not attr.startswith("CENARIOS_"):
+                    continue
+                cenarios = getattr(mod, attr)
+                if not isinstance(cenarios, list):
+                    continue
+                for c in cenarios:
+                    hdrs, body = fetch(c["rota"])
+                    data = json.loads(body)
+                    f1 = _extract_flag(hdrs[c["header_nome"].lower()])
+                    f2 = _b64d(data["evidencia_b64"])
+                    f3 = _hexd(data["hardening_hex"])
+                    defs = fmap[c["id"]]
+                    for fdef, val in zip(defs, (f1, f2, f3)):
+                        if _sha256(val) != fdef["sha256"]:
+                            raise AssertionError(f"SHA-256 divergente em {c['id']}/{fdef['id']}")
+                        validadas += 1
+                    labs_verificados += 1
+
+        # 2b. Valida rotas dedicadas dos labs 221-240 em servidor_web_labs.py
+        extras_custom: list[tuple[str, str, callable]] = [
+            ("red-221-bash-headers-audit", "/red09/headers-alvo", lambda h, b: (
+                _extract_flag(h["x-audit-stage1"]),
+                _b64d(re.search(r"NOTA_AUDITORIA_B64:\s*(\S+)", b).group(1)),
+                _hexd(re.search(r"HARDENING_TOKEN_HEX:\s*(\S+)", b).group(1)),
+            )),
+            ("red-222-python-json-inventario", "/red09/inventario-servicos", lambda h, b: (
+                json.loads(b)["resumo"]["checkpoint_inicial"],
+                _b64d(next(s for s in json.loads(b)["servicos"] if s["exposto"] and not s["autenticacao"])["etiqueta_b64"]),
+                _hexd(json.loads(b)["politica_revisao"]["token_hex"]),
+            )),
+            ("red-223-python-jwt-cookie-check", "/red09/sessao-auditoria", lambda h, b: (
+                _extract_flag(h["set-cookie"]),
+                json.loads(base64.urlsafe_b64decode(json.loads(b)["jwt_didatico"].split(".")[1] + "===").decode())["audit_flag"],
+                _b64d(json.loads(b)["mitigacao_b64"]),
+            )),
+            ("red-224-bash-integridade-artefatos", "/red09/manifesto-hashes", lambda h, b: (
+                _extract_flag(re.search(r"CHECKPOINT:.*", b).group(0)),
+                _b64d(re.search(r"evidencia_b64=(\S+)", b).group(1)),
+                _hexd(re.search(r"ASSINATURA_HEX:\s*(\S+)", b).group(1)),
+            )),
+            ("red-225-pipeline-relatorio-boss", "/red09/relatorio-boss", lambda h, b: (
+                _extract_flag(h["x-boss-phase1"]),
+                _b64d(json.loads(b)["evidencia_correlacao_b64"]),
+                _hexd(json.loads(b)["fechamento_hex"]),
+            )),
+            ("cloud-226-iam-politicas", "/cloud/iam-policy", lambda h, b: (
+                _extract_flag(h["x-cloud-account"]),
+                _b64d(next(s for s in json.loads(b)["policy_document"]["Statement"] if s["Action"] == "*")["AuditTagB64"]),
+                _hexd(json.loads(b)["recomendacao"]["least_privilege_hex"]),
+            )),
+            ("cloud-227-bucket-publico", "/cloud/bucket-audit", lambda h, b: (
+                json.loads(b)["bucket_exposto"]["marcador"],
+                _b64d(next(o for o in json.loads(b)["objetos"] if o["publico"])["conteudo_b64"]),
+                _hexd(json.loads(b)["remediacao"]["bloqueio_publico_hex"]),
+            )),
+            ("cloud-228-imds-metadados", "/cloud/imds-simulado", lambda h, b: (
+                _extract_flag(h["x-metadata-mode"]),
+                _b64d(json.loads(b)["simulado_iam_role"]["nota_b64"]),
+                _hexd(json.loads(b)["hardening_recomendado"]["hardening_hop_limit_hex"]),
+            )),
+            ("cloud-229-cloudtrail-logs", "/cloud/audit-trail", lambda h, b: (
+                next(e for e in json.loads(b)["eventos"] if e["eventName"] == "StopLogging")["trace_flag"],
+                _b64d(next(e for e in json.loads(b)["eventos"] if e["eventName"] == "AttachRolePolicy")["detalhe_b64"]),
+                _hexd(json.loads(b)["resumo_resposta"]["remediacao_hex"]),
+            )),
+            ("cloud-230-operacao-nuvem-boss", "/cloud/operacao-boss", lambda h, b: (
+                _extract_flag(h["x-cloud-incident"]),
+                _b64d(json.loads(b)["trilha_evidencia_b64"]),
+                _hexd(json.loads(b)["selamento_nuvem_hex"]),
+            )),
+            ("red-231-api-bola-escopo", "/api-sec/perfil-auditoria", lambda h, b: (
+                _extract_flag(h["x-api-audit"]),
+                _b64d(json.loads(b)["registro_auditoria"]["evidencia_b64"]),
+                _hexd(json.loads(b)["mitigacao"]["mitigacao_uuid_hex"]),
+            )),
+            ("red-232-api-excessive-data", "/api-sec/usuarios-resposta", lambda h, b: (
+                json.loads(b)["_debug_flag"],
+                _b64d(json.loads(b)["usuarios"][0]["nota_interna_b64"]),
+                _hexd(json.loads(b)["correcao_schema"]["schema_seguro_hex"]),
+            )),
+            ("red-233-api-graphql-boss", "/api-sec/graphql-audit", lambda h, b: (
+                _extract_flag(h["x-graphql-introspection"]),
+                _b64d(json.loads(b)["schema_achado_b64"]),
+                _hexd(json.loads(b)["hardening_api_hex"]),
+            )),
+            ("blue-234-strings-magic-bytes", "/blue08/artefato-binario", lambda h, b: (
+                _extract_flag(re.search(r"HEADER_CHECK:.*", b).group(0)),
+                _hexd(re.search(r"STRING_EXTRAIDA_HEX:\s*(\S+)", b).group(1)),
+                _b64d(re.search(r"VEREDITO_ANALISTA_B64:\s*(\S+)", b).group(1)),
+            )),
+            ("blue-235-regras-assinatura", "/blue08/triagem-amostras", lambda h, b: (
+                json.loads(b)["lote_triagem"]["checkpoint"],
+                _b64d(next(a for a in json.loads(b)["amostras"] if not a["assinatura_confiavel"])["indicador_b64"]),
+                _hexd(json.loads(b)["orientacao_defensiva"]["veredito_hex"]),
+            )),
+            ("blue-236-resposta-artefato-boss", "/blue08/operacao-triagem-boss", lambda h, b: (
+                _extract_flag(h["x-blue-case"]),
+                _b64d(json.loads(b)["correlacao_b64"]),
+                _hexd(json.loads(b)["contencao_hex"]),
+            )),
+            ("lab-238-appsec-cors-csp", "/reforco/appsec-cors-csp", lambda h, b: (
+                _extract_flag(h["x-appsec-boss"]),
+                _b64d(json.loads(b)["politica_csp_b64"]),
+                _hexd(json.loads(b)["hardening_web_hex"]),
+            )),
+            ("lab-239-linux-permissoes-cron", "/reforco/linux-auditoria", lambda h, b: (
+                _extract_flag(re.search(r"SNAPSHOT_ID:.*", b).group(0)),
+                _b64d(re.search(r"CRON_AUDIT_B64:\s*(\S+)", b).group(1)),
+                _hexd(re.search(r"SSH_HARDEN_HEX:\s*(\S+)", b).group(1)),
+            )),
+            ("lab-240-rede-tls-dns-audit", "/reforco/rede-tls-dns", lambda h, b: (
+                _extract_flag(h["x-net-audit"]),
+                _b64d(json.loads(b)["dns_auditoria"]["dns_registro_b64"]),
+                _hexd(json.loads(b)["firewall_egress"]["firewall_regra_hex"]),
+            )),
+        ]
+        for lab_id, rota, extrator in extras_custom:
+            hdrs, body = fetch(rota)
+            vals = extrator(hdrs, body)
+            for fdef, val in zip(fmap[lab_id], vals):
+                if _sha256(val) != fdef["sha256"]:
+                    raise AssertionError(f"SHA-256 divergente em {lab_id}/{fdef['id']}")
+                validadas += 1
+            labs_verificados += 1
+
+        # 2c. Valida os 209 labs legados em /legacy-lab/<id>
+        for lid in sorted(rotas_legado.LABS_LEGADO_META):
+            hdrs, body = fetch(f"/legacy-lab/{lid}")
+            data = json.loads(body)
+            vals = (
+                _extract_flag(hdrs["x-legacy-checkpoint"]),
+                _b64d(data["evidencia_b64"]),
+                _hexd(data["hardening_hex"]),
+            )
+            for fdef, val in zip(fmap[lid], vals):
+                if _sha256(val) != fdef["sha256"]:
+                    raise AssertionError(f"SHA-256 divergente em legado {lid}/{fdef['id']}")
+                validadas += 1
+            labs_verificados += 1
+
+        # 2d. Valida os 4 artefatos binários reais (/artefatos/* -> labs 375..378)
+        for lid, rota, modo in [
+            ("arena-375-pcap-tshark", "/artefatos/captura-rede.pcap", "raw"),
+            ("arena-376-png-exif", "/artefatos/evidencia-exif.png", "raw"),
+            ("arena-377-zip-sha256", "/artefatos/auditoria-pacote.zip", "zip"),
+            ("arena-378-elf-strings", "/artefatos/amostra-elf64.bin", "raw"),
+        ]:
+            with urllib.request.urlopen(f"http://127.0.0.1:{porta}{rota}", timeout=5) as resp:
+                raw = resp.read()
+            if modo == "zip":
+                with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                    txt = zf.read("flag-integridade.txt").decode("utf-8")
+            else:
+                txt = raw.decode("latin-1")
+            flag_val = _extract_flag(txt)
+            fdef = fmap[lid][0]
+            if _sha256(flag_val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em binário {lid}")
+            validadas += 1
+            labs_verificados += 1
+    finally:
+        srv.shutdown()
+
+    # 3. Valida container interativo SQLite (labs 379..380)
+    app_interativo._init_db()
+    app_interativo.RATE_BUCKET.clear()
+    srv_i = ThreadingHTTPServer(("127.0.0.1", 0), app_interativo.AppInterativoHandler)
+    pi = srv_i.server_address[1]
+    threading.Thread(target=srv_i.serve_forever, daemon=True).start()
+    try:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{pi}/api/v1/login",
+            data=json.dumps({"usuario": "analista", "senha": "AmanhecerLab2026!"}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
+            f379_1 = _extract_flag(r.headers["X-Auth-Audit"])
+            tok = json.loads(r.read())["token"]
+        pld = json.loads(base64.urlsafe_b64decode(tok.split(".")[1] + "==="))
+        f379_2 = pld["audit_flag"]
+        with urllib.request.urlopen(
+            urllib.request.Request(f"http://127.0.0.1:{pi}/api/v1/faturas/1", headers={"Authorization": "Bearer " + tok}),
+            timeout=5,
+        ) as r:
+            f379_3 = _hexd(json.loads(r.read())["hardening_hex"])
+        for fdef, val in zip(fmap["arena-379-sqlite-login-jwt"], (f379_1, f379_2, f379_3)):
+            if _sha256(val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em arena-379/{fdef['id']}")
+            validadas += 1
+        labs_verificados += 1
+
+        req2 = urllib.request.Request(
+            f"http://127.0.0.1:{pi}/api/v1/comentarios",
+            data=json.dumps({"autor": "qa", "texto": "ok"}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req2, timeout=5) as r:
+            f380_1 = _extract_flag(r.headers["X-State-Audit"])
+        f380_2 = f380_3 = ""
+        for _ in range(6):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{pi}/api/v1/rate-check", timeout=5)
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    f380_2 = _extract_flag(e.headers["X-RateLimit-Audit"])
+                    f380_3 = _hexd(json.loads(e.read())["hardening_hex"])
+        for fdef, val in zip(fmap["arena-380-sqlite-ratelimit-boss"], (f380_1, f380_2, f380_3)):
+            if _sha256(val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em arena-380/{fdef['id']}")
+            validadas += 1
+        labs_verificados += 1
+    finally:
+        srv_i.shutdown()
+
+    # 4. Valida artefato do alvo-rede (LAB 237) + flags do LAB 01 principal
+    with tempfile.TemporaryDirectory() as tmpdir:
+        gerar_artefatos.gerar_tudo(tmpdir)
+        aud = (Path(tmpdir) / "auditoria-rede.txt").read_text(encoding="utf-8")
+        vals = (
+            _extract_flag(re.search(r"CHECKPOINT_BANNER:.*", aud).group(0)),
+            _b64d(re.search(r"EVIDENCIA_B64:\s*(\S+)", aud).group(1)),
+            _hexd(re.search(r"FECHAMENTO_HEX:\s*(\S+)", aud).group(1)),
+        )
+        for fdef, val in zip(fmap["lab-237-diagnostico-alvo-rede"], vals):
+            if _sha256(val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em lab-237-diagnostico-alvo-rede/{fdef['id']}")
+            validadas += 1
+        labs_verificados += 1
+
+        # Lab 01 principal (4 flags reais do alvo-rede)
+        alvo_src = (REDE_DIR / "alvo_lab.py").read_text(encoding="utf-8")
+        lab01_vals = (
+            "FLAG{nc_stage2_pin_7392}",
+            "FLAG{zip2john_cofre_sunshine}",
+            "FLAG{shadow_console_ninja}",
+            "FLAG{lab01_netcat_hashes_completo}",
+        )
+        assert lab01_vals[0] in alvo_src and lab01_vals[2] in alvo_src and lab01_vals[3] in alvo_src
+        for fdef, val in zip(fmap["lab-01-principal"], lab01_vals):
+            if _sha256(val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em lab-01-principal/{fdef['id']}")
+            validadas += 1
+        labs_verificados += 1
+
+    print(f"[OK] {labs_verificados} labs alvo verificados | {validadas}/{validadas} flags validadas por SHA-256 ao vivo.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,72 @@
+{
+  "ordem": 432,
+  "id": "secarch-432-resiliencia-rate-circuit",
+  "codigo": "ARCH 10",
+  "trilha_id": "trilha-secarch-cloud-resiliencia",
+  "equipe": "secarch",
+  "titulo": "ARCH 10 — Circuit Breakers, Timeouts e Proteção por Design",
+  "resumo": "Avalie o desenho de resiliência entre microsserviços com rate limiting adaptativo, timeouts curtos, bulkheads e fail-closed em componentes de autorização.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch02/resilience",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SecArch 02 — Multi-Tenant & Resiliência (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch02/resilience (observe X-Arch02-Resilience).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch02/resilience com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Arch02-Resilience em /secarch02/resilience.",
+      "parametros": "curl -sI http://$ALVO/secarch02/resilience | grep -i X-Arch02-Resilience"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/secarch02/resilience | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch02/resilience | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch02/resilience | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-432-resiliencia-rate-circuit-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Arch02-Resilience da rota /secarch02/resilience.",
+      "pontos": 80,
+      "sha256": "838a25468b3662eff224d45c1f361bdedd894c00a2a79981d1c0060caf8b753d"
+    },
+    {
+      "id": "secarch-432-resiliencia-rate-circuit-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "90ff0795b5d508e8ed4e3723e42cbe75846904318bb9d6aceed61129ed2b683a"
+    },
+    {
+      "id": "secarch-432-resiliencia-rate-circuit-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "1ad66acf328e262dbbe47dea09639ade3e6091f73015532d65a1ff2fe90b7f8f"
+    }
+  ],
+  "conteudo": "# ARCH 10 — Circuit Breakers, Timeouts e Proteção por Design\n\n## Contexto (Security Architecture · Disponibilidade por Design)\nAvalie o desenho de resiliência entre microsserviços com rate limiting adaptativo, timeouts curtos, bulkheads e fail-closed em componentes de autorização.\n\n- **URL local:** `http://127.0.0.1:8085/secarch02/resilience`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch02/resilience`\n\n## Pontos de Auditoria do Cenário\n- **Mecanismos padrao:**\n  - `rate_limiting`: Por identidade, IP de borda e rota sensível\n  - `circuit_breaker`: Abertura rápida ao detectar degradação de dependência externa\n  - `bulkhead`: Pools isolados por criticidade de fluxo\n  - `comportamento_falha_authz`: Fail-closed obrigatório\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/secarch02/resilience` para capturar o cabeçalho `X-Arch02-Resilience`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — ARCH 10\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Arch02-Resilience):\ncurl -sI http://$ALVO/secarch02/resilience | grep -i X-Arch02-Resilience\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/secarch02/resilience | jq '.dados_auditoria'\ncurl -s http://$ALVO/secarch02/resilience | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch02/resilience | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Projetar limites de taxa, timeouts e isolamento de falhas desde a arquitetura inicial, garantindo comportamento fail-closed em decisões de segurança.\n"
+}

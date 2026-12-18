@@ -46,6 +46,17 @@ CONTAINER_SPECS: dict[str, dict[str, Any]] = {
         "tty": False,
         "stdin_open": False,
     },
+    "amanhecer-app-interativo": {
+        "images": ["amanhecer-app-interativo:latest", "plataforma-app-interativo:latest"],
+        "hostname": "app-interativo",
+        "ip": "172.29.0.40",
+        "ports": {
+            "8086/tcp": ("0.0.0.0", 8086),
+        },
+        "command": None,
+        "tty": False,
+        "stdin_open": False,
+    },
 }
 
 CONTAINERS_PERMITIDOS = set(CONTAINER_SPECS.keys())
@@ -208,6 +219,7 @@ def listar_status_todos_containers() -> list[dict[str, Any]]:
     nomes_ordenados = [
         "amanhecer-lab01-alvo",
         "amanhecer-web-labs",
+        "amanhecer-app-interativo",
     ]
     try:
         client = _obter_cliente()

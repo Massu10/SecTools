@@ -1,0 +1,72 @@
+{
+  "ordem": 403,
+  "id": "iot-403-descomissionamento-iot",
+  "codigo": "IOT 11",
+  "trilha_id": "trilha-iot-redes-gestao-frota",
+  "equipe": "iot",
+  "titulo": "IOT 11 — Descomissionamento Seguro & Revogação de Dispositivos",
+  "resumo": "Execute o checklist de fim de ciclo de vida de equipamentos IoT: revogação de certificado na CA, remoção de chaves e sanitização segura de armazenamento.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/iot02/decomm",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador IoT 02 — Gestão de Frotas & PKI (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/iot02/decomm (observe X-IoT02-Decomm).",
+    "Analise o JSON de auditoria em http://$ALVO/iot02/decomm com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-IoT02-Decomm em /iot02/decomm.",
+      "parametros": "curl -sI http://$ALVO/iot02/decomm | grep -i X-IoT02-Decomm"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/iot02/decomm | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/iot02/decomm | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/iot02/decomm | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "iot-403-descomissionamento-iot-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-IoT02-Decomm da rota /iot02/decomm.",
+      "pontos": 80,
+      "sha256": "190d7cd974566f8018c2980f4a578e17a4a942357600ac5c6f55b7bfbf7284a7"
+    },
+    {
+      "id": "iot-403-descomissionamento-iot-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "8e16c8656ea51db855b9b5d8bae54a13c0e377f072749110c3f77ec6367fbf0d"
+    },
+    {
+      "id": "iot-403-descomissionamento-iot-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "0c8cf05890716f9328efa75be43b428e9772fe241aade5f57417b73dc21a203b"
+    }
+  ],
+  "conteudo": "# IOT 11 — Descomissionamento Seguro & Revogação de Dispositivos\n\n## Contexto (IoT Security · Ciclo de Vida & Descarte)\nExecute o checklist de fim de ciclo de vida de equipamentos IoT: revogação de certificado na CA, remoção de chaves e sanitização segura de armazenamento.\n\n- **URL local:** `http://127.0.0.1:8085/iot02/decomm`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot02/decomm`\n\n## Pontos de Auditoria do Cenário\n- **Dispositivo id:** GW-SENSOR-089\n- **Etapas descomissionamento:**\n  - Revogar certificado X.509 na CRL/OCSP e desativar registro no broker\n  - Executar zeroização criptográfica de chaves no elemento seguro\n  - Atualizar inventário patrimonial e registrar certificado de descarte\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/iot02/decomm` para capturar o cabeçalho `X-IoT02-Decomm`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — IOT 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT02-Decomm):\ncurl -sI http://$ALVO/iot02/decomm | grep -i X-IoT02-Decomm\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/iot02/decomm | jq '.dados_auditoria'\ncurl -s http://$ALVO/iot02/decomm | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot02/decomm | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Formalizar processo de descomissionamento IoT garantindo revogação imediata de identidade e apagamento criptográfico antes do descarte ou reaproveitamento.\n"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "amanhecer-cyber-suite",
+  "displayName": "Amanhecer Cyber Suite",
+  "version": "1.0.0",
+  "description": "Arquitetura modular de agentes especialistas, skills sob demanda e scripts determinísticos para manter e expandir a plataforma Amanhecer Labs (SecTools) com economia de tokens e rigor técnico em cibersegurança.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audite o equilíbrio de divisões, trilhas e labs da plataforma usando o script de catálogo",
+    "Adicione uma nova trilha com 6 labs/CTFs e flags reais em uma das divisões da Amanhecer Labs",
+    "Valide todas as rotas de web-labs, compile o frontend e suba o rebuild no Docker"
+  ]
+}

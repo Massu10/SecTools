@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/devsec/terraform-plan",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/devsec-191-terraform-iac-audit",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/devsec-191-terraform-iac-audit"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Listar todos os recursos e níveis de risco do plano IaC.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Auditoria de Plano Terraform (Buckets & Firewall).",
       "pontos": 80,
-      "sha256": "ae666fe3c95d4c55ee549bdc7e36dddfed22a5215ee8c213738c85bbafd96084"
+      "sha256": "1b1b926746b1677aea787fa7678c9941e22ab855b03160501e2535e11a0db9a8"
     },
     {
       "id": "devsec-191-terraform-iac-audit-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Auditoria de Plano Terraform (Buckets & Firewall).",
       "pontos": 100,
-      "sha256": "8a31d8c197604b7cc9e08b45180910fb041937815fabefc5444021756b56fc3e"
+      "sha256": "553c989f571175930c3204cc141f86f31500212489255ddf56ff58026c54d1be"
     },
     {
       "id": "devsec-191-terraform-iac-audit-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Auditoria de Plano Terraform (Buckets & Firewall).",
       "pontos": 130,
-      "sha256": "88d4355f400f6502f82433420bba92d83c6902445b8f7fc4436e5f9a16bf1c37"
+      "sha256": "687abfe70d4078201e38952f759c539bc35731f4f5cf1a9f1ca41a391603e070"
     }
   ],
   "conteudo": "# DEVSEC 191 — Auditoria de Plano Terraform (Buckets & Firewall)\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nInspecione um plano Terraform JSON simulado detectando storage público sem criptografia e SSH aberto para 0.0.0.0/0.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/devsec/terraform-plan`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/devsec/terraform-plan`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — DEVSEC 191\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-191-terraform-iac-audit | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-191-terraform-iac-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-191-terraform-iac-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

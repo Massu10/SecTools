@@ -1,0 +1,72 @@
+{
+  "ordem": 373,
+  "id": "blue-373-memoria-conexoes",
+  "codigo": "BLUE 373",
+  "trilha_id": "trilha-blue-windows-memoria",
+  "equipe": "blue",
+  "titulo": "BLUE 373 — Correlação de Conexões de Rede em Memória RAM",
+  "resumo": "Cruze conexões TCP/UDP capturadas em memória volátil (netscan) com PIDs suspeitos e políticas de egresso para confirmar comunicação externa anômala.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue09/mem-conexoes",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Blue Team 09 — Windows DFIR & Memória (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/blue09/mem-conexoes (observe X-Blue09-MemNet).",
+    "Analise o JSON de auditoria em http://$ALVO/blue09/mem-conexoes com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Blue09-MemNet em /blue09/mem-conexoes.",
+      "parametros": "curl -sI http://$ALVO/blue09/mem-conexoes | grep -i X-Blue09-MemNet"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Blue Team DFIR · Forense de Memória (Rede)) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/blue09/mem-conexoes | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/blue09/mem-conexoes | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/blue09/mem-conexoes | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-373-memoria-conexoes-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Blue09-MemNet da rota /blue09/mem-conexoes.",
+      "pontos": 80,
+      "sha256": "03daff0b05c8448173d8d0e5ef341c9271c0977a9e44ef257836f94e31ada235"
+    },
+    {
+      "id": "blue-373-memoria-conexoes-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "c6cce50e773268445dce226a9579de2676a582f4ec8450b02774e0a50f58e615"
+    },
+    {
+      "id": "blue-373-memoria-conexoes-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "b49baeb2e181c51662d0d421c27eefaf7fae05833279bb908338044fdc3b685f"
+    }
+  ],
+  "conteudo": "# BLUE 373 — Correlação de Conexões de Rede em Memória RAM\n\n## Contexto (Blue Team DFIR · Forense de Memória (Rede))\nCruze conexões TCP/UDP capturadas em memória volátil (netscan) com PIDs suspeitos e políticas de egresso para confirmar comunicação externa anômala.\n\n- **URL local:** `http://127.0.0.1:8085/blue09/mem-conexoes`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/blue09/mem-conexoes`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/blue09/mem-conexoes` para capturar o cabeçalho `X-Blue09-MemNet`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — BLUE 373\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Blue09-MemNet):\ncurl -sI http://$ALVO/blue09/mem-conexoes | grep -i X-Blue09-MemNet\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/blue09/mem-conexoes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/blue09/mem-conexoes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Correlacionar PIDs da tabela netscan com a árvore de processos e aplicar filtragem rigorosa de egresso no firewall.\n"
+}

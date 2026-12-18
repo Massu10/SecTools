@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/api/v1/servicos",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/red-165-apresentacao-executiva",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/red-165-apresentacao-executiva"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Listar todas as rotas auditadas e consolidar o roadmap.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Sumário Executivo & Roadmap de Remediação.",
       "pontos": 80,
-      "sha256": "da68703e49fc49cdb6d186d5959e8cabfa32d5f94185bde0a28df80362a8665e"
+      "sha256": "33aab0cc8ec35220298abcf700a4cdd5c1383cd9792ed6a2c0d6a87506a3d40b"
     },
     {
       "id": "red-165-apresentacao-executiva-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Sumário Executivo & Roadmap de Remediação.",
       "pontos": 100,
-      "sha256": "fd0336d7d5654c3abbe5b699142bb89bbcbf94e9d8a1ed325d44ae74ba2000ca"
+      "sha256": "0971a265fb0a68135292ce12f54f769efeebe86c4593c8e1b0ef34dbb8281a7e"
     },
     {
       "id": "red-165-apresentacao-executiva-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Sumário Executivo & Roadmap de Remediação.",
       "pontos": 120,
-      "sha256": "3fd257e23a8d08a72cfad59d9b12c054e64283e8f7441da0ba3dbf17cce91da7"
+      "sha256": "bf25892011a70cc3d6db626f0a0eaf692b0b5b6f347675f439f3ad14abbab943"
     }
   ],
   "conteudo": "# RED 165 — Sumário Executivo & Roadmap de Remediação\n\n## Cenário (Red Team · Offensive)\n\nTraduza vulnerabilidades técnicas da intranet em recomendações de curto, médio e longo prazo para liderança e engenharia.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/api/v1/servicos`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/api/v1/servicos`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — RED 165\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/red-165-apresentacao-executiva | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/red-165-apresentacao-executiva | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/red-165-apresentacao-executiva | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

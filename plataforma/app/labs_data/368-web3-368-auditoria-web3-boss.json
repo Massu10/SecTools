@@ -1,0 +1,73 @@
+{
+  "ordem": 368,
+  "id": "web3-368-auditoria-web3-boss",
+  "codigo": "WEB3 06",
+  "trilha_id": "trilha-web3-smart-contracts",
+  "equipe": "web3",
+  "titulo": "WEB3 06 (BOSS Web3 01) — Auditoria Defensiva de Smart Contracts & Custódia",
+  "resumo": "Chefão da Web3 01: una padrão CEI + ReentrancyGuard, controle de acesso RBAC, oráculos com TWAP, custódia Multisig + Timelock e assinaturas EIP-712.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/web3/web3-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Web3 & Smart Contract Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/web3/web3-boss (observe X-Web3-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/web3/web3-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Web3-Boss em /web3/web3-boss.",
+      "parametros": "curl -sI http://$ALVO/web3/web3-boss | grep -i X-Web3-Boss"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Capstone Web3 Security) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/web3/web3-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/web3/web3-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/web3/web3-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "web3-368-auditoria-web3-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Web3-Boss da rota /web3/web3-boss.",
+      "pontos": 90,
+      "sha256": "24775757ab0553875fc0ee8a722e1ed3b9baa4cf60857e89467b00da632f1052"
+    },
+    {
+      "id": "web3-368-auditoria-web3-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "cf591882b9d52305f4c77600bfc75f7e6f9979e345e88826af548668fecd6476"
+    },
+    {
+      "id": "web3-368-auditoria-web3-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "9110a52d1c8ed3d60b82874f51b25131a8b817364fc85e7a24afb5737e8be696"
+    }
+  ],
+  "conteudo": "# WEB3 06 (BOSS Web3 01) — Auditoria Defensiva de Smart Contracts & Custódia\n\n## Contexto (Capstone Web3 Security)\nChefão da Web3 01: una padrão CEI + ReentrancyGuard, controle de acesso RBAC, oráculos com TWAP, custódia Multisig + Timelock e assinaturas EIP-712.\n\n- **URL local:** `http://127.0.0.1:8085/web3/web3-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/web3/web3-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/web3/web3-boss` para capturar o cabeçalho `X-Web3-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — WEB3 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Web3-Boss):\ncurl -sI http://$ALVO/web3/web3-boss | grep -i X-Web3-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/web3/web3-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/web3/web3-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- CEI + ReentrancyGuard em todas as saídas de fundos\n- RBAC granular e inicializadores protegidos\n- Oráculo resiliente com TWAP e checagem de frescor\n- Multisig + Timelock e assinatura estruturada EIP-712\n",
+  "is_boss": true
+}

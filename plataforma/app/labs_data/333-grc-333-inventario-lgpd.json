@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# GRC 01 — Mapeamento de Dados Pessoais & Minimização (LGPD)\n\n## Contexto (Privacidade & LGPD)\nAnalise um registro de operações de tratamento (ROPA) fictício identificando coleta excessiva sem finalidade clara e prazo de retenção indefinido.\n\n- **URL local:** `http://127.0.0.1:8085/grc/mapeamento-lgpd`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc/mapeamento-lgpd`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/grc/mapeamento-lgpd` para capturar o cabeçalho `X-GRC-LGPD`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
-  "gabarito": "# Gabarito — GRC 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC-LGPD):\ncurl -sI http://$ALVO/grc/mapeamento-lgpd | grep -i X-GRC-LGPD\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Aplicar princípio da necessidade/minimização, documentar base legal no ROPA e definir política clara de descarte.\n"
+  "gabarito": "# Gabarito — GRC 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC-LGPD):\ncurl -sI http://$ALVO/grc/mapeamento-lgpd | grep -i X-GRC-LGPD\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Aplicar princípio da necessidade/minimização, documentar base legal no ROPA e definir política clara de descarte.\n",
+  "quiz": [
+    {
+      "id": "quiz-grc-333-1",
+      "pergunta": "Na revisão de um Registro de Operações de Tratamento (ROPA) sob a ótica da LGPD, quais princípios são violados quando se coleta dados extras 'para uso futuro' sem prazo de descarte?",
+      "opcoes": [
+        "Segurança física e redundância RAID",
+        "Finalidade, adequação e necessidade (minimização de dados), além da definição de ciclo de vida e retenção",
+        "Portabilidade automática de código-fonte aberto",
+        "Criptografia assimétrica de camada de enlace"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Dados pessoais devem ser coletados apenas para propósitos legítimos, específicos e informados (finalidade), limitados ao mínimo necessário e eliminados após o término do tratamento.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-grc-333-2",
+      "pergunta": "Por que manter um inventário atualizado de dados pessoais e bases legais reduz também o risco técnico de incidentes?",
+      "opcoes": [
+        "Porque dispensa backups e patches de segurança nos servidores",
+        "Porque permite priorizar criptografia, controle de acesso, anonimização e plano de resposta sobre os ativos realmente críticos",
+        "Porque transforma dados sensíveis em metadados públicos automaticamente",
+        "Porque elimina a necessidade de autenticação multifator"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Não é possível proteger adequadamente o que não se conhece; governança e engenharia de privacidade orientam onde aplicar controles técnicos mais rígidos.",
+      "pontos": 25
+    }
+  ]
 }

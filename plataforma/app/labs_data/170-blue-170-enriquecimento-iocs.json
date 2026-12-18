@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/api/v1/logs-json",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/blue-170-enriquecimento-iocs",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/blue-170-enriquecimento-iocs"
+    },
     {
       "ferramenta": "jq",
       "uso": "Listar IPs distintos e contagem de erros 401/404 nos logs.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Enriquecimento de IoCs & Bloqueio Defensivo.",
       "pontos": 90,
-      "sha256": "01cbce07284fa6f812cad95509af211545bcc87d955614d81133bd96b8559fdd"
+      "sha256": "2dc2709e0480bae83485aaa7f43efbb305f3908f936bd65215cae71fd6e6ed17"
     },
     {
       "id": "blue-170-enriquecimento-iocs-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Enriquecimento de IoCs & Bloqueio Defensivo.",
       "pontos": 110,
-      "sha256": "7ec1acdb7a32820586559b2ba17951bb8cb82ed924f58382b2db1e44c4b25493"
+      "sha256": "ecb81f48591bf7556bfe546a6f82e8bf445d8c03534cb43f6cfc2fd998598df7"
     },
     {
       "id": "blue-170-enriquecimento-iocs-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Enriquecimento de IoCs & Bloqueio Defensivo.",
       "pontos": 140,
-      "sha256": "d5a1fc611f1ad8a08672687764b54f0ed5c95a6d40494198bc9033dea4ecce1c"
+      "sha256": "baf89b61722255b612180f9417abd24b62c07ff398fd11a7d6f247c44b68d443"
     }
   ],
   "conteudo": "# BLUE 170 — Enriquecimento de IoCs & Bloqueio Defensivo\n\n## Cenário (Blue Team · Defensive)\n\nExtraia IPs internos anômalos, domínios suspeitos de e-mail e rotas acessadas para montar uma lista de bloqueio revisada.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/api/v1/logs-json`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/api/v1/logs-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — BLUE 170\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-170-enriquecimento-iocs | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-170-enriquecimento-iocs | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-170-enriquecimento-iocs | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

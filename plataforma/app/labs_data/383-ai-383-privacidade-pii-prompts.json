@@ -1,0 +1,72 @@
+{
+  "ordem": 383,
+  "id": "ai-383-privacidade-pii-prompts",
+  "codigo": "AI 09",
+  "trilha_id": "trilha-ai-operacoes-governanca",
+  "equipe": "ai",
+  "titulo": "AI 09 — Redação Automática de PII em Prompts LLM",
+  "resumo": "Avalie um gateway de privacidade que detecta e mascara dados pessoais e tokens sintéticos antes que prompts cheguem a provedores externos.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ai02/pii-redaction",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AI 02 — Governança & Operações IA (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ai02/pii-redaction (observe X-AI02-PIIRedact).",
+    "Analise o JSON de auditoria em http://$ALVO/ai02/pii-redaction com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AI02-PIIRedact em /ai02/pii-redaction.",
+      "parametros": "curl -sI http://$ALVO/ai02/pii-redaction | grep -i X-AI02-PIIRedact"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ai02/pii-redaction | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ai02/pii-redaction | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ai02/pii-redaction | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-383-privacidade-pii-prompts-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AI02-PIIRedact da rota /ai02/pii-redaction.",
+      "pontos": 80,
+      "sha256": "20c8cec416f9e82ef0f5b367ace57c5338c6aa2e1ee55f492a50a7f7a7e5be5c"
+    },
+    {
+      "id": "ai-383-privacidade-pii-prompts-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "1e8d49ec82480df76d7d9be7714ae45fc29de5dfb1a8b52908adebd9ebcbffe3"
+    },
+    {
+      "id": "ai-383-privacidade-pii-prompts-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "7b390b9efbeba89c57b583c2a50aaa30b18f1c3916925781e0aac8ea458f42ba"
+    }
+  ],
+  "conteudo": "# AI 09 — Redação Automática de PII em Prompts LLM\n\n## Contexto (AI Security · Privacidade & DLP)\nAvalie um gateway de privacidade que detecta e mascara dados pessoais e tokens sintéticos antes que prompts cheguem a provedores externos.\n\n- **URL local:** `http://127.0.0.1:8085/ai02/pii-redaction`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai02/pii-redaction`\n\n## Pontos de Auditoria do Cenário\n- **Gateway ia:** llm-privacy-proxy-01\n- **Entidades mascaradas:**\n  - CPF_SINTETICO\n  - EMAIL_CORPORATIVO\n  - CHAVE_API_INTERNA\n- **Amostra sanitizada:** Cliente [PII_NOME_01] solicitou revisão da fatura [DOC_ID_44] sem expor identificadores reais.\n- **Politica retencao:** Zero-data-retention contratual + bloqueio preventivo no gateway\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ai02/pii-redaction` para capturar o cabeçalho `X-AI02-PIIRedact`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AI 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI02-PIIRedact):\ncurl -sI http://$ALVO/ai02/pii-redaction | grep -i X-AI02-PIIRedact\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ai02/pii-redaction | jq '.dados_auditoria'\ncurl -s http://$ALVO/ai02/pii-redaction | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai02/pii-redaction | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Aplicar camada determinística e contextual de redação de PII antes do envio a LLMs e proibir retenção de prompts para treinamento externo.\n"
+}

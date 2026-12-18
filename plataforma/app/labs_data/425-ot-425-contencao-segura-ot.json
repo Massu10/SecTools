@@ -1,0 +1,72 @@
+{
+  "ordem": 425,
+  "id": "ot-425-contencao-segura-ot",
+  "codigo": "OT 09",
+  "trilha_id": "trilha-ot-resposta-resiliencia",
+  "equipe": "ot",
+  "titulo": "OT 09 — Contenção em Redes Industriais Preservando Safety",
+  "resumo": "Revise o playbook de contenção de incidentes em ambientes ciberfísicos garantindo que sistemas instrumentados de segurança (SIS) e parada segura tenham prioridade absoluta.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ot02/safe-contain",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador OT 02 — Resposta & Hardening Industrial (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ot02/safe-contain (observe X-OT02-Safety).",
+    "Analise o JSON de auditoria em http://$ALVO/ot02/safe-contain com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-OT02-Safety em /ot02/safe-contain.",
+      "parametros": "curl -sI http://$ALVO/ot02/safe-contain | grep -i X-OT02-Safety"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ot02/safe-contain | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ot02/safe-contain | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ot02/safe-contain | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-425-contencao-segura-ot-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OT02-Safety da rota /ot02/safe-contain.",
+      "pontos": 80,
+      "sha256": "bdae8c2ce8d6d6cbafb274a738278e0700e55da2582c03ac672a80abea6572d1"
+    },
+    {
+      "id": "ot-425-contencao-segura-ot-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "606e5fa4cfb02350d6192c2862923034f8757732def4ca8916e427e6c8e924c5"
+    },
+    {
+      "id": "ot-425-contencao-segura-ot-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "d320788e40d119e68009de18a760c62a2987991ec24866f63c29c9c5c492f890"
+    }
+  ],
+  "conteudo": "# OT 09 — Contenção em Redes Industriais Preservando Safety\n\n## Contexto (OT Security · Resposta & Safety)\nRevise o playbook de contenção de incidentes em ambientes ciberfísicos garantindo que sistemas instrumentados de segurança (SIS) e parada segura tenham prioridade absoluta.\n\n- **URL local:** `http://127.0.0.1:8085/ot02/safe-contain`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot02/safe-contain`\n\n## Pontos de Auditoria do Cenário\n- **Principio inegociavel:** Segurança física (Safety) e integridade de pessoas prevalecem sobre isolamento automático de TI\n- **Etapas playbook:**\n  - Nunca desligar ou isolar CLPs/IHMs abruptamente sem validação da Engenharia de Processo\n  - Contenção inicial ocorre na zona DMZ/IT-OT (jump hosts, acesso remoto e historiadores)\n  - Verificar independência física e lógica do Sistema Instrumentado de Segurança (SIS)\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ot02/safe-contain` para capturar o cabeçalho `X-OT02-Safety`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — OT 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT02-Safety):\ncurl -sI http://$ALVO/ot02/safe-contain | grep -i X-OT02-Safety\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ot02/safe-contain | jq '.dados_auditoria'\ncurl -s http://$ALVO/ot02/safe-contain | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot02/safe-contain | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Executar contenções de rede OT sempre em coordenação direta com a Engenharia de Planta, atuando primeiro na fronteira IT/OT sem comprometer loops de segurança.\n"
+}

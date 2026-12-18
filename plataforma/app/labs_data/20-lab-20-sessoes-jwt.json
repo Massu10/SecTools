@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-20-sessoes-jwt"
   },
   "dicas": [
     "Comece pela etapa 'Revisão de flags de cookies' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Boas práticas de rotação e assinatura' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-20-sessoes-jwt"
+    },
     {
       "ferramenta": "curl -c / -b",
       "uso": "Inspecionar cookies recebidos via Set-Cookie e flags de segurança.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Revisão de flags de cookies",
       "descricao": "Flag obtida ao concluir a etapa de revisão de flags de cookies.",
       "pontos": 60,
-      "sha256": "f861696f34d13702c18a2c83014e2234150135917ce21f8b1b2f3e4ce884f0aa"
+      "sha256": "e37432f4fb06063b6f6c2fe1898b14e7e03a6ec0339ab28f47f465b6adbf5a7e"
     },
     {
       "id": "lab-20-sessoes-jwt-etapa2",
       "titulo": "Etapa 2 — Inspeção de claims e expiração JWT",
       "descricao": "Flag obtida ao concluir a etapa de inspeção de claims e expiração jwt.",
       "pontos": 90,
-      "sha256": "521e9edaf96f9fe6a988684b5bdd0e17e8d354c3b111ff4230d71f6420b72325"
+      "sha256": "74309e25768c13123122e06dc4f3f82b51e20957f6357b01da12742a76e79cb8"
     },
     {
       "id": "lab-20-sessoes-jwt-etapa3",
       "titulo": "Etapa 3 — Boas práticas de rotação e assinatura",
       "descricao": "Flag final do laboratório ao concluir boas práticas de rotação e assinatura.",
       "pontos": 100,
-      "sha256": "a76449e27fc304171fbea9f0ca68203461982ddf77717a971453c5007e929616"
+      "sha256": "ac580a2c88d172fb132fd7bed1be69c5db396fbcb09ffabe828b122eda739dd7"
     }
   ],
   "conteudo": "# LAB 20 — Sessões, Cookies & Tokens JWT\n\n## Visão Geral\n\nVerifique atributos HttpOnly, Secure, SameSite em cookies e inspecione a estrutura (Header/Payload) e expiração de JWTs.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Revisão de flags de cookies\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em revisão de flags de cookies.\n\n### Etapa 2 — Inspeção de claims e expiração JWT\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar inspeção de claims e expiração jwt.\n\n### Etapa 3 — Boas práticas de rotação e assinatura\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para boas práticas de rotação e assinatura.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 20\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-20-sessoes-jwt | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-20-sessoes-jwt | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-20-sessoes-jwt | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

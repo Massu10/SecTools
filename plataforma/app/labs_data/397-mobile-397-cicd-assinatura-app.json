@@ -1,0 +1,72 @@
+{
+  "ordem": 397,
+  "id": "mobile-397-cicd-assinatura-app",
+  "codigo": "MOB 11",
+  "trilha_id": "trilha-mobile-apis-resiliencia",
+  "equipe": "mobile",
+  "titulo": "MOB 11 — Proteção de Keystore e Pipeline de Release Mobile",
+  "resumo": "Audite a esteira de build mobile para garantir que chaves de assinatura residam em cofre/HSM isolado, com aprovação de release e builds reproduzíveis.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/mobile02/signing-ci",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Mobile 02 — Resiliência & MASVS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/mobile02/signing-ci (observe X-Mob02-SigningCI).",
+    "Analise o JSON de auditoria em http://$ALVO/mobile02/signing-ci com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Mob02-SigningCI em /mobile02/signing-ci.",
+      "parametros": "curl -sI http://$ALVO/mobile02/signing-ci | grep -i X-Mob02-SigningCI"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/mobile02/signing-ci | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/mobile02/signing-ci | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/mobile02/signing-ci | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mobile-397-cicd-assinatura-app-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Mob02-SigningCI da rota /mobile02/signing-ci.",
+      "pontos": 80,
+      "sha256": "c8a7cea5767f8b62b7e22a706250144ff3bfd463c28004978ee57b8b54effec6"
+    },
+    {
+      "id": "mobile-397-cicd-assinatura-app-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "0907f2eaaf490f68a472cb4f8e6629d657c13dcd4ed08d30cc68ba9f51c59d00"
+    },
+    {
+      "id": "mobile-397-cicd-assinatura-app-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "748bb6d9168940e67216b101067e6e9487b599738e74f95dbb080c51481128a6"
+    }
+  ],
+  "conteudo": "# MOB 11 — Proteção de Keystore e Pipeline de Release Mobile\n\n## Contexto (Mobile Security · CI/CD & Assinatura)\nAudite a esteira de build mobile para garantir que chaves de assinatura residam em cofre/HSM isolado, com aprovação de release e builds reproduzíveis.\n\n- **URL local:** `http://127.0.0.1:8085/mobile02/signing-ci`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile02/signing-ci`\n\n## Pontos de Auditoria do Cenário\n- **Esteira:** mobile-release-pipeline-prod\n- **Controles assinatura:**\n  - `keystore_no_repositorio`: False\n  - `custodia_chave`: Cofre/HSM gerenciado acessível apenas em tag assinada de release\n  - `play_app_signing`: True\n  - `aprovadores_obrigatorios`: 2\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/mobile02/signing-ci` para capturar o cabeçalho `X-Mob02-SigningCI`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — MOB 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mob02-SigningCI):\ncurl -sI http://$ALVO/mobile02/signing-ci | grep -i X-Mob02-SigningCI\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/mobile02/signing-ci | jq '.dados_auditoria'\ncurl -s http://$ALVO/mobile02/signing-ci | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile02/signing-ci | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Nunca versionar keystores em repositórios Git; isolar a etapa de assinatura em ambiente protegido com revisão em duas etapas e registro de proveniência.\n"
+}

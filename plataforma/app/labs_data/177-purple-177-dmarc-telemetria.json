@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/purple-177-dmarc-telemetria",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/purple-177-dmarc-telemetria"
+    },
     {
       "ferramenta": "curl",
       "uso": "Comparar Authentication-Results dos e-mails #1 e #2.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Validação Conjunta: Spoofing de E-mail vs Telemetria.",
       "pontos": 70,
-      "sha256": "4c855f2210e1cdab51ad8a706835b84cdd3991fe18c5f34f572f6d7ea6f5430a"
+      "sha256": "5dc0d203fef15a0a691805b896f81f7b7d282bf5338a7569c50ef643e578dab3"
     },
     {
       "id": "purple-177-dmarc-telemetria-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Validação Conjunta: Spoofing de E-mail vs Telemetria.",
       "pontos": 90,
-      "sha256": "ea09c92e1cd9fd4ca929811caa93c73ad06c675f6d3e4428adc2df2066594e97"
+      "sha256": "6f06bd38308a4220e3462f1ac7c111612986a57745b082aecd37297848c5d479"
     },
     {
       "id": "purple-177-dmarc-telemetria-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Validação Conjunta: Spoofing de E-mail vs Telemetria.",
       "pontos": 110,
-      "sha256": "f8ba12020f8ef55a00c599cd86865e56195ffc7dae56db40d66e1234c225dbe9"
+      "sha256": "8ad5ad0a5f5313d93ab70c0173b13023989e3ff3cba91bb9da8be4a57c3e3c87"
     }
   ],
   "conteudo": "# PURPLE 177 — Validação Conjunta: Spoofing de E-mail vs Telemetria\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nCompare e-mails legítimos e falsificados na caixa postal local para testar a eficácia das regras anti-spoofing.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/webmail/`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/webmail/`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — PURPLE 177\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/purple-177-dmarc-telemetria | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/purple-177-dmarc-telemetria | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/purple-177-dmarc-telemetria | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

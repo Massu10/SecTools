@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   PxCrown,
   PxMedal,
@@ -7,8 +7,13 @@ import {
   PxRefresh,
   PxCloud,
   PxDrive,
+  PxTimer,
+  PxTrophy,
 } from "../Common/PixelUiIcons";
-import { RetroPixelIcon } from "../Common/RetroIcons";
+import { api } from "../../api";
+import { formatarTempo } from "../../utils/achievements";
+import { getDivisionMeta } from "../../utils/divisions";
+import { RetroDivisionIcon, RetroCrownIcon, RetroPixelIcon } from "../Common/RetroIcons";
 
 function contarLabs(u) {
   if (!u) return 0;
@@ -29,6 +34,8 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
     3: { label: "3º", cls: "podium-third", icon: <PxAward size={24} />, tag: "Bronze" },
   }[place];
 
+  const streak = Number(user?.streak_atual || 0);
+
   return (
     <div className={`podium-col ${config.cls}`}>
       <div className={`podium-player ${user ? "" : "empty"} ${isCurrentUser ? "is-me" : ""}`}>
@@ -36,8 +43,12 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
         {user ? (
           <>
             <strong className="podium-name">@{user.apelido}</strong>
+            {user.titulo_equipado && (
+              <div className="user-title-tag">« {user.titulo_equipado} »</div>
+            )}
             <div className="podium-meta">
               <span className="badge neon">{user.nivel || "Iniciante"}</span>
+              {streak > 0 && <span className="badge reward">🔥 {streak}d</span>}
               {isCurrentUser && <span className="badge ok">Você</span>}
             </div>
             <div className="podium-score">{user.pontos || 0} PTS</div>
@@ -67,8 +78,12 @@ function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
 }
 
 export default function RankingView({ usuarios, usuarioAtivo, totalLabs, rankingMeta, onRefresh }) {
+  const [aba, setAba] = useState("geral");
   const [atualizando, setAtualizando] = useState(false);
   const [syncMsg, setSyncMsg] = useState("");
+  const [speedrunBosses, setSpeedrunBosses] = useState([]);
+  const [loadingSpeedrun, setLoadingSpeedrun] = useState(false);
+  const [speedrunErro, setSpeedrunErro] = useState("");
 
   const top10 = usuarios.slice(0, 10);
   const first = usuarios[0] || null;
@@ -82,10 +97,32 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
     ? usuarios.findIndex((u) => ehMesmoUsuario(u, usuarioAtivo)) + 1
     : 0;
 
+  async function carregarSpeedrun() {
+    setLoadingSpeedrun(true);
+    setSpeedrunErro("");
+    try {
+      const res = await api.rankingSpeedrun();
+      setSpeedrunBosses(res.bosses || []);
+    } catch (err) {
+      setSpeedrunErro(err.message || "Não foi possível carregar o ranking de Speedrun.");
+    } finally {
+      setLoadingSpeedrun(false);
+    }
+  }
+
+  useEffect(() => {
+    if (aba === "speedrun") {
+      carregarSpeedrun();
+    }
+  }, [aba]);
+
   async function handleRefresh() {
     setAtualizando(true);
     setSyncMsg("");
     try {
+      if (aba === "speedrun") {
+        await carregarSpeedrun();
+      }
       const res = await onRefresh?.();
       if (res?.fonte === "google_sheets") {
         setSyncMsg("Ranking atualizado diretamente da planilha no Google Drive!");
@@ -144,108 +181,230 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
           )}
         </div>
 
+        {/* Abas do Ranking */}
+        <div className="ranking-tabs" role="tablist" aria-label="Modos de Ranking">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={aba === "geral"}
+            className={`view-mode-btn ${aba === "geral" ? "active" : ""}`}
+            onClick={() => setAba("geral")}
+          >
+            <PxTrophy size={15} />
+            Pódio &amp; Top 10
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={aba === "speedrun"}
+            className={`view-mode-btn ${aba === "speedrun" ? "active" : ""}`}
+            onClick={() => setAba("speedrun")}
+          >
+            <PxTimer size={15} />
+            Speedrun (Bosses)
+          </button>
+        </div>
+
         {syncMsg && (
           <div className="alert info" style={{ marginTop: 12, marginBottom: 0 }}>
             {syncMsg}
           </div>
         )}
 
-        {/* Pódio visual: 2º - 1º - 3º */}
-        <div className="podium-stage">
-          <PodiumSlot
-            place={2}
-            user={second}
-            isCurrentUser={ehMesmoUsuario(second, usuarioAtivo)}
-            totalLabs={totalLabs}
-          />
-          <PodiumSlot
-            place={1}
-            user={first}
-            isCurrentUser={ehMesmoUsuario(first, usuarioAtivo)}
-            totalLabs={totalLabs}
-          />
-          <PodiumSlot
-            place={3}
-            user={third}
-            isCurrentUser={ehMesmoUsuario(third, usuarioAtivo)}
-            totalLabs={totalLabs}
-          />
-        </div>
+        {aba === "geral" && (
+          /* Pódio visual: 2º - 1º - 3º */
+          <div className="podium-stage">
+            <PodiumSlot
+              place={2}
+              user={second}
+              isCurrentUser={ehMesmoUsuario(second, usuarioAtivo)}
+              totalLabs={totalLabs}
+            />
+            <PodiumSlot
+              place={1}
+              user={first}
+              isCurrentUser={ehMesmoUsuario(first, usuarioAtivo)}
+              totalLabs={totalLabs}
+            />
+            <PodiumSlot
+              place={3}
+              user={third}
+              isCurrentUser={ehMesmoUsuario(third, usuarioAtivo)}
+              totalLabs={totalLabs}
+            />
+          </div>
+        )}
       </div>
 
-      <div className="card">
-        <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
-          <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
-            <PxFlag size={17} />
-            Top 10 Jogadores
-          </h3>
-          <span className="badge accent">
-            Exibindo {top10.length} de {usuarios.length} jogador(es)
-          </span>
-        </div>
+      {aba === "geral" ? (
+        <div className="card">
+          <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+            <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+              <PxFlag size={17} />
+              Top 10 Jogadores
+            </h3>
+            <span className="badge accent">
+              Exibindo {top10.length} de {usuarios.length} jogador(es)
+            </span>
+          </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th style={{ width: 70 }}>Pos.</th>
-              <th>Nickname</th>
-              <th>Nível</th>
-              <th>Flags</th>
-              <th>Labs</th>
-              <th style={{ textAlign: "right" }}>Pontuação</th>
-            </tr>
-          </thead>
-          <tbody>
-            {top10.length === 0 ? (
+          <table>
+            <thead>
               <tr>
-                <td colSpan={6} style={{ color: "var(--muted)", textAlign: "center", padding: 24 }}>
-                  Nenhum jogador pontuou ainda.
-                </td>
+                <th style={{ width: 70 }}>Pos.</th>
+                <th>Nickname</th>
+                <th>Nível</th>
+                <th>Streak</th>
+                <th>Flags</th>
+                <th>Labs</th>
+                <th style={{ textAlign: "right" }}>Pontuação</th>
               </tr>
-            ) : (
-              top10.map((u, idx) => {
-                const pos = idx + 1;
-                const isMe = ehMesmoUsuario(u, usuarioAtivo);
-                const totalFlags =
-                  typeof u.total_flags === "number"
-                    ? u.total_flags
-                    : Object.values(u.flags_capturadas || {}).reduce(
-                        (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
-                        0
-                      );
-                const rankCls =
-                  pos === 1 ? "rank-gold" : pos === 2 ? "rank-cyan" : pos === 3 ? "rank-magenta" : "";
+            </thead>
+            <tbody>
+              {top10.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ color: "var(--muted)", textAlign: "center", padding: 24 }}>
+                    Nenhum jogador pontuou ainda.
+                  </td>
+                </tr>
+              ) : (
+                top10.map((u, idx) => {
+                  const pos = idx + 1;
+                  const isMe = ehMesmoUsuario(u, usuarioAtivo);
+                  const streak = Number(u.streak_atual || 0);
+                  const totalFlags =
+                    typeof u.total_flags === "number"
+                      ? u.total_flags
+                      : Object.values(u.flags_capturadas || {}).reduce(
+                          (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
+                          0
+                        );
+                  const rankCls =
+                    pos === 1 ? "rank-gold" : pos === 2 ? "rank-cyan" : pos === 3 ? "rank-magenta" : "";
 
+                  return (
+                    <tr key={u.id || u.apelido} className={isMe ? "ranking-row-me" : ""}>
+                      <td>
+                        <span className={`rank-pill ${rankCls}`}>#{pos}</span>
+                      </td>
+                      <td>
+                        <div>
+                          <strong>@{u.apelido}</strong>
+                          {isMe && (
+                            <span className="badge ok" style={{ marginLeft: 8 }}>
+                              Você
+                            </span>
+                          )}
+                        </div>
+                        {u.titulo_equipado && (
+                          <div className="user-title-tag">« {u.titulo_equipado} »</div>
+                        )}
+                      </td>
+                      <td>
+                        <span className="badge neon">{u.nivel || "Iniciante"}</span>
+                      </td>
+                      <td>
+                        {streak > 0 ? (
+                          <span className="badge reward">🔥 {streak}d</span>
+                        ) : (
+                          <span style={{ color: "var(--muted)" }}>—</span>
+                        )}
+                      </td>
+                      <td>{totalFlags}</td>
+                      <td>
+                        {contarLabs(u)}/{totalLabs}
+                      </td>
+                      <td style={{ textAlign: "right" }}>
+                        <strong className="ranking-pts">{u.pontos || 0} pts</strong>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="card">
+          <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
+            <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+              <RetroCrownIcon size={18} />
+              Melhores Tempos por Boss (Speedrun)
+            </h3>
+            <span className="badge accent">{speedrunBosses.length} Boss(es) no catálogo</span>
+          </div>
+
+          {speedrunErro && <div className="alert error">{speedrunErro}</div>}
+
+          {loadingSpeedrun ? (
+            <p style={{ color: "var(--muted)", textAlign: "center", padding: 24 }}>
+              Carregando tempos de Speedrun...
+            </p>
+          ) : speedrunBosses.length === 0 ? (
+            <p style={{ color: "var(--muted)", textAlign: "center", padding: 24 }}>
+              Nenhum Boss cadastrado encontrado.
+            </p>
+          ) : (
+            <div className="speedrun-grid">
+              {speedrunBosses.map((boss) => {
+                const divMeta = getDivisionMeta(boss.equipe);
                 return (
-                  <tr key={u.id || u.apelido} className={isMe ? "ranking-row-me" : ""}>
-                    <td>
-                      <span className={`rank-pill ${rankCls}`}>#{pos}</span>
-                    </td>
-                    <td>
-                      <strong>@{u.apelido}</strong>
-                      {isMe && (
-                        <span className="badge ok" style={{ marginLeft: 8 }}>
-                          Você
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      <span className="badge neon">{u.nivel || "Iniciante"}</span>
-                    </td>
-                    <td>{totalFlags}</td>
-                    <td>
-                      {contarLabs(u)}/{totalLabs}
-                    </td>
-                    <td style={{ textAlign: "right" }}>
-                      <strong className="ranking-pts">{u.pontos || 0} pts</strong>
-                    </td>
-                  </tr>
+                  <div key={boss.lab_id} className={`speedrun-card team-${boss.equipe || "red"}`}>
+                    <div className="speedrun-card-head">
+                      <div className="row" style={{ gap: 8 }}>
+                        <RetroDivisionIcon id={boss.equipe || "red"} size={20} />
+                        <div>
+                          <div className="row" style={{ gap: 6 }}>
+                            <span className={`badge team-${boss.equipe || "red"}`}>{divMeta.short}</span>
+                            <span className="badge boss">{boss.codigo || "BOSS"}</span>
+                          </div>
+                          <strong className="speedrun-boss-title">{boss.titulo}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {Array.isArray(boss.top) && boss.top.length > 0 ? (
+                      <div className="speedrun-list">
+                        {boss.top.map((entry, idx) => {
+                          const pos = idx + 1;
+                          const rankCls =
+                            pos === 1
+                              ? "rank-gold"
+                              : pos === 2
+                                ? "rank-cyan"
+                                : pos === 3
+                                  ? "rank-magenta"
+                                  : "";
+                          return (
+                            <div key={`${entry.apelido}-${idx}`} className="speedrun-row">
+                              <div className="row" style={{ gap: 8 }}>
+                                <span className={`rank-pill ${rankCls}`}>#{pos}</span>
+                                <div>
+                                  <strong>@{entry.apelido}</strong>
+                                  {entry.titulo_equipado && (
+                                    <div className="user-title-tag">« {entry.titulo_equipado} »</div>
+                                  )}
+                                </div>
+                              </div>
+                              <span className="badge timer-pill">
+                                <PxTimer size={12} /> {formatarTempo(entry.segundos)}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="speedrun-empty">
+                        Sem tempo registrado ainda. Seja o primeiro a derrotar este Boss!
+                      </div>
+                    )}
+                  </div>
                 );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

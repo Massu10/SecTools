@@ -10,6 +10,9 @@ import {
   PxContainer,
   PxSparkles,
   PxTimer,
+  PxCopy,
+  PxCheck,
+  PxAward,
 } from "../Common/PixelUiIcons";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
@@ -24,8 +27,24 @@ import {
 } from "../Common/RetroIcons";
 import { getDivisionMeta } from "../../utils/divisions";
 import { formatarTempo } from "../../utils/achievements";
+import {
+  playFlagSound,
+  playBossClearSound,
+  playErrorSound,
+} from "../../utils/arcadeFx";
 import LabControlBar from "./LabControlBar";
 import FlagsPanel from "./FlagsPanel";
+
+function resolverComandoKali(cmd, destinoKali, hostKali) {
+  const bruto = String(cmd?.parametros || cmd?.ferramenta || "").trim();
+  return bruto
+    .replace(/\$\{ALVO\}|\$ALVO/g, destinoKali)
+    .replace(/web-labs:8085/g, `${hostKali}:8085`)
+    .replace(/app-interativo:8086/g, `${hostKali}:8086`)
+    .replace(/\balvo-rede\b/g, hostKali)
+    .replace(/\bALVO(?=:)/g, hostKali)
+    .replace(/\bALVO\b/g, destinoKali);
+}
 
 export default function LabDetailView({
   lab,
@@ -34,6 +53,7 @@ export default function LabDetailView({
   onGoLab,
   onLabAtivoChange,
   onRefreshUser,
+  onNotifyToast,
 }) {
   const [subtab, setSubtab] = useState("roteiro");
   const [gabaritoVisivel, setGabaritoVisivel] = useState(false);
@@ -45,21 +65,38 @@ export default function LabDetailView({
   const [feedbacks, setFeedbacks] = useState({});
   const [enviandoId, setEnviandoId] = useState("");
 
+  // Copiar comandos Kali
+  const [cmdCopiadoIdx, setCmdCopiadoIdx] = useState(-1);
+
+  // Quiz conceitual
+  const [quizFeedbacks, setQuizFeedbacks] = useState({});
+  const [quizEnviandoId, setQuizEnviandoId] = useState("");
+
+  // Write-up pessoal
+  const [writeupTexto, setWriteupTexto] = useState(usuarioAtivo?.writeups?.[lab.id] || "");
+  const [writeupPreview, setWriteupPreview] = useState(false);
+  const [salvandoWriteup, setSalvandoWriteup] = useState(false);
+  const [writeupMsg, setWriteupMsg] = useState({ tipo: "", texto: "" });
+
   // Estado do ambiente Docker do lab (1 clique)
   const [labStatus, setLabStatus] = useState(null);
   const [loadingStatus, setLoadingStatus] = useState(false);
   const [acaoEmCurso, setAcaoEmCurso] = useState("");
   const [msgAmbiente, setMsgAmbiente] = useState({ tipo: "", texto: "" });
 
+  const somAtivo = usuarioAtivo?.som_ativo !== false;
   const flagsDef = lab.flags || [];
+  const quizDef = lab.quiz || [];
   const capturadasSet = new Set(usuarioAtivo?.flags_capturadas?.[lab.id] || []);
+  const quizzesConcluidosSet = new Set(usuarioAtivo?.quizzes_concluidos?.[lab.id] || []);
   const totalFlags = flagsDef.length;
   const totalCapturadas = flagsDef.filter((f) => capturadasSet.has(f.id)).length;
   const concluido = Boolean(usuarioAtivo?.labs_concluidos?.includes(lab.id));
   const pctFlags = totalFlags > 0 ? Math.round((totalCapturadas / totalFlags) * 100) : 0;
-  const usouDica = Boolean((usuarioAtivo?.dicas_usadas?.[lab.id] || []).length > 0);
+  const dicasUsadasCount = (usuarioAtivo?.dicas_usadas?.[lab.id] || []).length;
   const abriuGabarito = Boolean((usuarioAtivo?.gabaritos_abertos || []).includes(lab.id));
   const concluiuSemSpoiler = Boolean((usuarioAtivo?.labs_sem_spoiler || []).includes(lab.id));
+  const concluiuDicaParcial = Boolean((usuarioAtivo?.labs_dica_parcial || []).includes(lab.id));
   const melhorTempo = usuarioAtivo?.tempos_labs?.[lab.id] || 0;
 
   async function carregarStatusLab() {
@@ -82,6 +119,11 @@ export default function LabDetailView({
     setSegundosMissao(0);
     setInputsFlag({});
     setFeedbacks({});
+    setQuizFeedbacks({});
+    setCmdCopiadoIdx(-1);
+    setWriteupTexto(usuarioAtivo?.writeups?.[lab.id] || "");
+    setWriteupPreview(false);
+    setWriteupMsg({ tipo: "", texto: "" });
     setMsgAmbiente({ tipo: "", texto: "" });
     carregarStatusLab();
   }, [lab.id]);
@@ -169,9 +211,45 @@ export default function LabDetailView({
       }));
       if (res.correta) {
         setInputsFlag((prev) => ({ ...prev, [flagId]: "" }));
+        if (res.acabou_de_concluir && lab.is_boss) {
+          playBossClearSound(somAtivo);
+          onNotifyToast?.({
+            tipo: "boss",
+            titulo: "BOSS DERROTADO!",
+            detalhe: `${lab.codigo} — ${lab.titulo} vencido!`,
+          });
+        } else if (res.acabou_de_concluir) {
+          playFlagSound(somAtivo);
+          onNotifyToast?.({
+            tipo: "flag",
+            titulo: "STAGE CLEAR!",
+            detalhe: res.sem_spoiler
+              ? `${lab.codigo} concluído Sem Spoiler (+20% bônus)!`
+              : `${lab.codigo} — ${lab.titulo} 100% concluído!`,
+          });
+        } else {
+          playFlagSound(somAtivo);
+          onNotifyToast?.({
+            tipo: "flag",
+            titulo: "STAGE CLEAR!",
+            detalhe: res.mensagem,
+          });
+        }
+
+        if (Number(res.bonus_missao_diaria || 0) > 0) {
+          onNotifyToast?.({
+            tipo: "daily",
+            titulo: "MISSÃO DO DIA 2×!",
+            detalhe: `Bônus diário de +${res.bonus_missao_diaria} pts creditado!`,
+          });
+        }
+
         await onRefreshUser();
+      } else {
+        playErrorSound(somAtivo);
       }
     } catch (err) {
+      playErrorSound(somAtivo);
       setFeedbacks((prev) => ({
         ...prev,
         [flagId]: { ok: false, texto: err.message },
@@ -181,11 +259,86 @@ export default function LabDetailView({
     }
   }
 
+  async function handleResponderQuiz(quizId, opcaoIdx) {
+    if (!usuarioAtivo || quizEnviandoId) return;
+    setQuizEnviandoId(`${quizId}:${opcaoIdx}`);
+    try {
+      const res = await api.responderQuiz(usuarioAtivo.id, lab.id, quizId, opcaoIdx);
+      setQuizFeedbacks((prev) => ({
+        ...prev,
+        [quizId]: {
+          correta: Boolean(res.correta),
+          opcaoIdx,
+          pontosGanhos: Number(res.pontos_ganhos || 0),
+          jaRespondido: Boolean(res.ja_respondido),
+          explicacao: res.explicacao || "",
+        },
+      }));
+      if (res.correta) {
+        playFlagSound(somAtivo);
+        if (Number(res.pontos_ganhos || 0) > 0) {
+          onNotifyToast?.({
+            tipo: "flag",
+            titulo: "QUIZ CONCLUÍDO!",
+            detalhe: `+${res.pontos_ganhos} pts extras adicionados ao seu perfil.`,
+          });
+        }
+        await onRefreshUser?.();
+      } else {
+        playErrorSound(somAtivo);
+      }
+    } catch (err) {
+      playErrorSound(somAtivo);
+      setQuizFeedbacks((prev) => ({
+        ...prev,
+        [quizId]: { correta: false, opcaoIdx, explicacao: err.message || "Erro ao validar resposta." },
+      }));
+    } finally {
+      setQuizEnviandoId("");
+    }
+  }
+
+  async function handleSalvarWriteup() {
+    if (!usuarioAtivo || salvandoWriteup) return;
+    setSalvandoWriteup(true);
+    setWriteupMsg({ tipo: "", texto: "" });
+    try {
+      await api.salvarWriteup(usuarioAtivo.id, lab.id, writeupTexto);
+      await onRefreshUser?.();
+      setWriteupMsg({
+        tipo: "success",
+        texto: "Write-up salvo! Ele entra automaticamente no seu Portfólio Markdown exportável.",
+      });
+    } catch (err) {
+      setWriteupMsg({ tipo: "error", texto: err.message || "Erro ao salvar write-up." });
+    } finally {
+      setSalvandoWriteup(false);
+    }
+  }
+
   const comoRodar = lab.como_rodar || { resumo: "", portas: [], containers: [] };
   const dockerInfo = labStatus?.docker || {};
   const labOnline = Boolean(dockerInfo.este_lab_ativo);
   const outroAtivo = Boolean(dockerInfo.outro_lab_ativo);
   const dockerDisponivel = Boolean(dockerInfo.disponivel);
+
+  const hostKali = labStatus?.host_kali || "127.0.0.1";
+  const destinoKali =
+    comoRodar?.alvo_host === "app-interativo"
+      ? `${hostKali}:8086`
+      : comoRodar?.alvo_host === "web-labs"
+        ? `${hostKali}:8085`
+        : hostKali;
+
+  function copiarComandoKali(cmd, idx) {
+    const resolvido = resolverComandoKali(cmd, destinoKali, hostKali);
+    navigator.clipboard?.writeText(resolvido);
+    setCmdCopiadoIdx(idx);
+    setTimeout(() => setCmdCopiadoIdx((prev) => (prev === idx ? -1 : prev)), 1600);
+  }
+
+  const quizzesOkCount = quizDef.filter((q) => quizzesConcluidosSet.has(q.id)).length;
+  const temWriteupSalvo = Boolean((usuarioAtivo?.writeups?.[lab.id] || "").trim());
 
   return (
     <section>
@@ -221,18 +374,27 @@ export default function LabDetailView({
             )}
             {concluido ? (
               <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <PxCheckCircle size={13} /> {concluiuSemSpoiler ? "Concluído (+20% Solo)" : "Lab Concluído"}
+                <PxCheckCircle size={13} />{" "}
+                {concluiuSemSpoiler
+                  ? "Concluído (+20% Solo)"
+                  : concluiuDicaParcial
+                    ? "Concluído (+10% 1 Dica)"
+                    : "Lab Concluído"}
               </span>
             ) : (
               <>
-                {!usouDica && !abriuGabarito ? (
-                  <span className="badge bonus-pill" title="Conclua sem abrir dicas nem gabarito para ganhar +20% de bônus">
+                {abriuGabarito ? (
+                  <span className="badge warn">Gabarito aberto (70% pts restantes)</span>
+                ) : dicasUsadasCount === 0 ? (
+                  <span className="badge bonus-pill" title="0 dicas = +20% · 1 dica = +10% · 2+ dicas = 0%">
                     <PxSparkles size={13} /> Bônus Solo +20%
                   </span>
-                ) : abriuGabarito ? (
-                  <span className="badge warn">Gabarito aberto (70% pts restantes)</span>
+                ) : dicasUsadasCount === 1 ? (
+                  <span className="badge reward" title="1 dica usada: ainda garante +10% ao concluir sem gabarito">
+                    <PxSparkles size={13} /> Bônus 1 Dica +10%
+                  </span>
                 ) : (
-                  <span className="badge">Dica aberta (100% pts base)</span>
+                  <span className="badge">2+ dicas abertas (0% bônus · 100% pts base)</span>
                 )}
                 {totalFlags > 0 && (
                   <span className="badge accent">
@@ -310,6 +472,33 @@ export default function LabDetailView({
             onClick={() => setSubtab("dicas")}
           >
             <RetroPixelIcon name="potion" size={17} /> Dicas &amp; Comandos
+          </button>
+          {quizDef.length > 0 && (
+            <button
+              type="button"
+              className={`subtab ${subtab === "quiz" ? "active" : ""}`}
+              onClick={() => setSubtab("quiz")}
+            >
+              <PxAward size={16} /> Quiz Conceitual
+              <span
+                className={`badge ${quizzesOkCount === quizDef.length ? "ok" : "reward"}`}
+                style={{ marginLeft: 4 }}
+              >
+                {quizzesOkCount}/{quizDef.length}
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            className={`subtab ${subtab === "writeup" ? "active" : ""}`}
+            onClick={() => setSubtab("writeup")}
+          >
+            <RetroPixelIcon name="scroll" size={17} /> Meu Write-up
+            {temWriteupSalvo && (
+              <span className="badge ok" style={{ marginLeft: 4 }}>
+                Salvo
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -412,10 +601,14 @@ export default function LabDetailView({
               <RetroPixelIcon name="potion" size={20} />
               Dicas Progressivas
             </h3>
-            <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginTop: 0 }}>
-              Abra uma dica por vez somente quando travar. Concluir sem abrir dicas nem gabarito garante{" "}
-              <strong style={{ color: "var(--reward)" }}>+20% de Bônus Sem Spoiler</strong>.
-            </p>
+            <div className="bonus-ladder-banner">
+              <strong>Escada de Bônus ao concluir (sem gabarito):</strong>{" "}
+              <span className="ladder-step ok">0 dicas = +20%</span>
+              <span>·</span>
+              <span className="ladder-step reward">1 dica = +10%</span>
+              <span>·</span>
+              <span className="ladder-step muted">2+ dicas = 0%</span>
+            </div>
             {(lab.dicas || []).map((dica, idx) => (
               <details
                 className="dica"
@@ -439,7 +632,8 @@ export default function LabDetailView({
                   Instruções de Comandos deste Lab
                 </h3>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginTop: 0 }}>
-                  Ferramentas recomendadas para este cenário e o papel de cada parâmetro.
+                  Ferramentas recomendadas. O botão <strong>Copiar (Kali)</strong> já substitui{" "}
+                  <code>$ALVO</code> por <code>{destinoKali}</code>.
                 </p>
                 <table>
                   <thead>
@@ -447,6 +641,7 @@ export default function LabDetailView({
                       <th>Ferramenta</th>
                       <th>O que faz</th>
                       <th>Parâmetros úteis</th>
+                      <th style={{ width: 132, textAlign: "right" }}>Ação</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -459,6 +654,17 @@ export default function LabDetailView({
                         <td>
                           <code>{cmd.parametros}</code>
                         </td>
+                        <td style={{ textAlign: "right" }}>
+                          <button
+                            type="button"
+                            className={`btn btn-sm copy-cmd-btn ${cmdCopiadoIdx === idx ? "btn-cyan" : "btn-sec"}`}
+                            onClick={() => copiarComandoKali(cmd, idx)}
+                            title={`Copiar comando pronto para Kali (${destinoKali})`}
+                          >
+                            {cmdCopiadoIdx === idx ? <PxCheck size={13} /> : <PxCopy size={13} />}
+                            {cmdCopiadoIdx === idx ? "Copiado!" : "Copiar (Kali)"}
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -468,7 +674,162 @@ export default function LabDetailView({
           </div>
         )}
 
-        {/* Aba 5: Gabarito */}
+        {/* Aba 5: Quiz Conceitual */}
+        {subtab === "quiz" && quizDef.length > 0 && (
+          <div>
+            <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+              <div>
+                <h3 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+                  <PxAward size={19} />
+                  Quiz Conceitual &amp; Defensivo
+                </h3>
+                <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.88rem" }}>
+                  Valide seu entendimento do cenário e acumule pontos bônus extras.
+                </p>
+              </div>
+              <span className={`badge ${quizzesOkCount === quizDef.length ? "ok" : "reward"}`}>
+                {quizzesOkCount}/{quizDef.length} concluída(s)
+              </span>
+            </div>
+
+            <div className="quiz-list">
+              {quizDef.map((q, qIdx) => {
+                const jaOk = quizzesConcluidosSet.has(q.id);
+                const fb = quizFeedbacks[q.id];
+                return (
+                  <div key={q.id} className={`quiz-card ${jaOk ? "is-correct" : ""}`}>
+                    <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
+                      <strong className="quiz-question">
+                        Q{qIdx + 1}. {q.pergunta}
+                      </strong>
+                      <span className={`badge ${jaOk ? "ok" : "reward"}`}>
+                        {jaOk ? "Concluída" : `+${q.pontos || 0} pts`}
+                      </span>
+                    </div>
+
+                    <div className="quiz-options">
+                      {(q.opcoes || []).map((opt, optIdx) => {
+                        const selecionada = fb && fb.opcaoIdx === optIdx;
+                        const clsEstado = selecionada
+                          ? fb.correta
+                            ? "is-right"
+                            : "is-wrong"
+                          : "";
+                        const busy = quizEnviandoId === `${q.id}:${optIdx}`;
+                        return (
+                          <button
+                            key={optIdx}
+                            type="button"
+                            className={`quiz-option ${clsEstado}`}
+                            disabled={Boolean(quizEnviandoId)}
+                            onClick={() => handleResponderQuiz(q.id, optIdx)}
+                          >
+                            <span className="quiz-opt-letter">
+                              {String.fromCharCode(65 + optIdx)}
+                            </span>
+                            <span>{busy ? "Validando..." : opt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {fb && (
+                      <div className={`alert ${fb.correta ? "success" : "error"}`} style={{ marginTop: 10, marginBottom: 0 }}>
+                        <strong>
+                          {fb.correta
+                            ? fb.jaRespondido
+                              ? "Correto! (Questão já pontuada anteriormente)"
+                              : `Correto! +${fb.pontosGanhos} pts`
+                            : "Ops, ainda não!"}
+                        </strong>{" "}
+                        {fb.explicacao}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Aba 6: Meu Write-up */}
+        {subtab === "writeup" && (
+          <div>
+            <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
+              <div>
+                <h3 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+                  <RetroPixelIcon name="scroll" size={19} />
+                  Meu Write-up Técnico (Markdown)
+                </h3>
+                <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.86rem" }}>
+                  Documente sua metodologia, comandos usados e recomendações defensivas. Tudo que você
+                  salvar aqui é exportado automaticamente no seu Portfólio Markdown!
+                </p>
+              </div>
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn btn-sec btn-sm"
+                  onClick={() => setWriteupPreview((v) => !v)}
+                >
+                  {writeupPreview ? "Editar Markdown" : "Pré-visualizar"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-cyan btn-sm"
+                  disabled={salvandoWriteup}
+                  onClick={handleSalvarWriteup}
+                >
+                  <PxCheck size={14} />
+                  {salvandoWriteup ? "Salvando..." : "Salvar Write-up"}
+                </button>
+              </div>
+            </div>
+
+            {writeupMsg.texto && (
+              <div className={`alert ${writeupMsg.tipo}`} style={{ marginBottom: 12 }}>
+                {writeupMsg.texto}
+              </div>
+            )}
+
+            {writeupPreview ? (
+              <div className="writeup-preview-box">
+                {writeupTexto.trim() ? (
+                  <div dangerouslySetInnerHTML={{ __html: renderMarkdown(writeupTexto) }} />
+                ) : (
+                  <p style={{ margin: 0, color: "var(--muted)" }}>
+                    Nada escrito ainda. Alterne para "Editar Markdown" para registrar suas notas.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <>
+                <textarea
+                  className="writeup-editor"
+                  rows={11}
+                  placeholder={`## Resumo da investigação (${lab.codigo})\n- Ferramentas utilizadas:\n- Evidências coletadas:\n- Mitigação / Hardening recomendado:`}
+                  value={writeupTexto}
+                  onChange={(e) => setWriteupTexto(e.target.value)}
+                />
+                <div className="row" style={{ justifyContent: "space-between", marginTop: 8 }}>
+                  <small style={{ color: "var(--muted)" }}>
+                    {writeupTexto.length} caracteres · Suporta Markdown básico (`**negrito**`, `` `código` ``, listas).
+                  </small>
+                  <button
+                    type="button"
+                    className="btn btn-cyan btn-sm"
+                    disabled={salvandoWriteup}
+                    onClick={handleSalvarWriteup}
+                  >
+                    {salvandoWriteup ? "Salvando..." : "Salvar Write-up"}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Aba 7: Gabarito */}
         {subtab === "gabarito" && (
           <div>
             <div className="row" style={{ justifyContent: "space-between" }}>

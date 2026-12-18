@@ -3,9 +3,14 @@ import { DIVISION_IDS } from "./divisions";
 /**
  * Calcula o estado de desbloqueio sequencial das trilhas por equipe.
  * A 1ª trilha de cada divisão começa desbloqueada; cada trilha seguinte exige 100%
- * dos labs da trilha anterior concluídos.
+ * dos labs da trilha anterior concluídos (exceto quando modoLivre === true).
  */
-export function calcularProgressoTrilhas(trilhas = [], labs = [], concluidosInput = []) {
+export function calcularProgressoTrilhas(
+  trilhas = [],
+  labs = [],
+  concluidosInput = [],
+  modoLivre = false
+) {
   const concluidos = concluidosInput instanceof Set ? concluidosInput : new Set(concluidosInput || []);
   const mapa = {};
 
@@ -21,7 +26,11 @@ export function calcularProgressoTrilhas(trilhas = [], labs = [], concluidosInpu
       const feitos = labsTrilha.filter((l) => concluidos.has(l.id)).length;
       const pct = total > 0 ? Math.round((feitos / total) * 100) : 0;
       const concluida = total > 0 && feitos === total;
-      const desbloqueada = idx === 0 ? true : anteriorDesbloqueada && anteriorConcluida;
+      const desbloqueada = modoLivre
+        ? true
+        : idx === 0
+          ? true
+          : anteriorDesbloqueada && anteriorConcluida;
 
       mapa[trilha.id] = {
         desbloqueada,
@@ -44,10 +53,17 @@ export function calcularProgressoTrilhas(trilhas = [], labs = [], concluidosInpu
   return mapa;
 }
 
-export function verificarAcessoLabUI(labId, trilhas = [], labs = [], concluidosInput = []) {
+export function verificarAcessoLabUI(
+  labId,
+  trilhas = [],
+  labs = [],
+  concluidosInput = [],
+  modoLivre = false
+) {
   const lab = labs.find((l) => l.id === labId);
   if (!lab) return { permitido: false, motivo: "Laboratório não encontrado." };
-  const progresso = calcularProgressoTrilhas(trilhas, labs, concluidosInput);
+  if (modoLivre) return { permitido: true, motivo: "" };
+  const progresso = calcularProgressoTrilhas(trilhas, labs, concluidosInput, modoLivre);
   const info = progresso[lab.trilha_id];
   if (info && !info.desbloqueada) {
     return {

@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/certificados",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-219-hmac-tempo-constante",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-219-hmac-tempo-constante"
+    },
     {
       "ferramenta": "curl",
       "uso": "Obter HMAC_DEMO_MSG e HMAC_DEMO_KEY em /crypto/certificados.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Comparação em Tempo Constante (hmac.compare_digest).",
       "pontos": 80,
-      "sha256": "3016898f0a2328c5ef1376aeeefb867d4827a26f95bcf33ced615ee8e48fe35f"
+      "sha256": "a37f614e49f294bb1f133cee2063adf1c80976c14d7d129eba8954f2b338a3cf"
     },
     {
       "id": "crypto-219-hmac-tempo-constante-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Comparação em Tempo Constante (hmac.compare_digest).",
       "pontos": 100,
-      "sha256": "f5694a3cc4a29ea0b8d678f8fca0afab3a17ce6961ed85851bd1e3197612af6a"
+      "sha256": "07cf5e3cc9236e26557d46f7a53d57b04a77fc61ef772a55dcea34656c8127e4"
     },
     {
       "id": "crypto-219-hmac-tempo-constante-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Comparação em Tempo Constante (hmac.compare_digest).",
       "pontos": 130,
-      "sha256": "39ae62a742f0b59d6b6958b902a2613e80a047f2da923cd4ca62bf49ed67f9cc"
+      "sha256": "39c2c94dbc5111b1f7a1e5f3fbb8af3818547626b4efe888919a44c94f0346a8"
     }
   ],
   "conteudo": "# CRYPTO 219 — Comparação em Tempo Constante (hmac.compare_digest)\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nCompreenda ataques de temporização (timing side-channel) em comparações == e valide digests HMAC corretamente em Python.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/certificados`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/crypto/certificados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 219\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-219-hmac-tempo-constante | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-219-hmac-tempo-constante | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-219-hmac-tempo-constante | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -5,8 +5,18 @@ import {
   PxTrophy,
   PxChevronsUpDown,
   PxSparkles,
+  PxCheckCircle,
+  PxCompass,
+  PxChevronDown,
+  PxChevronRight,
 } from "../Common/PixelUiIcons";
-import { RetroDivisionIcon, RetroLabStatusLed, RetroPixelIcon } from "../Common/RetroIcons";
+import {
+  RetroDivisionIcon,
+  RetroLabStatusLed,
+  RetroPixelIcon,
+  RetroCrownIcon,
+  RetroLockIcon,
+} from "../Common/RetroIcons";
 import { calcularProgressoTrilhas } from "../../utils/progression";
 import { DIVISIONS, DIVISION_IDS, getDivisionMeta } from "../../utils/divisions";
 import DivisionSwitcher from "./DivisionSwitcher";
@@ -38,6 +48,9 @@ export default function TracksView({
   usuarioAtivo,
   trilhas,
   labs,
+  carreiras = [],
+  missaoDiaria = null,
+  modoLivre = false,
   labAtivo,
   labAcaoId,
   labErro,
@@ -46,11 +59,15 @@ export default function TracksView({
   onStartLab,
   onStopActiveLab,
   onGoUsers,
+  onToggleModoLivre,
 }) {
   const [abertas, setAbertas] = useState(carregarAbertas);
   const [equipeFiltro, setEquipeFiltro] = useState(carregarEquipe);
+  const [modoVisao, setModoVisao] = useState("divisoes");
+  const [carreiraTrilhasAbertas, setCarreiraTrilhasAbertas] = useState({});
   const [buscaTexto, setBuscaTexto] = useState("");
   const [toolFiltro, setToolFiltro] = useState("");
+  const [togglingLivre, setTogglingLivre] = useState(false);
 
   const concluidos = useMemo(
     () => new Set(usuarioAtivo?.labs_concluidos || []),
@@ -82,8 +99,8 @@ export default function TracksView({
   }, [trilhas, labs, concluidos]);
 
   const progressoTrilhas = useMemo(
-    () => calcularProgressoTrilhas(trilhas, labs, concluidos),
-    [trilhas, labs, concluidos]
+    () => calcularProgressoTrilhas(trilhas, labs, concluidos, modoLivre),
+    [trilhas, labs, concluidos, modoLivre]
   );
 
   const divisaoAtual = getDivisionMeta(equipeFiltro);
@@ -103,8 +120,30 @@ export default function TracksView({
       const candidato = labs.find((l) => l.trilha_id === trilha.id && !concluidos.has(l.id));
       if (candidato) return candidato;
     }
-    return null;
+    return labs.find((l) => !concluidos.has(l.id)) || labs[0] || null;
   }, [trilhasDesbloqueadasVisiveis, labs, concluidos]);
+
+  const labContinuar = useMemo(() => {
+    if (usuarioAtivo?.ultimo_lab_id) {
+      const ultimo = labs.find((l) => l.id === usuarioAtivo.ultimo_lab_id);
+      if (ultimo && (modoLivre || progressoTrilhas[ultimo.trilha_id]?.desbloqueada !== false)) {
+        return { lab: ultimo, origem: "ultimo" };
+      }
+    }
+    if (proximoLabRecomendado) {
+      return { lab: proximoLabRecomendado, origem: "recomendado" };
+    }
+    return null;
+  }, [usuarioAtivo?.ultimo_lab_id, labs, modoLivre, progressoTrilhas, proximoLabRecomendado]);
+
+  const missaoConcluidaHoje = Boolean(
+    missaoDiaria?.data &&
+      Array.isArray(usuarioAtivo?.missao_diaria_concluida) &&
+      usuarioAtivo.missao_diaria_concluida.includes(missaoDiaria.data)
+  );
+
+  const streakAtual = Number(usuarioAtivo?.streak_atual || 0);
+  const melhorStreak = Number(usuarioAtivo?.melhor_streak || 0);
 
   const filtroAtivo = Boolean(buscaTexto.trim() || toolFiltro);
 
@@ -165,6 +204,22 @@ export default function TracksView({
     });
   }
 
+  async function handleToggleModoLivreClick() {
+    if (!onToggleModoLivre || togglingLivre) return;
+    setTogglingLivre(true);
+    try {
+      await onToggleModoLivre(!modoLivre);
+    } finally {
+      setTogglingLivre(false);
+    }
+  }
+
+  function toggleCarreiraTrilha(chave) {
+    setCarreiraTrilhasAbertas((prev) => ({ ...prev, [chave]: !prev[chave] }));
+  }
+
+  const trilhasMap = useMemo(() => new Map(trilhas.map((t) => [t.id, t])), [trilhas]);
+
   return (
     <section>
       <div className="hero">
@@ -175,13 +230,16 @@ export default function TracksView({
               : "Bem-vindo à Amanhecer Labs"}
           </h1>
           <p>
-            Escolha uma das <strong>6 divisões de cibersegurança</strong>, inicie o lab com 1 clique
-            e desbloqueie as próximas trilhas conforme avança.
+            Escolha uma das <strong>{DIVISIONS.length} divisões de cibersegurança</strong> ou uma
+            trilha de carreira, inicie o lab com 1 clique e avance capturando flags reais.
           </p>
           <div className="row" style={{ marginTop: 14 }}>
             <span className="badge neon">
               Nível: {usuarioAtivo?.nivel || "Iniciante"}
             </span>
+            {usuarioAtivo?.titulo_equipado && (
+              <span className="badge reward">« {usuarioAtivo.titulo_equipado} »</span>
+            )}
             <span className={`badge ${bancoStatus?.conectado_mongodb ? "ok" : "warn"}`}>
               {bancoStatus?.conectado_mongodb ? "MongoDB conectado" : "Modo Local (JSON)"}
             </span>
@@ -189,17 +247,6 @@ export default function TracksView({
               <PxTrophy size={15} />
               Ver Ranking
             </button>
-            {proximoLabRecomendado && (
-              <button
-                type="button"
-                className="btn btn-cyan btn-sm"
-                onClick={() => onSelectLab(proximoLabRecomendado.id)}
-                title={proximoLabRecomendado.titulo}
-              >
-                <PxSparkles size={15} />
-                Continuar: {proximoLabRecomendado.codigo}
-              </button>
-            )}
           </div>
         </div>
 
@@ -219,6 +266,112 @@ export default function TracksView({
               {concluidos.size}/{labs.length}
             </b>
             <small>Labs OK</small>
+          </div>
+        </div>
+      </div>
+
+      {/* Faixa de destaque: Continuar, Missão do Dia (2x XP), Streak e Modo Exploração Livre */}
+      <div className="arcade-spotlight-strip">
+        {/* 1. Continuar de onde parei */}
+        <div className="spotlight-card spotlight-continue">
+          <div className="spotlight-eyebrow">
+            <PxPlay size={13} />
+            {labContinuar?.origem === "ultimo" ? "Continuar de onde parei" : "Próximo Lab Recomendado"}
+          </div>
+          {labContinuar ? (
+            <>
+              <strong className="spotlight-title" title={labContinuar.lab.titulo}>
+                [{labContinuar.lab.codigo}] {labContinuar.lab.titulo}
+              </strong>
+              <div className="spotlight-footer">
+                <span className={`badge team-${labContinuar.lab.equipe || "red"}`}>
+                  {getDivisionMeta(labContinuar.lab.equipe).short}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-cyan btn-sm"
+                  onClick={() => onSelectLab(labContinuar.lab.id)}
+                >
+                  <PxPlay size={13} /> Abrir Lab
+                </button>
+              </div>
+            </>
+          ) : (
+            <small style={{ color: "var(--muted)" }}>Nenhum lab disponível no catálogo.</small>
+          )}
+        </div>
+
+        {/* 2. Missão do Dia (2x XP) */}
+        <div className={`spotlight-card spotlight-daily ${missaoConcluidaHoje ? "is-done" : ""}`}>
+          <div className="spotlight-eyebrow">
+            <PxSparkles size={13} />
+            Missão do Dia · 2× XP
+          </div>
+          {missaoDiaria ? (
+            <>
+              <strong className="spotlight-title" title={missaoDiaria.titulo}>
+                [{missaoDiaria.codigo}] {missaoDiaria.titulo}
+              </strong>
+              <div className="spotlight-footer">
+                <span className="badge reward">+{missaoDiaria.pontos_base || 0} pts ×2</span>
+                {missaoConcluidaHoje ? (
+                  <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    <PxCheckCircle size={12} /> Concluída Hoje!
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-sm spotlight-daily-btn"
+                    onClick={() => onSelectLab(missaoDiaria.lab_id)}
+                  >
+                    <PxPlay size={13} /> Jogar Missão
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <small style={{ color: "var(--muted)" }}>Missão diária em preparo...</small>
+          )}
+        </div>
+
+        {/* 3. Ofensiva Diária (Streak) */}
+        <div className={`spotlight-card spotlight-streak ${streakAtual > 0 ? "is-hot" : ""}`}>
+          <div className="spotlight-eyebrow">Ofensiva Diária (Streak)</div>
+          <div className="streak-main">
+            <span className="streak-fire" aria-hidden="true">🔥</span>
+            <strong>{streakAtual} dia(s)</strong>
+          </div>
+          <small className="spotlight-sub">
+            Melhor sequência: <strong>{melhorStreak} dia(s)</strong>
+          </small>
+        </div>
+
+        {/* 4. Toggle Modo Exploração Livre */}
+        <div className={`spotlight-card spotlight-freemode ${modoLivre ? "is-on" : ""}`}>
+          <div className="spotlight-eyebrow">Modo Exploração Livre</div>
+          <div className="spotlight-toggle-row">
+            <div>
+              <strong style={{ display: "block", fontSize: "0.86rem" }}>
+                {modoLivre ? "Todas as trilhas livres" : "Progressão guiada"}
+              </strong>
+              <small style={{ color: "var(--muted)", fontSize: "0.76rem" }}>
+                {modoLivre
+                  ? "Acesse qualquer trilha sem pré-requisito."
+                  : "Ative para explorar qualquer nível."}
+              </small>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={modoLivre}
+              disabled={togglingLivre}
+              className={`mode-toggle-btn ${modoLivre ? "on" : "off"}`}
+              onClick={handleToggleModoLivreClick}
+              title="Alternar Modo Exploração Livre"
+            >
+              <span className="mode-toggle-knob" />
+              <span className="mode-toggle-label">{modoLivre ? "ON" : "OFF"}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -265,98 +418,273 @@ export default function TracksView({
 
       {labErro && <div className="alert error">{labErro}</div>}
 
-      <DivisionSwitcher
-        activeId={divisaoAtual.id}
-        statsPorDivisao={statsPorDivisao}
-        onSelect={selecionarEquipe}
-      />
-
-      <KaliFilterBar
-        divisaoShort={divisaoAtual.short}
-        buscaTexto={buscaTexto}
-        toolFiltro={toolFiltro}
-        totalEncontrados={totalEncontradosFiltro}
-        onBuscaChange={setBuscaTexto}
-        onToolToggle={(tool) => setToolFiltro((prev) => (prev === tool ? "" : tool))}
-        onClear={() => {
-          setBuscaTexto("");
-          setToolFiltro("");
-        }}
-      />
-
-      <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
-        <span style={{ fontSize: "0.84rem", color: "var(--muted)" }}>
-          <strong>{qtdDesbloqueadas}</strong> desbloqueada(s) • <strong>{qtdBloqueadas}</strong>{" "}
-          bloqueada(s). Conclua uma trilha completa para liberar a próxima.
-        </span>
-        <button type="button" className="btn btn-sec btn-sm" onClick={toggleTodas}>
-          <PxChevronsUpDown size={15} />
-          {todasAbertas ? "Recolher abertas" : "Expandir liberadas"}
+      {/* Alternador de visão: Por Divisões vs Modo Carreira */}
+      <div className="view-mode-switch" role="tablist" aria-label="Modo de visualização do catálogo">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modoVisao === "divisoes"}
+          className={`view-mode-btn ${modoVisao === "divisoes" ? "active" : ""}`}
+          onClick={() => setModoVisao("divisoes")}
+        >
+          <PxCompass size={15} />
+          Por Divisões ({DIVISIONS.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modoVisao === "carreiras"}
+          className={`view-mode-btn ${modoVisao === "carreiras" ? "active" : ""}`}
+          onClick={() => setModoVisao("carreiras")}
+        >
+          <PxTrophy size={15} />
+          Modo Carreira ({carreiras.length})
         </button>
       </div>
 
-      {trilhasVisiveis.length > 0 && (
-        <div className="team-section">
-          <div className={`team-section-header ${divisaoAtual.id}`}>
-            <div className="row" style={{ gap: 12 }}>
-              <RetroDivisionIcon id={divisaoAtual.id} size={30} />
-              <div>
-                <h3>{divisaoAtual.sectionTitle}</h3>
-                <small>{divisaoAtual.sectionDesc}</small>
+      {modoVisao === "carreiras" ? (
+        <div className="career-grid">
+          {carreiras.map((carreira) => {
+            const trilhasDaCarreira = (carreira.trilhas || [])
+              .map((tid) => trilhasMap.get(tid))
+              .filter(Boolean);
+            const labsDaCarreira = trilhasDaCarreira.flatMap((t) =>
+              labs.filter((l) => l.trilha_id === t.id)
+            );
+            const feitosCarreira = labsDaCarreira.filter((l) => concluidos.has(l.id)).length;
+            const totalCarreira = labsDaCarreira.length;
+            const pctCarreira =
+              totalCarreira > 0 ? Math.round((feitosCarreira / totalCarreira) * 100) : 0;
+
+            return (
+              <div
+                key={carreira.id}
+                className="career-card"
+                style={{ borderTopColor: carreira.cor || "var(--info)" }}
+              >
+                <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <div>
+                    <span
+                      className="badge"
+                      style={{
+                        color: carreira.cor || "var(--info)",
+                        borderColor: carreira.cor || "var(--info)",
+                        marginBottom: 8,
+                      }}
+                    >
+                      {carreira.badge || "Carreira"}
+                    </span>
+                    <h3 style={{ margin: "6px 0 4px" }}>{carreira.titulo}</h3>
+                  </div>
+                  <strong style={{ color: carreira.cor || "var(--primary)", fontFamily: "var(--font-mono)" }}>
+                    {pctCarreira}%
+                  </strong>
+                </div>
+
+                <p className="career-desc">{carreira.descricao}</p>
+
+                <div className="career-progress-meta">
+                  <span>{trilhasDaCarreira.length} trilhas na jornada</span>
+                  <span>
+                    {feitosCarreira}/{totalCarreira} labs concluídos
+                  </span>
+                </div>
+                <div className="progress-bar" style={{ margin: "6px 0 14px" }}>
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${pctCarreira}%`,
+                      background: carreira.cor || "var(--primary)",
+                    }}
+                  />
+                </div>
+
+                <div className="career-tracks-list">
+                  {trilhasDaCarreira.map((t, idx) => {
+                    const info = progressoTrilhas[t.id] || {
+                      desbloqueada: true,
+                      concluida: false,
+                      feitos: 0,
+                      total: 0,
+                      pct: 0,
+                    };
+                    const labsT = labs.filter((l) => l.trilha_id === t.id);
+                    const chave = `${carreira.id}:${t.id}`;
+                    const aberta = Boolean(carreiraTrilhasAbertas[chave]);
+                    const bloqueada = !info.desbloqueada && !modoLivre;
+
+                    return (
+                      <div key={t.id} className={`career-track-item ${bloqueada ? "locked" : ""}`}>
+                        <button
+                          type="button"
+                          className="career-track-head"
+                          onClick={() => toggleCarreiraTrilha(chave)}
+                        >
+                          <span className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
+                            {aberta ? <PxChevronDown size={14} /> : <PxChevronRight size={14} />}
+                            <RetroDivisionIcon id={t.equipe || "red"} size={18} />
+                            <span className="career-track-name">
+                              {idx + 1}. {t.titulo}
+                            </span>
+                          </span>
+                          <span className="row" style={{ gap: 6 }}>
+                            {bloqueada ? (
+                              <span className="badge" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+                                <RetroLockIcon size={11} /> Bloqueada
+                              </span>
+                            ) : info.concluida ? (
+                              <span className="badge ok">100%</span>
+                            ) : (
+                              <span className="badge accent">
+                                {info.feitos}/{info.total}
+                              </span>
+                            )}
+                          </span>
+                        </button>
+
+                        {aberta && (
+                          <div className="career-labs-list">
+                            {labsT.map((l) => {
+                              const ok = concluidos.has(l.id);
+                              return (
+                                <button
+                                  key={l.id}
+                                  type="button"
+                                  className={`career-lab-chip ${ok ? "is-done" : ""} ${bloqueada ? "is-locked" : ""}`}
+                                  disabled={bloqueada}
+                                  onClick={() => onSelectLab(l.id)}
+                                  title={bloqueada ? "Ative o Modo Exploração Livre ou conclua a trilha anterior" : l.titulo}
+                                >
+                                  <span className="row" style={{ gap: 6 }}>
+                                    {ok ? (
+                                      <PxCheckCircle size={13} />
+                                    ) : l.is_boss ? (
+                                      <RetroCrownIcon size={13} />
+                                    ) : (
+                                      <PxPlay size={12} />
+                                    )}
+                                    <strong>{l.codigo}</strong>
+                                    <span className="career-lab-title">{l.titulo}</span>
+                                  </span>
+                                  <span className="badge reward">+{l.pontos || 0}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-            <span className={`badge team-${divisaoAtual.id}`}>
-              {trilhasVisiveis.length} trilhas • {feitosDivisaoAtual}/{labsDivisaoAtual.length} labs
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          <DivisionSwitcher
+            activeId={divisaoAtual.id}
+            statsPorDivisao={statsPorDivisao}
+            onSelect={selecionarEquipe}
+          />
+
+          <KaliFilterBar
+            divisaoShort={divisaoAtual.short}
+            buscaTexto={buscaTexto}
+            toolFiltro={toolFiltro}
+            totalEncontrados={totalEncontradosFiltro}
+            onBuscaChange={setBuscaTexto}
+            onToolToggle={(tool) => setToolFiltro((prev) => (prev === tool ? "" : tool))}
+            onClear={() => {
+              setBuscaTexto("");
+              setToolFiltro("");
+            }}
+          />
+
+          <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
+            <span style={{ fontSize: "0.84rem", color: "var(--muted)" }}>
+              {modoLivre ? (
+                <>
+                  <strong>Modo Exploração Livre ativo</strong> — todas as{" "}
+                  <strong>{trilhasVisiveis.length}</strong> trilhas desta divisão estão liberadas.
+                </>
+              ) : (
+                <>
+                  <strong>{qtdDesbloqueadas}</strong> desbloqueada(s) • <strong>{qtdBloqueadas}</strong>{" "}
+                  bloqueada(s). Conclua uma trilha completa para liberar a próxima.
+                </>
+              )}
             </span>
+            <button type="button" className="btn btn-sec btn-sm" onClick={toggleTodas}>
+              <PxChevronsUpDown size={15} />
+              {todasAbertas ? "Recolher abertas" : "Expandir liberadas"}
+            </button>
           </div>
 
-          {trilhasRenderizaveis.length === 0 ? (
-            <div className="empty-filter-state">
-              <p style={{ margin: "0 0 10px", color: "var(--muted)" }}>
-                Nenhum lab em <strong>{divisaoAtual.short}</strong> corresponde ao filtro atual.
-              </p>
-              <button
-                type="button"
-                className="btn btn-sec btn-sm"
-                onClick={() => {
-                  setBuscaTexto("");
-                  setToolFiltro("");
-                }}
-              >
-                Limpar filtros
-              </button>
+          {trilhasVisiveis.length > 0 && (
+            <div className="team-section">
+              <div className={`team-section-header ${divisaoAtual.id}`}>
+                <div className="row" style={{ gap: 12 }}>
+                  <RetroDivisionIcon id={divisaoAtual.id} size={30} />
+                  <div>
+                    <h3>{divisaoAtual.sectionTitle}</h3>
+                    <small>{divisaoAtual.sectionDesc}</small>
+                  </div>
+                </div>
+                <span className={`badge team-${divisaoAtual.id}`}>
+                  {trilhasVisiveis.length} trilhas • {feitosDivisaoAtual}/{labsDivisaoAtual.length} labs
+                </span>
+              </div>
+
+              {trilhasRenderizaveis.length === 0 ? (
+                <div className="empty-filter-state">
+                  <p style={{ margin: "0 0 10px", color: "var(--muted)" }}>
+                    Nenhum lab em <strong>{divisaoAtual.short}</strong> corresponde ao filtro atual.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-sec btn-sm"
+                    onClick={() => {
+                      setBuscaTexto("");
+                      setToolFiltro("");
+                    }}
+                  >
+                    Limpar filtros
+                  </button>
+                </div>
+              ) : (
+                trilhasRenderizaveis.map(({ trilha, todosLabsTrilha, labsFiltrados }) => {
+                  const info = progressoTrilhas[trilha.id] || {
+                    desbloqueada: true,
+                    concluida: false,
+                    feitos: 0,
+                    total: todosLabsTrilha.length,
+                    pct: 0,
+                  };
+                  const isOpen = info.desbloqueada && (filtroAtivo || Boolean(abertas[trilha.id]));
+                  return (
+                    <TrackCard
+                      key={trilha.id}
+                      trilha={trilha}
+                      todosLabsTrilha={todosLabsTrilha}
+                      labsVisiveis={labsFiltrados}
+                      info={info}
+                      isOpen={isOpen}
+                      concluidos={concluidos}
+                      flagsPorLab={flagsPorLab}
+                      labAtivo={labAtivo}
+                      labAcaoId={labAcaoId}
+                      onToggle={toggleTrilha}
+                      onSelectLab={onSelectLab}
+                      onStartLab={onStartLab}
+                      onStopActiveLab={onStopActiveLab}
+                    />
+                  );
+                })
+              )}
             </div>
-          ) : (
-            trilhasRenderizaveis.map(({ trilha, todosLabsTrilha, labsFiltrados }) => {
-              const info = progressoTrilhas[trilha.id] || {
-                desbloqueada: true,
-                concluida: false,
-                feitos: 0,
-                total: todosLabsTrilha.length,
-                pct: 0,
-              };
-              const isOpen = info.desbloqueada && (filtroAtivo || Boolean(abertas[trilha.id]));
-              return (
-                <TrackCard
-                  key={trilha.id}
-                  trilha={trilha}
-                  todosLabsTrilha={todosLabsTrilha}
-                  labsVisiveis={labsFiltrados}
-                  info={info}
-                  isOpen={isOpen}
-                  concluidos={concluidos}
-                  flagsPorLab={flagsPorLab}
-                  labAtivo={labAtivo}
-                  labAcaoId={labAcaoId}
-                  onToggle={toggleTrilha}
-                  onSelectLab={onSelectLab}
-                  onStartLab={onStartLab}
-                  onStopActiveLab={onStopActiveLab}
-                />
-              );
-            })
           )}
-        </div>
+        </>
       )}
     </section>
   );

@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-05-arquivos-zip-senhas"
   },
   "dicas": [
     "Comece pela etapa 'Inspeção de arquivo compactado' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Migração para frases-senha e AES-256' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-05-arquivos-zip-senhas"
+    },
     {
       "ferramenta": "file / unzip",
       "uso": "Verificar o formato e método de compressão/criptografia de arquivos compactados.",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Inspeção de arquivo compactado",
       "descricao": "Flag obtida ao concluir a etapa de inspeção de arquivo compactado.",
       "pontos": 30,
-      "sha256": "9d92f028441ca10ea599f8a3684dd547d545783159bf16f5be007ff778790a0b"
+      "sha256": "41a3e50e849a187bd8097790ec4e5a890511ffcbb71a0480e0684bb5d8064fc2"
     },
     {
       "id": "lab-05-arquivos-zip-senhas-etapa2",
       "titulo": "Etapa 2 — Avaliação de entropia de senha",
       "descricao": "Flag obtida ao concluir a etapa de avaliação de entropia de senha.",
       "pontos": 45,
-      "sha256": "d30b5b13974289ef6b92e67c1271d2ef21d11f77bdd90abecc9af8a9b5a3ed3e"
+      "sha256": "afbec18d1d2196e718fc2b5842f25133492e0bdf9c4a10013420feef2fbc50bf"
     },
     {
       "id": "lab-05-arquivos-zip-senhas-etapa3",
       "titulo": "Etapa 3 — Migração para frases-senha e AES-256",
       "descricao": "Flag final do laboratório ao concluir migração para frases-senha e aes-256.",
       "pontos": 55,
-      "sha256": "8524210db2eb643af8c4c6d120961d98558500ab743ee36a23d146cacf850bfe"
+      "sha256": "6a05c1986e9f9f6d213d04073e34a31816043dc822be76bc4631c6e3e227b081"
     }
   ],
   "conteudo": "# LAB 05 — Arquivos Compactados & Políticas de Senha\n\n## Visão Geral\n\nEntenda por que backups compactados com senhas previsíveis falham diante de auditorias offline e como aplicar AES-256.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Inspeção de arquivo compactado\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em inspeção de arquivo compactado.\n\n### Etapa 2 — Avaliação de entropia de senha\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar avaliação de entropia de senha.\n\n### Etapa 3 — Migração para frases-senha e AES-256\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para migração para frases-senha e aes-256.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 05\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-05-arquivos-zip-senhas | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-05-arquivos-zip-senhas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-05-arquivos-zip-senhas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

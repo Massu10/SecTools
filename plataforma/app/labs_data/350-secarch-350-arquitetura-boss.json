@@ -1,0 +1,73 @@
+{
+  "ordem": 350,
+  "id": "secarch-350-arquitetura-boss",
+  "codigo": "ARCH 06",
+  "trilha_id": "trilha-secarch-threat-modeling",
+  "equipe": "secarch",
+  "titulo": "ARCH 06 (BOSS SecArch 01) — Revisão Completa de Arquitetura Segura",
+  "resumo": "Chefão da SecArch 01: integre modelagem STRIDE, fronteiras de confiança, Zero Trust com mTLS, OAuth2/OIDC com PKCE e autenticação FIDO2 em um parecer arquitetural.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/secarch/arch-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Security Architecture & Threat Modeling (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/secarch/arch-boss (observe X-SecArch-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/secarch/arch-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-SecArch-Boss em /secarch/arch-boss.",
+      "parametros": "curl -sI http://$ALVO/secarch/arch-boss | grep -i X-SecArch-Boss"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON (Capstone Security Architecture) e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/secarch/arch-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/secarch/arch-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/secarch/arch-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-350-arquitetura-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-SecArch-Boss da rota /secarch/arch-boss.",
+      "pontos": 90,
+      "sha256": "05e3f7cd6b0dbe6d76ab777bfdc326ce112c8e0986ce13ce46d0e104bff28dc8"
+    },
+    {
+      "id": "secarch-350-arquitetura-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "3419d6f80d927835c301dc8cef7a5d7315aa756a1af1a668ca49925f3fdc98c4"
+    },
+    {
+      "id": "secarch-350-arquitetura-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "7446e5c64abb9c02babd1f73353376129083a15039505e88d1b2d33e5fbe374b"
+    }
+  ],
+  "conteudo": "# ARCH 06 (BOSS SecArch 01) — Revisão Completa de Arquitetura Segura\n\n## Contexto (Capstone Security Architecture)\nChefão da SecArch 01: integre modelagem STRIDE, fronteiras de confiança, Zero Trust com mTLS, OAuth2/OIDC com PKCE e autenticação FIDO2 em um parecer arquitetural.\n\n- **URL local:** `http://127.0.0.1:8085/secarch/arch-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/secarch/arch-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/secarch/arch-boss` para capturar o cabeçalho `X-SecArch-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — ARCH 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-SecArch-Boss):\ncurl -sI http://$ALVO/secarch/arch-boss | grep -i X-SecArch-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/secarch/arch-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/secarch/arch-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- DFD completo revisado com matriz STRIDE\n- Fronteiras de confiança explícitas entre Internet, Gateway e Serviços\n- Comunicação interna protegida por mTLS e menor privilégio (Zero Trust)\n- OAuth 2.0/OIDC com PKCE + Passkeys/FIDO2 para usuários privilegiados\n",
+  "is_boss": true
+}

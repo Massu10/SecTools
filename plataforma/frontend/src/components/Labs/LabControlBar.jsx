@@ -22,8 +22,12 @@ export default function LabControlBar({
 }) {
   const [copiadoIp, setCopiadoIp] = useState(false);
   const hostKali = labStatus?.host_kali || "127.0.0.1";
-  const ehWebLab = comoRodar?.alvo_host === "web-labs";
-  const destinoKali = ehWebLab ? `${hostKali}:8085` : hostKali;
+  const destinoKali =
+    comoRodar?.alvo_host === "app-interativo"
+      ? `${hostKali}:8086`
+      : comoRodar?.alvo_host === "web-labs"
+        ? `${hostKali}:8085`
+        : hostKali;
   const carregando = Boolean(acaoEmCurso);
 
   function copiarDestino() {

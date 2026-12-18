@@ -9,21 +9,17 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab no topo da página para subir o ambiente Docker isolado deste exercício.",
     "containers": [
-      "amanhecer-lab01-alvo",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
-    "alvo_ip": "alvo-rede (172.29.0.20)",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
     "portas": [
       {
-        "porta": 2121,
-        "nome": "Banner / Descoberta (TCP)"
-      },
-      {
-        "porta": 8080,
-        "nome": "Servidor HTTP do Lab (TCP)"
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
-    ]
+    ],
+    "alvo_host": "web-labs",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/lab-29-triagem-incidente"
   },
   "dicas": [
     "Comece pela etapa 'Coleta de timestamps e evidências' verificando os serviços ativos no alvo isolado.",
@@ -31,6 +27,11 @@
     "Relacione os achados finais de 'Relatório de contenção e lições aprendidas' com as medidas de proteção correspondentes."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/lab-29-triagem-incidente"
+    },
     {
       "ferramenta": "stat / find",
       "uso": "Inspecionar horários de modificação, acesso e criação (MAC times).",
@@ -48,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta de timestamps e evidências",
       "descricao": "Flag obtida ao concluir a etapa de coleta de timestamps e evidências.",
       "pontos": 85,
-      "sha256": "3342dc8b40e1b5d6e93c758a6c74e63d53d0e02e5653505a89e676c2ac0a2c1d"
+      "sha256": "2a03dfc9c4ccfb8be13fa4711f1a04ad9662d022be7eb7eb03e21df3538b4ec2"
     },
     {
       "id": "lab-29-triagem-incidente-etapa2",
       "titulo": "Etapa 2 — Reconstrução da linha do tempo",
       "descricao": "Flag obtida ao concluir a etapa de reconstrução da linha do tempo.",
       "pontos": 120,
-      "sha256": "6af44168db2f646a23e99a63b277b52aafdca388a3ccbb19a83ff42e99fc90cc"
+      "sha256": "37825eca0363a26f1985342c568cbf15b7895517dd635c41141dd6a86415ac3e"
     },
     {
       "id": "lab-29-triagem-incidente-etapa3",
       "titulo": "Etapa 3 — Relatório de contenção e lições aprendidas",
       "descricao": "Flag final do laboratório ao concluir relatório de contenção e lições aprendidas.",
       "pontos": 135,
-      "sha256": "a6f008c4ac187155e3dd67949c12ca1706323874da7170ffb27a8f7fea4c61b5"
+      "sha256": "45e12931ce22d97440206758de84f2753264df3dfc0f470096ae435e6c220c70"
     }
   ],
   "conteudo": "# LAB 29 — Triagem de Artefatos & Linha do Tempo\n\n## Visão Geral\n\nConstrua uma linha do tempo forense combinando timestamps de arquivos, histórico de acessos e logs do sistema.\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta de timestamps e evidências\nInicie o ambiente com o botão **Iniciar Lab** no topo da página e realize o levantamento inicial focado em coleta de timestamps e evidências.\n\n### Etapa 2 — Reconstrução da linha do tempo\nAprofunde a investigação utilizando as ferramentas indicadas na aba **Dicas & Comandos** para validar reconstrução da linha do tempo.\n\n### Etapa 3 — Relatório de contenção e lições aprendidas\nConsolide os achados, submeta as 3 flags na aba **Submeter Flags** e revise as medidas defensivas aplicáveis para relatório de contenção e lições aprendidas.\n\n## Boas Práticas Defensivas\n\n- Aplique o princípio do menor privilégio e reduza a superfície exposta.\n- Utilize criptografia moderna em trânsito (TLS/SSH) e em repouso (KDFs lentos com sal).\n- Mantenha monitoramento contínuo, logs limpos e revisão periódica de configurações.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 29\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/lab-29-triagem-incidente | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/lab-29-triagem-incidente | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/lab-29-triagem-incidente | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/crypto/jwt-lab",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/crypto-209-base64url-jwt-decode",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/crypto-209-base64url-jwt-decode"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Obter o token JWT didático em /crypto/jwt-lab.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Decodificação Base64URL & Anatomia de JWT.",
       "pontos": 50,
-      "sha256": "8cd0678310fc4aeae5b4d1a989c2ccee1804f35c73df95ca1b20636e9fe54f67"
+      "sha256": "f063af40026eff4767b0ffc5869c2cec07e8be2c8eeb5a6f583b7001a172df9f"
     },
     {
       "id": "crypto-209-base64url-jwt-decode-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Decodificação Base64URL & Anatomia de JWT.",
       "pontos": 65,
-      "sha256": "94624501850d2234087af4e359c263f83e3526fb11cc42ffa931138601494b98"
+      "sha256": "370885c8cbd1f884d3feb30fdd30ebac0cca0edd69e30cdb002bdaee6621288c"
     },
     {
       "id": "crypto-209-base64url-jwt-decode-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Decodificação Base64URL & Anatomia de JWT.",
       "pontos": 85,
-      "sha256": "efeb113d212d235f76b910cd5ca9357efe07c5307863b4f2eb49d3f2ee01837d"
+      "sha256": "17fc019fd496e1fc86f554454f482214196c98bc901a3c582b2d42e0fad2751d"
     }
   ],
   "conteudo": "# CRYPTO 209 — Decodificação Base64URL & Anatomia de JWT\n\n## Cenário (Crypto & Estego · CTF Clássico)\n\nSepare header, payload e assinatura de um token JWT didático usando Base64URL e avalie por que codificação não é criptografia.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/crypto/jwt-lab`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/crypto/jwt-lab`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — CRYPTO 209\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/crypto-209-base64url-jwt-decode | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/crypto-209-base64url-jwt-decode | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/crypto-209-base64url-jwt-decode | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

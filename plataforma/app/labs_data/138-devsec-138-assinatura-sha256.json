@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/devsec/sbom-json",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/devsec-138-assinatura-sha256",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/devsec-138-assinatura-sha256"
+    },
     {
       "ferramenta": "sha256sum",
       "uso": "Comparar o digest calculado com o manifesto publicado.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Reconhecimento",
       "descricao": "Flag da etapa inicial de Assinatura de Artefatos & Verificação SHA-256.",
       "pontos": 80,
-      "sha256": "8c9b477a45ff854501428223eb4b8f464669debe0392e0c54a22a533558f82f5"
+      "sha256": "6d5550c5512450b1d723668a59c33b431f81e8fad7c91f1cfa527dff6402efe4"
     },
     {
       "id": "devsec-138-assinatura-sha256-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag da análise técnica intermediária de Assinatura de Artefatos & Verificação SHA-256.",
       "pontos": 100,
-      "sha256": "57e798f72119aa4f5d80cbaf2249be35fef1a51d94a39759e699319123a6880e"
+      "sha256": "6a68e8e71145cf25603561ef840fff867f11579281379736e563a0d3880131a6"
     },
     {
       "id": "devsec-138-assinatura-sha256-etapa3",
       "titulo": "Etapa 3 — Conclusão da Missão",
       "descricao": "Flag final consolidando Assinatura de Artefatos & Verificação SHA-256.",
       "pontos": 130,
-      "sha256": "9cd6a3d65bcd10e06b9ebd8d79da72c0795149b3a98c5c7e1f3d53046e468997"
+      "sha256": "8d26d977f4cca4a281b9643b7de5ac3ce96a0a202c1d20480d7a88a42af2f98d"
     }
   ],
   "conteudo": "# DEVSEC 138 — Assinatura de Artefatos & Verificação SHA-256\n\n## Cenário (DevSecOps · Containers & CI/CD)\n\nValide checksums SHA-256 de releases fictícias para detectar um artefato adulterado antes da publicação.\n\n- **Página na rede local:** `http://127.0.0.1:8085/devsec/sbom-json`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/devsec/sbom-json`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — DEVSEC 138\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/devsec-138-assinatura-sha256 | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/devsec-138-assinatura-sha256 | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/devsec-138-assinatura-sha256 | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

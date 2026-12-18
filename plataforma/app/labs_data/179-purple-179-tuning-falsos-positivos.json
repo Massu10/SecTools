@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/purple/alertas-siem",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/purple-179-tuning-falsos-positivos",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Confira a aba Dicas & Comandos para ver os parâmetros exatos das ferramentas recomendadas."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/purple-179-tuning-falsos-positivos"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Isolar falsos positivos na fila de alertas.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Inspeção",
       "descricao": "Flag da etapa inicial de Tuning de Regras SIEM & Redução de Ruído.",
       "pontos": 90,
-      "sha256": "451ec2c2880898de95c55e9997b18d386905665799c11397e8ebde72584cc9ec"
+      "sha256": "cf78de85db15d1ed09d0eb84503f61b3053741dd04fab3343463fa2ac85bd759"
     },
     {
       "id": "purple-179-tuning-falsos-positivos-etapa2",
       "titulo": "Etapa 2 — Correlação Técnica",
       "descricao": "Flag da análise técnica intermediária de Tuning de Regras SIEM & Redução de Ruído.",
       "pontos": 110,
-      "sha256": "ce38de19eba6939d07a0c87782f75801a1c5f90259192f9d17a5e2cd73c77cb8"
+      "sha256": "1040b6a7c8fd61882f222b8e56c846be988dc3d4f9c0a955b7573a7cbecffa0f"
     },
     {
       "id": "purple-179-tuning-falsos-positivos-etapa3",
       "titulo": "Etapa 3 — Conclusão & Mitigação",
       "descricao": "Flag final consolidando Tuning de Regras SIEM & Redução de Ruído.",
       "pontos": 140,
-      "sha256": "0dde3d78ee775e56198e5504f80847dc411967450535448613420f8c70a652fa"
+      "sha256": "ffddc5ec2813a5099e840d4cfe544d8cf415ebcae62fcde34d19ee9cced4f107"
     }
   ],
   "conteudo": "# PURPLE 179 — Tuning de Regras SIEM & Redução de Ruído\n\n## Cenário (Purple Team · MITRE & Detecção)\n\nIdentifique alertas gerados por healthchecks legítimos (AL-103) e crie exceções seguras sem abrir brechas cegas.\n\n- **Recurso no navegador:** `http://127.0.0.1:8085/purple/alertas-siem`\n- **Endereço na sua VM Kali:** `http://web-labs:8085/purple/alertas-siem`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página e inspecione o artefato local via navegador ou **VM Kali**.\n\n### Etapa 2 — Análise & Correlação\nAplique os comandos sugeridos na aba **Dicas & Comandos** para extrair, filtrar ou decodificar as evidências do cenário.\n\n### Etapa 3 — Validação & Defesa\nSubmeta as 3 flags na aba **Submeter Flags** (tente resolver sem dicas/gabarito para garantir o **Bônus Solo +20%**).\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — PURPLE 179\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/purple-179-tuning-falsos-positivos | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/purple-179-tuning-falsos-positivos | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/purple-179-tuning-falsos-positivos | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

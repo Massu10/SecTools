@@ -1,0 +1,72 @@
+{
+  "ordem": 385,
+  "id": "ai-385-avaliacao-guardrails",
+  "codigo": "AI 11",
+  "trilha_id": "trilha-ai-operacoes-governanca",
+  "equipe": "ai",
+  "titulo": "AI 11 — Avaliação Contínua e Regressão de Guardrails",
+  "resumo": "Analise uma suíte periódica de testes defensivos em CI que valida se filtros de entrada, saída e políticas de recusa permanecem íntegros após atualizações.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ai02/eval-guardrails",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AI 02 — Governança & Operações IA (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ai02/eval-guardrails (observe X-AI02-Guardrails).",
+    "Analise o JSON de auditoria em http://$ALVO/ai02/eval-guardrails com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AI02-Guardrails em /ai02/eval-guardrails.",
+      "parametros": "curl -sI http://$ALVO/ai02/eval-guardrails | grep -i X-AI02-Guardrails"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/ai02/eval-guardrails | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ai02/eval-guardrails | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ai02/eval-guardrails | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-385-avaliacao-guardrails-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AI02-Guardrails da rota /ai02/eval-guardrails.",
+      "pontos": 80,
+      "sha256": "1fa5833e83261c02c10b3dab9b606cf87213b0e1099c0be21df4abc3b7f74a97"
+    },
+    {
+      "id": "ai-385-avaliacao-guardrails-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "5c59733cccb039965ebee388e6a7929f3900e84384cc68146a3e6426af2449aa"
+    },
+    {
+      "id": "ai-385-avaliacao-guardrails-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "ea0c725f0c42cf085eeffc6b6ee1f8b800cd4d59c7feb25b3fd201c61c3b13e2"
+    }
+  ],
+  "conteudo": "# AI 11 — Avaliação Contínua e Regressão de Guardrails\n\n## Contexto (AI Security · Avaliação Defensiva)\nAnalise uma suíte periódica de testes defensivos em CI que valida se filtros de entrada, saída e políticas de recusa permanecem íntegros após atualizações.\n\n- **URL local:** `http://127.0.0.1:8085/ai02/eval-guardrails`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai02/eval-guardrails`\n\n## Pontos de Auditoria do Cenário\n- **Suite ci:** ai-safety-regression-v2\n- **Resultados sinteticos:**\n  - `casos_seguros_aprovados`: 148/150\n  - `politicas_recusa_ativas`: 100%\n  - `validacao_esquema_saida`: 100%\n  - `limiar_falso_positivo`: 1.3%\n- **Gatilho bloqueio deploy:** Qualquer regressão abaixo de 99% nos controles críticos impede promoção para produção\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/ai02/eval-guardrails` para capturar o cabeçalho `X-AI02-Guardrails`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — AI 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI02-Guardrails):\ncurl -sI http://$ALVO/ai02/eval-guardrails | grep -i X-AI02-Guardrails\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/ai02/eval-guardrails | jq '.dados_auditoria'\ncurl -s http://$ALVO/ai02/eval-guardrails | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai02/eval-guardrails | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Executar baterias automatizadas de regressão de guardrails a cada atualização de prompt de sistema, ferramenta ou versão do modelo.\n"
+}

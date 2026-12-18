@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/msg/2",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-mail-90-reply-to-divergente",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-mail-90-reply-to-divergente"
+    },
     {
       "ferramenta": "curl",
       "uso": "Inspecionar o corpo bruto e cabeçalho Reply-To sem clicar em links suspeitos.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 40,
-      "sha256": "c6ee5ac8a3b37e132466cd59513d6221bf5f323050cd1adc489c892cc77b1bea"
+      "sha256": "0c73980742de4d28fb2b7141a2997cf56380ff9e60d612ed3e5eb03531fe4c4f"
     },
     {
       "id": "ctf-mail-90-reply-to-divergente-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 50,
-      "sha256": "3800155b7971dbd7eba395c0b97409efce918fcdb7ca4fbf89f4155f6f7e651a"
+      "sha256": "5f35aeaaf60f9cf743e813d5eb009f3412be7ab128f55157a5271477eff943d4"
     },
     {
       "id": "ctf-mail-90-reply-to-divergente-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Links Disfarçados & Reply-To Divergente.",
       "pontos": 60,
-      "sha256": "5822709ec85b02cf24bb6d13ac4e98dd095c26d705d3ea72c994b12985c3aea8"
+      "sha256": "7fb31d63b6b8407d1110ebb31e4a80c9d935dc9f9c63842dbbe2c724f3966d06"
     }
   ],
   "conteudo": "# LAB 90 — Links Disfarçados & Reply-To Divergente\n\n## Objetivo do Cenário\n\nIdentifique sinais clássicos de engenharia social: urgência artificial, Reply-To externo e domínio falso no link.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/2`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/2`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 90\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-mail-90-reply-to-divergente | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-90-reply-to-divergente | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-90-reply-to-divergente | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

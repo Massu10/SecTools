@@ -9,17 +9,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para ativar o ambiente web/webmail isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/webmail/msg/3",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/ctf-mail-91-anexo-extensao-dupla",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Servidor Web / Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -29,6 +27,11 @@
     "Valide suas evidências etapa por etapa e registre as flags correspondentes na aba Submeter Flags."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/ctf-mail-91-anexo-extensao-dupla"
+    },
     {
       "ferramenta": "curl",
       "uso": "Coletar o e-mail #3 em texto puro no terminal.",
@@ -46,23 +49,23 @@
       "titulo": "Etapa 1 — Coleta & Diagnóstico Inicial",
       "descricao": "Flag obtida após concluir o levantamento inicial do cenário.",
       "pontos": 40,
-      "sha256": "b1ba1bb026b21f9109d9205544180e438786f969606a85eaf444acf8afdf03df"
+      "sha256": "54bfed14cdfe6f806a0d96607a4043bb5d022166d6da170547e212ea69e5a195"
     },
     {
       "id": "ctf-mail-91-anexo-extensao-dupla-etapa2",
       "titulo": "Etapa 2 — Análise Técnica / Script Validado",
       "descricao": "Flag obtida ao validar a evidência técnica ou automação proposta.",
       "pontos": 55,
-      "sha256": "767bfa3dc3bb91a506e4ab8a93c5ccdfe2c2ced789a7a524fe10fd204f3e6f32"
+      "sha256": "54c525a8ad8c6359acd452e554f39cea2c43f851061dec9d728a767a35718207"
     },
     {
       "id": "ctf-mail-91-anexo-extensao-dupla-etapa3",
       "titulo": "Etapa 3 — Conclusão & Hardening",
       "descricao": "Flag final do laboratório Triagem de Anexos & Extensão Dupla.",
       "pontos": 60,
-      "sha256": "354ac57e70edc676f45567ea3764b494d0f6c06fa6cc51c78a3dbb640b550a17"
+      "sha256": "6a82fc94f4b9ba3d82e179171d803665441963da6434b2057eaf89a8672ba711"
     }
   ],
   "conteudo": "# LAB 91 — Triagem de Anexos & Extensão Dupla\n\n## Objetivo do Cenário\n\nAnalise o e-mail #3 da intranet simulando um anexo com extensão dupla (.pdf.exe) e revise controles de gateway de e-mail.\n\n- **Página / Recurso local:** `http://127.0.0.1:8085/webmail/msg/3`\n- **Endereço no container atacante:** `http://web-labs:8085/webmail/msg/3`\n\n## Etapas Práticas\n\n### Etapa 1 — Preparação & Coleta Inicial\nInicie o laboratório pelo botão **Iniciar Lab** no topo da página e realize a coleta inicial usando as ferramentas recomendadas em **Dicas & Comandos**.\n\n### Etapa 2 — Análise Técnica / Automação\nExecute a inspeção detalhada (ou construa o script em Python/Bash proposto) para extrair evidências concretas do ambiente isolado.\n\n### Etapa 3 — Validação & Hardening\nSubmeta as 3 flags obtidas na aba **Submeter Flags** e revise como prevenir as falhas encontradas em um ambiente de produção real.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — LAB 91\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/ctf-mail-91-anexo-extensao-dupla | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-91-anexo-extensao-dupla | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/ctf-mail-91-anexo-extensao-dupla | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

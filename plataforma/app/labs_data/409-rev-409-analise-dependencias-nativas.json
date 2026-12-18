@@ -1,0 +1,72 @@
+{
+  "ordem": 409,
+  "id": "rev-409-analise-dependencias-nativas",
+  "codigo": "REV 11",
+  "trilha_id": "trilha-reversa-hardening-analise",
+  "equipe": "reversing",
+  "titulo": "REV 11 — Auditoria de Dependências Nativas & Flags de Compilação",
+  "resumo": "Confira se bibliotecas C/C++ de terceiros são recompiladas com mitigações modernas (RELRO completo, Stack Canary, PIE, NX e FORTIFY_SOURCE).",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/rev02/native-deps",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Rev 02 — Sanitizers, Fuzzing & Assinatura (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/rev02/native-deps (observe X-Rev02-NativeDeps).",
+    "Analise o JSON de auditoria em http://$ALVO/rev02/native-deps com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Rev02-NativeDeps em /rev02/native-deps.",
+      "parametros": "curl -sI http://$ALVO/rev02/native-deps | grep -i X-Rev02-NativeDeps"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/rev02/native-deps | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/rev02/native-deps | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/rev02/native-deps | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-409-analise-dependencias-nativas-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Rev02-NativeDeps da rota /rev02/native-deps.",
+      "pontos": 80,
+      "sha256": "88b17ede817da023dddf561c1fa2ea48c003ce2cf10543af19d1755449651040"
+    },
+    {
+      "id": "rev-409-analise-dependencias-nativas-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "7cfc48ed3ccbf9b21eec4263f8e20cf67cacea09183f3501839a4f4b58de3bf9"
+    },
+    {
+      "id": "rev-409-analise-dependencias-nativas-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "be0e5a104b36331978e1c56648b5f9d93a9c0753f62d5d0473d3c6b7de70cdfc"
+    }
+  ],
+  "conteudo": "# REV 11 — Auditoria de Dependências Nativas & Flags de Compilação\n\n## Contexto (Binary Hardening · Cadeia Nativa)\nConfira se bibliotecas C/C++ de terceiros são recompiladas com mitigações modernas (RELRO completo, Stack Canary, PIE, NX e FORTIFY_SOURCE).\n\n- **URL local:** `http://127.0.0.1:8085/rev02/native-deps`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/rev02/native-deps`\n\n## Pontos de Auditoria do Cenário\n- **Biblioteca:** libxml-custom-wrapper.so\n- **Flags hardening:**\n  - `RELRO`: Full RELRO (-Wl,-z,relro,-z,now)\n  - `Stack_Canary`: Ativo (-fstack-protector-strong)\n  - `NX`: Ativo (stack não executável)\n  - `PIE`: Ativo (-fPIE -pie)\n  - `FORTIFY_SOURCE`: Nível 3\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/rev02/native-deps` para capturar o cabeçalho `X-Rev02-NativeDeps`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — REV 11\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev02-NativeDeps):\ncurl -sI http://$ALVO/rev02/native-deps | grep -i X-Rev02-NativeDeps\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/rev02/native-deps | jq '.dados_auditoria'\ncurl -s http://$ALVO/rev02/native-deps | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/rev02/native-deps | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Padronizar flags defensivas de compilação em todo o toolchain C/C++ e auditar dependências nativas de terceiros no build.\n"
+}

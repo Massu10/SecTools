@@ -10,13 +10,11 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/osint/metadados",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/osint-148-geolocalizacao-pistas",
     "portas": [
       {
         "porta": 8085,
@@ -30,6 +28,11 @@
     "Use os comandos sugeridos na aba Dicas & Comandos para validar sua conclusão técnica."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/osint-148-geolocalizacao-pistas"
+    },
     {
       "ferramenta": "curl + jq",
       "uso": "Extrair timestamps, fusos e coordenadas GPS sintéticas.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Coleta & Reconhecimento",
       "descricao": "Flag da etapa inicial de Geolocalização Conceitual por Pistas Textuais.",
       "pontos": 70,
-      "sha256": "901012674f97ad67fb3d001abd2cdf318b7e288a73f137864ecbcff550417f2a"
+      "sha256": "37e51edc1a2097a42437c5a06e84d2123b030f9b9c7d41caa1e7e8be5f701641"
     },
     {
       "id": "osint-148-geolocalizacao-pistas-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag da análise técnica intermediária de Geolocalização Conceitual por Pistas Textuais.",
       "pontos": 90,
-      "sha256": "e551df2578578fc89d741b43ed005f3a98d89cd99d42c2d3f53e7dc0b4a2dd7a"
+      "sha256": "ed288f1eb445dd55d0f20189d0c1061d49d1e6ed4d7fcce45c92f21ff679a85a"
     },
     {
       "id": "osint-148-geolocalizacao-pistas-etapa3",
       "titulo": "Etapa 3 — Conclusão da Missão",
       "descricao": "Flag final consolidando Geolocalização Conceitual por Pistas Textuais.",
       "pontos": 110,
-      "sha256": "d680a0434d361305cf6725bacae85af8542b455be0e2c4b589080e56a061c5f9"
+      "sha256": "b2c5a4e70007fffd5716831595ced4947ce28e7885c50dc1046dee61828ab9c5"
     }
   ],
   "conteudo": "# OSINT 148 — Geolocalização Conceitual por Pistas Textuais\n\n## Cenário (OSINT · Investigação & Mistério)\n\nDeduza cidade, fuso horário e filial fictícia analisando coordenadas EXIF, idiomas de cabeçalho e horários de postagem.\n\n- **Página na rede local:** `http://127.0.0.1:8085/osint/metadados`\n- **Endereço na rede Docker / VM Kali:** `http://web-labs:8085/osint/metadados`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Coleta Inicial\nClique em **Iniciar Lab** no topo da página, acesse o recurso local e identifique as pistas e metadados iniciais.\n\n### Etapa 2 — Análise Técnica\nUtilize as ferramentas da aba **Dicas & Comandos** para correlacionar os artefatos do cenário.\n\n### Etapa 3 — Validação & Mitigação\nRegistre as 3 flags na aba **Submeter Flags** e documente as recomendações defensivas correspondentes.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — OSINT 148\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/osint-148-geolocalizacao-pistas | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/osint-148-geolocalizacao-pistas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/osint-148-geolocalizacao-pistas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }

@@ -68,5 +68,33 @@
     }
   ],
   "conteudo": "# OSINT 285 — Transparência de Certificados & Descoberta por SAN\n\n## Cenário (OSINT de Certificados & Infraestrutura)\nInspecione nomes alternativos (SAN) em certificados emitidos na intranet fictícia para mapear subdomínios esquecidos.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/osint03/cert-san`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/osint03/cert-san`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/osint03/cert-san` com `curl -sI` para coletar `X-OSINT03-CertSAN`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
-  "gabarito": "# Gabarito — OSINT 285\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-OSINT03-CertSAN):\ncurl -sI http://$ALVO/osint03/cert-san | grep -i X-OSINT03-CertSAN\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/osint03/cert-san | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/osint03/cert-san | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Monitorar emissões de certificados para identificar subdomínios não inventariados ou fora de uso.\n"
+  "gabarito": "# Gabarito — OSINT 285\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-OSINT03-CertSAN):\ncurl -sI http://$ALVO/osint03/cert-san | grep -i X-OSINT03-CertSAN\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/osint03/cert-san | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/osint03/cert-san | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Monitorar emissões de certificados para identificar subdomínios não inventariados ou fora de uso.\n",
+  "quiz": [
+    {
+      "id": "quiz-osint-285-1",
+      "pergunta": "Como registros públicos de Certificate Transparency (CT) e campos SAN (Subject Alternative Name) podem auxiliar uma auditoria OSINT defensiva?",
+      "opcoes": [
+        "Revelam as chaves privadas RSA dos servidores em produção",
+        "Permitem descobrir subdomínios e ambientes esquecidos (homologação, admin, legados) para inventário e redução de superfície de ataque",
+        "Mostram todas as senhas cadastradas no banco de dados corporativo",
+        "Desabilitam o HSTS em navegadores modernos"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Logs de CT são públicos por design para auditabilidade de CAs; times defensivos os monitoram para identificar subdomínios órfãos e certificados não autorizados.",
+      "pontos": 25
+    },
+    {
+      "id": "quiz-osint-285-2",
+      "pergunta": "Qual ação defensiva reduz a exposição de serviços internos listados inadvertidamente em certificados públicos?",
+      "opcoes": [
+        "Emitir certificados com nomes internos em CAs públicas sem restrição de acesso",
+        "Usar PKI privada para serviços internos, restringir acesso via VPN/Zero Trust e remover registros DNS obsoletos",
+        "Compartilhar um único certificado wildcard entre ambientes públicos e redes OT críticas",
+        "Substituir HTTPS por HTTP simples na intranet"
+      ],
+      "resposta_correta": 1,
+      "explicacao": "Nomes internos não devem ser expostos em logs públicos de CT sem necessidade; PKI interna, controle de acesso e higiene de DNS reduzem a superfície externa.",
+      "pontos": 25
+    }
+  ]
 }

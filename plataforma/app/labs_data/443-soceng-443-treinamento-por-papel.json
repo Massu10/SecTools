@@ -1,0 +1,72 @@
+{
+  "ordem": 443,
+  "id": "soceng-443-treinamento-por-papel",
+  "codigo": "SOCENG 09",
+  "trilha_id": "trilha-soceng-simulacoes-metricas",
+  "equipe": "soceng",
+  "titulo": "SOCENG 09 — Capacitação Direcionada por Papel Corporativo",
+  "resumo": "Mapeie trilhas práticas de conscientização adaptadas aos cenários reais enfrentados por Financeiro, RH, Suporte/Service Desk e Executivos.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/soceng02/role-training",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador SocEng 02 — Conscientização & Métricas (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/soceng02/role-training (observe X-Soc02-RoleTrain).",
+    "Analise o JSON de auditoria em http://$ALVO/soceng02/role-training com jq '.dados_auditoria' e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva final."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Soc02-RoleTrain em /soceng02/role-training.",
+      "parametros": "curl -sI http://$ALVO/soceng02/role-training | grep -i X-Soc02-RoleTrain"
+    },
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar dados_auditoria e controles defensivos no payload JSON.",
+      "parametros": "curl -s http://$ALVO/soceng02/role-training | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/soceng02/role-training | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/soceng02/role-training | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "soceng-443-treinamento-por-papel-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Soc02-RoleTrain da rota /soceng02/role-training.",
+      "pontos": 60,
+      "sha256": "29ab3a72e207bc09eebe29232bbb9611ccb0bbd348a1ba1c794a9f1a79f6c494"
+    },
+    {
+      "id": "soceng-443-treinamento-por-papel-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "c11d5a30f0e6f761bdfcd3aab7c399480a637a9a462fa2bca394823e97470f47"
+    },
+    {
+      "id": "soceng-443-treinamento-por-papel-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "c69d564862232f68141e4d91a17be0a1c5950e253f22ccb1137fdaab1baf2a84"
+    }
+  ],
+  "conteudo": "# SOCENG 09 — Capacitação Direcionada por Papel Corporativo\n\n## Contexto (Human Defense · Capacitação Contextual)\nMapeie trilhas práticas de conscientização adaptadas aos cenários reais enfrentados por Financeiro, RH, Suporte/Service Desk e Executivos.\n\n- **URL local:** `http://127.0.0.1:8085/soceng02/role-training`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/soceng02/role-training`\n\n## Pontos de Auditoria do Cenário\n- **Trilhas por funcao:**\n  - `area=Financeiro, foco=Faturas adulteradas, alteração de conta e confirmação fora de banda`\n  - `area=Service Desk, foco=Verificação rigorosa de identidade antes de redefinir MFA ou senha`\n  - `area=RH & Recrutamento, foco=Cuidados com anexos externos e solicitações de folha de pagamento`\n  - `area=Executivos, foco=Proteção contra personificação e uso de canais oficiais verificados`\n\n## Roteiro Prático (3 Etapas)\n### Etapa 1 — Coleta de Cabeçalho & Escopo\nInicie o lab e execute `curl -sI http://$ALVO/soceng02/role-training` para capturar o cabeçalho `X-Soc02-RoleTrain`.\n\n### Etapa 2 — Inspeção dos Artefatos & Evidência (Base64)\nAnalise o objeto `dados_auditoria` com `jq`, valide os controles e achados descritos e decodifique `evidencia_b64` com `base64 -d`.\n\n### Etapa 3 — Hardening & Mitigação (Hexadecimal)\nConverta o campo `hardening_hex` usando `xxd -r -p` (ou Python `bytes.fromhex`), envie as 3 flags na plataforma e consolide o plano defensivo.\n",
+  "gabarito": "# Gabarito — SOCENG 09\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Soc02-RoleTrain):\ncurl -sI http://$ALVO/soceng02/role-training | grep -i X-Soc02-RoleTrain\n\n# Etapa 2 (dados_auditoria + evidencia_b64):\ncurl -s http://$ALVO/soceng02/role-training | jq '.dados_auditoria'\ncurl -s http://$ALVO/soceng02/role-training | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/soceng02/role-training | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Substituir palestras genéricas anuais por microtreinamentos curtos e cenários práticos específicos para o risco de cada função.\n"
+}

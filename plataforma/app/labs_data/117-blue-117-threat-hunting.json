@@ -10,17 +10,15 @@
   "como_rodar": {
     "resumo": "Clique em Iniciar Lab para subir o ambiente isolado na rede local (127.0.0.1:8085 / web-labs:8085).",
     "containers": [
-      "amanhecer-web-labs",
-      "amanhecer-lab01-atacante"
+      "amanhecer-web-labs"
     ],
     "alvo_host": "web-labs",
     "alvo_ip": "web-labs (172.29.0.30:8085)",
-    "url_local": "http://127.0.0.1:8085/metrics",
-    "terminal_atacante": "docker exec -it amanhecer-lab01-atacante bash",
+    "url_local": "http://127.0.0.1:8085/legacy-lab/blue-117-threat-hunting",
     "portas": [
       {
         "porta": 8085,
-        "nome": "Intranet & Webmail Interno (HTTP)"
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
       }
     ]
   },
@@ -30,6 +28,11 @@
     "Consulte as orientações da aba Dicas & Comandos para estruturar sua análise final."
   ],
   "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalho HTTP de checkpoint e evidências Base64/Hex do cenário.",
+      "parametros": "curl -si http://$ALVO/legacy-lab/blue-117-threat-hunting"
+    },
     {
       "ferramenta": "curl + grep",
       "uso": "Cruzar métricas Prometheus, logs HTTP e alertas de e-mail da rede local.",
@@ -47,23 +50,23 @@
       "titulo": "Etapa 1 — Levantamento Inicial",
       "descricao": "Flag obtida ao concluir o levantamento de contexto do cenário.",
       "pontos": 95,
-      "sha256": "9ff03d541dec04bf959726f13cde9f06afa14ef79181d724f4e69f64af9b37e6"
+      "sha256": "27eb683bd9b66212762f501156d292d3133fd0bf686a4211030e2f10b80dfd20"
     },
     {
       "id": "blue-117-threat-hunting-etapa2",
       "titulo": "Etapa 2 — Análise & Correlação",
       "descricao": "Flag obtida após correlacionar as evidências técnicas da missão.",
       "pontos": 130,
-      "sha256": "e560293e653b683141aa9b95f153b6b0d325aa3ea5bdaf210aa7315188dfd80a"
+      "sha256": "6ee9d955ac820505178a840afd85f8c4ee1f188a5fcf596e5f8f32df38f80efd"
     },
     {
       "id": "blue-117-threat-hunting-etapa3",
       "titulo": "Etapa 3 — Missão Concluída",
       "descricao": "Flag final da missão Threat Hunting em Logs, Métricas & Webmail.",
       "pontos": 150,
-      "sha256": "e581f4f2f02f0c1bf426eb06728c9fdf88992333a2673fafca5965f3cdfacb42"
+      "sha256": "0d522b5d0b9e3851dd514ccc2f7fff342e0279e0cededf0f401cafe65ab836c0"
     }
   ],
   "conteudo": "# BLUE 117 — Threat Hunting em Logs, Métricas & Webmail\n\n## Cenário (Blue Team · Defensive)\n\nConduza uma caça proativa a anomalias cruzando /metrics, /logs-acesso.txt e os alertas do /webmail/ para confirmar uso indevido de contas legadas.\n\n- **Recurso na rede interna:** `http://127.0.0.1:8085/metrics`\n- **Endereço no container atacante:** `http://web-labs:8085/metrics`\n\n## Etapas do Laboratório\n\n### Etapa 1 — Levantamento & Contexto\nClique em **Iniciar Lab** no topo da página, acesse o ambiente local e realize a coleta inicial de evidências.\n\n### Etapa 2 — Execução & Análise Técnica\nAplique a metodologia e as ferramentas da aba **Dicas & Comandos** para correlacionar todos os dados do cenário.\n\n### Etapa 3 — Fechamento & Entrega de Flags\nValide as 3 flags na aba **Submeter Flags** e consolide o aprendizado defensivo/estratégico da missão.\n",
-  "gabarito": ""
+  "gabarito": "# Gabarito — BLUE 117\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Legacy-Checkpoint):\ncurl -sI http://$ALVO/legacy-lab/blue-117-threat-hunting | grep -i X-Legacy-Checkpoint\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/legacy-lab/blue-117-threat-hunting | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/legacy-lab/blue-117-threat-hunting | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Revisão defensiva\n- Documente os desvios encontrados na intranet isolada e priorize remoção de exposições, cabeçalhos de segurança e monitoramento contínuo.\n"
 }
