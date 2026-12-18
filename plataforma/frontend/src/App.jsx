@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { PanelLeftOpen } from "lucide-react";
+import { PxPanelOpen } from "./components/Common/PixelUiIcons";
 import { api, getToken, setToken } from "./api";
 import AmanhecerIcon from "./components/Common/AmanhecerIcon";
 import LoginPage from "./components/Auth/LoginPage";
@@ -236,7 +236,7 @@ export default function App() {
               onClick={toggleSidebar}
               aria-label="Mostrar menu lateral"
             >
-              <PanelLeftOpen size={16} />
+              <PxPanelOpen size={16} />
               Mostrar Menu
             </button>
             <div className="topbar-brand">
@@ -245,7 +245,7 @@ export default function App() {
                 Amanhecer Labs
               </span>
             </div>
-            <span className="badge accent">{usuarioAtivo.pontos || 0} pts</span>
+            <span className="badge reward">{usuarioAtivo.pontos || 0} pts</span>
           </header>
         )}
 

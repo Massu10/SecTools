@@ -1,0 +1,72 @@
+{
+  "ordem": 331,
+  "id": "db-331-auditoria-backups-db",
+  "codigo": "DB 05",
+  "trilha_id": "trilha-database-data-security",
+  "equipe": "database",
+  "titulo": "DB 05 — Logs de Auditoria, Retenção & Backups Criptografados",
+  "resumo": "Revise a configuração de trilha de auditoria (pgaudit) e confirme que dumps de backup não ficam acessíveis sem criptografia.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/database/audit-backup",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Database & Data Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/database/audit-backup (observe X-DB-Audit).",
+    "Analise o JSON de auditoria em http://$ALVO/database/audit-backup com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-DB-Audit em /database/audit-backup.",
+      "parametros": "curl -sI http://$ALVO/database/audit-backup | grep -i X-DB-Audit"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Auditar papéis, exposições de rede, consultas parametrizadas e backups.",
+      "parametros": "curl -s http://$ALVO/database/audit-backup | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/database/audit-backup | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/database/audit-backup | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-331-auditoria-backups-db-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-DB-Audit da rota /database/audit-backup.",
+      "pontos": 60,
+      "sha256": "e51ca0076eedcc3a8c1d77efb411c5c12dc6802341542984b3ab9cc9e97a78c8"
+    },
+    {
+      "id": "db-331-auditoria-backups-db-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "ab5bb048ae4b891372ed5e8e661c3f3b79020d16d3a5ff92b9c5f416a966524f"
+    },
+    {
+      "id": "db-331-auditoria-backups-db-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "59e721a33c3f33e5b04e57a5ef61da397382b6f8b4fb675f31b10cb8e17bc92e"
+    }
+  ],
+  "conteudo": "# DB 05 — Logs de Auditoria, Retenção & Backups Criptografados\n\n## Contexto (Auditoria & Backup de Dados)\nRevise a configuração de trilha de auditoria (pgaudit) e confirme que dumps de backup não ficam acessíveis sem criptografia.\n\n- **URL local:** `http://127.0.0.1:8085/database/audit-backup`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/database/audit-backup`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/database/audit-backup` para capturar o cabeçalho `X-DB-Audit`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — DB 05\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB-Audit):\ncurl -sI http://$ALVO/database/audit-backup | grep -i X-DB-Audit\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/database/audit-backup | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/database/audit-backup | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Registrar alterações DDL/permissões em log centralizado, criptografar dumps em repouso/trânsito e testar restauração periodicamente.\n"
+}

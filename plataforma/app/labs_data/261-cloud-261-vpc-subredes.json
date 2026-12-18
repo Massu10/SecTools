@@ -1,0 +1,72 @@
+{
+  "ordem": 261,
+  "id": "cloud-261-vpc-subredes",
+  "codigo": "CLOUD 201",
+  "trilha_id": "trilha-cloud-redes-vpc",
+  "equipe": "cloud",
+  "titulo": "CLOUD 201 — Segmentação VPC: Sub-redes Públicas vs Privadas",
+  "resumo": "Audite a topologia de sub-redes e rotas da VPC simulada para identificar bancos de dados posicionados indevidamente em sub-rede pública.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud02/vpc-subredes",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cloud02/vpc-subredes (observe X-Cloud02-VPC).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/cloud02/vpc-subredes | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Cloud02-VPC na rota /cloud02/vpc-subredes.",
+      "parametros": "curl -sI http://$ALVO/cloud02/vpc-subredes | grep -i X-Cloud02-VPC"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/cloud02/vpc-subredes | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/cloud02/vpc-subredes | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-261-vpc-subredes-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Cloud02-VPC da rota /cloud02/vpc-subredes.",
+      "pontos": 70,
+      "sha256": "f389496abedf3694907b03e20c19265e4aeb3e3d4b18c7c51e31d377845addf1"
+    },
+    {
+      "id": "cloud-261-vpc-subredes-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "6fe462973be88d3ce208ef933f65ed28e551972a7b4be9fd9213dcaf116401a4"
+    },
+    {
+      "id": "cloud-261-vpc-subredes-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "6340730ed652caf8739c8b2fa690b7412dbb0095376a73b5b0c1705f4f21d86e"
+    }
+  ],
+  "conteudo": "# CLOUD 201 — Segmentação VPC: Sub-redes Públicas vs Privadas\n\n## Cenário (Arquitetura de Rede Cloud)\nAudite a topologia de sub-redes e rotas da VPC simulada para identificar bancos de dados posicionados indevidamente em sub-rede pública.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud02/vpc-subredes`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud02/vpc-subredes`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud02/vpc-subredes` com `curl -sI` para coletar `X-Cloud02-VPC`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CLOUD 201\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud02-VPC):\ncurl -sI http://$ALVO/cloud02/vpc-subredes | grep -i X-Cloud02-VPC\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud02/vpc-subredes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud02/vpc-subredes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Mover bancos de dados para sub-redes privadas isoladas sem IP público e sem rota direta para Internet Gateway.\n"
+}

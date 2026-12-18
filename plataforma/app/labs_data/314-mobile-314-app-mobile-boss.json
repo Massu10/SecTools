@@ -1,0 +1,73 @@
+{
+  "ordem": 314,
+  "id": "mobile-314-app-mobile-boss",
+  "codigo": "MOB 06",
+  "trilha_id": "trilha-mobile-masvs-fundamentos",
+  "equipe": "mobile",
+  "titulo": "MOB 06 (BOSS Mobile 01) — Checklist OWASP MASVS Completo",
+  "resumo": "Chefão da Mobile 01: consolide manifesto seguro, Keystore/Keychain, App Links verificados, TLS pinning e pacote limpo de segredos.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/mobile/mobile-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Mobile AppSec MASVS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/mobile/mobile-boss (observe X-Mobile-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/mobile/mobile-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Mobile-Boss em /mobile/mobile-boss.",
+      "parametros": "curl -sI http://$ALVO/mobile/mobile-boss | grep -i X-Mobile-Boss"
+    },
+    {
+      "ferramenta": "jq + strings",
+      "uso": "Auditar atributos de manifesto, permissões e strings estáticas de pacotes mobile.",
+      "parametros": "curl -s http://$ALVO/mobile/mobile-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/mobile/mobile-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/mobile/mobile-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mobile-314-app-mobile-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Mobile-Boss da rota /mobile/mobile-boss.",
+      "pontos": 80,
+      "sha256": "233b5d9646c4677355d754f616453cfdef49024424605c4d54897ea470779910"
+    },
+    {
+      "id": "mobile-314-app-mobile-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "f559069d8d5c31ac113d0759a3d958760e71ea96023295e93fcde17d8e1a79b7"
+    },
+    {
+      "id": "mobile-314-app-mobile-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 130,
+      "sha256": "8b5a863e17f271f533a4e1314839de9ba755f37e187bed063ccea95e8a38340b"
+    }
+  ],
+  "conteudo": "# MOB 06 (BOSS Mobile 01) — Checklist OWASP MASVS Completo\n\n## Contexto (Capstone Mobile Security)\nChefão da Mobile 01: consolide manifesto seguro, Keystore/Keychain, App Links verificados, TLS pinning e pacote limpo de segredos.\n\n- **URL local:** `http://127.0.0.1:8085/mobile/mobile-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile/mobile-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/mobile/mobile-boss` para capturar o cabeçalho `X-Mobile-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — MOB 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mobile-Boss):\ncurl -sI http://$ALVO/mobile/mobile-boss | grep -i X-Mobile-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/mobile/mobile-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile/mobile-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Manifesto release seguro; Keystore/Keychain; App Links + WebView restrita; TLS estrito + zero segredos no APK\n",
+  "is_boss": true
+}

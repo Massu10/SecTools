@@ -1,0 +1,72 @@
+{
+  "ordem": 321,
+  "id": "rev-321-estrutura-elf",
+  "codigo": "REV 01",
+  "trilha_id": "trilha-reversa-binarios-elf",
+  "equipe": "reversing",
+  "titulo": "REV 01 — Anatomia de Binários ELF: Cabeçalhos, Seções & Símbolos",
+  "resumo": "Analise a saída simulada de readelf para interpretar cabeçalhos ELF64, seções (.text, .rodata, .data) e símbolos expostos.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/reversa/elf-headers",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Engenharia Reversa Estática (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/reversa/elf-headers (observe X-Rev-ELF).",
+    "Analise o JSON de auditoria em http://$ALVO/reversa/elf-headers com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Rev-ELF em /reversa/elf-headers.",
+      "parametros": "curl -sI http://$ALVO/reversa/elf-headers | grep -i X-Rev-ELF"
+    },
+    {
+      "ferramenta": "python + strings",
+      "uso": "Inspecionar cabeçalhos ELF, flags checksec e deofuscar strings estaticamente.",
+      "parametros": "curl -s http://$ALVO/reversa/elf-headers | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/reversa/elf-headers | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/reversa/elf-headers | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-321-estrutura-elf-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Rev-ELF da rota /reversa/elf-headers.",
+      "pontos": 70,
+      "sha256": "a5d0c8a5c4f3211aa62d19e9a53c160ef6806916518d99dade00b6e159f766aa"
+    },
+    {
+      "id": "rev-321-estrutura-elf-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "7fae88abfda77df47066aa289ed40bf56e27940d2cf048ec22a15d9acd2b3dd9"
+    },
+    {
+      "id": "rev-321-estrutura-elf-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "9ca4117d5a019e5ffd74bd2f4348d801e503eddccf14ea0df307615f5db397b9"
+    }
+  ],
+  "conteudo": "# REV 01 — Anatomia de Binários ELF: Cabeçalhos, Seções & Símbolos\n\n## Contexto (Análise Estática de Binários)\nAnalise a saída simulada de readelf para interpretar cabeçalhos ELF64, seções (.text, .rodata, .data) e símbolos expostos.\n\n- **URL local:** `http://127.0.0.1:8085/reversa/elf-headers`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/reversa/elf-headers`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/reversa/elf-headers` para capturar o cabeçalho `X-Rev-ELF`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — REV 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev-ELF):\ncurl -sI http://$ALVO/reversa/elf-headers | grep -i X-Rev-ELF\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reversa/elf-headers | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reversa/elf-headers | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Remover símbolos de debug desnecessários em builds de produção (strip) mantendo arquivos de símbolo separados para diagnóstico interno.\n"
+}

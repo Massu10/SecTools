@@ -1,0 +1,67 @@
+{
+  "ordem": 228,
+  "id": "cloud-228-imds-metadados",
+  "codigo": "CLOUD 03",
+  "trilha_id": "trilha-cloud-iam-storage",
+  "equipe": "cloud",
+  "titulo": "CLOUD 03 — Proteção de Serviço de Metadados (IMDSv1 vs IMDSv2)",
+  "resumo": "Entenda os riscos do serviço de metadados sem token de sessão (IMDSv1) e como forçar IMDSv2 e hop-limit=1 protege credenciais temporárias de instâncias.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud/imds-simulado",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Use curl -si http://$ALVO/cloud/imds-simulado para ler o cabeçalho X-Metadata-Mode.",
+    "Observe no JSON o bloco simulado_iam_role e decodifique nota_b64.",
+    "No bloco hardening_recomendado, converta hardening_hop_limit_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Verificar cabeçalho de modo IMDS e corpo JSON de diagnóstico.",
+      "parametros": "curl -si http://$ALVO/cloud/imds-simulado | grep -iE 'X-Metadata-Mode|versao_ativa'"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar a nota de migração para IMDSv2.",
+      "parametros": "curl -s http://$ALVO/cloud/imds-simulado | jq -r '.simulado_iam_role.nota_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-228-imds-metadados-etapa1",
+      "titulo": "Etapa 1 — Detecção de IMDSv1 Legado",
+      "descricao": "Flag exibida no cabeçalho X-Metadata-Mode em /cloud/imds-simulado.",
+      "pontos": 60,
+      "sha256": "3bafd30f3443b08ce5ed5875572e4a7cba9469ba3ed132a3d906b73f8752e25c"
+    },
+    {
+      "id": "cloud-228-imds-metadados-etapa2",
+      "titulo": "Etapa 2 — Exigência de Token IMDSv2",
+      "descricao": "Flag decodificada de simulado_iam_role.nota_b64.",
+      "pontos": 80,
+      "sha256": "c43cd4b6528e21ca3c928bb1c0880ecf05ca06143354b705dbc8dd5d8d5e2a4b"
+    },
+    {
+      "id": "cloud-228-imds-metadados-etapa3",
+      "titulo": "Etapa 3 — Hardening de Hop Limit",
+      "descricao": "Flag decodificada de hardening_recomendado.hardening_hop_limit_hex.",
+      "pontos": 100,
+      "sha256": "e35230d0846b338e12496635979fa6668333100f6ccef0a52f815e2005eb16de"
+    }
+  ],
+  "conteudo": "# CLOUD 03 — Proteção de Serviço de Metadados (IMDSv1 vs IMDSv2)\n\n## Cenário (Cloud Security)\nInstâncias em nuvem disponibilizam um endpoint interno de metadados. Na versão legada (IMDSv1), requisições GET simples sem token de sessão podem ser alcançadas em falhas de SSRF. Exigir **IMDSv2** (`HttpTokens=required`) e `HttpPutResponseHopLimit=1` reduz drasticamente esse risco.\n\n## Etapas Práticas\n1. Inspecione cabeçalhos de `/cloud/imds-simulado` (`X-Metadata-Mode`).\n2. Extraia e decodifique `simulado_iam_role.nota_b64`.\n3. Decodifique `hardening_hop_limit_hex` e documente os parâmetros de hardening para templates de infraestrutura.\n",
+  "gabarito": "# Gabarito — CLOUD 03\n\n```bash\ncurl -sI http://$ALVO/cloud/imds-simulado | grep -i X-Metadata-Mode\ncurl -s http://$ALVO/cloud/imds-simulado | jq -r '.simulado_iam_role.nota_b64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/imds-simulado | jq -r '.hardening_recomendado.hardening_hop_limit_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Configurar `HttpTokens=required` (IMDSv2 obrigatório) e `HttpPutResponseHopLimit=1` (ou 2 somente quando estritamente necessário para containers).\n"
+}

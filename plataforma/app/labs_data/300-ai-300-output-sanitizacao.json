@@ -1,0 +1,72 @@
+{
+  "ordem": 300,
+  "id": "ai-300-output-sanitizacao",
+  "codigo": "AI 04",
+  "trilha_id": "trilha-ai-llm-seguranca",
+  "equipe": "ai",
+  "titulo": "AI 04 — Tratamento Seguro de Saídas de Modelos (Output Handling)",
+  "resumo": "Avalie um portal web que renderiza respostas de IA diretamente como HTML bruto e gera consultas dinâmicas sem validação.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ai/output-handling",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AI & LLM Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ai/output-handling (observe X-AI-Output).",
+    "Analise o JSON de auditoria em http://$ALVO/ai/output-handling com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AI-Output em /ai/output-handling.",
+      "parametros": "curl -sI http://$ALVO/ai/output-handling | grep -i X-AI-Output"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON da política LLM e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/ai/output-handling | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ai/output-handling | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ai/output-handling | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-300-output-sanitizacao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AI-Output da rota /ai/output-handling.",
+      "pontos": 60,
+      "sha256": "5e15a8b04f4c5b4e48564aac7c8cc46b6a387cae7e66ea6200acbbb68475254f"
+    },
+    {
+      "id": "ai-300-output-sanitizacao-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "5b10e3a48ff793e90d137abb54efad8b5462dc280db3b5a0688a8a087abf9647"
+    },
+    {
+      "id": "ai-300-output-sanitizacao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "ee68e87a9f473522d170c9fb8462d732e9958f99cdbbb8cf590c05586ecfccff"
+    }
+  ],
+  "conteudo": "# AI 04 — Tratamento Seguro de Saídas de Modelos (Output Handling)\n\n## Contexto (OWASP LLM · Tratamento de Saída)\nAvalie um portal web que renderiza respostas de IA diretamente como HTML bruto e gera consultas dinâmicas sem validação.\n\n- **URL local:** `http://127.0.0.1:8085/ai/output-handling`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai/output-handling`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ai/output-handling` para capturar o cabeçalho `X-AI-Output`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AI 04\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI-Output):\ncurl -sI http://$ALVO/ai/output-handling | grep -i X-AI-Output\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ai/output-handling | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai/output-handling | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tratar toda saída de LLM como conteúdo não confiável: aplicar escape/CSP no frontend e validar saídas estruturadas via JSON Schema.\n"
+}

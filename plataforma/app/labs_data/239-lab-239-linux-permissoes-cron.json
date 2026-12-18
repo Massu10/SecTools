@@ -1,0 +1,68 @@
+{
+  "ordem": 239,
+  "id": "lab-239-linux-permissoes-cron",
+  "codigo": "FORENSE 07",
+  "trilha_id": "trilha-linux-forense",
+  "equipe": "blue",
+  "is_boss": true,
+  "titulo": "FORENSE 07 (BOSS Blue 05) — Snapshot Linux: Permissões, Cron & SSH",
+  "resumo": "Chefão da Blue 05: audite um snapshot de servidor Linux contendo script 0777 executado via cron como root e diretivas inseguras de SSH.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/reforco/linux-auditoria",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Forense Linux (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o snapshot em /reforco/linux-auditoria com curl e identifique SNAPSHOT_ID.",
+    "Observe o script 0777 agendado no cron do root e decodifique CRON_AUDIT_B64.",
+    "Avalie as opções SSH inseguras e decodifique SSH_HARDEN_HEX."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar permissões excessivas, cron jobs e configuração SSH no snapshot.",
+      "parametros": "curl -s http://$ALVO/reforco/linux-auditoria"
+    },
+    {
+      "ferramenta": "awk + base64 + xxd",
+      "uso": "Extrair e decodificar os checkpoints de cron e hardening SSH.",
+      "parametros": "curl -s http://$ALVO/reforco/linux-auditoria | awk '/CRON_AUDIT_B64/{print $2}' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-239-linux-permissoes-cron-etapa1",
+      "titulo": "Etapa 1 — Auditoria de Permissões POSIX",
+      "descricao": "Flag encontrada em SNAPSHOT_ID no snapshot /reforco/linux-auditoria.",
+      "pontos": 90,
+      "sha256": "9d754f1648c24b3d821b1e0c0682964cc65fb44bfe43b863f73fbba4fbe2c024"
+    },
+    {
+      "id": "lab-239-linux-permissoes-cron-etapa2",
+      "titulo": "Etapa 2 — Revisão de Tarefa Cron",
+      "descricao": "Flag decodificada de CRON_AUDIT_B64.",
+      "pontos": 110,
+      "sha256": "1002ffbdbe5c5c21a3da8f6c04e3ab1866715e88a8ec7a7e9da6a5f72ff8f14b"
+    },
+    {
+      "id": "lab-239-linux-permissoes-cron-etapa3",
+      "titulo": "Etapa 3 — Hardening SSH (Boss)",
+      "descricao": "Flag final decodificada de SSH_HARDEN_HEX.",
+      "pontos": 130,
+      "sha256": "3ffd7ca62a1a742e5d9a91df8cb9a650c03608b66fbce03d69b6e793f9d3c6da"
+    }
+  ],
+  "conteudo": "# FORENSE 07 (BOSS Blue 05) — Snapshot Linux: Permissões, Cron & SSH\n\n## Desafio Final da Trilha Blue 05 (Forense Linux & Hardening)\nScripts executados pelo `root` no `cron` com permissão `0777` e servidores SSH permitindo login direto de root por senha são riscos clássicos em servidores Linux.\n\n## Etapas do Boss\n1. Consulte `/reforco/linux-auditoria` e colete `SNAPSHOT_ID`.\n2. Analise a linha `CRON_TAB_OBSERVADO` + `PERMISSOES_EXPOSTAS` e decodifique `CRON_AUDIT_B64`.\n3. Revise `SSH_CONFIG_ATUAL` e decodifique `SSH_HARDEN_HEX`.\n",
+  "gabarito": "# Gabarito — FORENSE 07 (BOSS Blue 05)\n\n```bash\ncurl -s http://$ALVO/reforco/linux-auditoria | grep SNAPSHOT_ID\ncurl -s http://$ALVO/reforco/linux-auditoria | awk '/CRON_AUDIT_B64/{print $2}' | base64 -d; echo\ncurl -s http://$ALVO/reforco/linux-auditoria | awk '/SSH_HARDEN_HEX/{print $2}' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Corrigir permissões para `chmod 750` com dono `root:ops`.\n- Configurar `PermitRootLogin no` e `PasswordAuthentication no` no `/etc/ssh/sshd_config`.\n"
+}

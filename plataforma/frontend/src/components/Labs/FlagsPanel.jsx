@@ -1,5 +1,6 @@
 import React from "react";
-import { Flag, CheckCircle2 } from "lucide-react";
+import { PxFlag } from "../Common/PixelUiIcons";
+import { RetroCheckpointFlag, RetroPixelIcon } from "../Common/RetroIcons";
 
 export default function FlagsPanel({
   lab,
@@ -23,8 +24,9 @@ export default function FlagsPanel({
   return (
     <div>
       <p style={{ marginTop: 0, color: "var(--muted)", fontSize: "0.9rem" }}>
-        Submeta cada flag encontrada durante o laboratório. A validação é feita no servidor e, ao
-        capturar todas as flags, o lab é marcado automaticamente como <strong>Concluído</strong>.
+        Submeta cada flag encontrada durante o laboratório. A bandeirinha de checkpoint muda para{" "}
+        <strong style={{ color: "var(--primary)" }}>verde menta</strong> quando a flag é validada, e ao
+        capturar todas o lab é marcado como <strong>Concluído</strong>.
       </p>
 
       <div className="flags-list">
@@ -34,17 +36,19 @@ export default function FlagsPanel({
           return (
             <div className={`flag-card ${capturada ? "captured" : ""}`} key={flag.id}>
               <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-                <strong style={{ color: capturada ? "var(--ok)" : "#fff" }}>
-                  {capturada && (
-                    <CheckCircle2
-                      size={15}
-                      style={{ verticalAlign: "middle", marginRight: 6 }}
-                    />
-                  )}
+                <strong
+                  style={{
+                    color: capturada ? "var(--primary)" : "var(--text)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                  }}
+                >
+                  <RetroCheckpointFlag captured={capturada} size={22} />
                   {flag.titulo}
                 </strong>
-                <span className={`badge ${capturada ? "ok" : "accent"}`}>
-                  {capturada ? `Capturada (+${flag.pontos} pts)` : `+${flag.pontos} pts`}
+                <span className={`badge ${capturada ? "ok" : "reward"}`}>
+                  {capturada ? `Flag Correta! (+${flag.pontos} pts)` : `+${flag.pontos} pts`}
                 </span>
               </div>
               <p style={{ margin: "0 0 10px", fontSize: "0.85rem", color: "var(--muted)" }}>
@@ -65,7 +69,11 @@ export default function FlagsPanel({
                     className="btn btn-sm"
                     disabled={enviandoId === flag.id}
                   >
-                    <Flag size={14} />
+                    {enviandoId === flag.id ? (
+                      <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+                    ) : (
+                      <PxFlag size={15} />
+                    )}
                     {enviandoId === flag.id ? "Validando..." : "Verificar"}
                   </button>
                 </form>

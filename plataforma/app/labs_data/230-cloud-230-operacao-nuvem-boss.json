@@ -1,0 +1,68 @@
+{
+  "ordem": 248,
+  "id": "cloud-230-operacao-nuvem-boss",
+  "codigo": "CLOUD 05",
+  "trilha_id": "trilha-cloud-iam-storage",
+  "equipe": "cloud",
+  "is_boss": true,
+  "titulo": "CLOUD 05 (BOSS) — Operação Nuvem Segura: IAM + Bucket + Logs",
+  "resumo": "Chefão da Cloud 01: correlacione políticas IAM, bucket público, IMDS e trilha de auditoria para selar o ambiente na nuvem.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud/operacao-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece verificando o cabeçalho X-Cloud-Incident em /cloud/operacao-boss com curl -i.",
+    "Decodifique trilha_evidencia_b64 (Base64) e selamento_nuvem_hex (Hex) no JSON.",
+    "Revise o checklist_hardening conectando os 4 cenários anteriores da trilha Cloud 01."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Coletar cabeçalhos e inspecionar o resumo consolidado do incidente na nuvem.",
+      "parametros": "curl -si http://$ALVO/cloud/operacao-boss"
+    },
+    {
+      "ferramenta": "python",
+      "uso": "Extrair e decodificar automaticamente as evidências Base64 e Hex da missão Boss.",
+      "parametros": "curl -s http://$ALVO/cloud/operacao-boss | jq -r '.trilha_evidencia_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-230-operacao-nuvem-boss-etapa1",
+      "titulo": "Etapa 1 — Abertura do Incidente Cloud",
+      "descricao": "Flag no cabeçalho X-Cloud-Incident em /cloud/operacao-boss.",
+      "pontos": 90,
+      "sha256": "04c174d955d47abc9035387e1b4e0fbc02767755971b4b6d6507bf99a1c14203"
+    },
+    {
+      "id": "cloud-230-operacao-nuvem-boss-etapa2",
+      "titulo": "Etapa 2 — Correlação IAM + Storage",
+      "descricao": "Flag decodificada de trilha_evidencia_b64.",
+      "pontos": 110,
+      "sha256": "60ad2873d84731d2dad834dd0fbf053b420907e2cbd6c7533c7bbbe7603cb1e1"
+    },
+    {
+      "id": "cloud-230-operacao-nuvem-boss-etapa3",
+      "titulo": "Etapa 3 — Selamento da Nuvem (Boss)",
+      "descricao": "Flag final decodificada de selamento_nuvem_hex.",
+      "pontos": 140,
+      "sha256": "3e49daadfbcdce09efbe69a5556ae48b2050dd8ba1d3b2b78325e1401dd5b4e2"
+    }
+  ],
+  "conteudo": "# CLOUD 05 (BOSS) — Operação Nuvem Segura\n\n## Desafio Final da Trilha Cloud 01\nConsolide a investigação completa de nuvem cruzando os achados de IAM, Object Storage, IMDS e Audit Trail em `/cloud/operacao-boss`.\n\n## Etapas do Boss\n1. Capture o cabeçalho `X-Cloud-Incident`.\n2. Decodifique `trilha_evidencia_b64` e valide os 4 controles de `checklist_hardening`.\n3. Decodifique `selamento_nuvem_hex` para finalizar a trilha Cloud 01 e liberar a medalha **Guardião da Nuvem**.\n",
+  "gabarito": "# Gabarito — CLOUD 05 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/cloud/operacao-boss | grep -i X-Cloud-Incident\ncurl -s http://$ALVO/cloud/operacao-boss | jq -r '.trilha_evidencia_b64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/operacao-boss | jq -r '.selamento_nuvem_hex' | xxd -r -p; echo\n```\n"
+}

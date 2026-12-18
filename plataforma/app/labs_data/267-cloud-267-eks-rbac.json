@@ -1,0 +1,72 @@
+{
+  "ordem": 267,
+  "id": "cloud-267-eks-rbac",
+  "codigo": "CLOUD 301",
+  "trilha_id": "trilha-cloud-kubernetes-serverless",
+  "equipe": "cloud",
+  "titulo": "CLOUD 301 — Auditoria RBAC & Contas de Serviço em Cluster Cloud",
+  "resumo": "Revise permissões RBAC de um cluster Kubernetes gerenciado para remover vínculos de cluster-admin atribuídos a workloads comuns.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud03/cluster-rbac",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cloud03/cluster-rbac (observe X-Cloud03-RBAC).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/cloud03/cluster-rbac | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Cloud03-RBAC na rota /cloud03/cluster-rbac.",
+      "parametros": "curl -sI http://$ALVO/cloud03/cluster-rbac | grep -i X-Cloud03-RBAC"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/cloud03/cluster-rbac | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/cloud03/cluster-rbac | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-267-eks-rbac-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Cloud03-RBAC da rota /cloud03/cluster-rbac.",
+      "pontos": 80,
+      "sha256": "0253560adbbaa389b327edded6370b87c5f5f6fe5fa31a897152a6ef90d264b5"
+    },
+    {
+      "id": "cloud-267-eks-rbac-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "d5f2a8ca8790be850d1fad72a818292a26d69876d7b3083a7e2755e16bcf9ed1"
+    },
+    {
+      "id": "cloud-267-eks-rbac-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "5f8370601f6ebf4bdbff8f9739db15901a3453a26112895b3cdf101d63ee1bbd"
+    }
+  ],
+  "conteudo": "# CLOUD 301 — Auditoria RBAC & Contas de Serviço em Cluster Cloud\n\n## Cenário (Segurança de Kubernetes Cloud)\nRevise permissões RBAC de um cluster Kubernetes gerenciado para remover vínculos de cluster-admin atribuídos a workloads comuns.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud03/cluster-rbac`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud03/cluster-rbac`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud03/cluster-rbac` com `curl -sI` para coletar `X-Cloud03-RBAC`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CLOUD 301\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud03-RBAC):\ncurl -sI http://$ALVO/cloud03/cluster-rbac | grep -i X-Cloud03-RBAC\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud03/cluster-rbac | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud03/cluster-rbac | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Aplicar Role escopada por namespace, desabilitar automountServiceAccountToken quando não usado e auditar logs da API.\n"
+}

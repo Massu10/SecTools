@@ -1,0 +1,67 @@
+{
+  "ordem": 234,
+  "id": "blue-234-strings-magic-bytes",
+  "codigo": "BLUE 234",
+  "trilha_id": "trilha-blue-yara-artefatos",
+  "equipe": "blue",
+  "titulo": "BLUE 234 — Triagem Estática: Magic Bytes, Extensão & Strings",
+  "resumo": "Realize triagem estática segura de um artefato sintético com extensão divergente (.pdf vs cabeçalho ELF) usando análise de magic bytes e strings.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue08/artefato-binario",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Análise Estática (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o relatório de análise estática em /blue08/artefato-binario com curl.",
+    "Observe a divergência entre EXTENSAO_DECLARADA (.pdf) e MAGIC_BYTES_REAIS (7f 45 4c 46 = ELF).",
+    "Decodifique STRING_EXTRAIDA_HEX (xxd -r -p) e VEREDITO_ANALISTA_B64 (base64 -d)."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalho mágico e divergência de extensão sem executar o artefato.",
+      "parametros": "curl -s http://$ALVO/blue08/artefato-binario | grep -E 'MAGIC_BYTES|HEADER_CHECK'"
+    },
+    {
+      "ferramenta": "awk + xxd + base64",
+      "uso": "Decodificar a string extraída em hex e o veredito em Base64.",
+      "parametros": "curl -s http://$ALVO/blue08/artefato-binario | awk '/STRING_EXTRAIDA_HEX/{print $2}' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-234-strings-magic-bytes-etapa1",
+      "titulo": "Etapa 1 — Divergência de Magic Bytes",
+      "descricao": "Flag encontrada em HEADER_CHECK no relatório estático.",
+      "pontos": 70,
+      "sha256": "bb718515aa8607d11d025158e80ed11bd4a7617fe58ab344accb4f6fca5d30da"
+    },
+    {
+      "id": "blue-234-strings-magic-bytes-etapa2",
+      "titulo": "Etapa 2 — Extração Estática de String",
+      "descricao": "Flag decodificada de STRING_EXTRAIDA_HEX.",
+      "pontos": 90,
+      "sha256": "bea52b243e8f1c12f795af73d40d3519611cb6c6a740131b9333b62035f66ba3"
+    },
+    {
+      "id": "blue-234-strings-magic-bytes-etapa3",
+      "titulo": "Etapa 3 — Veredito de Triagem Segura",
+      "descricao": "Flag decodificada de VEREDITO_ANALISTA_B64.",
+      "pontos": 100,
+      "sha256": "85c848f408aaae8a6352175f15d4a52d11187823f3c3f0f258947ef7cba91ce9"
+    }
+  ],
+  "conteudo": "# BLUE 234 — Triagem Estática: Magic Bytes, Extensão & Strings\n\n## Cenário (Blue 08 · Análise Estática)\nNunca confie apenas na extensão de um arquivo nem execute amostras desconhecidas diretamente no host. Conferir os primeiros bytes (*magic bytes*: `%PDF` vs `7f 45 4c 46` ELF) e inspecionar strings estaticamente revela disfarces em segundos.\n\n## Etapas Práticas\n1. Consulte `/blue08/artefato-binario` e capture `HEADER_CHECK`.\n2. Converta `STRING_EXTRAIDA_HEX` de hexadecimal para texto.\n3. Decodifique `VEREDITO_ANALISTA_B64` e registre as boas práticas de quarentena segura.\n",
+  "gabarito": "# Gabarito — BLUE 234\n\n```bash\ncurl -s http://$ALVO/blue08/artefato-binario | grep HEADER_CHECK\ncurl -s http://$ALVO/blue08/artefato-binario | awk '/STRING_EXTRAIDA_HEX/{print $2}' | xxd -r -p; echo\ncurl -s http://$ALVO/blue08/artefato-binario | awk '/VEREDITO_ANALISTA_B64/{print $2}' | base64 -d; echo\n```\n"
+}

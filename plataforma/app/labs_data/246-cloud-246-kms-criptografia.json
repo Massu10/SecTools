@@ -1,0 +1,72 @@
+{
+  "ordem": 246,
+  "id": "cloud-246-kms-criptografia",
+  "codigo": "CLOUD 07",
+  "trilha_id": "trilha-cloud-iam-storage",
+  "equipe": "cloud",
+  "titulo": "CLOUD 07 — Políticas de Chaves KMS & Separação de Funções",
+  "resumo": "Audite políticas de chaves KMS simuladas para verificar rotação anual habilitada e separação entre administradores de chave e usuários de dados.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud/kms-politica",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cloud/kms-politica (observe X-Cloud-KMS).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/cloud/kms-politica | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Cloud-KMS na rota /cloud/kms-politica.",
+      "parametros": "curl -sI http://$ALVO/cloud/kms-politica | grep -i X-Cloud-KMS"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/cloud/kms-politica | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/cloud/kms-politica | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-246-kms-criptografia-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Cloud-KMS da rota /cloud/kms-politica.",
+      "pontos": 60,
+      "sha256": "da3b0c32e4e84faea3b896dbc4520a5925df4c854467fd88a20b87021a76c9f8"
+    },
+    {
+      "id": "cloud-246-kms-criptografia-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "b87fd5e05eae0f24d16e9fc25cbc7fac2fe1b4ad260077b88fb788df1a730c01"
+    },
+    {
+      "id": "cloud-246-kms-criptografia-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "444d37c4a778afc9cf616db7de9280264166fe1ca7c69280683f840d842d1761"
+    }
+  ],
+  "conteudo": "# CLOUD 07 — Políticas de Chaves KMS & Separação de Funções\n\n## Cenário (Criptografia & KMS na Nuvem)\nAudite políticas de chaves KMS simuladas para verificar rotação anual habilitada e separação entre administradores de chave e usuários de dados.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud/kms-politica`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud/kms-politica`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud/kms-politica` com `curl -sI` para coletar `X-Cloud-KMS`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CLOUD 07\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud-KMS):\ncurl -sI http://$ALVO/cloud/kms-politica | grep -i X-Cloud-KMS\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud/kms-politica | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud/kms-politica | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Ativar rotação automática anual, remover Principal:* e separar permissões kms:Encrypt de kms:PutKeyPolicy.\n"
+}

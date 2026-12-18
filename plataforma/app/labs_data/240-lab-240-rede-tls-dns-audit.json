@@ -1,0 +1,67 @@
+{
+  "ordem": 240,
+  "id": "lab-240-rede-tls-dns-audit",
+  "codigo": "REDE 07",
+  "trilha_id": "trilha-redes-pacotes",
+  "equipe": "blue",
+  "is_boss": true,
+  "titulo": "REDE 07 (BOSS Blue 03) — Auditoria Final de TLS, DNS & Firewall",
+  "resumo": "Chefão da Blue 03: revise protocolos TLS legados, registros SPF/DMARC e política de saída (egress) em um relatório consolidado de rede.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/reforco/rede-tls-dns",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Monitoramento de Rede (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Use curl -si http://$ALVO/reforco/rede-tls-dns para ler o cabeçalho X-Net-Audit.",
+    "Inspecione dns_auditoria.dns_registro_b64 (Base64) e firewall_egress.firewall_regra_hex (Hex)."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Auditar cabeçalho de rede, versão TLS, registros DNS e política de firewall.",
+      "parametros": "curl -si http://$ALVO/reforco/rede-tls-dns"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os checkpoints de DNS e firewall default-deny.",
+      "parametros": "curl -s http://$ALVO/reforco/rede-tls-dns | jq -r '.firewall_egress.firewall_regra_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-240-rede-tls-dns-audit-etapa1",
+      "titulo": "Etapa 1 — Revisão de Protocolo TLS",
+      "descricao": "Flag no cabeçalho X-Net-Audit em /reforco/rede-tls-dns.",
+      "pontos": 70,
+      "sha256": "6ff33d52da7408a70807fecd2b897519f1acb6692672ddb7f94aa72de96ab6a2"
+    },
+    {
+      "id": "lab-240-rede-tls-dns-audit-etapa2",
+      "titulo": "Etapa 2 — Validação de DNS (SPF/DMARC)",
+      "descricao": "Flag decodificada de dns_auditoria.dns_registro_b64.",
+      "pontos": 90,
+      "sha256": "b2a04ced14ab4a5f68ce968651e490f13b6531a1e0d2d36258979449d3990d48"
+    },
+    {
+      "id": "lab-240-rede-tls-dns-audit-etapa3",
+      "titulo": "Etapa 3 — Segmentação & Firewall (Boss)",
+      "descricao": "Flag final decodificada de firewall_egress.firewall_regra_hex.",
+      "pontos": 110,
+      "sha256": "8161e21dc7334e39723039232db4c6c5ea1b994d4b5e552ecba5a8f96441af08"
+    }
+  ],
+  "conteudo": "# REDE 07 (BOSS Blue 03) — Auditoria de TLS, DNS & Firewall\n\n## Desafio Final da Trilha Blue 03 (Monitoramento de Rede, DNS & TLS)\nConsolide a defesa de perímetro revisando desativação de TLSv1.0/1.1, autenticação DNS (SPF/DMARC) e regras de saída `default-deny` em `/reforco/rede-tls-dns`.\n\n## Etapas do Boss\n1. Inspecione o cabeçalho `X-Net-Audit`.\n2. Valide SPF/DMARC e decodifique `dns_registro_b64`.\n3. Decodifique `firewall_regra_hex` e documente a política de segmentação recomendada.\n",
+  "gabarito": "# Gabarito — REDE 07 (BOSS Blue 03)\n\n```bash\ncurl -sI http://$ALVO/reforco/rede-tls-dns | grep -i X-Net-Audit\ncurl -s http://$ALVO/reforco/rede-tls-dns | jq -r '.dns_auditoria.dns_registro_b64' | base64 -d; echo\ncurl -s http://$ALVO/reforco/rede-tls-dns | jq -r '.firewall_egress.firewall_regra_hex' | xxd -r -p; echo\n```\n"
+}

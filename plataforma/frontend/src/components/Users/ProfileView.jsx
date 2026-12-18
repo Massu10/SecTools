@@ -1,5 +1,10 @@
 import React, { useState } from "react";
-import { Download, Printer, Sparkles, CheckCircle2 } from "lucide-react";
+import {
+  PxDownload,
+  PxPrinter,
+  PxSparkles,
+  PxCheckCircle,
+} from "../Common/PixelUiIcons";
 import { DIVISIONS } from "../../utils/divisions";
 import { calcularMedalhas, gerarRelatorioMarkdown } from "../../utils/achievements";
 import AmanhecerIcon from "../Common/AmanhecerIcon";
@@ -39,11 +44,11 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
   <meta charset="utf-8" />
   <title>Portfólio — @${usuarioAtivo?.apelido || "perfil"} | Amanhecer Labs</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 20px; color: #161026; line-height: 1.6; }
-    .banner { background: linear-gradient(135deg, #1b0c36, #31105f); color: #f5f0ff; padding: 24px 28px; border-radius: 14px; margin-bottom: 24px; }
-    .banner h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    .banner p { margin: 0; color: #c4b5fd; }
-    pre { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 18px; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; }
+    body { font-family: "Space Grotesk", system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 20px; color: #0B0E14; line-height: 1.6; }
+    .banner { background: linear-gradient(135deg, #0B0E14, #131823); color: #E2E8F0; border: 2px solid #232C3F; border-top: 4px solid #00F090; padding: 24px 28px; border-radius: 6px; margin-bottom: 24px; }
+    .banner h1 { margin: 0 0 6px; font-size: 1.45rem; color: #00F090; }
+    .banner p { margin: 0; color: #FFC857; }
+    pre { background: #131823; color: #E2E8F0; border: 2px solid #232C3F; border-left: 4px solid #05D9E8; border-radius: 6px; padding: 18px; white-space: pre-wrap; font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 0.88rem; }
     @media print { .no-print { display: none; } }
   </style>
 </head>
@@ -74,7 +79,7 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
           <div className="row" style={{ marginTop: 14 }}>
             <span className="badge neon">Nível: {usuarioAtivo?.nivel || "Iniciante"}</span>
             <span className="badge ok">
-              <Sparkles size={11} style={{ verticalAlign: "middle", marginRight: 4 }} />
+              <PxSparkles size={13} />
               {resumo.semSpoilerCount} lab(s) Sem Spoiler
             </span>
             <span className="badge boss" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
@@ -84,10 +89,10 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
           </div>
           <div className="row" style={{ marginTop: 14 }}>
             <button type="button" className="btn btn-cyan btn-sm" onClick={baixarMarkdown}>
-              <Download size={14} /> Baixar Portfólio (.md)
+              <PxDownload size={15} /> Baixar Portfólio (.md)
             </button>
-            <button type="button" className="btn btn-sec btn-sm" onClick={imprimirPortfolio}>
-              <Printer size={14} /> Imprimir / Salvar PDF
+            <button type="button" className="btn btn-purple btn-sm" onClick={imprimirPortfolio}>
+              <PxPrinter size={15} /> Imprimir / Salvar PDF
             </button>
           </div>
         </div>
@@ -163,8 +168,8 @@ export default function ProfileView({ usuarioAtivo, trilhas, labs }) {
                 <div className="row" style={{ justifyContent: "space-between", gap: 6, marginBottom: 4 }}>
                   <strong className="medal-title">{m.titulo}</strong>
                   {m.desbloqueada ? (
-                    <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                      <CheckCircle2 size={10} /> Obtida
+                    <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <PxCheckCircle size={12} /> Obtida
                     </span>
                   ) : (
                     <span className="badge" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>

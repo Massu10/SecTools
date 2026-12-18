@@ -1,0 +1,72 @@
+{
+  "ordem": 277,
+  "id": "purple-277-playbook-automacao",
+  "codigo": "PURPLE 277",
+  "trilha_id": "trilha-purple-engenharia-deteccao",
+  "equipe": "purple",
+  "titulo": "PURPLE 277 — Playbook de Enriquecimento & Resposta Guiada",
+  "resumo": "Audite um playbook automatizado para garantir aprovação humana antes de ações destrutivas e registro completo de auditoria.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple03/playbook-enriquecimento",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Purple Team & SOC (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/purple03/playbook-enriquecimento (observe X-Purple03-Playbook).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/purple03/playbook-enriquecimento | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Purple03-Playbook na rota /purple03/playbook-enriquecimento.",
+      "parametros": "curl -sI http://$ALVO/purple03/playbook-enriquecimento | grep -i X-Purple03-Playbook"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/purple03/playbook-enriquecimento | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/purple03/playbook-enriquecimento | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-277-playbook-automacao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Purple03-Playbook da rota /purple03/playbook-enriquecimento.",
+      "pontos": 80,
+      "sha256": "98effaf863eb53410ca7c8a2673bed0fdb5c8f514d8dde3e0c1383fc3ef93258"
+    },
+    {
+      "id": "purple-277-playbook-automacao-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "2c56182562174c2d13918976488900d1ed80f28f0f23fbfd1045aa7f0a5c7e90"
+    },
+    {
+      "id": "purple-277-playbook-automacao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "1dcd25b43fcc45ce533eaa5488d2c58d40cd150a6c4a9c824a5e88589b3aaa26"
+    }
+  ],
+  "conteudo": "# PURPLE 277 — Playbook de Enriquecimento & Resposta Guiada\n\n## Cenário (Automação & Playbooks SOC)\nAudite um playbook automatizado para garantir aprovação humana antes de ações destrutivas e registro completo de auditoria.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/purple03/playbook-enriquecimento`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/purple03/playbook-enriquecimento`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/purple03/playbook-enriquecimento` com `curl -sI` para coletar `X-Purple03-Playbook`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — PURPLE 277\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Purple03-Playbook):\ncurl -sI http://$ALVO/purple03/playbook-enriquecimento | grep -i X-Purple03-Playbook\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/purple03/playbook-enriquecimento | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/purple03/playbook-enriquecimento | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Automatizar coleta/enriquecimento e manter aprovação/salvaguarda para contenção de ativos críticos.\n"
+}

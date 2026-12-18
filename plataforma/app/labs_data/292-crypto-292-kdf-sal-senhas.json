@@ -1,0 +1,72 @@
+{
+  "ordem": 292,
+  "id": "crypto-292-kdf-sal-senhas",
+  "codigo": "CRYPTO 292",
+  "trilha_id": "trilha-crypto-moderna-assinaturas",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 292 — Armazenamento de Senhas: Sal Único & Argon2id",
+  "resumo": "Audite a tabela de armazenamento de credenciais simulada identificando hashes rápidos sem sal e definindo migração para Argon2id.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto03/kdf-senhas",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório de Criptografia Moderna (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/crypto03/kdf-senhas (observe X-Crypto03-KDF).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/crypto03/kdf-senhas | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Crypto03-KDF na rota /crypto03/kdf-senhas.",
+      "parametros": "curl -sI http://$ALVO/crypto03/kdf-senhas | grep -i X-Crypto03-KDF"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/crypto03/kdf-senhas | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/crypto03/kdf-senhas | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-292-kdf-sal-senhas-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Crypto03-KDF da rota /crypto03/kdf-senhas.",
+      "pontos": 90,
+      "sha256": "16f49592adb94f22029a227274be0c0a71ea27af02399132e035feafbd00f0b9"
+    },
+    {
+      "id": "crypto-292-kdf-sal-senhas-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "854e946e80524af7c8ac300901f5129da320cf42be9b3a5a22430b6b3eb4a1e6"
+    },
+    {
+      "id": "crypto-292-kdf-sal-senhas-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "a36b27a716ea141f5490fe4bd5d29f36892b82522feba1459f356380e25777e4"
+    }
+  ],
+  "conteudo": "# CRYPTO 292 — Armazenamento de Senhas: Sal Único & Argon2id\n\n## Cenário (Derivação de Chaves (KDF))\nAudite a tabela de armazenamento de credenciais simulada identificando hashes rápidos sem sal e definindo migração para Argon2id.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/crypto03/kdf-senhas`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/crypto03/kdf-senhas`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/crypto03/kdf-senhas` com `curl -sI` para coletar `X-Crypto03-KDF`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CRYPTO 292\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Crypto03-KDF):\ncurl -sI http://$ALVO/crypto03/kdf-senhas | grep -i X-Crypto03-KDF\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/crypto03/kdf-senhas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/crypto03/kdf-senhas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Migrar hashes legados com re-hash progressivo no login usando Argon2id ou scrypt com sal criptográfico único.\n"
+}

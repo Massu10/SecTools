@@ -1,0 +1,72 @@
+{
+  "ordem": 317,
+  "id": "iot-317-firmware-estatico",
+  "codigo": "IOT 03",
+  "trilha_id": "trilha-iot-hardware-wireless",
+  "equipe": "iot",
+  "titulo": "IOT 03 — Análise Estática de Firmware: Serviços & Credenciais Padrão",
+  "resumo": "Audite o inventário estático de um firmware embarcado fictício identificando Telnet ativo, conta padrão de fábrica e falta de atualização assinada.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/iot/firmware-meta",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador IoT, Hardware & Wireless (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/iot/firmware-meta (observe X-IoT-Firmware).",
+    "Analise o JSON de auditoria em http://$ALVO/iot/firmware-meta com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-IoT-Firmware em /iot/firmware-meta.",
+      "parametros": "curl -sI http://$ALVO/iot/firmware-meta | grep -i X-IoT-Firmware"
+    },
+    {
+      "ferramenta": "jq + openssl",
+      "uso": "Revisar políticas Wi-Fi/MQTT/TLS e metadados de firmware embarcado.",
+      "parametros": "curl -s http://$ALVO/iot/firmware-meta | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/iot/firmware-meta | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/iot/firmware-meta | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "iot-317-firmware-estatico-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-IoT-Firmware da rota /iot/firmware-meta.",
+      "pontos": 60,
+      "sha256": "28b0ed35c03f3191975db3dcf35b7f8cb7a9bda0d2835b8a38b4e585c3d3f4bd"
+    },
+    {
+      "id": "iot-317-firmware-estatico-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "279568060a40fd835184f5c72cf299207be167cfbd00c063c23854cbf56b8cc1"
+    },
+    {
+      "id": "iot-317-firmware-estatico-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "cc2d1f73533006df438d6ff1de7b6adc1e9752dd9d46f4c10c67b3f75cf273f5"
+    }
+  ],
+  "conteudo": "# IOT 03 — Análise Estática de Firmware: Serviços & Credenciais Padrão\n\n## Contexto (Segurança de Firmware)\nAudite o inventário estático de um firmware embarcado fictício identificando Telnet ativo, conta padrão de fábrica e falta de atualização assinada.\n\n- **URL local:** `http://127.0.0.1:8085/iot/firmware-meta`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot/firmware-meta`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/iot/firmware-meta` para capturar o cabeçalho `X-IoT-Firmware`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — IOT 03\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT-Firmware):\ncurl -sI http://$ALVO/iot/firmware-meta | grep -i X-IoT-Firmware\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/iot/firmware-meta | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot/firmware-meta | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Remover Telnet/serviços de debug, exigir senha única por dispositivo no provisionamento e validar assinatura criptográfica em atualizações OTA.\n"
+}

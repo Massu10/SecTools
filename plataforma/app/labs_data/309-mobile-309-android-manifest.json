@@ -1,0 +1,72 @@
+{
+  "ordem": 309,
+  "id": "mobile-309-android-manifest",
+  "codigo": "MOB 01",
+  "trilha_id": "trilha-mobile-masvs-fundamentos",
+  "equipe": "mobile",
+  "titulo": "MOB 01 — Auditoria de AndroidManifest.xml (Debug, Backup & Exported)",
+  "resumo": "Revise um manifesto Android sintético para localizar debuggable=true, allowBackup=true e componentes exportados sem proteção.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/mobile/manifest-audit",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Mobile AppSec MASVS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/mobile/manifest-audit (observe X-Mobile-Manifest).",
+    "Analise o JSON de auditoria em http://$ALVO/mobile/manifest-audit com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Mobile-Manifest em /mobile/manifest-audit.",
+      "parametros": "curl -sI http://$ALVO/mobile/manifest-audit | grep -i X-Mobile-Manifest"
+    },
+    {
+      "ferramenta": "jq + strings",
+      "uso": "Auditar atributos de manifesto, permissões e strings estáticas de pacotes mobile.",
+      "parametros": "curl -s http://$ALVO/mobile/manifest-audit | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/mobile/manifest-audit | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/mobile/manifest-audit | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mobile-309-android-manifest-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Mobile-Manifest da rota /mobile/manifest-audit.",
+      "pontos": 60,
+      "sha256": "f39371712d4237e0bb31a91d188fc1e86d758644acd7b74bfcd36345002cd7cd"
+    },
+    {
+      "id": "mobile-309-android-manifest-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "798471a4e4ab0c3281a95e353e4170c53f54932b43babdd53e33f6565391184c"
+    },
+    {
+      "id": "mobile-309-android-manifest-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "5258cc9ca59c566b50717a12974b7138bf04c894f5c379281f09f0be5ccac2f4"
+    }
+  ],
+  "conteudo": "# MOB 01 — Auditoria de AndroidManifest.xml (Debug, Backup & Exported)\n\n## Contexto (OWASP MASVS · Plataforma)\nRevise um manifesto Android sintético para localizar debuggable=true, allowBackup=true e componentes exportados sem proteção.\n\n- **URL local:** `http://127.0.0.1:8085/mobile/manifest-audit`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile/manifest-audit`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/mobile/manifest-audit` para capturar o cabeçalho `X-Mobile-Manifest`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — MOB 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mobile-Manifest):\ncurl -sI http://$ALVO/mobile/manifest-audit | grep -i X-Mobile-Manifest\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/mobile/manifest-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile/manifest-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Definir debuggable=false, allowBackup=false, usesCleartextTraffic=false e exported=false em componentes internos.\n"
+}

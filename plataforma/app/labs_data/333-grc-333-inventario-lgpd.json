@@ -1,0 +1,72 @@
+{
+  "ordem": 333,
+  "id": "grc-333-inventario-lgpd",
+  "codigo": "GRC 01",
+  "trilha_id": "trilha-grc-lgpd-compliance",
+  "equipe": "grc",
+  "titulo": "GRC 01 — Mapeamento de Dados Pessoais & Minimização (LGPD)",
+  "resumo": "Analise um registro de operações de tratamento (ROPA) fictício identificando coleta excessiva sem finalidade clara e prazo de retenção indefinido.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/grc/mapeamento-lgpd",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório GRC, Riscos & LGPD (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/grc/mapeamento-lgpd (observe X-GRC-LGPD).",
+    "Analise o JSON de auditoria em http://$ALVO/grc/mapeamento-lgpd com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-GRC-LGPD em /grc/mapeamento-lgpd.",
+      "parametros": "curl -sI http://$ALVO/grc/mapeamento-lgpd | grep -i X-GRC-LGPD"
+    },
+    {
+      "ferramenta": "jq + python",
+      "uso": "Processar inventário LGPD, matriz de riscos e lacunas de compliance.",
+      "parametros": "curl -s http://$ALVO/grc/mapeamento-lgpd | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-333-inventario-lgpd-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-GRC-LGPD da rota /grc/mapeamento-lgpd.",
+      "pontos": 50,
+      "sha256": "4d2525855f2561db7c2fb17e14c895c19ef4aa961b30f4d4aed3a93681347a0b"
+    },
+    {
+      "id": "grc-333-inventario-lgpd-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 70,
+      "sha256": "4561f61c50acf534a24836d5124951db29962489df1827818ef51e03a27a373f"
+    },
+    {
+      "id": "grc-333-inventario-lgpd-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 90,
+      "sha256": "76ef718f40082bb29f6980fd0f43225d56ce1a1001a2ae18b52e40d220901734"
+    }
+  ],
+  "conteudo": "# GRC 01 — Mapeamento de Dados Pessoais & Minimização (LGPD)\n\n## Contexto (Privacidade & LGPD)\nAnalise um registro de operações de tratamento (ROPA) fictício identificando coleta excessiva sem finalidade clara e prazo de retenção indefinido.\n\n- **URL local:** `http://127.0.0.1:8085/grc/mapeamento-lgpd`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc/mapeamento-lgpd`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/grc/mapeamento-lgpd` para capturar o cabeçalho `X-GRC-LGPD`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — GRC 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC-LGPD):\ncurl -sI http://$ALVO/grc/mapeamento-lgpd | grep -i X-GRC-LGPD\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc/mapeamento-lgpd | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Aplicar princípio da necessidade/minimização, documentar base legal no ROPA e definir política clara de descarte.\n"
+}

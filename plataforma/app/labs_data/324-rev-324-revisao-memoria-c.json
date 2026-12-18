@@ -1,0 +1,72 @@
+{
+  "ordem": 324,
+  "id": "rev-324-revisao-memoria-c",
+  "codigo": "REV 04",
+  "trilha_id": "trilha-reversa-binarios-elf",
+  "equipe": "reversing",
+  "titulo": "REV 04 — Revisão de Memória Segura em C/C++",
+  "resumo": "Audite um resumo de revisão de código C identificando funções sem checagem de limite (strcpy/gets) e propondo alternativas seguras.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/reversa/memoria-segura",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Engenharia Reversa Estática (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/reversa/memoria-segura (observe X-Rev-MemSafe).",
+    "Analise o JSON de auditoria em http://$ALVO/reversa/memoria-segura com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Rev-MemSafe em /reversa/memoria-segura.",
+      "parametros": "curl -sI http://$ALVO/reversa/memoria-segura | grep -i X-Rev-MemSafe"
+    },
+    {
+      "ferramenta": "python + strings",
+      "uso": "Inspecionar cabeçalhos ELF, flags checksec e deofuscar strings estaticamente.",
+      "parametros": "curl -s http://$ALVO/reversa/memoria-segura | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/reversa/memoria-segura | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/reversa/memoria-segura | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-324-revisao-memoria-c-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Rev-MemSafe da rota /reversa/memoria-segura.",
+      "pontos": 70,
+      "sha256": "16d2e44ef09bb99d910a275c48a8535fd5838a2becb8c4e592acf94640d112a7"
+    },
+    {
+      "id": "rev-324-revisao-memoria-c-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "08533e481c996fbc35005b33ac917e60d9c333ae02e924ff53cab40c531d63e1"
+    },
+    {
+      "id": "rev-324-revisao-memoria-c-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "96ff7572f0a7b08fdba36c4961e330a69dbdb0d6d7797a90f45f4f7bb4f705b3"
+    }
+  ],
+  "conteudo": "# REV 04 — Revisão de Memória Segura em C/C++\n\n## Contexto (Segurança de Memória)\nAudite um resumo de revisão de código C identificando funções sem checagem de limite (strcpy/gets) e propondo alternativas seguras.\n\n- **URL local:** `http://127.0.0.1:8085/reversa/memoria-segura`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/reversa/memoria-segura`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/reversa/memoria-segura` para capturar o cabeçalho `X-Rev-MemSafe`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — REV 04\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev-MemSafe):\ncurl -sI http://$ALVO/reversa/memoria-segura | grep -i X-Rev-MemSafe\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reversa/memoria-segura | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reversa/memoria-segura | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Eliminar funções sem verificação de limite, ativar sanitizers (ASan/UBSan) nos testes e analisar estaticamente no CI.\n"
+}

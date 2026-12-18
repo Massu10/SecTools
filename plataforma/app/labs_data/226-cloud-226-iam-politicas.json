@@ -1,0 +1,67 @@
+{
+  "ordem": 226,
+  "id": "cloud-226-iam-politicas",
+  "codigo": "CLOUD 01",
+  "trilha_id": "trilha-cloud-iam-storage",
+  "equipe": "cloud",
+  "titulo": "CLOUD 01 — Auditoria de Políticas IAM & Menor Privilégio",
+  "resumo": "Audite um documento JSON de política IAM simulado para detectar permissões curinga (Action: *, Resource: *), ausência de MFA e propor menor privilégio.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud/iam-policy",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Verifique os cabeçalhos HTTP de /cloud/iam-policy com curl -i para capturar X-Cloud-Account.",
+    "No JSON, compare os dois Statements dentro de policy_document e encontre qual usa Action='*' e Resource='*'.",
+    "Decodifique AuditTagB64 (Base64) e recomendacao.least_privilege_hex (Hexadecimal)."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar cabeçalhos e filtrar statements IAM com permissões curinga (*).",
+      "parametros": "curl -s http://$ALVO/cloud/iam-policy | jq '.policy_document.Statement[] | select(.Action == \"*\")'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar evidência da policy permissiva e token de hardening.",
+      "parametros": "curl -s http://$ALVO/cloud/iam-policy | jq -r '.recomendacao.least_privilege_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-226-iam-politicas-etapa1",
+      "titulo": "Etapa 1 — Identificação da Conta Cloud",
+      "descricao": "Flag retornada no cabeçalho X-Cloud-Account em /cloud/iam-policy.",
+      "pontos": 60,
+      "sha256": "19273a72c0da02c3afa7ff4c488f32ac64e5609abb36f8b3a33451451444401d"
+    },
+    {
+      "id": "cloud-226-iam-politicas-etapa2",
+      "titulo": "Etapa 2 — Detecção de Wildcard IAM",
+      "descricao": "Flag decodificada de AuditTagB64 no Statement excessivamente permissivo.",
+      "pontos": 80,
+      "sha256": "5e2396a1fb2c262fcbb907a01b5e834a5e472f896ac827872f1fe56ecf43e084"
+    },
+    {
+      "id": "cloud-226-iam-politicas-etapa3",
+      "titulo": "Etapa 3 — Aplicação de Menor Privilégio",
+      "descricao": "Flag decodificada de recomendacao.least_privilege_hex.",
+      "pontos": 100,
+      "sha256": "1617f874c51d95b2d9284cfd2fd3e776b1fbea8e0601657ec7bea152dcc0109a"
+    }
+  ],
+  "conteudo": "# CLOUD 01 — Auditoria de Políticas IAM & Menor Privilégio\n\n## Cenário (Cloud Security)\nPermissões excessivas em IAM (`Action: *`, `Resource: *`) são uma das principais causas de escalonamento de privilégios em nuvem (categoria *Broken Access Control / Misconfiguration*). Audite a política da role `role-relatorios-app` em `/cloud/iam-policy`.\n\n## Etapas Práticas\n### Etapa 1 — Metadados da Conta\nExecute `curl -si http://$ALVO/cloud/iam-policy` e anote o valor de `X-Cloud-Account`.\n\n### Etapa 2 — Identificação de Curingas\nLocalize o `Statement` que concede acesso irrestrito sem `Condition` (como MFA) e decodifique `AuditTagB64`.\n\n### Etapa 3 — Remediação IAM\nDecodifique `least_privilege_hex` e revise como restringir ações apenas ao bucket e prefixo estritamente necessários.\n",
+  "gabarito": "# Gabarito — CLOUD 01\n\n```bash\ncurl -sI http://$ALVO/cloud/iam-policy | grep -i X-Cloud-Account\ncurl -s http://$ALVO/cloud/iam-policy | jq -r '.policy_document.Statement[] | select(.Action==\"*\") | .AuditTagB64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/iam-policy | jq -r '.recomendacao.least_privilege_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Substituir `Action: *` e `Resource: *` por ações granulares e ARNs específicos.\n- Exigir MFA em operações administrativas e aplicar *Permission Boundaries* / SCPs.\n"
+}

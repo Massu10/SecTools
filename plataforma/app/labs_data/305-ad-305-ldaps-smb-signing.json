@@ -1,0 +1,72 @@
+{
+  "ordem": 305,
+  "id": "ad-305-ldaps-smb-signing",
+  "codigo": "AD 03",
+  "trilha_id": "trilha-ad-identity-hardening",
+  "equipe": "ad",
+  "titulo": "AD 03 — Exigência de LDAPS, Channel Binding & SMB Signing",
+  "resumo": "Avalie o status de assinatura e criptografia dos protocolos LDAP e SMB no controlador de domínio para mitigar interceptação e relay.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad/ldaps-smb",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Active Directory & Identity (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad/ldaps-smb (observe X-AD-Protocols).",
+    "Analise o JSON de auditoria em http://$ALVO/ad/ldaps-smb com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD-Protocols em /ad/ldaps-smb.",
+      "parametros": "curl -sI http://$ALVO/ad/ldaps-smb | grep -i X-AD-Protocols"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Filtrar membros privilegiados, GPOs e eventos críticos de identidade.",
+      "parametros": "curl -s http://$ALVO/ad/ldaps-smb | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad/ldaps-smb | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad/ldaps-smb | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-305-ldaps-smb-signing-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD-Protocols da rota /ad/ldaps-smb.",
+      "pontos": 70,
+      "sha256": "fbd05735f6a85ac505609369e7c6570ffe62a832adaab8f47f9c4eb65636717c"
+    },
+    {
+      "id": "ad-305-ldaps-smb-signing-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "4ac50fdb996b550e764d21bc1c78ded33704d2392a5285b965d8b21327f3e869"
+    },
+    {
+      "id": "ad-305-ldaps-smb-signing-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "c13cc774c8d5e46cec6ffd560e2ed351e7b5c13bb41800a1ff176ba34b817df1"
+    }
+  ],
+  "conteudo": "# AD 03 — Exigência de LDAPS, Channel Binding & SMB Signing\n\n## Contexto (Proteção de Protocolos de Domínio)\nAvalie o status de assinatura e criptografia dos protocolos LDAP e SMB no controlador de domínio para mitigar interceptação e relay.\n\n- **URL local:** `http://127.0.0.1:8085/ad/ldaps-smb`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/ldaps-smb`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/ldaps-smb` para capturar o cabeçalho `X-AD-Protocols`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AD 03\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-Protocols):\ncurl -sI http://$ALVO/ad/ldaps-smb | grep -i X-AD-Protocols\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/ldaps-smb | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/ldaps-smb | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Habilitar assinatura LDAP obrigatória, LDAP Channel Binding, LDAPS (636) e SMB Signing em servidores e estações.\n"
+}

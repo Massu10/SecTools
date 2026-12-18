@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { Play, Square, RotateCw, ExternalLink, Copy, Check } from "lucide-react";
+import {
+  PxPlay,
+  PxSquare,
+  PxRefresh,
+  PxExternalLink,
+  PxCopy,
+  PxCheck,
+} from "../Common/PixelUiIcons";
+import { RetroLabStatusLed, RetroPixelIcon } from "../Common/RetroIcons";
 
 export default function LabControlBar({
   labOnline,
@@ -16,6 +24,7 @@ export default function LabControlBar({
   const hostKali = labStatus?.host_kali || "127.0.0.1";
   const ehWebLab = comoRodar?.alvo_host === "web-labs";
   const destinoKali = ehWebLab ? `${hostKali}:8085` : hostKali;
+  const carregando = Boolean(acaoEmCurso);
 
   function copiarDestino() {
     navigator.clipboard?.writeText(destinoKali);
@@ -26,14 +35,18 @@ export default function LabControlBar({
   return (
     <div className={`lab-control-bar ${labOnline ? "online" : ""}`}>
       <div className="lab-control-info">
-        <div className="row" style={{ gap: 8 }}>
-          <span className={`status-dot ${labOnline ? "online" : "offline"}`} />
+        <div className="row" style={{ gap: 9 }}>
+          <RetroLabStatusLed online={labOnline} loading={carregando} size={18} />
           <strong>
-            {labOnline
-              ? "Este Lab está Online"
-              : outroAtivo
-                ? `Outro lab ativo: ${dockerInfo.lab_ativo_titulo}`
-                : "Ambiente em Standby"}
+            {carregando
+              ? acaoEmCurso === "parar"
+                ? "Encerrando container..."
+                : "Subindo container do Lab..."
+              : labOnline
+                ? "Este Lab está Online"
+                : outroAtivo
+                  ? `Outro lab ativo: ${dockerInfo.lab_ativo_titulo}`
+                  : "Ambiente em Standby"}
           </strong>
           <button
             type="button"
@@ -43,7 +56,7 @@ export default function LabControlBar({
             title="Clique para copiar o endereço alvo para usar na sua VM Kali"
           >
             Alvo (Kali): {destinoKali}
-            {copiadoIp ? <Check size={11} /> : <Copy size={11} />}
+            {copiadoIp ? <PxCheck size={12} /> : <PxCopy size={12} />}
           </button>
         </div>
         <small style={{ color: "var(--muted)", display: "block", marginTop: 4 }}>
@@ -66,26 +79,34 @@ export default function LabControlBar({
                 className="btn btn-cyan btn-sm"
                 style={{ textDecoration: "none" }}
               >
-                <ExternalLink size={14} />
+                <PxExternalLink size={15} />
                 Abrir Página do Lab
               </a>
             )}
             <button
               type="button"
               className="btn btn-sec btn-sm"
-              disabled={Boolean(acaoEmCurso)}
+              disabled={carregando}
               onClick={() => onExecutarAcao("reiniciar")}
             >
-              <RotateCw size={14} />
+              {acaoEmCurso === "reiniciar" ? (
+                <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+              ) : (
+                <PxRefresh size={15} />
+              )}
               {acaoEmCurso === "reiniciar" ? "Reiniciando..." : "Reiniciar"}
             </button>
             <button
               type="button"
               className="btn btn-danger btn-sm"
-              disabled={Boolean(acaoEmCurso)}
+              disabled={carregando}
               onClick={() => onExecutarAcao("parar")}
             >
-              <Square size={14} />
+              {acaoEmCurso === "parar" ? (
+                <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+              ) : (
+                <PxSquare size={14} />
+              )}
               {acaoEmCurso === "parar" ? "Parando..." : "Parar Lab"}
             </button>
           </>
@@ -101,10 +122,14 @@ export default function LabControlBar({
             <button
               type="button"
               className="btn btn-cyan btn-sm"
-              disabled={Boolean(acaoEmCurso) || !dockerDisponivel}
+              disabled={carregando || !dockerDisponivel}
               onClick={() => onExecutarAcao("iniciar", true)}
             >
-              <Play size={14} />
+              {acaoEmCurso === "trocar" ? (
+                <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+              ) : (
+                <PxPlay size={15} />
+              )}
               {acaoEmCurso === "trocar" ? "Trocando..." : "Parar outro e Iniciar este"}
             </button>
           </>
@@ -112,11 +137,15 @@ export default function LabControlBar({
           <button
             type="button"
             className="btn btn-cyan"
-            disabled={Boolean(acaoEmCurso) || (labStatus && !dockerDisponivel)}
+            disabled={carregando || (labStatus && !dockerDisponivel)}
             onClick={() => onExecutarAcao("iniciar")}
           >
-            <Play size={15} />
-            {acaoEmCurso === "iniciar" ? "Iniciando..." : "Iniciar Lab"}
+            {acaoEmCurso === "iniciar" ? (
+              <RetroPixelIcon name="hourglass" size={15} className="pixel-hourglass-anim" />
+            ) : (
+              <PxPlay size={16} />
+            )}
+            {acaoEmCurso === "iniciar" ? "Subindo Container..." : "Iniciar Lab"}
           </button>
         )}
       </div>

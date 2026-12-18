@@ -1,0 +1,68 @@
+{
+  "ordem": 244,
+  "id": "red-225-pipeline-relatorio-boss",
+  "codigo": "RED 225",
+  "trilha_id": "trilha-red-automacao-pentest",
+  "equipe": "red",
+  "is_boss": true,
+  "titulo": "RED 225 (BOSS) — Pipeline Completo de Auditoria & Relatório",
+  "resumo": "Chefão da Red 09: combine Bash e Python para coletar cabeçalhos, cruzar achados críticos das rotas anteriores e consolidar um relatório técnico.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/red09/relatorio-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte primeiro os cabeçalhos HTTP de /red09/relatorio-boss com curl -i para capturar X-Boss-Phase1.",
+    "Leia o JSON retornado e decodifique evidencia_correlacao_b64 com base64 -d.",
+    "Finalize decodificando fechamento_hex com xxd -r -p (ou bytes.fromhex em Python)."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "uso": "Coletar cabeçalhos e corpo JSON da rota final de consolidação.",
+      "parametros": "curl -si http://$ALVO/red09/relatorio-boss"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Automatizar coleta, decodificação e geração de relatório Markdown em um único script.",
+      "parametros": "curl -s http://$ALVO/red09/relatorio-boss | jq -r '.evidencia_correlacao_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-225-pipeline-relatorio-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho do Boss",
+      "descricao": "Flag presente no header X-Boss-Phase1 da rota /red09/relatorio-boss.",
+      "pontos": 100,
+      "sha256": "02ebc8781aa812e70b8830c6791ccb5ee12dca2d81893f1a96f12ce62cb9ffd8"
+    },
+    {
+      "id": "red-225-pipeline-relatorio-boss-etapa2",
+      "titulo": "Etapa 2 — Correlação Automatizada",
+      "descricao": "Flag decodificada do campo evidencia_correlacao_b64.",
+      "pontos": 120,
+      "sha256": "48aad52e036b60cc6267f7848af816b55eba31ca900d5c03c139c46895e5eef0"
+    },
+    {
+      "id": "red-225-pipeline-relatorio-boss-etapa3",
+      "titulo": "Etapa 3 — Relatório Consolidado (Boss)",
+      "descricao": "Flag final decodificada do campo fechamento_hex.",
+      "pontos": 150,
+      "sha256": "1c2b77794cba5d16266061ae552343161df1b706cf6a55dd28b5447992ab7f3c"
+    }
+  ],
+  "conteudo": "# RED 225 (BOSS) — Pipeline Completo de Auditoria & Relatório\n\n## Desafio Final da Trilha Red 09\nConsolide tudo o que praticou em Shell Script e Python: consulte `/red09/relatorio-boss`, capture metadados de cabeçalho, valide os 4 achados críticos correlacionados e produza um resumo objetivo de remediação.\n\n## Etapas do Boss\n1. **Coleta HTTP:** Inspecione o cabeçalho `X-Boss-Phase1`.\n2. **Correlação em Script:** Processe `rotas_correlacionadas` e decodifique `evidencia_correlacao_b64`.\n3. **Entrega Final:** Decodifique `fechamento_hex` e gere seu resumo de hardening priorizado.\n",
+  "gabarito": "# Gabarito — RED 225 (BOSS)\n\n```bash\n# Etapa 1:\ncurl -sI http://$ALVO/red09/relatorio-boss | grep -i X-Boss-Phase1\n\n# Etapas 2 e 3:\ncurl -s http://$ALVO/red09/relatorio-boss | python3 -c \"\nimport sys, json, base64\nd = json.load(sys.stdin)\nprint('Etapa 2:', base64.b64decode(d['evidencia_correlacao_b64']).decode())\nprint('Etapa 3:', bytes.fromhex(d['fechamento_hex']).decode())\n\"\n```\n"
+}

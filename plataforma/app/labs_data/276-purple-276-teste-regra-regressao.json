@@ -1,0 +1,72 @@
+{
+  "ordem": 276,
+  "id": "purple-276-teste-regra-regressao",
+  "codigo": "PURPLE 276",
+  "trilha_id": "trilha-purple-engenharia-deteccao",
+  "equipe": "purple",
+  "titulo": "PURPLE 276 — Testes de Regressão em Regras de Detecção",
+  "resumo": "Identifique uma regra que deixou de disparar após mudança de formato de campo em um parser de logs.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple03/teste-regressao",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Purple Team & SOC (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/purple03/teste-regressao (observe X-Purple03-Regression).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/purple03/teste-regressao | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Purple03-Regression na rota /purple03/teste-regressao.",
+      "parametros": "curl -sI http://$ALVO/purple03/teste-regressao | grep -i X-Purple03-Regression"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/purple03/teste-regressao | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/purple03/teste-regressao | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-276-teste-regra-regressao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Purple03-Regression da rota /purple03/teste-regressao.",
+      "pontos": 80,
+      "sha256": "2cbce01e6ef091199db7884a507b75918ec4a6a9e75f6cb13eee61ea3695b593"
+    },
+    {
+      "id": "purple-276-teste-regra-regressao-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "6ec34b2ab4eec3e1f6d23e9c354e1bec09666bdc3b34dc10525f9847d5536799"
+    },
+    {
+      "id": "purple-276-teste-regra-regressao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "c8a4ff71990835f47be080b8a26f8d9da5414e6a668835cc204521ceeae7365e"
+    }
+  ],
+  "conteudo": "# PURPLE 276 — Testes de Regressão em Regras de Detecção\n\n## Cenário (Detection-as-Code)\nIdentifique uma regra que deixou de disparar após mudança de formato de campo em um parser de logs.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/purple03/teste-regressao`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/purple03/teste-regressao`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/purple03/teste-regressao` com `curl -sI` para coletar `X-Purple03-Regression`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — PURPLE 276\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Purple03-Regression):\ncurl -sI http://$ALVO/purple03/teste-regressao | grep -i X-Purple03-Regression\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/purple03/teste-regressao | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/purple03/teste-regressao | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Normalizar esquemas de log e rodar testes automatizados de detecção em CI a cada mudança de parser.\n"
+}

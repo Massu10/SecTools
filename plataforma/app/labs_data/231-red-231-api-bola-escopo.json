@@ -1,0 +1,67 @@
+{
+  "ordem": 231,
+  "id": "red-231-api-bola-escopo",
+  "codigo": "API 01",
+  "trilha_id": "trilha-red-api-security",
+  "equipe": "red",
+  "titulo": "API 01 — Auditoria de Autorização por Objeto (BOLA / IDOR)",
+  "resumo": "Analise um cenário de API REST com IDs sequenciais sem checagem de propriedade no servidor e valide as correções recomendadas pela OWASP API.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/api-sec/perfil-auditoria",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório OWASP API (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Inspecione o cabeçalho X-API-Audit em /api-sec/perfil-auditoria com curl -i.",
+    "Compare usuario_autenticado.id com registro_auditoria.dono_do_recurso e decodifique evidencia_b64.",
+    "Converta mitigacao.mitigacao_uuid_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Auditar a resposta da API e verificar o flag verificacao_dono_ativa.",
+      "parametros": "curl -si http://$ALVO/api-sec/perfil-auditoria"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar evidência de falha de ownership e token de mitigação.",
+      "parametros": "curl -s http://$ALVO/api-sec/perfil-auditoria | jq -r '.registro_auditoria.evidencia_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-231-api-bola-escopo-etapa1",
+      "titulo": "Etapa 1 — Cabeçalho de Auditoria API",
+      "descricao": "Flag presente no header X-API-Audit em /api-sec/perfil-auditoria.",
+      "pontos": 70,
+      "sha256": "65a46a0697d1361ce8cc4281575a95eb3452cca16b0e846c77867e14b65315cb"
+    },
+    {
+      "id": "red-231-api-bola-escopo-etapa2",
+      "titulo": "Etapa 2 — Falha de Checagem de Propriedade",
+      "descricao": "Flag decodificada de registro_auditoria.evidencia_b64.",
+      "pontos": 90,
+      "sha256": "f01f3a997f6a62bb69d85d98ca1191d497bac474d515620d6c02feb73824edbc"
+    },
+    {
+      "id": "red-231-api-bola-escopo-etapa3",
+      "titulo": "Etapa 3 — Controle de Acesso & UUIDs",
+      "descricao": "Flag decodificada de mitigacao.mitigacao_uuid_hex.",
+      "pontos": 100,
+      "sha256": "f7c4abda3b1b39de7d79cb10b138b6772a8da57ae031f5cb8d721337c59b75db"
+    }
+  ],
+  "conteudo": "# API 01 — Auditoria de Autorização por Objeto (OWASP API)\n\n## Cenário (Red 10 · Segurança de APIs)\nFalhas de autorização no nível do objeto (categoria *Broken Access Control*) ocorrem quando a API confia em um identificador enviado pelo cliente sem validar no servidor se o usuário autenticado é dono do recurso.\n\n## Etapas Práticas\n1. Consulte `/api-sec/perfil-auditoria` com `curl -si` e colete `X-API-Audit`.\n2. Analise `registro_auditoria` e decodifique `evidencia_b64`.\n3. Decodifique `mitigacao_uuid_hex` e consolide a regra defensiva: checar ownership no backend a partir da sessão autenticada (não apenas trocar ID por UUID).\n",
+  "gabarito": "# Gabarito — API 01\n\n```bash\ncurl -sI http://$ALVO/api-sec/perfil-auditoria | grep -i X-API-Audit\ncurl -s http://$ALVO/api-sec/perfil-auditoria | jq -r '.registro_auditoria.evidencia_b64' | base64 -d; echo\ncurl -s http://$ALVO/api-sec/perfil-auditoria | jq -r '.mitigacao.mitigacao_uuid_hex' | xxd -r -p; echo\n```\n"
+}

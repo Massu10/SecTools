@@ -1,0 +1,68 @@
+{
+  "ordem": 256,
+  "id": "blue-236-resposta-artefato-boss",
+  "codigo": "BLUE 236",
+  "trilha_id": "trilha-blue-yara-artefatos",
+  "equipe": "blue",
+  "is_boss": true,
+  "titulo": "BLUE 236 (BOSS) — Correlação de Artefato, Logs & Contenção",
+  "resumo": "Chefão da Blue 08: conecte a análise estática do artefato, a triagem do lote e as ações de contenção em um relatório final de resposta defensiva.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue08/operacao-triagem-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Análise Estática (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Capture o cabeçalho X-Blue-Case em /blue08/operacao-triagem-boss usando curl -i.",
+    "Decodifique correlacao_b64 (Base64) e contencao_hex (Hex) no JSON.",
+    "Revise as 4 etapas_resposta para estruturar a contenção do incidente."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalho do caso e corpo JSON do Boss Blue 08.",
+      "parametros": "curl -si http://$ALVO/blue08/operacao-triagem-boss | grep -i X-Blue-Case"
+    },
+    {
+      "ferramenta": "jq + base64 + xxd",
+      "uso": "Extrair evidências de correlação e contenção.",
+      "parametros": "curl -s http://$ALVO/blue08/operacao-triagem-boss | jq -r '.correlacao_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-236-resposta-artefato-boss-etapa1",
+      "titulo": "Etapa 1 — Abertura do Caso Blue 08",
+      "descricao": "Flag presente no header X-Blue-Case em /blue08/operacao-triagem-boss.",
+      "pontos": 90,
+      "sha256": "d8dec857b05c86069ffb322a1bd533cb24b26e85abb8ca2fbeeb455505046239"
+    },
+    {
+      "id": "blue-236-resposta-artefato-boss-etapa2",
+      "titulo": "Etapa 2 — Correlação de Linha do Tempo",
+      "descricao": "Flag decodificada de correlacao_b64.",
+      "pontos": 110,
+      "sha256": "91e973c93b4add8501e9d50556b80c9b0761be89d4de445fcd5c7235a92fd673"
+    },
+    {
+      "id": "blue-236-resposta-artefato-boss-etapa3",
+      "titulo": "Etapa 3 — Plano de Contenção (Boss)",
+      "descricao": "Flag final decodificada de contencao_hex.",
+      "pontos": 130,
+      "sha256": "6367216150c3c901db96373585dc9ad354bdf848bf88ef6f2ff2cc13e8d7de6c"
+    }
+  ],
+  "conteudo": "# BLUE 236 (BOSS) — Correlação de Artefato, Logs & Contenção\n\n## Desafio Final da Trilha Blue 08\nFeche o ciclo de resposta defensiva correlacionando artefatos estáticos e registros de acesso em `/blue08/operacao-triagem-boss`.\n\n## Etapas do Boss\n1. Inspecione o cabeçalho `X-Blue-Case`.\n2. Decodifique `correlacao_b64`.\n3. Decodifique `contencao_hex` e revise a sequência correta de contenção e lições aprendidas.\n",
+  "gabarito": "# Gabarito — BLUE 236 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/blue08/operacao-triagem-boss | grep -i X-Blue-Case\ncurl -s http://$ALVO/blue08/operacao-triagem-boss | jq -r '.correlacao_b64' | base64 -d; echo\ncurl -s http://$ALVO/blue08/operacao-triagem-boss | jq -r '.contencao_hex' | xxd -r -p; echo\n```\n"
+}

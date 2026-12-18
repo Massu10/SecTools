@@ -1,0 +1,72 @@
+{
+  "ordem": 303,
+  "id": "ad-303-grupos-privilegiados",
+  "codigo": "AD 01",
+  "trilha_id": "trilha-ad-identity-hardening",
+  "equipe": "ad",
+  "titulo": "AD 01 — Auditoria de Grupos Privilegiados & Modelo Tiering",
+  "resumo": "Audite a lista de membros de Domain Admins e identifique contas de uso diário ou estações comuns misturadas com administração Tier 0.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad/grupos-priv",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Active Directory & Identity (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad/grupos-priv (observe X-AD-Tiering).",
+    "Analise o JSON de auditoria em http://$ALVO/ad/grupos-priv com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD-Tiering em /ad/grupos-priv.",
+      "parametros": "curl -sI http://$ALVO/ad/grupos-priv | grep -i X-AD-Tiering"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Filtrar membros privilegiados, GPOs e eventos críticos de identidade.",
+      "parametros": "curl -s http://$ALVO/ad/grupos-priv | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad/grupos-priv | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad/grupos-priv | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-303-grupos-privilegiados-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD-Tiering da rota /ad/grupos-priv.",
+      "pontos": 70,
+      "sha256": "d90e15971a8428e15b36f73ddb41ab53341eea6b2dfe7bd1ecb14e8d4774dad8"
+    },
+    {
+      "id": "ad-303-grupos-privilegiados-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "25d57d90feccb5b3dd350d56761616109159aa6e931a16c50f648b4520ee547b"
+    },
+    {
+      "id": "ad-303-grupos-privilegiados-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "8e38fb3b513381b68d600c4ff1592f5a8b58e13980db0482e1b3eafb6c60f754"
+    }
+  ],
+  "conteudo": "# AD 01 — Auditoria de Grupos Privilegiados & Modelo Tiering\n\n## Contexto (Segurança de Identidade & Tiering)\nAudite a lista de membros de Domain Admins e identifique contas de uso diário ou estações comuns misturadas com administração Tier 0.\n\n- **URL local:** `http://127.0.0.1:8085/ad/grupos-priv`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/grupos-priv`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/grupos-priv` para capturar o cabeçalho `X-AD-Tiering`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AD 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-Tiering):\ncurl -sI http://$ALVO/ad/grupos-priv | grep -i X-AD-Tiering\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/grupos-priv | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/grupos-priv | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Adotar modelo em camadas (Tier 0/1/2), separar contas administrativas de contas de e-mail e reduzir Domain Admins ao mínimo.\n"
+}

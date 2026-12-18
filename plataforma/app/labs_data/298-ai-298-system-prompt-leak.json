@@ -1,0 +1,72 @@
+{
+  "ordem": 298,
+  "id": "ai-298-system-prompt-leak",
+  "codigo": "AI 02",
+  "trilha_id": "trilha-ai-llm-seguranca",
+  "equipe": "ai",
+  "titulo": "AI 02 — Proteção contra Vazamento de System Prompt & Segredos",
+  "resumo": "Revise a configuração de contexto de um modelo para remover chaves de API e regras confidenciais embutidas no prompt de sistema.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ai/system-prompt",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AI & LLM Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ai/system-prompt (observe X-AI-SystemCtx).",
+    "Analise o JSON de auditoria em http://$ALVO/ai/system-prompt com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AI-SystemCtx em /ai/system-prompt.",
+      "parametros": "curl -sI http://$ALVO/ai/system-prompt | grep -i X-AI-SystemCtx"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON da política LLM e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/ai/system-prompt | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ai/system-prompt | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ai/system-prompt | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-298-system-prompt-leak-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AI-SystemCtx da rota /ai/system-prompt.",
+      "pontos": 60,
+      "sha256": "c116caba8d9fdea2529ca1061b52848b63cb400e4d6c6909f482d202d7d0e50e"
+    },
+    {
+      "id": "ai-298-system-prompt-leak-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "99ada6f236b5f665e69492dc4262a1746ca6080642244f1047a84d1e48465fa6"
+    },
+    {
+      "id": "ai-298-system-prompt-leak-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "8df610e53935d4790e0abc06c1d54527d15106aff827b35f5ce5f83cafd01869"
+    }
+  ],
+  "conteudo": "# AI 02 — Proteção contra Vazamento de System Prompt & Segredos\n\n## Contexto (OWASP LLM · Divulgação de Informações)\nRevise a configuração de contexto de um modelo para remover chaves de API e regras confidenciais embutidas no prompt de sistema.\n\n- **URL local:** `http://127.0.0.1:8085/ai/system-prompt`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai/system-prompt`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ai/system-prompt` para capturar o cabeçalho `X-AI-SystemCtx`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AI 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI-SystemCtx):\ncurl -sI http://$ALVO/ai/system-prompt | grep -i X-AI-SystemCtx\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ai/system-prompt | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai/system-prompt | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Nunca confiar no system prompt como fronteira de segurança nem incluir credenciais ou segredos nele.\n"
+}

@@ -90,6 +90,22 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 6 · Especialista",
         "cor": "#fbbf24",
     },
+    {
+        "id": "trilha-red-automacao-pentest",
+        "equipe": "red",
+        "titulo": "Red 09 — Programação & Automação para Pentest (Shell Script & Python)",
+        "descricao": "Crie seus próprios scripts em Bash e Python para automatizar reconhecimento autorizado, coleta de banners, parsing de scans, inspeção HTTP, decodificação e geração de relatórios.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#f5c542",
+    },
+    {
+        "id": "trilha-red-api-security",
+        "equipe": "red",
+        "titulo": "Red 10 — Segurança de APIs REST & GraphQL (OWASP API)",
+        "descricao": "Audite controle de acesso por objeto, exposição excessiva de propriedades em JSON, introspecção GraphQL e rate limiting em APIs locais.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#fb7185",
+    },
     # ================= BLUE TEAM — DEFENSIVE =================
     {
         "id": "trilha-investigacao",
@@ -147,6 +163,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 6 · Especialista",
         "cor": "#34d399",
     },
+    {
+        "id": "trilha-blue-yara-artefatos",
+        "equipe": "blue",
+        "titulo": "Blue 08 — Análise Estática Segura, Assinaturas & Triagem de Artefatos",
+        "descricao": "Pratique triagem estática sem execução: magic bytes, strings, assinaturas conceituais, redução de falsos positivos e resposta a incidentes.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#22d3ee",
+    },
     # ================= PURPLE TEAM — MITRE & DETECÇÃO =================
     {
         "id": "trilha-purple-mitre",
@@ -163,6 +187,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Teste efetividade de regras Sigma/SIEM, gap analysis de logs, hardening comparativo e tabletop exercises.",
         "nivel": "Nível 6 · Especialista",
         "cor": "#a855f7",
+    },
+    {
+        "id": "trilha-purple-engenharia-deteccao",
+        "equipe": "purple",
+        "titulo": "Purple 03 — Engenharia de Detecção, Tuning & Métricas SOC",
+        "descricao": "Reduza ruído de alertas, audite cobertura de detecção, ajuste limiares de falsos positivos e meça tempo médio de resposta (MTTD/MTTR).",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#c084fc",
     },
     # ================= DEVSECOPS — CONTAINERS & CI/CD =================
     {
@@ -181,6 +213,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#34d399",
     },
+    {
+        "id": "trilha-devsec-k8s-iac",
+        "equipe": "devsecops",
+        "titulo": "DevSec 03 — Kubernetes Hardening, Terraform IaC & Policy-as-Code",
+        "descricao": "Audite manifestos Kubernetes (RBAC, NetworkPolicy, SecurityContext), planos Terraform, políticas OPA e gestão segura de segredos.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#10b981",
+    },
     # ================= OSINT — INVESTIGAÇÃO & MISTÉRIO =================
     {
         "id": "trilha-osint-dossies",
@@ -198,6 +238,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 4 · Intermediário+",
         "cor": "#f59e0b",
     },
+    {
+        "id": "trilha-osint-documentos-infra",
+        "equipe": "osint",
+        "titulo": "OSINT 03 — Certificados, Subdomínios, Metadados & Dossiê Final",
+        "descricao": "Investigue logs de transparência de certificados, metadados de documentos, ativos esquecidos e cadeia de fornecedores na intranet.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#fb923c",
+    },
     # ================= CRYPTO & ESTEGO — CTF CLÁSSICO =================
     {
         "id": "trilha-crypto-cifras",
@@ -214,6 +262,111 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Identifique magic bytes, arquivos concatenados, strings ocultas, deofuscação de scripts Python/Shell e assinaturas HMAC.",
         "nivel": "Nível 5 · Avançado",
         "cor": "#ec4899",
+    },
+    {
+        "id": "trilha-crypto-moderna-assinaturas",
+        "equipe": "crypto",
+        "titulo": "Crypto 03 — Criptografia Moderna: AES, RSA, KDFs & Assinaturas",
+        "descricao": "Audite modos de operação simétricos (GCM vs ECB), rotação de chaves, derivação de senhas (Argon2id/scrypt) e verificação de assinaturas.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#f472b6",
+    },
+    # ================= CLOUD SECURITY — IAM, STORAGE & LOGS =================
+    {
+        "id": "trilha-cloud-iam-storage",
+        "equipe": "cloud",
+        "titulo": "Cloud 01 — Auditoria Cloud: IAM, Buckets, IMDS & Logs",
+        "descricao": "Audite políticas IAM de menor privilégio, buckets de armazenamento, proteção de metadados (IMDSv2) e logs de trilha de auditoria na nuvem.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#38bdf8",
+    },
+    {
+        "id": "trilha-cloud-redes-vpc",
+        "equipe": "cloud",
+        "titulo": "Cloud 02 — Redes Cloud, VPC, Security Groups & WAF",
+        "descricao": "Revise segmentação de sub-redes privadas/públicas, Security Groups abertos para 0.0.0.0/0, Flow Logs, TLS em Load Balancers e regras WAF.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#0ea5e9",
+    },
+    {
+        "id": "trilha-cloud-kubernetes-serverless",
+        "equipe": "cloud",
+        "titulo": "Cloud 03 — Kubernetes Cloud, Secrets Manager & Resposta",
+        "descricao": "Audite clusters gerenciados, gestão de segredos em cofre KMS, funções serverless com privilégio mínimo e resposta a incidentes em nuvem.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#0284c7",
+    },
+    # ================= AI & LLM SECURITY =================
+    {
+        "id": "trilha-ai-llm-seguranca",
+        "equipe": "ai",
+        "titulo": "AI 01 — Segurança de IA, LLMs & Guardrails (OWASP LLM)",
+        "descricao": "Audite riscos em aplicações com LLMs: Prompt Injection defensivo, vazamento de system prompt, higiene de RAG, sanitização de saídas e limites de API.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#a78bfa",
+    },
+    # ================= ACTIVE DIRECTORY & IDENTITY =================
+    {
+        "id": "trilha-ad-identity-hardening",
+        "equipe": "ad",
+        "titulo": "AD 01 — Auditoria Active Directory, Kerberos & Identidade",
+        "descricao": "Fortaleça domínios corporativos: modelo em camadas (Tiering), revisão de GPO/SYSVOL, LDAPS/SMB signing, contas gMSA e triagem de logs de domínio.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#60a5fa",
+    },
+    # ================= MOBILE SECURITY (ANDROID & iOS) =================
+    {
+        "id": "trilha-mobile-masvs-fundamentos",
+        "equipe": "mobile",
+        "titulo": "Mobile 01 — Segurança Mobile: Android, iOS & OWASP MASVS",
+        "descricao": "Audite aplicativos móveis: AndroidManifest, armazenamento local seguro (Keystore/Keychain), deep links, certificate pinning e revisão estática de APK.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#34d399",
+    },
+    # ================= IoT, HARDWARE & WIRELESS =================
+    {
+        "id": "trilha-iot-hardware-wireless",
+        "equipe": "iot",
+        "titulo": "IoT 01 — Segurança de IoT, Firmware, Wi-Fi & Rádio",
+        "descricao": "Audite redes Wi-Fi (WPA3/PMF), brokers MQTT, firmwares embarcados estaticamente, proteção de UART/JTAG e defesas para BLE, NFC e Sub-GHz.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#fb923c",
+    },
+    # ================= ENGENHARIA REVERSA & BINÁRIOS =================
+    {
+        "id": "trilha-reversa-binarios-elf",
+        "equipe": "reversing",
+        "titulo": "Rev 01 — Engenharia Reversa Estática & Segurança de Binários",
+        "descricao": "Analise cabeçalhos ELF, proteções de compilação (ASLR, NX, Canary, PIE, RELRO), deofuscação estática, memória segura em C/C++ e bibliotecas .so.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#f43f5e",
+    },
+    # ================= DATABASE & DATA SECURITY =================
+    {
+        "id": "trilha-database-data-security",
+        "equipe": "database",
+        "titulo": "DB 01 — Segurança de Bancos de Dados (SQL, NoSQL & Cache)",
+        "descricao": "Aplique hardening em PostgreSQL, MongoDB e Redis: menor privilégio, consultas parametrizadas, criptografia TDE, mascaramento e auditoria de dados.",
+        "nivel": "Nível 3 · Intermediário",
+        "cor": "#2dd4bf",
+    },
+    # ================= GRC, PRIVACIDADE & LGPD =================
+    {
+        "id": "trilha-grc-lgpd-compliance",
+        "equipe": "grc",
+        "titulo": "GRC 01 — Governança, Riscos, ISO 27001 & Privacidade (LGPD)",
+        "descricao": "Estruture programas de segurança: inventário LGPD, matriz de riscos, controles ISO 27001/NIST CSF, avaliação de terceiros (TPRM) e reporte regulatório.",
+        "nivel": "Nível 2 · Básico",
+        "cor": "#facc15",
+    },
+    # ================= OT / ICS & REDES INDUSTRIAIS =================
+    {
+        "id": "trilha-ot-ics-industrial",
+        "equipe": "ot",
+        "titulo": "OT 01 — Segurança Industrial: Modelo Purdue, ICS & Monitoramento",
+        "descricao": "Proteja ambientes industriais críticos: segmentação IT/OT (Purdue), protocolos legados, acesso remoto seguro, sensores passivos e continuidade operacional.",
+        "nivel": "Nível 4 · Intermediário+",
+        "cor": "#f97316",
     },
 ]
 
@@ -354,7 +507,23 @@ def trilhas_desbloqueadas_para_usuario(labs_concluidos: list[str] | set[str]) ->
     mapa = mapa_trilhas_labs()
     status: dict[str, dict[str, Any]] = {}
 
-    for equipe in ("red", "blue", "purple", "devsecops", "osint", "crypto"):
+    for equipe in (
+        "red",
+        "blue",
+        "purple",
+        "devsecops",
+        "osint",
+        "crypto",
+        "cloud",
+        "ai",
+        "ad",
+        "mobile",
+        "iot",
+        "reversing",
+        "database",
+        "grc",
+        "ot",
+    ):
         grupo = [t for t in TRILHAS if t.get("equipe", "red") == equipe]
         anterior_desbloqueada = True
         anterior_concluida = True

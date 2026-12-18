@@ -1,0 +1,72 @@
+{
+  "ordem": 262,
+  "id": "cloud-262-security-groups",
+  "codigo": "CLOUD 202",
+  "trilha_id": "trilha-cloud-redes-vpc",
+  "equipe": "cloud",
+  "titulo": "CLOUD 202 — Auditoria de Security Groups (Portas Abertas 0.0.0.0/0)",
+  "resumo": "Inspecione regras de entrada e saída de Security Groups para localizar portas administrativas (SSH/RDP/DB) expostas à internet.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud02/security-groups",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cloud02/security-groups (observe X-Cloud02-SG).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/cloud02/security-groups | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Cloud02-SG na rota /cloud02/security-groups.",
+      "parametros": "curl -sI http://$ALVO/cloud02/security-groups | grep -i X-Cloud02-SG"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/cloud02/security-groups | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/cloud02/security-groups | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-262-security-groups-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Cloud02-SG da rota /cloud02/security-groups.",
+      "pontos": 70,
+      "sha256": "c2c2ae7a7fa954406bfa5449160d77277edb1d5e61bc2b733b809638a7aafa94"
+    },
+    {
+      "id": "cloud-262-security-groups-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "c559357a4e08d7c2377e3c1ed555ca82756c13736e13d4e5d62c8876a303e164"
+    },
+    {
+      "id": "cloud-262-security-groups-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "292b0388df8c0617c3425675884f486eef972fe9f24fc7438adfb6eca6ceb236"
+    }
+  ],
+  "conteudo": "# CLOUD 202 — Auditoria de Security Groups (Portas Abertas 0.0.0.0/0)\n\n## Cenário (Firewall & Security Groups)\nInspecione regras de entrada e saída de Security Groups para localizar portas administrativas (SSH/RDP/DB) expostas à internet.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud02/security-groups`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud02/security-groups`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud02/security-groups` com `curl -sI` para coletar `X-Cloud02-SG`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CLOUD 202\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud02-SG):\ncurl -sI http://$ALVO/cloud02/security-groups | grep -i X-Cloud02-SG\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud02/security-groups | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud02/security-groups | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Restringir portas administrativas a VPN/Bastion/SSM Session Manager e liberar banco apenas para o Security Group da aplicação.\n"
+}

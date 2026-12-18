@@ -1,0 +1,72 @@
+{
+  "ordem": 307,
+  "id": "ad-307-logs-autenticacao",
+  "codigo": "AD 05",
+  "trilha_id": "trilha-ad-identity-hardening",
+  "equipe": "ad",
+  "titulo": "AD 05 — Triagem de Logs de Autenticação & Anomalias no Domínio",
+  "resumo": "Correlacione eventos de falha em massa de autenticação e inclusão inesperada em grupo privilegiado nos logs simulados do domínio.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad/logs-dominio",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Active Directory & Identity (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad/logs-dominio (observe X-AD-Logs).",
+    "Analise o JSON de auditoria em http://$ALVO/ad/logs-dominio com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD-Logs em /ad/logs-dominio.",
+      "parametros": "curl -sI http://$ALVO/ad/logs-dominio | grep -i X-AD-Logs"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Filtrar membros privilegiados, GPOs e eventos críticos de identidade.",
+      "parametros": "curl -s http://$ALVO/ad/logs-dominio | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad/logs-dominio | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad/logs-dominio | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-307-logs-autenticacao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD-Logs da rota /ad/logs-dominio.",
+      "pontos": 70,
+      "sha256": "ccf1be65910b2c66b3f78bfe0ee63e28486cb61cbe94ea8c6682f8a800c63d77"
+    },
+    {
+      "id": "ad-307-logs-autenticacao-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "92412f76a8b1b3abe57b6b6f26bea24b95dbfaceffd32019b1c7a222a268a3ff"
+    },
+    {
+      "id": "ad-307-logs-autenticacao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "57782ff8e480893024e39920d31837cbab6a552e99ad3baa5b4054ab356bb675"
+    }
+  ],
+  "conteudo": "# AD 05 — Triagem de Logs de Autenticação & Anomalias no Domínio\n\n## Contexto (Detecção em Logs de Identidade)\nCorrelacione eventos de falha em massa de autenticação e inclusão inesperada em grupo privilegiado nos logs simulados do domínio.\n\n- **URL local:** `http://127.0.0.1:8085/ad/logs-dominio`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/logs-dominio`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/logs-dominio` para capturar o cabeçalho `X-AD-Logs`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AD 05\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-Logs):\ncurl -sI http://$ALVO/ad/logs-dominio | grep -i X-AD-Logs\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/logs-dominio | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/logs-dominio | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Centralizar logs dos controladores de domínio no SIEM com alertas de alta prioridade para mudanças em grupos privilegiados e sprays de senha.\n"
+}

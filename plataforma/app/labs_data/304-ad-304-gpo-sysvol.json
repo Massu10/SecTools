@@ -1,0 +1,72 @@
+{
+  "ordem": 304,
+  "id": "ad-304-gpo-sysvol",
+  "codigo": "AD 02",
+  "trilha_id": "trilha-ad-identity-hardening",
+  "equipe": "ad",
+  "titulo": "AD 02 — Auditoria de GPOs, SYSVOL & Scripts de Logon",
+  "resumo": "Revise permissões de escrita em GPOs e scripts legados em SYSVOL para eliminar credenciais embutidas e alterações não autorizadas.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad/gpo-sysvol",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Active Directory & Identity (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad/gpo-sysvol (observe X-AD-GPO).",
+    "Analise o JSON de auditoria em http://$ALVO/ad/gpo-sysvol com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD-GPO em /ad/gpo-sysvol.",
+      "parametros": "curl -sI http://$ALVO/ad/gpo-sysvol | grep -i X-AD-GPO"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Filtrar membros privilegiados, GPOs e eventos críticos de identidade.",
+      "parametros": "curl -s http://$ALVO/ad/gpo-sysvol | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad/gpo-sysvol | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad/gpo-sysvol | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-304-gpo-sysvol-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD-GPO da rota /ad/gpo-sysvol.",
+      "pontos": 70,
+      "sha256": "27b1270c0373b8497f359b51f7e5401c51f845da7c84d977cdbf1dbd108d174c"
+    },
+    {
+      "id": "ad-304-gpo-sysvol-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "bc5ec7c4a712a82751501d0e68d2756003d4624f34bb36b0b910aeb80e43e246"
+    },
+    {
+      "id": "ad-304-gpo-sysvol-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "c4bea94b16f93966b4eaba6735afc79b05f64f2e4bbaefb7ee7406e17caca966"
+    }
+  ],
+  "conteudo": "# AD 02 — Auditoria de GPOs, SYSVOL & Scripts de Logon\n\n## Contexto (Hardening de Políticas de Grupo)\nRevise permissões de escrita em GPOs e scripts legados em SYSVOL para eliminar credenciais embutidas e alterações não autorizadas.\n\n- **URL local:** `http://127.0.0.1:8085/ad/gpo-sysvol`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/gpo-sysvol`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/gpo-sysvol` para capturar o cabeçalho `X-AD-GPO`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AD 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-GPO):\ncurl -sI http://$ALVO/ad/gpo-sysvol | grep -i X-AD-GPO\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/gpo-sysvol | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/gpo-sysvol | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Remover senhas de scripts/GPP, implantar LAPS para senhas locais únicas e restringir edição de GPOs a administradores autorizados.\n"
+}

@@ -1,5 +1,5 @@
 import React from "react";
-import { Search, X } from "lucide-react";
+import { PxSearch, PxClose } from "../Common/PixelUiIcons";
 
 const KALI_TOOLS_FILTER = [
   "nmap",
@@ -33,7 +33,7 @@ export default function KaliFilterBar({
     <div className="kali-filter-bar">
       <div className="kali-search-row">
         <div className="kali-search-input-wrap">
-          <Search size={15} color="var(--muted)" />
+          <PxSearch size={16} color="var(--info)" />
           <input
             type="text"
             value={buscaTexto}
@@ -50,7 +50,7 @@ export default function KaliFilterBar({
                 onClick={onClear}
                 title="Limpar filtros"
               >
-                <X size={13} />
+                <PxClose size={13} />
               </button>
             </>
           )}

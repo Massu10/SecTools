@@ -1,0 +1,71 @@
+{
+  "ordem": 237,
+  "id": "lab-237-diagnostico-alvo-rede",
+  "codigo": "LAB 237",
+  "trilha_id": "trilha-fundamentos",
+  "equipe": "red",
+  "is_boss": true,
+  "titulo": "LAB 237 (BOSS Red 01) — Auditoria Consolidada no Alvo de Rede",
+  "resumo": "Chefão da Red 01: consulte o novo relatório /auditoria-rede.txt na porta 8080/tcp via Netcat ou curl, decodifique Base64/Hex e consolide o hardening.",
+  "modo": "Iniciante",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o servidor multisserviço alvo-rede e liberar as portas 2121 e 8080 para sua VM Kali.",
+    "containers": [
+      "amanhecer-lab01-alvo"
+    ],
+    "alvo_ip": "alvo-rede (172.29.0.20)",
+    "url_local": "http://127.0.0.1:8080/auditoria-rede.txt",
+    "portas": [
+      {
+        "porta": 2121,
+        "nome": "Banner / Descoberta (TCP)"
+      },
+      {
+        "porta": 8080,
+        "nome": "Servidor HTTP do Lab (TCP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Inicie o lab e consulte o índice da porta 8080/tcp com curl http://$ALVO:8080/ ou via Netcat (nc).",
+    "Acesse http://$ALVO:8080/auditoria-rede.txt para obter CHECKPOINT_BANNER, EVIDENCIA_B64 e FECHAMENTO_HEX.",
+    "Decodifique EVIDENCIA_B64 com base64 -d e FECHAMENTO_HEX com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "nc",
+      "uso": "Buscar /auditoria-rede.txt manualmente via requisição HTTP pura no Netcat.",
+      "parametros": "printf 'GET /auditoria-rede.txt HTTP/1.1\\r\\nHost: alvo\\r\\nConnection: close\\r\\n\\r\\n' | nc -w 2 $ALVO 8080"
+    },
+    {
+      "ferramenta": "curl + base64 + xxd",
+      "uso": "Baixar o relatório e decodificar as flags Base64 e Hex diretamente no terminal.",
+      "parametros": "curl -s http://$ALVO:8080/auditoria-rede.txt"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-237-diagnostico-alvo-rede-etapa1",
+      "titulo": "Etapa 1 — Coleta no Alvo 8080/tcp",
+      "descricao": "Flag encontrada em CHECKPOINT_BANNER no arquivo /auditoria-rede.txt.",
+      "pontos": 50,
+      "sha256": "7a9b0a1c17a717322239855c22d128c4f9cc05fed0377fd9d93beeeb7b6b7630"
+    },
+    {
+      "id": "lab-237-diagnostico-alvo-rede-etapa2",
+      "titulo": "Etapa 2 — Evidência HTTP (Base64)",
+      "descricao": "Flag decodificada de EVIDENCIA_B64.",
+      "pontos": 60,
+      "sha256": "c304a1eb6785888cd2851e3f288b6cf97ac19f33015b5a856c145b7aef689a15"
+    },
+    {
+      "id": "lab-237-diagnostico-alvo-rede-etapa3",
+      "titulo": "Etapa 3 — Consolidação Red 01 (Boss)",
+      "descricao": "Flag final decodificada de FECHAMENTO_HEX.",
+      "pontos": 80,
+      "sha256": "d818a22d0403b7315d02ccd5baacc497d5eb4c2ff5c4dc5b3f6862adfa1e052f"
+    }
+  ],
+  "conteudo": "# LAB 237 (BOSS Red 01) — Auditoria Consolidada no Alvo de Rede\n\n## Desafio Final da Trilha Red 01 (Fundamentos)\nEste laboratório reforça a trilha **Red 01** usando o container `alvo-rede` (`8080/tcp`). Você pode resolver usando **Netcat (`nc`)** manual ou **`curl`** direto da sua VM Kali.\n\n## Etapas Práticas\n1. Confirme o índice em `http://$ALVO:8080/` e recupere `/auditoria-rede.txt`.\n2. Capture `CHECKPOINT_BANNER`.\n3. Decodifique `EVIDENCIA_B64` (`base64 -d`) e `FECHAMENTO_HEX` (`xxd -r -p`) e revise a nota de mitigação.\n",
+  "gabarito": "# Gabarito — LAB 237 (BOSS Red 01)\n\n```bash\ncurl -s http://$ALVO:8080/auditoria-rede.txt | grep CHECKPOINT_BANNER\ncurl -s http://$ALVO:8080/auditoria-rede.txt | awk '/EVIDENCIA_B64/{print $2}' | base64 -d; echo\ncurl -s http://$ALVO:8080/auditoria-rede.txt | awk '/FECHAMENTO_HEX/{print $2}' | xxd -r -p; echo\n```\n"
+}

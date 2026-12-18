@@ -1,0 +1,73 @@
+{
+  "ordem": 296,
+  "id": "crypto-296-cripto-moderna-boss",
+  "codigo": "CRYPTO 296",
+  "trilha_id": "trilha-crypto-moderna-assinaturas",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 296 (BOSS Crypto 03) — Auditoria Criptográfica Ponta-a-Ponta",
+  "resumo": "Chefão da Crypto 03: consolide AES-GCM, Argon2id, HMAC em tempo constante, Ed25519 e rotação de chaves.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto03/cripto-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório de Criptografia Moderna (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/crypto03/cripto-boss (observe X-Crypto03-Boss).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/crypto03/cripto-boss | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Crypto03-Boss na rota /crypto03/cripto-boss.",
+      "parametros": "curl -sI http://$ALVO/crypto03/cripto-boss | grep -i X-Crypto03-Boss"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/crypto03/cripto-boss | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/crypto03/cripto-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-296-cripto-moderna-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Crypto03-Boss da rota /crypto03/cripto-boss.",
+      "pontos": 110,
+      "sha256": "6c01a5725527387c61c4219bddd10387e9e0b2314364965faec49b537f1a55ec"
+    },
+    {
+      "id": "crypto-296-cripto-moderna-boss-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 130,
+      "sha256": "ea6dda151e5cd7cd917699674dd679cdaaa98522fe968f49509e66d6ad92a473"
+    },
+    {
+      "id": "crypto-296-cripto-moderna-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 170,
+      "sha256": "080419cd38ea776d8720bd8039ac952bde0ec4761f841fdd40b04d5e36b6f9bf"
+    }
+  ],
+  "conteudo": "# CRYPTO 296 (BOSS Crypto 03) — Auditoria Criptográfica Ponta-a-Ponta\n\n## Cenário (Capstone Crypto 03)\nChefão da Crypto 03: consolide AES-GCM, Argon2id, HMAC em tempo constante, Ed25519 e rotação de chaves.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/crypto03/cripto-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/crypto03/cripto-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/crypto03/cripto-boss` com `curl -sI` para coletar `X-Crypto03-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CRYPTO 296\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Crypto03-Boss):\ncurl -sI http://$ALVO/crypto03/cripto-boss | grep -i X-Crypto03-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/crypto03/cripto-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/crypto03/cripto-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- AES-256-GCM / ChaCha20-Poly1305; Argon2id com sal único; HMAC-SHA256 tempo constante; Ed25519 + rotação kid\n",
+  "is_boss": true
+}
