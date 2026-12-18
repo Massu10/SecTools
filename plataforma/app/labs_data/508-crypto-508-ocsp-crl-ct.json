@@ -1,0 +1,71 @@
+{
+  "id": "crypto-508-ocsp-crl-ct",
+  "ordem": 508,
+  "codigo": "CRYPTO-508",
+  "trilha_id": "trilha-crypto-pki-pqc",
+  "equipe": "crypto",
+  "is_boss": false,
+  "titulo": "Crypto 04.2 — Revogação Rápida: OCSP Stapling, CRL & CT Logs",
+  "resumo": "Garanta revogação confiável com OCSP Stapling, CRLs curtas e monitoramento de Certificate Transparency para domínios próprios.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/crypto04/ocsp-ct e observe o cabeçalho X-Crypto04-Rev.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/crypto04/ocsp-ct | grep -i 'X-Crypto04-Rev'",
+      "objetivo": "Inspecionar cabeçalho X-Crypto04-Rev (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/ocsp-ct | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/ocsp-ct | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-508-ocsp-crl-ct-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Crypto04-Rev)",
+      "descricao": "Capture a flag no cabeçalho X-Crypto04-Rev de /crypto04/ocsp-ct.",
+      "pontos": 45,
+      "sha256": "0621ba37e34390b4cedf63234103d6071b3061c3f9d17910eb1158f9a708268d"
+    },
+    {
+      "id": "crypto-508-ocsp-crl-ct-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "b5659829d30a96fadb469c5d9c5b2e087c579b67f6c8ed19363719b248dc7f03"
+    },
+    {
+      "id": "crypto-508-ocsp-crl-ct-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "c158145b27faa2c105540d97bf389a34496a6b406958e2683e1b1adb21fe8e2e"
+    }
+  ],
+  "conteudo": "## Crypto 04.2 — Revogação Rápida: OCSP Stapling, CRL & CT Logs\n\nGaranta revogação confiável com OCSP Stapling, CRLs curtas e monitoramento de Certificate Transparency para domínios próprios.\n\n### Controles Defensivos Avaliados\n- OCSP Stapling ativo no servidor TLS\n- Monitoramento de CT Logs contra emissões indevidas\n- Certificados de vida curta (<= 90 dias)\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/crypto04/ocsp-ct` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/crypto04/ocsp-ct | grep -i 'X-Crypto04-Rev'\ncurl -sS http://$ALVO:8085/crypto04/ocsp-ct | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/crypto04/ocsp-ct | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

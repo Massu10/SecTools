@@ -1,0 +1,99 @@
+{
+  "id": "red-524-appsec-review-boss",
+  "ordem": 524,
+  "codigo": "RED-524",
+  "trilha_id": "trilha-red-clientside-codereview",
+  "equipe": "red",
+  "is_boss": true,
+  "titulo": "BOSS Red 12 — Auditoria Completa Client-Side & Multi-Linguagem",
+  "resumo": "Unifique revisão de navegador, CDN, JS/TS, Go, Java e memory safety em um portão de qualidade AppSec.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/red12/appsec-boss e observe o cabeçalho X-Red12-Boss.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/red12/appsec-boss | grep -i 'X-Red12-Boss'",
+      "objetivo": "Inspecionar cabeçalho X-Red12-Boss (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/red12/appsec-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/red12/appsec-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-524-appsec-review-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Red12-Boss)",
+      "descricao": "Capture a flag no cabeçalho X-Red12-Boss de /red12/appsec-boss.",
+      "pontos": 70,
+      "sha256": "1d3217caab7273d5485ebba281570a1b5e1efdabe870b87c2724525afbdfa678"
+    },
+    {
+      "id": "red-524-appsec-review-boss-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 70,
+      "sha256": "f291479ab5c56b97ab4f1c29e5cc3506693c99153f30dbe23b99b773f4e99e10"
+    },
+    {
+      "id": "red-524-appsec-review-boss-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 75,
+      "sha256": "b3d031c5cc983c137c178b9dd92c5cb6944b3e2d60ac4ef68b97a0946ab3ab90"
+    }
+  ],
+  "conteudo": "## BOSS Red 12 — Auditoria Completa Client-Side & Multi-Linguagem\n\nUnifique revisão de navegador, CDN, JS/TS, Go, Java e memory safety em um portão de qualidade AppSec.\n\n### Controles Defensivos Avaliados\n- Validação explícita de Origin e SameSite\n- Parsers seguros e consultas parametrizadas\n- Análise estática SAST integrada ao PR\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/red12/appsec-boss` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/red12/appsec-boss | grep -i 'X-Red12-Boss'\ncurl -sS http://$ALVO:8085/red12/appsec-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/red12/appsec-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-red524-1",
+      "pergunta": "Qual verificação é obrigatória dentro de um handler window.addEventListener('message', handler)?",
+      "opcoes": [
+        "Validar exatamente event.origin contra uma allowlist confiável antes de processar os dados",
+        "Aceitar qualquer origem desde que o JSON seja válido",
+        "Usar eval() no payload recebido",
+        "Confiar apenas em event.source sem verificar origem"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Sem validar exatamente event.origin, páginas de terceiros podem enviar mensagens inesperadas ao contexto do app.",
+      "pontos": 25
+    },
+    {
+      "id": "q-red524-2",
+      "pergunta": "Por que respostas HTTP contendo dados privados autenticados devem incluir 'Cache-Control: no-store'?",
+      "opcoes": [
+        "Para impedir que proxies compartilhados ou CDNs armazenem e sirvam dados privados para outros usuários",
+        "Para forçar uso de HTTP/1.0",
+        "Para comprimir o corpo da resposta em ZIP",
+        "Para desabilitar cookies SameSite"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "A diretiva no-store evita caching indevido em intermediários e no disco do navegador.",
+      "pontos": 25
+    }
+  ]
+}

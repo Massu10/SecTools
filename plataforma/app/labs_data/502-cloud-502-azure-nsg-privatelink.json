@@ -1,0 +1,71 @@
+{
+  "id": "cloud-502-azure-nsg-privatelink",
+  "ordem": 502,
+  "codigo": "CLOUD-502",
+  "trilha_id": "trilha-cloud-multicloud-azure-gcp",
+  "equipe": "cloud",
+  "is_boss": false,
+  "titulo": "Cloud 05.2 — Azure NSG, Private Link & Defender for Cloud",
+  "resumo": "Feche exposição pública de bancos e storage usando Private Endpoints, NSGs restritivos e Azure Firewall.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/cloud05/azure-nsg e observe o cabeçalho X-Cloud05-NSG.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/cloud05/azure-nsg | grep -i 'X-Cloud05-NSG'",
+      "objetivo": "Inspecionar cabeçalho X-Cloud05-NSG (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/azure-nsg | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/azure-nsg | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-502-azure-nsg-privatelink-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Cloud05-NSG)",
+      "descricao": "Capture a flag no cabeçalho X-Cloud05-NSG de /cloud05/azure-nsg.",
+      "pontos": 45,
+      "sha256": "cc266712db82a47a00b36d572cf51565f5733fc8170615af6a5437c08537ca5d"
+    },
+    {
+      "id": "cloud-502-azure-nsg-privatelink-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "8adfefe9f4cbcb89512a0886a0579144eed72aa92f2bf30f50f55abca509cc63"
+    },
+    {
+      "id": "cloud-502-azure-nsg-privatelink-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "c56cc7580e09c0f047915fabcba988ff6aa5b9c045b1c9863c691825346de090"
+    }
+  ],
+  "conteudo": "## Cloud 05.2 — Azure NSG, Private Link & Defender for Cloud\n\nFeche exposição pública de bancos e storage usando Private Endpoints, NSGs restritivos e Azure Firewall.\n\n### Controles Defensivos Avaliados\n- Desabilitar acesso público em Storage/SQL\n- NSGs sem 0.0.0.0/0 em portas administrativas\n- Azure Bastion em vez de RDP/SSH público\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/cloud05/azure-nsg` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/cloud05/azure-nsg | grep -i 'X-Cloud05-NSG'\ncurl -sS http://$ALVO:8085/cloud05/azure-nsg | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/cloud05/azure-nsg | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

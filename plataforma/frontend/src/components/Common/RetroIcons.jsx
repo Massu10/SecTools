@@ -1428,6 +1428,28 @@ const SPRITES = {
       "................",
     ],
   },
+  // 20. NetSec — Firewall / Roteador Escudo Ciano-Menta 16x16
+  netsec: {
+    glow: "rgba(20, 184, 166, 0.62)",
+    grid: [
+      "................",
+      "..kkkkkkkkkkkk..",
+      ".kccEccccccEcck.",
+      ".kckkkkkkkkkkck.",
+      ".kcdccwccwccdek.",
+      ".kckkkkkkkkkkck.",
+      ".kceEccccccEeck.",
+      ".kckkkkkkkkkkck.",
+      "..kcckcccckcck..",
+      "...kkkkeeekk....",
+      "....kceeecek....",
+      "....kcewwcek....",
+      ".....kcecek.....",
+      "......kcck......",
+      ".......kk.......",
+      "................",
+    ],
+  },
 };
 
 export const TRACK_ICON_MAP = {
@@ -1506,6 +1528,15 @@ export const TRACK_ICON_MAP = {
   "trilha-cti-operacionalizacao": "cti",
   "trilha-soceng-simulacoes-metricas": "soceng",
   "trilha-web3-governanca-monitoramento": "web3",
+  // 20ª Divisão (NetSec) + Expansão Abrangência Total
+  "trilha-netsec-perimetro-vpn": "netsec",
+  "trilha-netsec-wireless-voip": "iot",
+  "trilha-blue-kql-hardening": "siem",
+  "trilha-cloud-multicloud-azure-gcp": "cloud",
+  "trilha-crypto-pki-pqc": "lock",
+  "trilha-ai-rag-atlas-mcp": "ai",
+  "trilha-red-clientside-codereview": "bug",
+  "trilha-grc-crise-forense-legal": "grc",
 };
 
 export function RetroPixelIcon({ name = "red", size = 24, className = "", dimmed = false }) {
@@ -1570,6 +1601,7 @@ export function RetroDivisionIcon({ id = "red", size = 24, className = "" }) {
     cti: "cti",
     soceng: "soceng",
     web3: "web3",
+    netsec: "netsec",
   };
   return <RetroPixelIcon name={map[id] || "red"} size={size} className={className} />;
 }

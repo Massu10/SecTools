@@ -1,0 +1,99 @@
+{
+  "id": "blue-500-linux-mac-ebpf-boss",
+  "ordem": 500,
+  "codigo": "BLUE-500",
+  "trilha_id": "trilha-blue-kql-hardening",
+  "equipe": "blue",
+  "is_boss": true,
+  "titulo": "BOSS Blue 11 — Controle Obrigatório (SELinux/AppArmor) & eBPF",
+  "resumo": "Feche Blue 11 combinando confinamento MAC (SELinux/AppArmor), observabilidade de syscalls com eBPF e hunting KQL/SPL.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/blue11/mac-ebpf-boss e observe o cabeçalho X-Blue11-Boss.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/blue11/mac-ebpf-boss | grep -i 'X-Blue11-Boss'",
+      "objetivo": "Inspecionar cabeçalho X-Blue11-Boss (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/mac-ebpf-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/mac-ebpf-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-500-linux-mac-ebpf-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Blue11-Boss)",
+      "descricao": "Capture a flag no cabeçalho X-Blue11-Boss de /blue11/mac-ebpf-boss.",
+      "pontos": 70,
+      "sha256": "e5b7ee43a926ea133bb7456bec719877abe4a22fbff16f077e7ecb3b928b8bdb"
+    },
+    {
+      "id": "blue-500-linux-mac-ebpf-boss-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 70,
+      "sha256": "2b5250c42cbe060275a11f8732103979d83d38f568c500de1deca2313e157dbe"
+    },
+    {
+      "id": "blue-500-linux-mac-ebpf-boss-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 75,
+      "sha256": "146099397e8e96d3923ed3635669bb3bc920a9664d540130cf4bbf0ebd9d5d76"
+    }
+  ],
+  "conteudo": "## BOSS Blue 11 — Controle Obrigatório (SELinux/AppArmor) & eBPF\n\nFeche Blue 11 combinando confinamento MAC (SELinux/AppArmor), observabilidade de syscalls com eBPF e hunting KQL/SPL.\n\n### Controles Defensivos Avaliados\n- SELinux enforcing ou AppArmor enforce\n- Alertas eBPF para execuções anômalas em containers\n- Baseline Sysmon + WDAC documentado\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/blue11/mac-ebpf-boss` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/blue11/mac-ebpf-boss | grep -i 'X-Blue11-Boss'\ncurl -sS http://$ALVO:8085/blue11/mac-ebpf-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/blue11/mac-ebpf-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-blue500-1",
+      "pergunta": "Qual a principal vantagem do eBPF na observabilidade defensiva de Linux e containers?",
+      "opcoes": [
+        "Permite inspecionar eventos de kernel/syscalls com baixo overhead e sem modificar o código-fonte das aplicações",
+        "Substitui backups offline",
+        "Desabilita o isolamento de namespaces",
+        "Elimina a necessidade de políticas de rede"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "eBPF oferece visibilidade segura e de baixa latência diretamente no kernel Linux para detecção e auditoria.",
+      "pontos": 25
+    },
+    {
+      "id": "q-blue500-2",
+      "pergunta": "No Sysmon XML, por que evitar exclusões amplas baseadas apenas em nomes genéricos de arquivo?",
+      "opcoes": [
+        "Porque um atacante pode imitar o nome do arquivo ou diretório gravável pelo usuário para evadir a telemetria",
+        "Porque o Windows não aceita arquivos XML acima de 1 KB",
+        "Porque exclusões desligam o log de firewall",
+        "Porque impedem o boot do sistema"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Exclusões devem sempre combinar caminho completo protegido, assinatura digital confiável e escopo mínimo.",
+      "pontos": 25
+    }
+  ]
+}

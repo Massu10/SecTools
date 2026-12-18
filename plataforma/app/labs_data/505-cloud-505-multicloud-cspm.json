@@ -1,0 +1,71 @@
+{
+  "id": "cloud-505-multicloud-cspm",
+  "ordem": 505,
+  "codigo": "CLOUD-505",
+  "trilha_id": "trilha-cloud-multicloud-azure-gcp",
+  "equipe": "cloud",
+  "is_boss": false,
+  "titulo": "Cloud 05.5 — Governança Multi-Cloud (CSPM & CNAPP)",
+  "resumo": "Unifique detecção de desvios (drift), inventário de ativos e conformidade CIS entre AWS, Azure e GCP.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/cloud05/cspm-posture e observe o cabeçalho X-Cloud05-CSPM.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/cloud05/cspm-posture | grep -i 'X-Cloud05-CSPM'",
+      "objetivo": "Inspecionar cabeçalho X-Cloud05-CSPM (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/cspm-posture | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/cloud05/cspm-posture | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-505-multicloud-cspm-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Cloud05-CSPM)",
+      "descricao": "Capture a flag no cabeçalho X-Cloud05-CSPM de /cloud05/cspm-posture.",
+      "pontos": 45,
+      "sha256": "edac14943934cf67004fc290773419fbf64282ec6d8e25bd75a015c29b75a59a"
+    },
+    {
+      "id": "cloud-505-multicloud-cspm-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "7ddef68e2d42d9481a6316690883f9f5dc8c6cbe2f7f6e122b7cc887cb4ba47f"
+    },
+    {
+      "id": "cloud-505-multicloud-cspm-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "704bdfec60b7900e99199036b8f5c591592ec5b7ed947daee3773d5443ead277"
+    }
+  ],
+  "conteudo": "## Cloud 05.5 — Governança Multi-Cloud (CSPM & CNAPP)\n\nUnifique detecção de desvios (drift), inventário de ativos e conformidade CIS entre AWS, Azure e GCP.\n\n### Controles Defensivos Avaliados\n- Regras contínuas CIS Benchmark multi-cloud\n- Alerta em tempo real para políticas públicas\n- Tagging obrigatório de dono e criticidade\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/cloud05/cspm-posture` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/cloud05/cspm-posture | grep -i 'X-Cloud05-CSPM'\ncurl -sS http://$ALVO:8085/cloud05/cspm-posture | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/cloud05/cspm-posture | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

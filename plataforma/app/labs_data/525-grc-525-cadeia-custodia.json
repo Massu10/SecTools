@@ -1,0 +1,76 @@
+{
+  "id": "grc-525-cadeia-custodia",
+  "ordem": 525,
+  "codigo": "GRC-525",
+  "trilha_id": "trilha-grc-crise-forense-legal",
+  "equipe": "grc",
+  "is_boss": false,
+  "titulo": "GRC 03.1 — Cadeia de Custódia Digital & Integridade Pericial",
+  "resumo": "Documente coleta forense com hash SHA-256, carimbo de tempo, responsáveis e cópia bit-a-bit (inclui termo real).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/grc03/cadeia-custodia e observe o cabeçalho X-GRC03-Custodia.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/grc03/cadeia-custodia | grep -i 'X-GRC03-Custodia'",
+      "objetivo": "Inspecionar cabeçalho X-GRC03-Custodia (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/cadeia-custodia | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/cadeia-custodia | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/incidente-laudo-custodia.txt",
+      "objetivo": "Baixar artefato prático real associado (/artefatos/incidente-laudo-custodia.txt)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-525-cadeia-custodia-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-GRC03-Custodia)",
+      "descricao": "Capture a flag no cabeçalho X-GRC03-Custodia de /grc03/cadeia-custodia.",
+      "pontos": 45,
+      "sha256": "01bc59e346cfdbea20be1117245f6a2aba734f35cdc2e520423219570863f6f5"
+    },
+    {
+      "id": "grc-525-cadeia-custodia-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "10dc9cc892cbf93c5a461294e44fe03daf805cbff6622341bb854545819fbe1a"
+    },
+    {
+      "id": "grc-525-cadeia-custodia-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "7b82b700321202c51ad3f4327d98a01fa4c1f0ebf5032ca1254e39a8a93d5474"
+    }
+  ],
+  "conteudo": "## GRC 03.1 — Cadeia de Custódia Digital & Integridade Pericial\n\nDocumente coleta forense com hash SHA-256, carimbo de tempo, responsáveis e cópia bit-a-bit (inclui termo real).\n\n### Controles Defensivos Avaliados\n- Hash SHA-256 calculado no ato da coleta\n- Trabalhar sempre em cópia (evidência original lacrada)\n- Registro contínuo de transferências\n\n### Artefato Real para Prática Complementar\nBaixe `/artefatos/incidente-laudo-custodia.txt` em `http://$ALVO:8085/artefatos/incidente-laudo-custodia.txt` para inspecionar a configuração/telemetria real no Kali.\n\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/grc03/cadeia-custodia` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/grc03/cadeia-custodia | grep -i 'X-GRC03-Custodia'\ncurl -sS http://$ALVO:8085/grc03/cadeia-custodia | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/grc03/cadeia-custodia | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/incidente-laudo-custodia.txt\n```\n"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "grc-526-playbook-ransomware",
+  "ordem": 526,
+  "codigo": "GRC-526",
+  "trilha_id": "trilha-grc-crise-forense-legal",
+  "equipe": "grc",
+  "is_boss": false,
+  "titulo": "GRC 03.2 — Playbook de Crise & Contenção de Ransomware",
+  "resumo": "Estruture papéis (Incident Commander, Jurídico, TI, Comunicação), isolamento de rede e critérios formais de retomada.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/grc03/ransomware-playbook e observe o cabeçalho X-GRC03-Playbook.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/grc03/ransomware-playbook | grep -i 'X-GRC03-Playbook'",
+      "objetivo": "Inspecionar cabeçalho X-GRC03-Playbook (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/ransomware-playbook | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/ransomware-playbook | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-526-playbook-ransomware-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-GRC03-Playbook)",
+      "descricao": "Capture a flag no cabeçalho X-GRC03-Playbook de /grc03/ransomware-playbook.",
+      "pontos": 45,
+      "sha256": "762f5d2784ab7308831c96bdd9df2a1cf89b0eb64f64417239353ddaf9974a13"
+    },
+    {
+      "id": "grc-526-playbook-ransomware-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "020bf098fdd7e16e158df8ce0978b4292b60ace583a89a9b609de3bee5b29c18"
+    },
+    {
+      "id": "grc-526-playbook-ransomware-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "3d6b78838dc9b529fd670c2d669dd16a68e8a73ec15565b0da01f22b0c649b1f"
+    }
+  ],
+  "conteudo": "## GRC 03.2 — Playbook de Crise & Contenção de Ransomware\n\nEstruture papéis (Incident Commander, Jurídico, TI, Comunicação), isolamento de rede e critérios formais de retomada.\n\n### Controles Defensivos Avaliados\n- Contenção imediata preservando evidências em RAM\n- Canal de comunicação fora da banda (out-of-band)\n- Matriz clara de decisão executiva\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/grc03/ransomware-playbook` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/grc03/ransomware-playbook | grep -i 'X-GRC03-Playbook'\ncurl -sS http://$ALVO:8085/grc03/ransomware-playbook | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/grc03/ransomware-playbook | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

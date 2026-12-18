@@ -1,0 +1,71 @@
+{
+  "id": "crypto-509-mtls-acme",
+  "ordem": 509,
+  "codigo": "CRYPTO-509",
+  "trilha_id": "trilha-crypto-pki-pqc",
+  "equipe": "crypto",
+  "is_boss": false,
+  "titulo": "Crypto 04.3 — Autenticação Mútua (mTLS) & Automação ACME",
+  "resumo": "Elimine vencimentos manuais e tokens fixos entre microsserviços usando mTLS e renovação automatizada via protocolo ACME.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/crypto04/mtls-acme e observe o cabeçalho X-Crypto04-mTLS.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/crypto04/mtls-acme | grep -i 'X-Crypto04-mTLS'",
+      "objetivo": "Inspecionar cabeçalho X-Crypto04-mTLS (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/mtls-acme | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/mtls-acme | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-509-mtls-acme-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Crypto04-mTLS)",
+      "descricao": "Capture a flag no cabeçalho X-Crypto04-mTLS de /crypto04/mtls-acme.",
+      "pontos": 45,
+      "sha256": "b110ff45a44fe2e4e9b7b8b75fa46833ee2a1bcfaa7c004d312eaa922c10c726"
+    },
+    {
+      "id": "crypto-509-mtls-acme-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "6cc9f2accf858622503edfb0b7e276d0391befbfc2224d9dab4f9d6feccb4a5d"
+    },
+    {
+      "id": "crypto-509-mtls-acme-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "909160065d264898ef57f1240163729b800bff7652dfd4c67228a7934086f0c1"
+    }
+  ],
+  "conteudo": "## Crypto 04.3 — Autenticação Mútua (mTLS) & Automação ACME\n\nElimine vencimentos manuais e tokens fixos entre microsserviços usando mTLS e renovação automatizada via protocolo ACME.\n\n### Controles Defensivos Avaliados\n- Validação bidirecional de certificados (mTLS)\n- Automação ACME com rotação periódica\n- Alertas prévios de expiração (30d/7d)\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/crypto04/mtls-acme` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/crypto04/mtls-acme | grep -i 'X-Crypto04-mTLS'\ncurl -sS http://$ALVO:8085/crypto04/mtls-acme | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/crypto04/mtls-acme | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

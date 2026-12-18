@@ -1,0 +1,76 @@
+{
+  "id": "blue-495-kql-sentinel",
+  "ordem": 495,
+  "codigo": "BLUE-495",
+  "trilha_id": "trilha-blue-kql-hardening",
+  "equipe": "blue",
+  "is_boss": false,
+  "titulo": "Blue 11.1 — Consultas KQL (Microsoft Sentinel) para SOC",
+  "resumo": "Escreva e revise consultas KQL defensivas usando summarize, bin() e limiares de falha em SigninLogs (inclui artefato real).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/blue11/kql-sentinel e observe o cabeçalho X-Blue11-KQL.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/blue11/kql-sentinel | grep -i 'X-Blue11-KQL'",
+      "objetivo": "Inspecionar cabeçalho X-Blue11-KQL (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/kql-sentinel | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/kql-sentinel | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/consultas-kql-spl.txt",
+      "objetivo": "Baixar artefato prático real associado (/artefatos/consultas-kql-spl.txt)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-495-kql-sentinel-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Blue11-KQL)",
+      "descricao": "Capture a flag no cabeçalho X-Blue11-KQL de /blue11/kql-sentinel.",
+      "pontos": 45,
+      "sha256": "44cb4066c71f5f9eadd17888f6d3aa0c766688662a2c1b461dd36dbb67937d9c"
+    },
+    {
+      "id": "blue-495-kql-sentinel-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "b9bd71be46feccc87d3f22fcbef8e3bbab674aa50cb8bdbdb9312cd47334de7e"
+    },
+    {
+      "id": "blue-495-kql-sentinel-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "c3eb1235d1a565c68389220ce65f572e60f6726fed8c24750a3b2c4566b6d4e2"
+    }
+  ],
+  "conteudo": "## Blue 11.1 — Consultas KQL (Microsoft Sentinel) para SOC\n\nEscreva e revise consultas KQL defensivas usando summarize, bin() e limiares de falha em SigninLogs (inclui artefato real).\n\n### Controles Defensivos Avaliados\n- Uso de bin() para janelas temporais\n- Filtro por ResultType e IPAddress\n- Alertas com baixa taxa de falsos positivos\n\n### Artefato Real para Prática Complementar\nBaixe `/artefatos/consultas-kql-spl.txt` em `http://$ALVO:8085/artefatos/consultas-kql-spl.txt` para inspecionar a configuração/telemetria real no Kali.\n\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/blue11/kql-sentinel` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/blue11/kql-sentinel | grep -i 'X-Blue11-KQL'\ncurl -sS http://$ALVO:8085/blue11/kql-sentinel | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/blue11/kql-sentinel | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/consultas-kql-spl.txt\n```\n"
+}

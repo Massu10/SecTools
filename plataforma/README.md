@@ -1,6 +1,6 @@
 # Amanhecer Labs — Plataforma Docker de Trilhas & CTF
 
-Plataforma local de cibersegurança em **React + Vite + FastAPI + MongoDB**, empacotada com **Docker Compose** (build multi-estágio). Reúne **19 divisões, 63 trilhas, 462 labs/CTFs, 1.381 flags SHA-256 validadas ao vivo, 156 questões de quiz (100% dos Bosses)** e **4 carreiras com exames cronometrados e certificados verificáveis (`AMNH-...`)**.
+Plataforma local de cibersegurança em **React + Vite + FastAPI + MongoDB**, empacotada com **Docker Compose** (build multi-estágio). Reúne **20 divisões, 72 trilhas, 516 labs/CTFs, 1.543 flags SHA-256 validadas ao vivo, 174 questões de quiz (100% dos Bosses)**, **Cyber Range multi-container (2–3 nós simultâneos)** e **4 carreiras com exames cronometrados e certificados verificáveis (`AMNH-...`)**.
 
 ## Arquitetura & Containers
 
@@ -11,7 +11,7 @@ Um único comando sobe a plataforma e prepara os **6 containers alvo** em **stan
 | `amanhecer-plataforma` | `plataforma` | `127.0.0.1:8000` | Interface React CRT Dark Arcade + API FastAPI + controle 1-clique Docker (iniciar, parar, reiniciar e **resetar limpo**) |
 | `amanhecer-mongodb` | `mongodb` | `127.0.0.1:27017` | Persistência de contas, flags, combos, First Blood, write-ups, SRS, exames e certificados (com fallback JSON local) |
 | `amanhecer-lab01-alvo` | `alvo-rede` (`172.29.0.20`) | TCP `2121`, `8080`, `9001`, `9002`, `4444` · UDP `9090` | Alvo multisserviço de rede/hashes (Lab 01 e diagnóstico) |
-| `amanhecer-web-labs` | `web-labs` (`172.29.0.30`) | TCP `8085` | Rotas web/API sintéticas, 209 rotas legadas `/legacy-lab/<id>` e **8 artefatos reais baixáveis** (`/artefatos/`: `.pcap`, `.png`, `.zip`, ELF64, `.pem`, `.eml`, `.tar.gz`, `.jsonl`) |
+| `amanhecer-web-labs` | `web-labs` (`172.29.0.30`) | TCP `8085` | Rotas web/API sintéticas, 209 rotas legadas `/legacy-lab/<id>` e **19 artefatos reais baixáveis** (`/artefatos/`: `.pcap`, `.png`, `.zip`, ELF64, `.pem`, `.eml`, `.tar.gz`, `.jsonl`, `.xml`, `.rego`, `.csv`, `.conf`, STIX 2.1, Entra ID, PKI/PQC) |
 | `amanhecer-app-interativo` | `app-interativo` (`172.29.0.40`) | TCP `8086` | API SQLite com login JWT HS256, ownership check (403), comentários sanitizados e rate limit (429) |
 | `amanhecer-linux-box` | `linux-box` (`172.29.0.50`) | TCP `2222` (SSH) · `8088` (HTTP) | Debian OpenSSH defensivo não-root (`analista` / `amanhecer2026`) com logs/auditoria + manifesto HTTP |
 | `amanhecer-siem-lab` | `siem-lab` (`172.29.0.60`) | TCP `8087` | Motor Blue Team SIEM/Sigma/YARA ao vivo (avalia TP, FP, Precision e Recall) |
@@ -96,7 +96,7 @@ O workflow [.github/workflows/ci.yml](../.github/workflows/ci.yml) executa autom
 # 1. Auditoria estrita do catálogo (divisões, trilhas, Bosses, flags, ordem)
 python .agents/plugins/amanhecer-cyber-suite/skills/amanhecer-add-content/scripts/catalog_audit.py --strict
 
-# 2. Validação ao vivo de todos os 462 labs e 1.381 flags por SHA-256
+# 2. Validação ao vivo de todos os 516 labs e 1.543 flags por SHA-256
 python .agents/plugins/amanhecer-cyber-suite/skills/amanhecer-target-labs/scripts/verify_flags.py
 
 # 3. Suíte automatizada da API FastAPI (8 testes isolados sem depender de Mongo/Docker)
@@ -140,7 +140,7 @@ plataforma/
   tests/                  # Suíte pytest da API
   app/
     labs_catalog.py       # Catálogo, frameworks, exames, missões e Mentor Adaptativo
-    labs_data/            # 462 JSONs de labs/CTFs (roteiro, dicas, quiz, gabarito, flags SHA-256)
+    labs_data/            # 516 JSONs de labs/CTFs (roteiro, dicas, quiz, gabarito, flags SHA-256)
     db.py                 # Persistência MongoDB + fallback JSON local
     docker_control.py     # Allowlist, lab único e reset limpo 1-clique
     main.py               # Endpoints REST FastAPI + rate limiter

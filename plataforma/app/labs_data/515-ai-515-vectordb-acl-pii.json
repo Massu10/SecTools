@@ -1,0 +1,76 @@
+{
+  "id": "ai-515-vectordb-acl-pii",
+  "ordem": 515,
+  "codigo": "AI-515",
+  "trilha_id": "trilha-ai-rag-atlas-mcp",
+  "equipe": "ai",
+  "is_boss": false,
+  "titulo": "AI 03.3 — Vector DBs: Isolamento por Tenant & PII em Embeddings",
+  "resumo": "Audite metadados de chunks vetoriais para impedir vazamento cross-tenant e exposição de dados pessoais (inclui artefato real).",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/ai03/vectordb-acl e observe o cabeçalho X-AI03-Vector.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ai03/vectordb-acl | grep -i 'X-AI03-Vector'",
+      "objetivo": "Inspecionar cabeçalho X-AI03-Vector (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ai03/vectordb-acl | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ai03/vectordb-acl | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl",
+      "objetivo": "Baixar artefato prático real associado (/artefatos/rag-corpus-audit.jsonl)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-515-vectordb-acl-pii-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-AI03-Vector)",
+      "descricao": "Capture a flag no cabeçalho X-AI03-Vector de /ai03/vectordb-acl.",
+      "pontos": 45,
+      "sha256": "d24dd5029b2c2535c0cf00a492d25128ab8f3822891f3d5c060976236e681e5e"
+    },
+    {
+      "id": "ai-515-vectordb-acl-pii-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "94618c45be47a804c799fa2902be80681d0b78c951bfb3d9243d0050713b47a6"
+    },
+    {
+      "id": "ai-515-vectordb-acl-pii-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "1bdab893e0e08fa0688138493272102709b7ff23b8a73674cc26232d0381982e"
+    }
+  ],
+  "conteudo": "## AI 03.3 — Vector DBs: Isolamento por Tenant & PII em Embeddings\n\nAudite metadados de chunks vetoriais para impedir vazamento cross-tenant e exposição de dados pessoais (inclui artefato real).\n\n### Controles Defensivos Avaliados\n- Filtro obrigatório de ACL/tenant antes do top-k\n- Redação de PII antes de gerar embeddings\n- Autenticação e TLS no banco vetorial\n\n### Artefato Real para Prática Complementar\nBaixe `/artefatos/rag-corpus-audit.jsonl` em `http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl` para inspecionar a configuração/telemetria real no Kali.\n\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/ai03/vectordb-acl` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ai03/vectordb-acl | grep -i 'X-AI03-Vector'\ncurl -sS http://$ALVO:8085/ai03/vectordb-acl | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ai03/vectordb-acl | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl\n```\n"
+}

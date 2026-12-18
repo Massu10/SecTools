@@ -1,0 +1,76 @@
+{
+  "id": "grc-527-notificacao-anpd-72h",
+  "ordem": 527,
+  "codigo": "GRC-527",
+  "trilha_id": "trilha-grc-crise-forense-legal",
+  "equipe": "grc",
+  "is_boss": false,
+  "titulo": "GRC 03.3 — Notificação de Incidentes à ANPD & Titulares (LGPD)",
+  "resumo": "Prepare relatórios preliminares e complementares dentro do prazo regulatório da LGPD com avaliação de risco relevante.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/grc03/anpd-lgpd e observe o cabeçalho X-GRC03-ANPD.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/grc03/anpd-lgpd | grep -i 'X-GRC03-ANPD'",
+      "objetivo": "Inspecionar cabeçalho X-GRC03-ANPD (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/anpd-lgpd | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/grc03/anpd-lgpd | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/incidente-laudo-custodia.txt",
+      "objetivo": "Baixar artefato prático real associado (/artefatos/incidente-laudo-custodia.txt)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-527-notificacao-anpd-72h-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-GRC03-ANPD)",
+      "descricao": "Capture a flag no cabeçalho X-GRC03-ANPD de /grc03/anpd-lgpd.",
+      "pontos": 45,
+      "sha256": "eea99be695987c1fdc22296e59495295fc2ee7efe31a3576ac1a5c72c4dd60f0"
+    },
+    {
+      "id": "grc-527-notificacao-anpd-72h-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "a9038c259d2775908cf80168d90e0297d8db0d59cb1c7ce7ca9eb7c958a8dbe4"
+    },
+    {
+      "id": "grc-527-notificacao-anpd-72h-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "29e150365240c789b9ac09e40badcf75d24b1a7cbd5312106b2ae581dd5241e8"
+    }
+  ],
+  "conteudo": "## GRC 03.3 — Notificação de Incidentes à ANPD & Titulares (LGPD)\n\nPrepare relatórios preliminares e complementares dentro do prazo regulatório da LGPD com avaliação de risco relevante.\n\n### Controles Defensivos Avaliados\n- Classificação de dados pessoais afetados\n- Registro formal de decisões do DPO/Jurídico\n- Comunicação objetiva aos titulares afetados\n\n### Artefato Real para Prática Complementar\nBaixe `/artefatos/incidente-laudo-custodia.txt` em `http://$ALVO:8085/artefatos/incidente-laudo-custodia.txt` para inspecionar a configuração/telemetria real no Kali.\n\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/grc03/anpd-lgpd` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/grc03/anpd-lgpd | grep -i 'X-GRC03-ANPD'\ncurl -sS http://$ALVO:8085/grc03/anpd-lgpd | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/grc03/anpd-lgpd | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/incidente-laudo-custodia.txt\n```\n"
+}

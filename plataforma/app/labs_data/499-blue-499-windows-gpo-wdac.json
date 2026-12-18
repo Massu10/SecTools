@@ -1,0 +1,71 @@
+{
+  "id": "blue-499-windows-gpo-wdac",
+  "ordem": 499,
+  "codigo": "BLUE-499",
+  "trilha_id": "trilha-blue-kql-hardening",
+  "equipe": "blue",
+  "is_boss": false,
+  "titulo": "Blue 11.5 — Hardening Windows: GPO, AppLocker & WDAC",
+  "resumo": "Restrinja execução de binários e scripts não assinados aplicando WDAC/AppLocker, PowerShell Constrained Language e LAPS.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/blue11/win-wdac e observe o cabeçalho X-Blue11-WDAC.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/blue11/win-wdac | grep -i 'X-Blue11-WDAC'",
+      "objetivo": "Inspecionar cabeçalho X-Blue11-WDAC (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/win-wdac | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/blue11/win-wdac | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-499-windows-gpo-wdac-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Blue11-WDAC)",
+      "descricao": "Capture a flag no cabeçalho X-Blue11-WDAC de /blue11/win-wdac.",
+      "pontos": 45,
+      "sha256": "3f18966507ca466748d12952781fe2b008568f9282ba9ee2a136b7b3f00136ef"
+    },
+    {
+      "id": "blue-499-windows-gpo-wdac-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "5f6dfca0fe7e8ab195cac6c83c9baa7cfc5a617ed76fc2bb47b60748fa6aceac"
+    },
+    {
+      "id": "blue-499-windows-gpo-wdac-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "0870270c81254b8a39823e5c674d8348e3dade4e317993c0daabc70f46c2ee0a"
+    }
+  ],
+  "conteudo": "## Blue 11.5 — Hardening Windows: GPO, AppLocker & WDAC\n\nRestrinja execução de binários e scripts não assinados aplicando WDAC/AppLocker, PowerShell Constrained Language e LAPS.\n\n### Controles Defensivos Avaliados\n- Allowlist de execução via WDAC/AppLocker\n- PowerShell Script Block Logging (4104)\n- LAPS para senhas locais únicas\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/blue11/win-wdac` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/blue11/win-wdac | grep -i 'X-Blue11-WDAC'\ncurl -sS http://$ALVO:8085/blue11/win-wdac | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/blue11/win-wdac | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

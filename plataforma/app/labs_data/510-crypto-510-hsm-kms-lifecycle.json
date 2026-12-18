@@ -1,0 +1,71 @@
+{
+  "id": "crypto-510-hsm-kms-lifecycle",
+  "ordem": 510,
+  "codigo": "CRYPTO-510",
+  "trilha_id": "trilha-crypto-pki-pqc",
+  "equipe": "crypto",
+  "is_boss": false,
+  "titulo": "Crypto 04.4 — HSM FIPS 140-3, KMS & Ciclo de Vida de Chaves",
+  "resumo": "Proteja chaves privadas mestras dentro de HSMs/KMS com separação de funções, auditoria e destruição segura.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/crypto04/hsm-kms e observe o cabeçalho X-Crypto04-HSM.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/crypto04/hsm-kms | grep -i 'X-Crypto04-HSM'",
+      "objetivo": "Inspecionar cabeçalho X-Crypto04-HSM (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/hsm-kms | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/crypto04/hsm-kms | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-510-hsm-kms-lifecycle-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-Crypto04-HSM)",
+      "descricao": "Capture a flag no cabeçalho X-Crypto04-HSM de /crypto04/hsm-kms.",
+      "pontos": 45,
+      "sha256": "f23c89c30e8a015ca28a4830b5006852f4fb8db95852f7bac1773db1f4613c22"
+    },
+    {
+      "id": "crypto-510-hsm-kms-lifecycle-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "29b6a6d0d773432abeb0e12330c766f6873e88da347e71a369a1982de4f1642a"
+    },
+    {
+      "id": "crypto-510-hsm-kms-lifecycle-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "b0c61f4579444399655f99a046f1c5cfc4b61524d78c0429a0883454bc0d8226"
+    }
+  ],
+  "conteudo": "## Crypto 04.4 — HSM FIPS 140-3, KMS & Ciclo de Vida de Chaves\n\nProteja chaves privadas mestras dentro de HSMs/KMS com separação de funções, auditoria e destruição segura.\n\n### Controles Defensivos Avaliados\n- Chaves não exportáveis em HSM FIPS 140-3\n- Envelope encryption (DEK/KEK)\n- Quórum para operações críticas de chave\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/crypto04/hsm-kms` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/crypto04/hsm-kms | grep -i 'X-Crypto04-HSM'\ncurl -sS http://$ALVO:8085/crypto04/hsm-kms | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/crypto04/hsm-kms | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

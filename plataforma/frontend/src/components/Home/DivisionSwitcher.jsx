@@ -5,7 +5,7 @@ import { RetroDivisionIcon } from "../Common/RetroIcons";
 const MACRO_GROUPS = [
   { id: "todas", label: "Todas", ids: null },
   { id: "core", label: "Core Sec", ids: ["red", "blue", "purple", "soceng"] },
-  { id: "infra", label: "Infra & Cloud", ids: ["cloud", "devsecops", "database", "ad", "ot"] },
+  { id: "infra", label: "Infra & Cloud", ids: ["cloud", "devsecops", "netsec", "database", "ad", "ot"] },
   {
     id: "especialidades",
     label: "Especialidades",

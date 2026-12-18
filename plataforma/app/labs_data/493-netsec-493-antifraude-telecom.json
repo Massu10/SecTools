@@ -1,0 +1,71 @@
+{
+  "id": "netsec-493-antifraude-telecom",
+  "ordem": 493,
+  "codigo": "NET-493",
+  "trilha_id": "trilha-netsec-wireless-voip",
+  "equipe": "netsec",
+  "is_boss": false,
+  "titulo": "NetSec 11 — Prevenção de Fraude Telecom (Toll Fraud)",
+  "resumo": "Configure limites financeiros, bloqueio de destinos internacionais não usados e alertas de chamadas fora do horário.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085) e consulte a rota dedicada no Kali.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Faça uma requisição HTTP em http://$ALVO:8085/netsec02/telecom-fraud e observe o cabeçalho X-NetSec-Telecom.",
+    "Decodifique o campo JSON 'evidencia_b64' com base64 -d para obter a 2ª flag.",
+    "Decodifique o campo JSON 'hardening_hex' com xxd -r -p (ou Python bytes.fromhex) para obter a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/netsec02/telecom-fraud | grep -i 'X-NetSec-Telecom'",
+      "objetivo": "Inspecionar cabeçalho X-NetSec-Telecom (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec02/telecom-fraud | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 em Base64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/netsec02/telecom-fraud | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex em Hexadecimal (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "netsec-493-antifraude-telecom-f1",
+      "titulo": "Etapa 1 — Checkpoint HTTP (X-NetSec-Telecom)",
+      "descricao": "Capture a flag no cabeçalho X-NetSec-Telecom de /netsec02/telecom-fraud.",
+      "pontos": 45,
+      "sha256": "ffefe8be6ebb3894e2a991612a6e3024107280b2ed89dda7ba43a70de049d5b4"
+    },
+    {
+      "id": "netsec-493-antifraude-telecom-f2",
+      "titulo": "Etapa 2 — Evidência Decodificada (Base64)",
+      "descricao": "Decodifique evidencia_b64 retornado no JSON.",
+      "pontos": 45,
+      "sha256": "5d191794652f9d5ae515d126db59f482f1ab4c73ba9a81dba1c7603378cd688a"
+    },
+    {
+      "id": "netsec-493-antifraude-telecom-f3",
+      "titulo": "Etapa 3 — Hardening Validado (Hex)",
+      "descricao": "Decodifique hardening_hex retornado no JSON.",
+      "pontos": 50,
+      "sha256": "5ed82b47eb755a9485edc800a0889c26f5c9c51d54fccd386d802d225c285933"
+    }
+  ],
+  "conteudo": "## NetSec 11 — Prevenção de Fraude Telecom (Toll Fraud)\n\nConfigure limites financeiros, bloqueio de destinos internacionais não usados e alertas de chamadas fora do horário.\n\n### Controles Defensivos Avaliados\n- Allowlist de DDD/DDI por perfil de ramal\n- Limite automático de chamadas simultâneas\n- Alerta SOC para picos anômalos de CDR\n\n### Roteiro de Inspeção\n1. Consulte `GET http://$ALVO:8085/netsec02/telecom-fraud` com cabeçalhos (`curl -isS`).\n2. Extraia e decodifique `evidencia_b64` (`base64 -d`).\n3. Extraia e decodifique `hardening_hex` (`xxd -r -p`).\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/netsec02/telecom-fraud | grep -i 'X-NetSec-Telecom'\ncurl -sS http://$ALVO:8085/netsec02/telecom-fraud | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/netsec02/telecom-fraud | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}
