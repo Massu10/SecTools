@@ -1,0 +1,68 @@
+{
+  "ordem": 252,
+  "id": "red-233-api-graphql-boss",
+  "codigo": "API 03",
+  "trilha_id": "trilha-red-api-security",
+  "equipe": "red",
+  "is_boss": true,
+  "titulo": "API 03 (BOSS) — Introspecção GraphQL, Limite de Profundidade & Rate Limit",
+  "resumo": "Chefão da Red 10: audite exposição de introspecção GraphQL, ausência de limites de profundidade/taxa e valide o hardening completo da API.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/api-sec/graphql-audit",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório OWASP API (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte cabeçalhos HTTP de /api-sec/graphql-audit com curl -si para capturar X-GraphQL-Introspection.",
+    "Analise configuracao_atual e decodifique schema_achado_b64.",
+    "Finalize decodificando hardening_api_hex."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Checar o cabeçalho X-GraphQL-Introspection e o JSON de auditoria.",
+      "parametros": "curl -si http://$ALVO/api-sec/graphql-audit | grep -i X-GraphQL-Introspection"
+    },
+    {
+      "ferramenta": "jq + base64 + xxd",
+      "uso": "Extrair e decodificar os achados de profundidade e hardening.",
+      "parametros": "curl -s http://$ALVO/api-sec/graphql-audit | jq -r '.schema_achado_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-233-api-graphql-boss-etapa1",
+      "titulo": "Etapa 1 — Introspecção Exposta",
+      "descricao": "Flag no cabeçalho X-GraphQL-Introspection em /api-sec/graphql-audit.",
+      "pontos": 90,
+      "sha256": "a9597c8fb80eb8aee896dee7c8e2eb626cef704497b3eca54284def2eb6da83c"
+    },
+    {
+      "id": "red-233-api-graphql-boss-etapa2",
+      "titulo": "Etapa 2 — Limite de Profundidade & Complexidade",
+      "descricao": "Flag decodificada de schema_achado_b64.",
+      "pontos": 110,
+      "sha256": "52fa7fb0db1538f1776e221f69dcae08a8e43b24b4b061321b42d314ca69d328"
+    },
+    {
+      "id": "red-233-api-graphql-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening Completo de API (Boss)",
+      "descricao": "Flag final decodificada de hardening_api_hex.",
+      "pontos": 130,
+      "sha256": "c08afb724c0a02300b4fe78e50c32314b435d646ab6f080435f9d0652068c031"
+    }
+  ],
+  "conteudo": "# API 03 (BOSS) — Introspecção GraphQL, Profundidade & Rate Limit\n\n## Desafio Final da Trilha Red 10\nAPIs GraphQL mal protegidas podem expor todo o schema em produção via introspecção e sofrer abuso de recursos sem limite de profundidade de consulta ou rate limiting.\n\n## Etapas do Boss\n1. Capture o cabeçalho `X-GraphQL-Introspection` em `/api-sec/graphql-audit`.\n2. Decodifique `schema_achado_b64` e avalie `configuracao_atual`.\n3. Decodifique `hardening_api_hex` e revise os 3 pilares defensivos em `controles_recomendados`.\n",
+  "gabarito": "# Gabarito — API 03 (BOSS)\n\n```bash\ncurl -sI http://$ALVO/api-sec/graphql-audit | grep -i X-GraphQL-Introspection\ncurl -s http://$ALVO/api-sec/graphql-audit | jq -r '.schema_achado_b64' | base64 -d; echo\ncurl -s http://$ALVO/api-sec/graphql-audit | jq -r '.hardening_api_hex' | xxd -r -p; echo\n```\n"
+}

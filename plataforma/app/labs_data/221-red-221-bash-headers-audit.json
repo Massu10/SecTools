@@ -1,0 +1,72 @@
+{
+  "ordem": 221,
+  "id": "red-221-bash-headers-audit",
+  "codigo": "RED 221",
+  "trilha_id": "trilha-red-automacao-pentest",
+  "equipe": "red",
+  "titulo": "RED 221 — Shell Script: Auditoria de Cabeçalhos HTTP & Decodificação",
+  "resumo": "Escreva um script Bash para inspecionar cabeçalhos HTTP de resposta, detectar headers de segurança ausentes e decodificar evidências em Base64 e Hex.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/red09/headers-alvo",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo da página e teste primeiro com curl -i http://$ALVO/red09/headers-alvo.",
+    "Observe os cabeçalhos HTTP de resposta (especialmente os que começam com X-) antes do corpo de texto.",
+    "No corpo da resposta, há campos em Base64 (base64 -d) e Hexadecimal (xxd -r -p) que podem ser extraídos automaticamente com grep e awk."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Capturar apenas cabeçalhos HTTP de resposta e destacar cabeçalhos customizados.",
+      "parametros": "curl -sI http://$ALVO/red09/headers-alvo | grep -iE '^(server|x-)'"
+    },
+    {
+      "ferramenta": "bash + awk + base64",
+      "uso": "Extrair e decodificar o campo Base64 automaticamente pelo terminal.",
+      "parametros": "curl -s http://$ALVO/red09/headers-alvo | awk '/NOTA_AUDITORIA_B64/{print $2}' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd",
+      "uso": "Converter o campo hexadecimal de hardening para texto legível.",
+      "parametros": "curl -s http://$ALVO/red09/headers-alvo | awk '/HARDENING_TOKEN_HEX/{print $2}' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-221-bash-headers-audit-etapa1",
+      "titulo": "Etapa 1 — Inspeção de Cabeçalho HTTP",
+      "descricao": "Flag exposta no cabeçalho HTTP customizado da rota /red09/headers-alvo.",
+      "pontos": 80,
+      "sha256": "3f8d4dbaa05c49cad506301d8f0dcfa5b2d09ff959d71c43adb2a8f12138b07e"
+    },
+    {
+      "id": "red-221-bash-headers-audit-etapa2",
+      "titulo": "Etapa 2 — Parser & Base64 em Bash",
+      "descricao": "Flag decodificada a partir do campo NOTA_AUDITORIA_B64.",
+      "pontos": 100,
+      "sha256": "7af0e6f1ba6c9d0bd432e1f92c22abb8a44131fdca952c14b8a3b30460e75561"
+    },
+    {
+      "id": "red-221-bash-headers-audit-etapa3",
+      "titulo": "Etapa 3 — Decodificação Hex & Hardening",
+      "descricao": "Flag decodificada do campo HARDENING_TOKEN_HEX.",
+      "pontos": 120,
+      "sha256": "4899c446a124c524361ea322dbedca94f5982219b8ab0c74ee1b87d1433c7e86"
+    }
+  ],
+  "conteudo": "# RED 221 — Shell Script: Auditoria de Cabeçalhos HTTP & Decodificação\n\n## Objetivo\nEm auditorias técnicas, automatizar a verificação de cabeçalhos HTTP economiza tempo e evita falhas manuais. Neste cenário você vai consultar a rota local `/red09/headers-alvo` usando **Bash**, `curl`, `grep`, `awk`, `base64` e `xxd`.\n\n## Preparação na VM Kali\n```bash\nexport ALVO=<IP_E_PORTA_DO_TOPO>   # ex: 192.168.56.1:8085 ou 127.0.0.1:8085\n```\n\n## Etapas Práticas\n### Etapa 1 — Coleta de Cabeçalhos\nInspecione os cabeçalhos HTTP de `/red09/headers-alvo` (`curl -sI`) e identifique o header de auditoria e cabeçalhos verbosos (`Server`, `X-Powered-By`).\n\n### Etapa 2 — Extração Automatizada (Base64)\nMonte um pipeline ou script `.sh` com `awk` + `base64 -d` para extrair e decodificar `NOTA_AUDITORIA_B64`.\n\n### Etapa 3 — Conversão Hex e Recomendações\nDecodifique `HARDENING_TOKEN_HEX` com `xxd -r -p` e revise quais cabeçalhos defensivos (`CSP`, `HSTS`, `X-Frame-Options`, `X-Content-Type-Options`) devem ser adicionados no proxy reverso.\n",
+  "gabarito": "# Gabarito — RED 221\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (Header X-Audit-Stage1):\ncurl -sI http://$ALVO/red09/headers-alvo | grep -i X-Audit-Stage1\n\n# Etapa 2 (Base64):\ncurl -s http://$ALVO/red09/headers-alvo | awk '/NOTA_AUDITORIA_B64/{print $2}' | base64 -d; echo\n\n# Etapa 3 (Hex):\ncurl -s http://$ALVO/red09/headers-alvo | awk '/HARDENING_TOKEN_HEX/{print $2}' | xxd -r -p; echo\n```\n\n## Hardening recomendado\n- Remover ou mascarar `Server` e `X-Powered-By`.\n- Configurar `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY` e `X-Content-Type-Options: nosniff`.\n"
+}

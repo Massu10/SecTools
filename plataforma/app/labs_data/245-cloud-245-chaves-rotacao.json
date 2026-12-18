@@ -1,0 +1,72 @@
+{
+  "ordem": 245,
+  "id": "cloud-245-chaves-rotacao",
+  "codigo": "CLOUD 06",
+  "trilha_id": "trilha-cloud-iam-storage",
+  "equipe": "cloud",
+  "titulo": "CLOUD 06 — Auditoria de Chaves de Acesso & Rotação IAM",
+  "resumo": "Inspecione o inventário de access keys IAM para detectar chaves antigas (> 90 dias), sem uso recente e substitua por credenciais temporárias.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud/chaves-rotacao",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cloud/chaves-rotacao (observe X-Cloud-KeyAudit).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/cloud/chaves-rotacao | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Cloud-KeyAudit na rota /cloud/chaves-rotacao.",
+      "parametros": "curl -sI http://$ALVO/cloud/chaves-rotacao | grep -i X-Cloud-KeyAudit"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/cloud/chaves-rotacao | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/cloud/chaves-rotacao | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-245-chaves-rotacao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Cloud-KeyAudit da rota /cloud/chaves-rotacao.",
+      "pontos": 60,
+      "sha256": "e73d300f28c2c3e7e65f10ee7bfdf36d608501472d29c464bb71cd9886ead0e4"
+    },
+    {
+      "id": "cloud-245-chaves-rotacao-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "e7cdcddddc7d80f6175c35fc23b365eccded77ca0eb82fc5c8e4246f8f25d7ef"
+    },
+    {
+      "id": "cloud-245-chaves-rotacao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "52dcbd74ad6a0ab329b085a754d7f582acebb4ac93c00f876e517f8db4f60058"
+    }
+  ],
+  "conteudo": "# CLOUD 06 — Auditoria de Chaves de Acesso & Rotação IAM\n\n## Cenário (Gestão de Identidades Cloud)\nInspecione o inventário de access keys IAM para detectar chaves antigas (> 90 dias), sem uso recente e substitua por credenciais temporárias.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud/chaves-rotacao`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud/chaves-rotacao`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud/chaves-rotacao` com `curl -sI` para coletar `X-Cloud-KeyAudit`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CLOUD 06\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud-KeyAudit):\ncurl -sI http://$ALVO/cloud/chaves-rotacao | grep -i X-Cloud-KeyAudit\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud/chaves-rotacao | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud/chaves-rotacao | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Revogar chaves estáticas antigas e adotar federação OIDC / tokens temporários STS.\n"
+}

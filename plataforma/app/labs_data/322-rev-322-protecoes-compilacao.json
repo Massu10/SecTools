@@ -1,0 +1,72 @@
+{
+  "ordem": 322,
+  "id": "rev-322-protecoes-compilacao",
+  "codigo": "REV 02",
+  "trilha_id": "trilha-reversa-binarios-elf",
+  "equipe": "reversing",
+  "titulo": "REV 02 — Proteções de Binário: ASLR, NX, Canary, PIE & RELRO",
+  "resumo": "Audite o relatório checksec de um binário compilado sem hardening e identifique as flags de compilação recomendadas no GCC/Clang.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/reversa/checksec-audit",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Engenharia Reversa Estática (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/reversa/checksec-audit (observe X-Rev-Checksec).",
+    "Analise o JSON de auditoria em http://$ALVO/reversa/checksec-audit com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Rev-Checksec em /reversa/checksec-audit.",
+      "parametros": "curl -sI http://$ALVO/reversa/checksec-audit | grep -i X-Rev-Checksec"
+    },
+    {
+      "ferramenta": "python + strings",
+      "uso": "Inspecionar cabeçalhos ELF, flags checksec e deofuscar strings estaticamente.",
+      "parametros": "curl -s http://$ALVO/reversa/checksec-audit | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/reversa/checksec-audit | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/reversa/checksec-audit | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-322-protecoes-compilacao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Rev-Checksec da rota /reversa/checksec-audit.",
+      "pontos": 70,
+      "sha256": "54f50d9eae00c147b584ade2bac9c07a39cafc3ca476a20157132a0c78ac172a"
+    },
+    {
+      "id": "rev-322-protecoes-compilacao-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "e9569aa36c39642336ee1032c8c658066f63149ebc402abd21ef5d46cd3fbf46"
+    },
+    {
+      "id": "rev-322-protecoes-compilacao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "fd97f995990354f18380d456dbca0b051c7b7374666c86bfafa3985b00724732"
+    }
+  ],
+  "conteudo": "# REV 02 — Proteções de Binário: ASLR, NX, Canary, PIE & RELRO\n\n## Contexto (Hardening de Compilação)\nAudite o relatório checksec de um binário compilado sem hardening e identifique as flags de compilação recomendadas no GCC/Clang.\n\n- **URL local:** `http://127.0.0.1:8085/reversa/checksec-audit`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/reversa/checksec-audit`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/reversa/checksec-audit` para capturar o cabeçalho `X-Rev-Checksec`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — REV 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Rev-Checksec):\ncurl -sI http://$ALVO/reversa/checksec-audit | grep -i X-Rev-Checksec\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/reversa/checksec-audit | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/reversa/checksec-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Compilar todos os binários nativos com Full RELRO, Stack Canary, NX e PIE habilitados no sistema de build.\n"
+}

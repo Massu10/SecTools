@@ -1,0 +1,72 @@
+{
+  "ordem": 271,
+  "id": "cloud-271-backup-dr",
+  "codigo": "CLOUD 305",
+  "trilha_id": "trilha-cloud-kubernetes-serverless",
+  "equipe": "cloud",
+  "titulo": "CLOUD 305 — Backups Imutáveis, Criptografia & Recuperação (DR)",
+  "resumo": "Audite a política de snapshots e cofres de backup na nuvem garantindo criptografia, retenção imutável (Object Lock) e testes de restauração.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud03/backup-imutavel",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cloud03/backup-imutavel (observe X-Cloud03-Backup).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/cloud03/backup-imutavel | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Cloud03-Backup na rota /cloud03/backup-imutavel.",
+      "parametros": "curl -sI http://$ALVO/cloud03/backup-imutavel | grep -i X-Cloud03-Backup"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/cloud03/backup-imutavel | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/cloud03/backup-imutavel | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-271-backup-dr-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Cloud03-Backup da rota /cloud03/backup-imutavel.",
+      "pontos": 80,
+      "sha256": "9e8247f43a5383f6ce95af08f254316a2c30c32f633dde579bb5753189c5cbbe"
+    },
+    {
+      "id": "cloud-271-backup-dr-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "46d7a70d92dcc4a58e4323191c6fcd698f041a4fb3d02dd9c891851c3947b71f"
+    },
+    {
+      "id": "cloud-271-backup-dr-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "f96f4646f1547fd70d752a6c72e968ee6cdc2a61c37afef3e457e1aaabd5028c"
+    }
+  ],
+  "conteudo": "# CLOUD 305 — Backups Imutáveis, Criptografia & Recuperação (DR)\n\n## Cenário (Resiliência & Backup Cloud)\nAudite a política de snapshots e cofres de backup na nuvem garantindo criptografia, retenção imutável (Object Lock) e testes de restauração.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud03/backup-imutavel`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud03/backup-imutavel`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud03/backup-imutavel` com `curl -sI` para coletar `X-Cloud03-Backup`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CLOUD 305\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud03-Backup):\ncurl -sI http://$ALVO/cloud03/backup-imutavel | grep -i X-Cloud03-Backup\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud03/backup-imutavel | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud03/backup-imutavel | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Ativar imutabilidade (WORM/Object Lock), replicação em conta isolada e rotina trimestral de teste de restauração.\n"
+}

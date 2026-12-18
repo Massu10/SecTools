@@ -1,0 +1,67 @@
+{
+  "ordem": 227,
+  "id": "cloud-227-bucket-publico",
+  "codigo": "CLOUD 02",
+  "trilha_id": "trilha-cloud-iam-storage",
+  "equipe": "cloud",
+  "titulo": "CLOUD 02 — Auditoria de Storage Bucket, ACLs & Criptografia",
+  "resumo": "Analise a configuração de um bucket de armazenamento simulado para identificar ACL pública, falta de criptografia em repouso e objetos expostos.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud/bucket-audit",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte /cloud/bucket-audit com curl e jq para ver o status de block_public_access e criptografia_repouso.",
+    "Filtre em .objetos[] o item com publico == true e decodifique conteudo_b64.",
+    "Decodifique remediacao.bloqueio_publico_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Auditar flags de exposição pública do bucket e listar objetos públicos.",
+      "parametros": "curl -s http://$ALVO/cloud/bucket-audit | jq '.objetos[] | select(.publico == true)'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar o artefato público e o token de bloqueio de acesso público.",
+      "parametros": "curl -s http://$ALVO/cloud/bucket-audit | jq -r '.remediacao.bloqueio_publico_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-227-bucket-publico-etapa1",
+      "titulo": "Etapa 1 — Diagnóstico de ACL do Bucket",
+      "descricao": "Flag encontrada em bucket_exposto.marcador.",
+      "pontos": 60,
+      "sha256": "1b435129b266dc54b0a65d493b458d5ed3f9bc2cd248d71ce411087a2aa7b89c"
+    },
+    {
+      "id": "cloud-227-bucket-publico-etapa2",
+      "titulo": "Etapa 2 — Objeto Exposto Publicamente",
+      "descricao": "Flag decodificada de conteudo_b64 no objeto com publico=true.",
+      "pontos": 80,
+      "sha256": "e6f18e47579e3062a2b37ef8820fe0db335adcbf84d5f3f8ad54d7f1c209e6d4"
+    },
+    {
+      "id": "cloud-227-bucket-publico-etapa3",
+      "titulo": "Etapa 3 — Bloqueio de Acesso Público",
+      "descricao": "Flag decodificada de remediacao.bloqueio_publico_hex.",
+      "pontos": 100,
+      "sha256": "cf5f2c800c205ee175edca3642f822f2925ab6fa3526dca651f7d0d7a927fb79"
+    }
+  ],
+  "conteudo": "# CLOUD 02 — Auditoria de Storage Bucket, ACLs & Criptografia\n\n## Cenário (Cloud Security)\nBuckets de armazenamento com `public-read` e `block_public_access: false` são uma fonte frequente de vazamento de backups e arquivos de configuração.\n\n## Etapas Práticas\n### Etapa 1 — Revisão de Configuração\nConsulte `/cloud/bucket-audit` e identifique os 4 desvios de segurança em `bucket_exposto` (além de capturar `marcador`).\n\n### Etapa 2 — Inventário de Objetos Expostos\nFiltre os objetos marcados com `publico: true` e decodifique `conteudo_b64`.\n\n### Etapa 3 — Hardening do Storage\nDecodifique `bloqueio_publico_hex` e revise a ativação de *Block Public Access*, criptografia SSE-KMS e versionamento.\n",
+  "gabarito": "# Gabarito — CLOUD 02\n\n```bash\ncurl -s http://$ALVO/cloud/bucket-audit | jq -r '.bucket_exposto.marcador'\ncurl -s http://$ALVO/cloud/bucket-audit | jq -r '.objetos[] | select(.publico==true) | .conteudo_b64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/bucket-audit | jq -r '.remediacao.bloqueio_publico_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Ativar *Block Public Access* no nível da conta e do bucket, desativar ACLs legadas e exigir criptografia em repouso + transporte TLS.\n"
+}

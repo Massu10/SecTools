@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { KeyRound, ShieldCheck } from "lucide-react";
+import { PxKey, PxShield } from "../Common/PixelUiIcons";
 import AuthLayout from "./AuthLayout";
 import { api } from "../../api";
 
@@ -69,7 +69,7 @@ export default function ForgotPasswordPage({ onGoLogin }) {
             />
           </div>
           <button className="btn btn-block" type="submit" disabled={loading}>
-            <KeyRound size={16} />
+            <PxKey size={17} />
             {loading ? "Gerando código..." : "Gerar código de recuperação"}
           </button>
         </form>
@@ -105,7 +105,7 @@ export default function ForgotPasswordPage({ onGoLogin }) {
             />
           </div>
           <button className="btn btn-cyan btn-block" type="submit" disabled={loading}>
-            <ShieldCheck size={16} />
+            <PxShield size={17} />
             {loading ? "Redefinindo..." : "Confirmar nova senha"}
           </button>
         </form>

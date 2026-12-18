@@ -1,0 +1,72 @@
+{
+  "ordem": 291,
+  "id": "crypto-291-modos-aes",
+  "codigo": "CRYPTO 291",
+  "trilha_id": "trilha-crypto-moderna-assinaturas",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 291 — Modos AES: Por que Migrar de ECB para AES-GCM",
+  "resumo": "Compare blocos criptografados em AES-ECB (padrões repetidos visíveis) vs AES-GCM (criptografia autenticada com nonce único).",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto03/modos-aes",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório de Criptografia Moderna (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/crypto03/modos-aes (observe X-Crypto03-AES).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/crypto03/modos-aes | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Crypto03-AES na rota /crypto03/modos-aes.",
+      "parametros": "curl -sI http://$ALVO/crypto03/modos-aes | grep -i X-Crypto03-AES"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/crypto03/modos-aes | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/crypto03/modos-aes | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-291-modos-aes-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Crypto03-AES da rota /crypto03/modos-aes.",
+      "pontos": 90,
+      "sha256": "31ca1d4c09ea0df62530799d0a3988640112629de4877421aaa2ffa5aa8bff2e"
+    },
+    {
+      "id": "crypto-291-modos-aes-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "c79cfc7ca200fe7dacc9f41a3dc1dac2754a678abdc6ce490b0c71be08390c8c"
+    },
+    {
+      "id": "crypto-291-modos-aes-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "c8f13cf34862ebaeaff1eb140d36060a8f72ae52c97915d0a159d7ebb6b243d9"
+    }
+  ],
+  "conteudo": "# CRYPTO 291 — Modos AES: Por que Migrar de ECB para AES-GCM\n\n## Cenário (Criptografia Simétrica Moderna)\nCompare blocos criptografados em AES-ECB (padrões repetidos visíveis) vs AES-GCM (criptografia autenticada com nonce único).\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/crypto03/modos-aes`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/crypto03/modos-aes`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/crypto03/modos-aes` com `curl -sI` para coletar `X-Crypto03-AES`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CRYPTO 291\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Crypto03-AES):\ncurl -sI http://$ALVO/crypto03/modos-aes | grep -i X-Crypto03-AES\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/crypto03/modos-aes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/crypto03/modos-aes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Nunca usar modo ECB; adotar AEAD (AES-GCM ou ChaCha20-Poly1305) sem reutilizar nonces.\n"
+}

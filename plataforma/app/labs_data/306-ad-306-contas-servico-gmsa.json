@@ -1,0 +1,72 @@
+{
+  "ordem": 306,
+  "id": "ad-306-contas-servico-gmsa",
+  "codigo": "AD 04",
+  "trilha_id": "trilha-ad-identity-hardening",
+  "equipe": "ad",
+  "titulo": "AD 04 — Contas de Serviço Gerenciadas (gMSA) & Cifras Kerberos",
+  "resumo": "Identifique contas de serviço com SPN usando senhas antigas e cifra legada RC4 e planeje migração para gMSA com AES-256.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad/contas-servico",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Active Directory & Identity (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad/contas-servico (observe X-AD-gMSA).",
+    "Analise o JSON de auditoria em http://$ALVO/ad/contas-servico com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD-gMSA em /ad/contas-servico.",
+      "parametros": "curl -sI http://$ALVO/ad/contas-servico | grep -i X-AD-gMSA"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Filtrar membros privilegiados, GPOs e eventos críticos de identidade.",
+      "parametros": "curl -s http://$ALVO/ad/contas-servico | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad/contas-servico | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad/contas-servico | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-306-contas-servico-gmsa-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD-gMSA da rota /ad/contas-servico.",
+      "pontos": 70,
+      "sha256": "169db1d809641d4d3e9aad6bda755d2482a14bd872a1037c36dfce51ef1526ec"
+    },
+    {
+      "id": "ad-306-contas-servico-gmsa-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "1e1f059151ebeff3bbc3b1eb5e93cd3d08ba3368527af017705ab3c06d3f4d92"
+    },
+    {
+      "id": "ad-306-contas-servico-gmsa-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "109f2e8aeb0719015bca77b06e52725149274b1d5051e47eaca014589bfbb002"
+    }
+  ],
+  "conteudo": "# AD 04 — Contas de Serviço Gerenciadas (gMSA) & Cifras Kerberos\n\n## Contexto (Hardening de Contas de Serviço)\nIdentifique contas de serviço com SPN usando senhas antigas e cifra legada RC4 e planeje migração para gMSA com AES-256.\n\n- **URL local:** `http://127.0.0.1:8085/ad/contas-servico`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/contas-servico`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/contas-servico` para capturar o cabeçalho `X-AD-gMSA`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AD 04\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-gMSA):\ncurl -sI http://$ALVO/ad/contas-servico | grep -i X-AD-gMSA\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/contas-servico | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/contas-servico | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Migrar contas de serviço para gMSA (rotação automática de 240 bits), desabilitar RC4 e exigir criptografia AES no Kerberos.\n"
+}

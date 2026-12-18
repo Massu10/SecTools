@@ -1,16 +1,17 @@
 import React, { useState } from "react";
 import {
-  Compass,
-  Trophy,
-  Award,
-  Activity,
-  LogOut,
-  PanelLeftClose,
-  ChevronDown,
-  ChevronRight,
-  Square,
-} from "lucide-react";
+  PxCompass,
+  PxTrophy,
+  PxAward,
+  PxActivity,
+  PxLogOut,
+  PxPanelClose,
+  PxChevronDown,
+  PxChevronRight,
+  PxSquare,
+} from "../Common/PixelUiIcons";
 import AmanhecerIcon from "../Common/AmanhecerIcon";
+import { RetroLabStatusLed, RetroPixelIcon } from "../Common/RetroIcons";
 
 function SidebarGroup({ title, count, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -23,7 +24,7 @@ function SidebarGroup({ title, count, defaultOpen = true, children }) {
         aria-expanded={open}
       >
         <span className="sidebar-group-left">
-          {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          {open ? <PxChevronDown size={14} /> : <PxChevronRight size={14} />}
           <span>{title}</span>
         </span>
         {count !== undefined && <span className="group-count">{count}</span>}
@@ -47,6 +48,8 @@ export default function Sidebar({
   onToggleSidebar,
   onLogout,
 }) {
+  const parandoAtivo = labAcaoId === "__parar__";
+
   return (
     <aside className={`sidebar ${open ? "is-open" : "is-hidden"}`} aria-hidden={!open}>
       <div className="sidebar-header">
@@ -56,7 +59,7 @@ export default function Sidebar({
           </div>
           <div>
             <div className="brand-title">Amanhecer</div>
-            <span className="brand-sub">Labs & CTF</span>
+            <span className="brand-sub">Labs &amp; CTF</span>
           </div>
         </div>
         <button
@@ -66,7 +69,7 @@ export default function Sidebar({
           aria-label="Ocultar menu lateral"
           onClick={onToggleSidebar}
         >
-          <PanelLeftClose size={18} />
+          <PxPanelClose size={18} />
         </button>
       </div>
 
@@ -75,16 +78,16 @@ export default function Sidebar({
           <div className="sidebar-active-lab">
             <button
               type="button"
-              className="nav-btn active"
-              style={{ borderColor: "rgba(52, 211, 153, 0.65)", flex: 1, minWidth: 0 }}
+              className="nav-btn is-online-lab"
+              style={{ flex: 1, minWidth: 0 }}
               onClick={() => onSelectLab(labAtivo.lab_id)}
               title={`Abrir lab ativo: ${labAtivo.titulo || labAtivo.lab_id}`}
             >
               <span className="nav-btn-left">
-                <span className="status-dot online" />
+                <RetroLabStatusLed online={true} loading={parandoAtivo} size={14} />
                 <span>{labAtivo.titulo || labAtivo.lab_id}</span>
               </span>
-              <span className="badge ok">Online</span>
+              <span className="badge ok">{parandoAtivo ? "..." : "Online"}</span>
             </button>
             <button
               type="button"
@@ -94,7 +97,11 @@ export default function Sidebar({
               disabled={Boolean(labAcaoId)}
               onClick={() => onStopActiveLab?.()}
             >
-              <Square size={14} />
+              {parandoAtivo ? (
+                <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+              ) : (
+                <PxSquare size={14} />
+              )}
             </button>
           </div>
         )}
@@ -105,7 +112,7 @@ export default function Sidebar({
             onClick={() => onSelectView("home")}
           >
             <span className="nav-btn-left">
-              <Compass size={16} />
+              <PxCompass size={16} />
               <span>Trilhas dos Labs</span>
             </span>
             <span className="badge neon">Início</span>
@@ -116,10 +123,10 @@ export default function Sidebar({
             onClick={() => onSelectView("usuarios")}
           >
             <span className="nav-btn-left">
-              <Trophy size={16} />
+              <PxTrophy size={16} />
               <span>Ranking</span>
             </span>
-            <span className="badge">{totalUsuarios}</span>
+            <span className="badge reward">{totalUsuarios}</span>
           </button>
 
           <button
@@ -127,10 +134,10 @@ export default function Sidebar({
             onClick={() => onSelectView("perfil")}
           >
             <span className="nav-btn-left">
-              <Award size={16} />
+              <PxAward size={16} />
               <span>Conquistas &amp; Portfólio</span>
             </span>
-            <span className="badge accent">
+            <span className="badge neon">
               {medalhasResumo ? `${medalhasResumo.desbloqueadas}/${medalhasResumo.total}` : "0/16"}
             </span>
           </button>
@@ -142,10 +149,10 @@ export default function Sidebar({
             onClick={() => onSelectView("status")}
           >
             <span className="nav-btn-left">
-              <Activity size={16} />
-              <span>Status Docker & DB</span>
+              <PxActivity size={16} />
+              <span>Status Docker &amp; DB</span>
             </span>
-            <span className={`badge ${labAtivo?.lab_id ? "ok" : "neon"}`}>
+            <span className={`badge ${labAtivo?.lab_id ? "ok" : "accent"}`}>
               {labAtivo?.lab_id ? "1 Online" : "Standby"}
             </span>
           </button>
@@ -168,7 +175,7 @@ export default function Sidebar({
               </strong>
               <small>
                 {usuarioAtivo
-                  ? `${usuarioAtivo.nivel || "Iniciante"} • ${usuarioAtivo.pontos || 0} pts`
+                  ? `${usuarioAtivo.nivel || "Iniciante"} • ${usuarioAtivo.pontos || 0} PTS`
                   : "Sessão local"}
               </small>
             </div>
@@ -178,7 +185,7 @@ export default function Sidebar({
               aria-label="Sair da conta"
               onClick={onLogout}
             >
-              <LogOut size={15} />
+              <PxLogOut size={15} />
             </button>
           </div>
         </div>

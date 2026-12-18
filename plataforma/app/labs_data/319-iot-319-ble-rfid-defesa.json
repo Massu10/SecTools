@@ -1,0 +1,72 @@
+{
+  "ordem": 319,
+  "id": "iot-319-ble-rfid-defesa",
+  "codigo": "IOT 05",
+  "trilha_id": "trilha-iot-hardware-wireless",
+  "equipe": "iot",
+  "titulo": "IOT 05 — Defesa em BLE, NFC/RFID & Sub-GHz (Rolling Codes)",
+  "resumo": "Compare sistemas de controle de acesso com código fixo vs rolling codes autenticados e avalie pareamento seguro em Bluetooth Low Energy (BLE).",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/iot/ble-rfid",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador IoT, Hardware & Wireless (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/iot/ble-rfid (observe X-IoT-Radio).",
+    "Analise o JSON de auditoria em http://$ALVO/iot/ble-rfid com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-IoT-Radio em /iot/ble-rfid.",
+      "parametros": "curl -sI http://$ALVO/iot/ble-rfid | grep -i X-IoT-Radio"
+    },
+    {
+      "ferramenta": "jq + openssl",
+      "uso": "Revisar políticas Wi-Fi/MQTT/TLS e metadados de firmware embarcado.",
+      "parametros": "curl -s http://$ALVO/iot/ble-rfid | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/iot/ble-rfid | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/iot/ble-rfid | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "iot-319-ble-rfid-defesa-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-IoT-Radio da rota /iot/ble-rfid.",
+      "pontos": 60,
+      "sha256": "1d3616f5854ff39f5302d46645f8e69fc3d55e44903a17342d1ac67792da2e4a"
+    },
+    {
+      "id": "iot-319-ble-rfid-defesa-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "7510583c44436e6e5ac4773d91056cee0285736f53ed4b30b247a9b2ed7e48cd"
+    },
+    {
+      "id": "iot-319-ble-rfid-defesa-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "e1695226662fd17d3cae5b5f94f42c4fcd71c9f0c234f655a647c426969ded1d"
+    }
+  ],
+  "conteudo": "# IOT 05 — Defesa em BLE, NFC/RFID & Sub-GHz (Rolling Codes)\n\n## Contexto (Segurança de Rádio & Curto Alcance)\nCompare sistemas de controle de acesso com código fixo vs rolling codes autenticados e avalie pareamento seguro em Bluetooth Low Energy (BLE).\n\n- **URL local:** `http://127.0.0.1:8085/iot/ble-rfid`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/iot/ble-rfid`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/iot/ble-rfid` para capturar o cabeçalho `X-IoT-Radio`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — IOT 05\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-IoT-Radio):\ncurl -sI http://$ALVO/iot/ble-rfid | grep -i X-IoT-Radio\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/iot/ble-rfid | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/iot/ble-rfid | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Substituir controles de código fixo e RFID baseado apenas em UID por autenticação criptográfica mútua e LE Secure Connections no BLE.\n"
+}

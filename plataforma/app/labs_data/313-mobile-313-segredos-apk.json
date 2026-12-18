@@ -1,0 +1,72 @@
+{
+  "ordem": 313,
+  "id": "mobile-313-segredos-apk",
+  "codigo": "MOB 05",
+  "trilha_id": "trilha-mobile-masvs-fundamentos",
+  "equipe": "mobile",
+  "titulo": "MOB 05 — Revisão Estática de Pacote APK, Strings & Ofuscação",
+  "resumo": "Inspecione o inventário estático de recursos de um pacote mobile detectando URLs de homologação e chaves privadas embutidas no cliente.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/mobile/apk-strings",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Mobile AppSec MASVS (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/mobile/apk-strings (observe X-Mobile-Static).",
+    "Analise o JSON de auditoria em http://$ALVO/mobile/apk-strings com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-Mobile-Static em /mobile/apk-strings.",
+      "parametros": "curl -sI http://$ALVO/mobile/apk-strings | grep -i X-Mobile-Static"
+    },
+    {
+      "ferramenta": "jq + strings",
+      "uso": "Auditar atributos de manifesto, permissões e strings estáticas de pacotes mobile.",
+      "parametros": "curl -s http://$ALVO/mobile/apk-strings | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/mobile/apk-strings | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/mobile/apk-strings | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mobile-313-segredos-apk-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Mobile-Static da rota /mobile/apk-strings.",
+      "pontos": 60,
+      "sha256": "4d564dd773cfaee62640692e14cac5227374b89e74839dd7de26c6d6e6755644"
+    },
+    {
+      "id": "mobile-313-segredos-apk-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "14f939ad1bcfe56723821e48b6464fbb821607a8adc8001aff962ca66ce1c399"
+    },
+    {
+      "id": "mobile-313-segredos-apk-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "098a5cf60b85eaf4198bc6c05bc914cc22da1aa07fb4eb05ba88fe6908f785c9"
+    }
+  ],
+  "conteudo": "# MOB 05 — Revisão Estática de Pacote APK, Strings & Ofuscação\n\n## Contexto (OWASP MASVS · Code Quality)\nInspecione o inventário estático de recursos de um pacote mobile detectando URLs de homologação e chaves privadas embutidas no cliente.\n\n- **URL local:** `http://127.0.0.1:8085/mobile/apk-strings`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/mobile/apk-strings`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/mobile/apk-strings` para capturar o cabeçalho `X-Mobile-Static`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — MOB 05\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-Mobile-Static):\ncurl -sI http://$ALVO/mobile/apk-strings | grep -i X-Mobile-Static\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/mobile/apk-strings | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/mobile/apk-strings | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Nunca embutir segredos privilegiados no binário mobile; autenticar chamadas via backend e ativar minificação R8/ProGuard.\n"
+}

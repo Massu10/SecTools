@@ -1,0 +1,72 @@
+{
+  "ordem": 339,
+  "id": "ot-339-modelo-purdue",
+  "codigo": "OT 01",
+  "trilha_id": "trilha-ot-ics-industrial",
+  "equipe": "ot",
+  "titulo": "OT 01 — Segmentação IT/OT & Modelo Purdue (Zonas e Conduítes)",
+  "resumo": "Audite a topologia industrial simulada onde a rede corporativa (IT) alcança diretamente CLPs de chão de fábrica sem DMZ industrial.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ot/purdue-zonas",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador OT / ICS & Redes Industriais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ot/purdue-zonas (observe X-OT-Purdue).",
+    "Analise o JSON de auditoria em http://$ALVO/ot/purdue-zonas com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-OT-Purdue em /ot/purdue-zonas.",
+      "parametros": "curl -sI http://$ALVO/ot/purdue-zonas | grep -i X-OT-Purdue"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Auditar zonas Purdue, protocolos industriais e controles compensatórios.",
+      "parametros": "curl -s http://$ALVO/ot/purdue-zonas | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ot/purdue-zonas | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ot/purdue-zonas | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-339-modelo-purdue-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OT-Purdue da rota /ot/purdue-zonas.",
+      "pontos": 70,
+      "sha256": "dabb4ef361a0ab805c730810bbc65298456710002ab3f692c36804e50a826cb3"
+    },
+    {
+      "id": "ot-339-modelo-purdue-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "3f9c5af51cc6dd0e2e90b21853d2b7e362ad31c86b608c6fbd4ae8a313acaf20"
+    },
+    {
+      "id": "ot-339-modelo-purdue-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "807568cdc610280da62bdc2ea9117ee6d1bb6a2935670f76415e71861881d071"
+    }
+  ],
+  "conteudo": "# OT 01 — Segmentação IT/OT & Modelo Purdue (Zonas e Conduítes)\n\n## Contexto (Arquitetura Industrial IT/OT)\nAudite a topologia industrial simulada onde a rede corporativa (IT) alcança diretamente CLPs de chão de fábrica sem DMZ industrial.\n\n- **URL local:** `http://127.0.0.1:8085/ot/purdue-zonas`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot/purdue-zonas`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ot/purdue-zonas` para capturar o cabeçalho `X-OT-Purdue`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — OT 01\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT-Purdue):\ncurl -sI http://$ALVO/ot/purdue-zonas | grep -i X-OT-Purdue\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ot/purdue-zonas | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot/purdue-zonas | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Implantar DMZ industrial (Nível 3.5), firewall com inspeção entre zonas e eliminar comunicação direta IT ↔ chão de fábrica.\n"
+}

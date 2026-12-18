@@ -1,0 +1,72 @@
+{
+  "ordem": 337,
+  "id": "grc-337-notificacao-incidente",
+  "codigo": "GRC 05",
+  "trilha_id": "trilha-grc-lgpd-compliance",
+  "equipe": "grc",
+  "titulo": "GRC 05 — Resposta Regulatória & Comunicação de Incidentes",
+  "resumo": "Estruture o fluxo de comunicação entre Time Técnico, DPO (Encarregado), Jurídico, titulares e autoridade regulatória diante de incidente com dados pessoais.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/grc/comunicacao-anpd",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório GRC, Riscos & LGPD (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/grc/comunicacao-anpd (observe X-GRC-Incident).",
+    "Analise o JSON de auditoria em http://$ALVO/grc/comunicacao-anpd com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-GRC-Incident em /grc/comunicacao-anpd.",
+      "parametros": "curl -sI http://$ALVO/grc/comunicacao-anpd | grep -i X-GRC-Incident"
+    },
+    {
+      "ferramenta": "jq + python",
+      "uso": "Processar inventário LGPD, matriz de riscos e lacunas de compliance.",
+      "parametros": "curl -s http://$ALVO/grc/comunicacao-anpd | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/grc/comunicacao-anpd | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/grc/comunicacao-anpd | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-337-notificacao-incidente-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-GRC-Incident da rota /grc/comunicacao-anpd.",
+      "pontos": 50,
+      "sha256": "2c0c46fdb11682372918259cb29f7f88874ca93415c01244dc10d146e1986a0e"
+    },
+    {
+      "id": "grc-337-notificacao-incidente-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 70,
+      "sha256": "49de782bbd5f055defca419033a9dd1e26d79cb88e42aef2eb39c83d68546397"
+    },
+    {
+      "id": "grc-337-notificacao-incidente-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 90,
+      "sha256": "6ad64051eb496777ca1f17ffd00e2eb68978ee138e58163977ba1773cb6c1323"
+    }
+  ],
+  "conteudo": "# GRC 05 — Resposta Regulatória & Comunicação de Incidentes\n\n## Contexto (Governança de Incidentes)\nEstruture o fluxo de comunicação entre Time Técnico, DPO (Encarregado), Jurídico, titulares e autoridade regulatória diante de incidente com dados pessoais.\n\n- **URL local:** `http://127.0.0.1:8085/grc/comunicacao-anpd`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc/comunicacao-anpd`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/grc/comunicacao-anpd` para capturar o cabeçalho `X-GRC-Incident`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — GRC 05\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC-Incident):\ncurl -sI http://$ALVO/grc/comunicacao-anpd | grep -i X-GRC-Incident\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/grc/comunicacao-anpd | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc/comunicacao-anpd | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Manter plano de comunicação pré-aprovado com o DPO e registrar evidências cronológicas desde a detecção.\n"
+}

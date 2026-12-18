@@ -1,0 +1,72 @@
+{
+  "ordem": 336,
+  "id": "grc-336-terceiros-tprm",
+  "codigo": "GRC 04",
+  "trilha_id": "trilha-grc-lgpd-compliance",
+  "equipe": "grc",
+  "titulo": "GRC 04 — Gestão de Riscos de Terceiros (TPRM)",
+  "resumo": "Avalie o questionário de segurança de um fornecedor SaaS fictício que trata dados críticos sem MFA nem cláusula de notificação de incidente.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/grc/avaliacao-tprm",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório GRC, Riscos & LGPD (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/grc/avaliacao-tprm (observe X-GRC-TPRM).",
+    "Analise o JSON de auditoria em http://$ALVO/grc/avaliacao-tprm com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-GRC-TPRM em /grc/avaliacao-tprm.",
+      "parametros": "curl -sI http://$ALVO/grc/avaliacao-tprm | grep -i X-GRC-TPRM"
+    },
+    {
+      "ferramenta": "jq + python",
+      "uso": "Processar inventário LGPD, matriz de riscos e lacunas de compliance.",
+      "parametros": "curl -s http://$ALVO/grc/avaliacao-tprm | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/grc/avaliacao-tprm | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/grc/avaliacao-tprm | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-336-terceiros-tprm-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-GRC-TPRM da rota /grc/avaliacao-tprm.",
+      "pontos": 50,
+      "sha256": "9c749446e608a3e3f6d654d43aaad6e51e8b1a514e4272726a8af46bf586e67a"
+    },
+    {
+      "id": "grc-336-terceiros-tprm-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 70,
+      "sha256": "cf91069385554065f7e04f0c0f601c9e1fe5d6e9376f04f55f05b2ddfd7092a4"
+    },
+    {
+      "id": "grc-336-terceiros-tprm-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 90,
+      "sha256": "e00214d45aa6bb4b6f049300df4530c51f0fe4d900237e6bf7a469366f86d519"
+    }
+  ],
+  "conteudo": "# GRC 04 — Gestão de Riscos de Terceiros (TPRM)\n\n## Contexto (Risco de Terceiros & Supply Chain)\nAvalie o questionário de segurança de um fornecedor SaaS fictício que trata dados críticos sem MFA nem cláusula de notificação de incidente.\n\n- **URL local:** `http://127.0.0.1:8085/grc/avaliacao-tprm`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc/avaliacao-tprm`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/grc/avaliacao-tprm` para capturar o cabeçalho `X-GRC-TPRM`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — GRC 04\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC-TPRM):\ncurl -sI http://$ALVO/grc/avaliacao-tprm | grep -i X-GRC-TPRM\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/grc/avaliacao-tprm | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc/avaliacao-tprm | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Exigir MFA, criptografia, evidência de auditoria independente e SLA de comunicação de incidentes no contrato.\n"
+}

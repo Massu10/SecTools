@@ -1,0 +1,72 @@
+{
+  "ordem": 343,
+  "id": "ot-343-patching-continuidade",
+  "codigo": "OT 05",
+  "trilha_id": "trilha-ot-ics-industrial",
+  "equipe": "ot",
+  "titulo": "OT 05 — Janelas de Manutenção, Backups de CLP & Continuidade",
+  "resumo": "Estruture gestão de vulnerabilidades em equipamentos que não podem reiniciar a qualquer momento usando controles compensatórios e backups offline.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ot/continuidade-ot",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador OT / ICS & Redes Industriais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ot/continuidade-ot (observe X-OT-Continuity).",
+    "Analise o JSON de auditoria em http://$ALVO/ot/continuidade-ot com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-OT-Continuity em /ot/continuidade-ot.",
+      "parametros": "curl -sI http://$ALVO/ot/continuidade-ot | grep -i X-OT-Continuity"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Auditar zonas Purdue, protocolos industriais e controles compensatórios.",
+      "parametros": "curl -s http://$ALVO/ot/continuidade-ot | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ot/continuidade-ot | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ot/continuidade-ot | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-343-patching-continuidade-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OT-Continuity da rota /ot/continuidade-ot.",
+      "pontos": 70,
+      "sha256": "70fd364ebb57fee8a823f672c02fbf6de8200b879f89cf46dada4d388c4bc69c"
+    },
+    {
+      "id": "ot-343-patching-continuidade-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "5104386b85d744768a49b3a1a29c17e521f863acf27b6f416b10830dff7cbe28"
+    },
+    {
+      "id": "ot-343-patching-continuidade-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "89792b031f795bdce29bdecc99ba70c462e484419fd7402a8decbea052ac62cd"
+    }
+  ],
+  "conteudo": "# OT 05 — Janelas de Manutenção, Backups de CLP & Continuidade\n\n## Contexto (Continuidade & Segurança Industrial)\nEstruture gestão de vulnerabilidades em equipamentos que não podem reiniciar a qualquer momento usando controles compensatórios e backups offline.\n\n- **URL local:** `http://127.0.0.1:8085/ot/continuidade-ot`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot/continuidade-ot`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ot/continuidade-ot` para capturar o cabeçalho `X-OT-Continuity`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — OT 05\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT-Continuity):\ncurl -sI http://$ALVO/ot/continuidade-ot | grep -i X-OT-Continuity\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ot/continuidade-ot | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot/continuidade-ot | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Alinhar atualizações com paradas programadas de planta, manter backups offline validados e isolar ativos legados.\n"
+}

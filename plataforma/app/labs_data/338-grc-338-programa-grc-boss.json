@@ -1,0 +1,73 @@
+{
+  "ordem": 338,
+  "id": "grc-338-programa-grc-boss",
+  "codigo": "GRC 06",
+  "trilha_id": "trilha-grc-lgpd-compliance",
+  "equipe": "grc",
+  "titulo": "GRC 06 (BOSS GRC 01) — Programa Integrado de Governança & Privacidade",
+  "resumo": "Chefão da GRC 01: consolide inventário LGPD, matriz de riscos, controles ISO/NIST, TPRM e fluxo regulatório de incidentes.",
+  "modo": "Básico",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/grc/grc-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório GRC, Riscos & LGPD (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/grc/grc-boss (observe X-GRC-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/grc/grc-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-GRC-Boss em /grc/grc-boss.",
+      "parametros": "curl -sI http://$ALVO/grc/grc-boss | grep -i X-GRC-Boss"
+    },
+    {
+      "ferramenta": "jq + python",
+      "uso": "Processar inventário LGPD, matriz de riscos e lacunas de compliance.",
+      "parametros": "curl -s http://$ALVO/grc/grc-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/grc/grc-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/grc/grc-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "grc-338-programa-grc-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-GRC-Boss da rota /grc/grc-boss.",
+      "pontos": 70,
+      "sha256": "f57430229f9c3c3e7ee970e4ddc9389f053a3f31781092110f0ed32eaf3e6295"
+    },
+    {
+      "id": "grc-338-programa-grc-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "aca773f06e0486fdc8d2d25bbb2d23460c300453dfa73a73e41c96881242c68f"
+    },
+    {
+      "id": "grc-338-programa-grc-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "893b655d4e3ab339c6436c137769c3e8dab29c8c0b6d3fc17a8b73dd25142578"
+    }
+  ],
+  "conteudo": "# GRC 06 (BOSS GRC 01) — Programa Integrado de Governança & Privacidade\n\n## Contexto (Capstone GRC & Privacidade)\nChefão da GRC 01: consolide inventário LGPD, matriz de riscos, controles ISO/NIST, TPRM e fluxo regulatório de incidentes.\n\n- **URL local:** `http://127.0.0.1:8085/grc/grc-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/grc/grc-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/grc/grc-boss` para capturar o cabeçalho `X-GRC-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — GRC 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-GRC-Boss):\ncurl -sI http://$ALVO/grc/grc-boss | grep -i X-GRC-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/grc/grc-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/grc/grc-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- ROPA atualizado; Matriz de riscos com donos; Controles auditáveis; TPRM + fluxo com DPO\n",
+  "is_boss": true
+}

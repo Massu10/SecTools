@@ -1,0 +1,72 @@
+{
+  "ordem": 295,
+  "id": "crypto-295-rotacao-chaves",
+  "codigo": "CRYPTO 295",
+  "trilha_id": "trilha-crypto-moderna-assinaturas",
+  "equipe": "crypto",
+  "titulo": "CRYPTO 295 — Ciclo de Vida, Versionamento (kid) & Revogação",
+  "resumo": "Audite um conjunto JWKS simulado para verificar rotação periódica de chaves via `kid` e revogação segura de chaves comprometidas.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/crypto03/rotacao-chaves",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório de Criptografia Moderna (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/crypto03/rotacao-chaves (observe X-Crypto03-Rotate).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/crypto03/rotacao-chaves | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Crypto03-Rotate na rota /crypto03/rotacao-chaves.",
+      "parametros": "curl -sI http://$ALVO/crypto03/rotacao-chaves | grep -i X-Crypto03-Rotate"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/crypto03/rotacao-chaves | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/crypto03/rotacao-chaves | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "crypto-295-rotacao-chaves-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Crypto03-Rotate da rota /crypto03/rotacao-chaves.",
+      "pontos": 90,
+      "sha256": "73290ecbf5f5a1c7a85ec724bcf0dee69807a28a23ee4478c251d435c20757f9"
+    },
+    {
+      "id": "crypto-295-rotacao-chaves-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "cd5621293f1cc7e8c2dc5ba5ec3af68ae77b151b5e95bd19a24f69201c741842"
+    },
+    {
+      "id": "crypto-295-rotacao-chaves-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "a7f753f08502f04d5c75d48949235acc7633fb54d13ee3cb0724365d09a15cb1"
+    }
+  ],
+  "conteudo": "# CRYPTO 295 — Ciclo de Vida, Versionamento (kid) & Revogação\n\n## Cenário (Gestão do Ciclo de Vida de Chaves)\nAudite um conjunto JWKS simulado para verificar rotação periódica de chaves via `kid` e revogação segura de chaves comprometidas.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/crypto03/rotacao-chaves`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/crypto03/rotacao-chaves`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/crypto03/rotacao-chaves` com `curl -sI` para coletar `X-Crypto03-Rotate`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CRYPTO 295\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Crypto03-Rotate):\ncurl -sI http://$ALVO/crypto03/rotacao-chaves | grep -i X-Crypto03-Rotate\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/crypto03/rotacao-chaves | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/crypto03/rotacao-chaves | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Validar kid em allowlist estrita, remover chaves revogadas do JWKS e automatizar janela de rotação.\n"
+}

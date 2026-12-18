@@ -1,0 +1,73 @@
+{
+  "ordem": 332,
+  "id": "db-332-dados-blindados-boss",
+  "codigo": "DB 06",
+  "trilha_id": "trilha-database-data-security",
+  "equipe": "database",
+  "titulo": "DB 06 (BOSS DB 01) — Arquitetura de Dados Blindada",
+  "resumo": "Chefão da DB 01: consolide menor privilégio, NoSQL autenticado, prepared statements, TDE/mascaramento e backups auditados.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/database/db-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Database & Data Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/database/db-boss (observe X-DB-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/database/db-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-DB-Boss em /database/db-boss.",
+      "parametros": "curl -sI http://$ALVO/database/db-boss | grep -i X-DB-Boss"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Auditar papéis, exposições de rede, consultas parametrizadas e backups.",
+      "parametros": "curl -s http://$ALVO/database/db-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/database/db-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/database/db-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-332-dados-blindados-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-DB-Boss da rota /database/db-boss.",
+      "pontos": 80,
+      "sha256": "c44aa8a71c3ce7463d6714e366ee78cc6f2dd967380f9c6f505bac93de85af50"
+    },
+    {
+      "id": "db-332-dados-blindados-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "f1aba5f0bda234b8a388ae61c25416dabcd1fc960186ce8290621bd6ca6b864a"
+    },
+    {
+      "id": "db-332-dados-blindados-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 130,
+      "sha256": "24de90bdab6d5ecce635bde81935330577a3ebfb10651bee99de54dff342eaad"
+    }
+  ],
+  "conteudo": "# DB 06 (BOSS DB 01) — Arquitetura de Dados Blindada\n\n## Contexto (Capstone Database Security)\nChefão da DB 01: consolide menor privilégio, NoSQL autenticado, prepared statements, TDE/mascaramento e backups auditados.\n\n- **URL local:** `http://127.0.0.1:8085/database/db-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/database/db-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/database/db-boss` para capturar o cabeçalho `X-DB-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — DB 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB-Boss):\ncurl -sI http://$ALVO/database/db-boss | grep -i X-DB-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/database/db-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/database/db-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Roles mínimas; Bind privado + Auth + TLS; Consultas parametrizadas; TDE + mascaramento + backups criptografados\n",
+  "is_boss": true
+}

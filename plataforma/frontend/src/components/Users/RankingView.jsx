@@ -1,5 +1,14 @@
 import React, { useState } from "react";
-import { Crown, Medal, Trophy, Flag, Award, RefreshCw, Cloud, HardDrive } from "lucide-react";
+import {
+  PxCrown,
+  PxMedal,
+  PxFlag,
+  PxAward,
+  PxRefresh,
+  PxCloud,
+  PxDrive,
+} from "../Common/PixelUiIcons";
+import { RetroPixelIcon } from "../Common/RetroIcons";
 
 function contarLabs(u) {
   if (!u) return 0;
@@ -15,9 +24,9 @@ function ehMesmoUsuario(u, ativo) {
 
 function PodiumSlot({ place, user, isCurrentUser, totalLabs }) {
   const config = {
-    1: { label: "1º", cls: "podium-first", icon: <Crown size={26} />, tag: "Líder" },
-    2: { label: "2º", cls: "podium-second", icon: <Medal size={22} />, tag: "Prata" },
-    3: { label: "3º", cls: "podium-third", icon: <Award size={22} />, tag: "Bronze" },
+    1: { label: "1º", cls: "podium-first", icon: <PxCrown size={26} />, tag: "Líder" },
+    2: { label: "2º", cls: "podium-second", icon: <PxMedal size={24} />, tag: "Prata" },
+    3: { label: "3º", cls: "podium-third", icon: <PxAward size={24} />, tag: "Bronze" },
   }[place];
 
   return (
@@ -96,7 +105,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
           <div>
             <h1 style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-              <Trophy size={22} color="#fbbf24" />
+              <RetroPixelIcon name="trophy" size={28} />
               Ranking — Hall da Fama
             </h1>
             <p style={{ color: "var(--muted)", margin: 0 }}>
@@ -108,7 +117,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
                 className={`badge ${onlineAtivo ? "ok" : "warn"}`}
                 style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
               >
-                {onlineAtivo ? <Cloud size={12} /> : <HardDrive size={12} />}
+                {onlineAtivo ? <PxCloud size={13} /> : <PxDrive size={13} />}
                 {onlineAtivo
                   ? "Online (Google Sheets)"
                   : onlineConfigurado
@@ -117,11 +126,11 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
               </span>
               <button
                 type="button"
-                className="btn btn-sec btn-sm"
+                className="btn btn-purple btn-sm"
                 onClick={handleRefresh}
                 disabled={atualizando}
               >
-                <RefreshCw size={13} />
+                <PxRefresh size={14} />
                 {atualizando ? "Atualizando..." : "Atualizar Ranking"}
               </button>
             </div>
@@ -167,7 +176,7 @@ export default function RankingView({ usuarios, usuarioAtivo, totalLabs, ranking
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
           <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
-            <Flag size={16} />
+            <PxFlag size={17} />
             Top 10 Jogadores
           </h3>
           <span className="badge accent">

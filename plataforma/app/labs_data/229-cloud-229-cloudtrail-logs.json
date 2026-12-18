@@ -1,0 +1,67 @@
+{
+  "ordem": 229,
+  "id": "cloud-229-cloudtrail-logs",
+  "codigo": "CLOUD 04",
+  "trilha_id": "trilha-cloud-iam-storage",
+  "equipe": "cloud",
+  "titulo": "CLOUD 04 — Triagem de Logs de Auditoria Cloud (Audit Trail)",
+  "resumo": "Analise logs JSON de trilha de auditoria na nuvem para detectar desativação de logging (StopLogging) e alteração anômala de privilégios em região fora do padrão.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud/audit-trail",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Compare regiao_padrao (sa-east-1) com a região de cada evento em .eventos[] usando jq.",
+    "Filtre eventos com status == 'ALERTA_CRITICO' — um traz trace_flag direto e o outro traz detalhe_b64.",
+    "Decodifique resumo_resposta.remediacao_hex para concluir a resposta."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Filtrar eventos críticos e fora da região padrão nos logs da nuvem.",
+      "parametros": "curl -s http://$ALVO/cloud/audit-trail | jq '.eventos[] | select(.status == \"ALERTA_CRITICO\")'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar o detalhe do evento AttachRolePolicy e a remediação final.",
+      "parametros": "curl -s http://$ALVO/cloud/audit-trail | jq -r '.resumo_resposta.remediacao_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-229-cloudtrail-logs-etapa1",
+      "titulo": "Etapa 1 — Alerta de StopLogging",
+      "descricao": "Flag no campo trace_flag do evento crítico StopLogging.",
+      "pontos": 70,
+      "sha256": "893d585602fc5d3d5772760a191b06a67700862f1dc64c82b2030b8aca6cd7dd"
+    },
+    {
+      "id": "cloud-229-cloudtrail-logs-etapa2",
+      "titulo": "Etapa 2 — Escalonamento em Região Anômala",
+      "descricao": "Flag decodificada de detalhe_b64 no evento AttachRolePolicy.",
+      "pontos": 90,
+      "sha256": "660e781d5d9f233a3c53a83f994debd66b31a69aeebd78ea4277ed6a149c01c3"
+    },
+    {
+      "id": "cloud-229-cloudtrail-logs-etapa3",
+      "titulo": "Etapa 3 — Contenção & Resposta Cloud",
+      "descricao": "Flag decodificada de resumo_resposta.remediacao_hex.",
+      "pontos": 100,
+      "sha256": "4fa66dc95b049065e864fa520d3b094e9fb1b2a82fc3823344d1ab8c58fc0fbd"
+    }
+  ],
+  "conteudo": "# CLOUD 04 — Triagem de Logs de Auditoria Cloud (Audit Trail)\n\n## Cenário (Cloud Security · Detecção)\nTentativas de desabilitar logs de auditoria (`StopLogging`) seguidas de concessão de privilégios elevados (`AttachRolePolicy`) em uma região inesperada representam sinais críticos de evasão e comprometimento de conta.\n\n## Etapas Práticas\n1. Consulte `/cloud/audit-trail` e filtre os eventos com `status == \"ALERTA_CRITICO\"`.\n2. Capture `trace_flag` do evento `StopLogging` e decodifique `detalhe_b64` do evento `AttachRolePolicy`.\n3. Decodifique `remediacao_hex` e revise como proteger trilhas de auditoria contra desativação.\n",
+  "gabarito": "# Gabarito — CLOUD 04\n\n```bash\ncurl -s http://$ALVO/cloud/audit-trail | jq -r '.eventos[] | select(.eventName==\"StopLogging\") | .trace_flag'\ncurl -s http://$ALVO/cloud/audit-trail | jq -r '.eventos[] | select(.eventName==\"AttachRolePolicy\") | .detalhe_b64' | base64 -d; echo\ncurl -s http://$ALVO/cloud/audit-trail | jq -r '.resumo_resposta.remediacao_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Ativar trilha multi-região imutável protegida por SCP/guardrails e alertas em tempo real para `StopLogging` e mudanças em IAM.\n"
+}

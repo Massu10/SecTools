@@ -1,5 +1,12 @@
 import React from "react";
-import { RefreshCw, Container, Play, Square, Compass } from "lucide-react";
+import {
+  PxRefresh,
+  PxContainer,
+  PxPlay,
+  PxSquare,
+  PxCompass,
+} from "../Common/PixelUiIcons";
+import { RetroLabStatusLed, RetroPixelIcon } from "../Common/RetroIcons";
 
 export default function StatusView({
   statusData,
@@ -22,14 +29,14 @@ export default function StatusView({
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
           <h1 style={{ margin: 0 }}>Status Docker &amp; Banco de Dados</h1>
           <button className="btn btn-sec btn-sm" onClick={onRefresh}>
-            <RefreshCw size={14} /> Atualizar status
+            <PxRefresh size={15} /> Atualizar status
           </button>
         </div>
 
         <div className="status-item" style={{ marginBottom: 12 }}>
           <div>
             <strong style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Container size={16} /> Ambiente de Execução
+              <PxContainer size={16} /> Ambiente de Execução
             </strong>
             <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 2 }}>
               {emDocker
@@ -57,8 +64,12 @@ export default function StatusView({
         {/* Controle do Lab Ativo */}
         <div className={`lab-control-bar ${labAtivo?.lab_id ? "online" : ""}`}>
           <div className="lab-control-info">
-            <div className="row" style={{ gap: 8 }}>
-              <span className={`status-dot ${labAtivo?.lab_id ? "online" : "offline"}`} />
+            <div className="row" style={{ gap: 9 }}>
+              <RetroLabStatusLed
+                online={Boolean(labAtivo?.lab_id)}
+                loading={Boolean(labAcaoId)}
+                size={18}
+              />
               <strong>
                 {labAtivo?.lab_id
                   ? `Lab em execução: ${labAtivo.titulo || labAtivo.lab_id}`
@@ -80,7 +91,7 @@ export default function StatusView({
                   className="btn btn-cyan btn-sm"
                   onClick={() => onSelectLab?.(labAtivo.lab_id)}
                 >
-                  <Play size={14} /> Abrir Lab
+                  <PxPlay size={15} /> Abrir Lab
                 </button>
                 <button
                   type="button"
@@ -88,17 +99,21 @@ export default function StatusView({
                   disabled={Boolean(labAcaoId)}
                   onClick={() => onStopActiveLab?.()}
                 >
-                  <Square size={14} />
+                  {labAcaoId === "__parar__" ? (
+                    <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+                  ) : (
+                    <PxSquare size={14} />
+                  )}
                   {labAcaoId === "__parar__" ? "Parando..." : "Parar Lab"}
                 </button>
               </>
             ) : (
               <button
                 type="button"
-                className="btn btn-sec btn-sm"
+                className="btn btn-purple btn-sm"
                 onClick={() => onGoHome?.()}
               >
-                <Compass size={14} /> Ir para Trilhas
+                <PxCompass size={15} /> Ir para Trilhas
               </button>
             )}
           </div>
@@ -108,10 +123,13 @@ export default function StatusView({
         <div className="status-grid" style={{ marginBottom: 18 }}>
           {containersLabs.map((c) => (
             <div className="status-item" key={c.nome}>
-              <div>
-                <strong>{c.nome}</strong>
-                <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                  {c.ativo ? "Em execução para o lab ativo" : "Em standby (inicia pelo botão)"}
+              <div className="row" style={{ gap: 10 }}>
+                <RetroLabStatusLed online={Boolean(c.ativo)} loading={Boolean(labAcaoId)} size={16} />
+                <div>
+                  <strong>{c.nome}</strong>
+                  <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+                    {c.ativo ? "Em execução para o lab ativo" : "Em standby (inicia pelo botão)"}
+                  </div>
                 </div>
               </div>
               <span className={`badge ${c.ativo ? "ok" : "neon"}`}>

@@ -1,0 +1,73 @@
+{
+  "ordem": 308,
+  "id": "ad-308-dominio-seguro-boss",
+  "codigo": "AD 06",
+  "trilha_id": "trilha-ad-identity-hardening",
+  "equipe": "ad",
+  "titulo": "AD 06 (BOSS AD 01) — Hardening Completo de Active Directory",
+  "resumo": "Chefão da AD 01: consolide Tiering, LAPS, LDAPS/SMB Signing, gMSA com AES e monitoramento de identidade.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ad/dominio-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Active Directory & Identity (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ad/dominio-boss (observe X-AD-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/ad/dominio-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AD-Boss em /ad/dominio-boss.",
+      "parametros": "curl -sI http://$ALVO/ad/dominio-boss | grep -i X-AD-Boss"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Filtrar membros privilegiados, GPOs e eventos críticos de identidade.",
+      "parametros": "curl -s http://$ALVO/ad/dominio-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ad/dominio-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ad/dominio-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-308-dominio-seguro-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AD-Boss da rota /ad/dominio-boss.",
+      "pontos": 90,
+      "sha256": "a0e881efc844a935b425fd1e1008ec8e781b0cd77e8316e1049efb97e3ebb781"
+    },
+    {
+      "id": "ad-308-dominio-seguro-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "e4a4bc5d90e2928e6e9cb1f981b41aeefa42ed79cc2bff8e2ef951b3b9034796"
+    },
+    {
+      "id": "ad-308-dominio-seguro-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "53666107d7dd5ca43613f400b32d7f6eadcc780bb52466c663ab1988091f758b"
+    }
+  ],
+  "conteudo": "# AD 06 (BOSS AD 01) — Hardening Completo de Active Directory\n\n## Contexto (Capstone Active Directory)\nChefão da AD 01: consolide Tiering, LAPS, LDAPS/SMB Signing, gMSA com AES e monitoramento de identidade.\n\n- **URL local:** `http://127.0.0.1:8085/ad/dominio-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ad/dominio-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ad/dominio-boss` para capturar o cabeçalho `X-AD-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AD 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AD-Boss):\ncurl -sI http://$ALVO/ad/dominio-boss | grep -i X-AD-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ad/dominio-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ad/dominio-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Tiering + PAW; LAPS + limpeza de SYSVOL; LDAPS + SMB Signing; gMSA + AES-256 + monitoramento SIEM\n",
+  "is_boss": true
+}

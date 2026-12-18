@@ -1,0 +1,72 @@
+{
+  "ordem": 340,
+  "id": "ot-340-protocolos-legados",
+  "codigo": "OT 02",
+  "trilha_id": "trilha-ot-ics-industrial",
+  "equipe": "ot",
+  "titulo": "OT 02 — Protocolos Industriais Legados & Controles Compensatórios",
+  "resumo": "Avalie riscos de protocolos industriais em texto claro sem autenticação nativa (ex.: Modbus TCP legado) e aplique controles compensatórios de rede.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ot/protocolos-ics",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador OT / ICS & Redes Industriais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ot/protocolos-ics (observe X-OT-Protocols).",
+    "Analise o JSON de auditoria em http://$ALVO/ot/protocolos-ics com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-OT-Protocols em /ot/protocolos-ics.",
+      "parametros": "curl -sI http://$ALVO/ot/protocolos-ics | grep -i X-OT-Protocols"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Auditar zonas Purdue, protocolos industriais e controles compensatórios.",
+      "parametros": "curl -s http://$ALVO/ot/protocolos-ics | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ot/protocolos-ics | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ot/protocolos-ics | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-340-protocolos-legados-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OT-Protocols da rota /ot/protocolos-ics.",
+      "pontos": 70,
+      "sha256": "7a9806788e9138ce5f5511177d19c13b39ec39a4ea2a3aca890fb062c70f49a4"
+    },
+    {
+      "id": "ot-340-protocolos-legados-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "9d277b326f60f95577aca1f9f2931906af1187702db5f7c8db1bd3ecc1ecb26f"
+    },
+    {
+      "id": "ot-340-protocolos-legados-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "e5c2bb0b7d6403bc89ee32fdb31606671d0fa36a3dbfb138ff886d0e1fd93fcd"
+    }
+  ],
+  "conteudo": "# OT 02 — Protocolos Industriais Legados & Controles Compensatórios\n\n## Contexto (Segurança de Protocolos ICS)\nAvalie riscos de protocolos industriais em texto claro sem autenticação nativa (ex.: Modbus TCP legado) e aplique controles compensatórios de rede.\n\n- **URL local:** `http://127.0.0.1:8085/ot/protocolos-ics`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ot/protocolos-ics`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ot/protocolos-ics` para capturar o cabeçalho `X-OT-Protocols`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — OT 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-OT-Protocols):\ncurl -sI http://$ALVO/ot/protocolos-ics | grep -i X-OT-Protocols\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ot/protocolos-ics | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ot/protocolos-ics | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Aplicar allowlist estrita de pares IP/MAC autorizados, firewalls industriais com DPI e migrar quando suportado para OPC-UA com TLS/certificados.\n"
+}

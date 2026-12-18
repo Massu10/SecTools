@@ -1,0 +1,67 @@
+{
+  "ordem": 238,
+  "id": "lab-238-appsec-cors-csp",
+  "codigo": "APPSEC 07",
+  "trilha_id": "trilha-appsec-web",
+  "equipe": "red",
+  "is_boss": true,
+  "titulo": "APPSEC 07 (BOSS Red 05) — Auditoria Final de CORS, CSP & Isolamento",
+  "resumo": "Chefão da Red 05: audite CORS permissivo (Access-Control-Allow-Origin: *), CSP ausente e valide a configuração recomendada de isolamento no navegador.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/reforco/appsec-cors-csp",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório AppSec Web (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Verifique os cabeçalhos HTTP de /reforco/appsec-cors-csp com curl -i (observe Access-Control-Allow-Origin e X-AppSec-Boss).",
+    "Decodifique politica_csp_b64 e hardening_web_hex no corpo JSON."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Auditar cabeçalhos CORS e de isolamento na resposta HTTP.",
+      "parametros": "curl -sI http://$ALVO/reforco/appsec-cors-csp | grep -iE 'access-control|x-appsec'"
+    },
+    {
+      "ferramenta": "jq + base64 + xxd",
+      "uso": "Decodificar os achados de CSP e hardening web.",
+      "parametros": "curl -s http://$ALVO/reforco/appsec-cors-csp | jq -r '.politica_csp_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "lab-238-appsec-cors-csp-etapa1",
+      "titulo": "Etapa 1 — Diagnóstico de CORS Permissivo",
+      "descricao": "Flag presente no header X-AppSec-Boss em /reforco/appsec-cors-csp.",
+      "pontos": 80,
+      "sha256": "fec360d1fc581e369d05cc1dabe2bd59311cce4499d206b6a92384b43d636ed7"
+    },
+    {
+      "id": "lab-238-appsec-cors-csp-etapa2",
+      "titulo": "Etapa 2 — Política CSP",
+      "descricao": "Flag decodificada de politica_csp_b64.",
+      "pontos": 100,
+      "sha256": "9cc9426cb2ad157afb843f53cb0e179e7aba2de5d45726840090e4d2519377aa"
+    },
+    {
+      "id": "lab-238-appsec-cors-csp-etapa3",
+      "titulo": "Etapa 3 — Hardening AppSec (Boss)",
+      "descricao": "Flag final decodificada de hardening_web_hex.",
+      "pontos": 120,
+      "sha256": "991791dea2ec123b5af26dacd7ff15c5700f7fb684af18c1aa71c4e18a13b428"
+    }
+  ],
+  "conteudo": "# APPSEC 07 (BOSS Red 05) — Auditoria de CORS, CSP & Isolamento\n\n## Desafio Final da Trilha Red 05 (AppSec Web)\nAvalie os riscos de `Access-Control-Allow-Origin: *`, ausência de `Content-Security-Policy` e falta de proteção anti-clickjacking em `/reforco/appsec-cors-csp`.\n\n## Etapas do Boss\n1. Inspecione os cabeçalhos HTTP (`Access-Control-Allow-Origin` e `X-AppSec-Boss`).\n2. Decodifique `politica_csp_b64`.\n3. Decodifique `hardening_web_hex` e revise o conjunto completo de cabeçalhos de isolamento.\n",
+  "gabarito": "# Gabarito — APPSEC 07 (BOSS Red 05)\n\n```bash\ncurl -sI http://$ALVO/reforco/appsec-cors-csp | grep -i X-AppSec-Boss\ncurl -s http://$ALVO/reforco/appsec-cors-csp | jq -r '.politica_csp_b64' | base64 -d; echo\ncurl -s http://$ALVO/reforco/appsec-cors-csp | jq -r '.hardening_web_hex' | xxd -r -p; echo\n```\n"
+}

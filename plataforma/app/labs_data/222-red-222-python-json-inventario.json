@@ -1,0 +1,67 @@
+{
+  "ordem": 222,
+  "id": "red-222-python-json-inventario",
+  "codigo": "RED 222",
+  "trilha_id": "trilha-red-automacao-pentest",
+  "equipe": "red",
+  "titulo": "RED 222 — Python: Parser de Inventário JSON & Serviços Expostos",
+  "resumo": "Crie um script Python (ou filtro jq) para processar um inventário JSON da intranet, filtrar serviços expostos sem autenticação e gerar resumo de risco.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/red09/inventario-servicos",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Comece visualizando o JSON formatado com curl -s http://$ALVO/red09/inventario-servicos | jq .",
+    "Filtre em Python ou jq apenas o serviço com exposto == true e autenticacao == false.",
+    "Decodifique etiqueta_b64 (Base64) e politica_revisao.token_hex (Hexadecimal) usando Python ou utilitários CLI."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Inspecionar a estrutura completa do JSON e filtrar serviços sem autenticação.",
+      "parametros": "curl -s http://$ALVO/red09/inventario-servicos | jq '.servicos[] | select(.exposto and (.autenticacao | not))'"
+    },
+    {
+      "ferramenta": "python",
+      "uso": "Processar JSON, decodificar Base64/Hex e imprimir relatório em um script reutilizável.",
+      "parametros": "python3 -c \"import urllib.request, json, base64; d=json.load(urllib.request.urlopen('http://$ALVO/red09/inventario-servicos')); print(d['resumo']['checkpoint_inicial'])\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-222-python-json-inventario-etapa1",
+      "titulo": "Etapa 1 — Leitura do Inventário JSON",
+      "descricao": "Checkpoint inicial localizado no objeto resumo do inventário.",
+      "pontos": 80,
+      "sha256": "35fdac9b90871ea22ac55797f525e770b5b9b83fd887581bd3ed58ec22faa34f"
+    },
+    {
+      "id": "red-222-python-json-inventario-etapa2",
+      "titulo": "Etapa 2 — Serviço Exposto sem Autenticação",
+      "descricao": "Flag decodificada da etiqueta_b64 do serviço legado exposto.",
+      "pontos": 100,
+      "sha256": "62b32ea4773b0cf8476cdd4efb64dadfc85528508dac714db410673c1afcf20c"
+    },
+    {
+      "id": "red-222-python-json-inventario-etapa3",
+      "titulo": "Etapa 3 — Política de Revisão (Hex)",
+      "descricao": "Flag decodificada do campo politica_revisao.token_hex.",
+      "pontos": 120,
+      "sha256": "2ee1e584a55e97c3b964a51b0d2dae25cb67c52011d979003a42404e50fa32a9"
+    }
+  ],
+  "conteudo": "# RED 222 — Python: Parser de Inventário JSON & Serviços Expostos\n\n## Objetivo\nAo auditar ambientes com dezenas de microserviços, processar inventários JSON em **Python** permite localizar automaticamente ativos expostos sem autenticação ou em versões legadas.\n\n## Alvo do Cenário\n- **Endpoint:** `http://$ALVO/red09/inventario-servicos`\n\n## Etapas Práticas\n### Etapa 1 — Coleta Estruturada\nCarregue o JSON com `curl | jq` ou `urllib.request` em Python e extraia o campo `resumo.checkpoint_inicial`.\n\n### Etapa 2 — Filtragem de Risco\nEscreva um filtro que selecione somente serviços com `exposto == true` e `autenticacao == false` e decodifique o campo `etiqueta_b64`.\n\n### Etapa 3 — Extração da Política & Mitigação\nConverta `politica_revisao.token_hex` de hexadecimal para UTF-8 e registre o plano de mitigação (desativar serviços legados e exigir autenticação + bind restrito).\n",
+  "gabarito": "# Gabarito — RED 222\n\n## Verificação rápida em Python 3\n```bash\ncurl -s http://$ALVO/red09/inventario-servicos | python3 -c \"\nimport sys, json, base64\nd = json.load(sys.stdin)\nprint('Etapa 1:', d['resumo']['checkpoint_inicial'])\nfor s in d['servicos']:\n    if s['exposto'] and not s['autenticacao']:\n        print('Etapa 2:', base64.b64decode(s['etiqueta_b64']).decode())\nprint('Etapa 3:', bytes.fromhex(d['politica_revisao']['token_hex']).decode())\n\"\n```\n\n## Mitigação defensiva\n- Remover painéis legados fora de uso e aplicar autenticação forte + restrição de rede (`127.0.0.1` / firewall interno).\n"
+}

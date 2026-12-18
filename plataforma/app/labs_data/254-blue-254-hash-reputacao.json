@@ -1,0 +1,72 @@
+{
+  "ordem": 254,
+  "id": "blue-254-hash-reputacao",
+  "codigo": "BLUE 254",
+  "trilha_id": "trilha-blue-yara-artefatos",
+  "equipe": "blue",
+  "titulo": "BLUE 254 — Cruzamento de Hashes SHA-256 & Inventário Confiável",
+  "resumo": "Valide digests SHA-256 coletados na triagem contra o catálogo oficial de binários aprovados da organização.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue08/hashes-reputacao",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Triagem Defensiva (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/blue08/hashes-reputacao (observe X-Blue08-HashCheck).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/blue08/hashes-reputacao | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Blue08-HashCheck na rota /blue08/hashes-reputacao.",
+      "parametros": "curl -sI http://$ALVO/blue08/hashes-reputacao | grep -i X-Blue08-HashCheck"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/blue08/hashes-reputacao | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/blue08/hashes-reputacao | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-254-hash-reputacao-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Blue08-HashCheck da rota /blue08/hashes-reputacao.",
+      "pontos": 70,
+      "sha256": "f694dd77330f940f4f460ef32ad62ca3d53a78ff9dc43c8f29e53afdc1262f1b"
+    },
+    {
+      "id": "blue-254-hash-reputacao-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 90,
+      "sha256": "78c4bd9326f44eb91362f77f1f3b56259e89b5116f5b8412243440404b5c480a"
+    },
+    {
+      "id": "blue-254-hash-reputacao-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 110,
+      "sha256": "ad7249cdb3cf869bdf0b2f58754200f9355d9af68773c3fec9a8067a4a83c163"
+    }
+  ],
+  "conteudo": "# BLUE 254 — Cruzamento de Hashes SHA-256 & Inventário Confiável\n\n## Cenário (Integridade & Reputação de Binários)\nValide digests SHA-256 coletados na triagem contra o catálogo oficial de binários aprovados da organização.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/blue08/hashes-reputacao`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/blue08/hashes-reputacao`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/blue08/hashes-reputacao` com `curl -sI` para coletar `X-Blue08-HashCheck`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — BLUE 254\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Blue08-HashCheck):\ncurl -sI http://$ALVO/blue08/hashes-reputacao | grep -i X-Blue08-HashCheck\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/blue08/hashes-reputacao | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/blue08/hashes-reputacao | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Manter inventário de hashes assinados (application allowlisting) e encaminhar binários desconhecidos para quarentena.\n"
+}

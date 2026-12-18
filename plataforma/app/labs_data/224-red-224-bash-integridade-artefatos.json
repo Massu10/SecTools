@@ -1,0 +1,67 @@
+{
+  "ordem": 224,
+  "id": "red-224-bash-integridade-artefatos",
+  "codigo": "RED 224",
+  "trilha_id": "trilha-red-automacao-pentest",
+  "equipe": "red",
+  "titulo": "RED 224 — Shell Script: Auditoria em Lote de Manifesto SHA-256",
+  "resumo": "Automatize em Bash a leitura de um manifesto de integridade SHA-256 para identificar rapidamente artefatos divergentes e validar assinaturas.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/red09/manifesto-hashes",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe o manifesto com curl -s http://$ALVO/red09/manifesto-hashes e observe os comentários no topo.",
+    "Filtre com grep 'DIVERGENTE' a linha cujo artefato falhou na verificação de integridade.",
+    "Extraia evidencia_b64 (Base64) e ASSINATURA_HEX (Hex) com cut/awk + base64 -d / xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "bash + grep",
+      "uso": "Localizar imediatamente artefatos marcados como DIVERGENTE no manifesto.",
+      "parametros": "curl -s http://$ALVO/red09/manifesto-hashes | grep -E 'CHECKPOINT|DIVERGENTE|ASSINATURA'"
+    },
+    {
+      "ferramenta": "sha256sum + base64",
+      "uso": "Decodificar a evidência do artefato divergente e validar integridade de arquivos locais.",
+      "parametros": "curl -s http://$ALVO/red09/manifesto-hashes | grep DIVERGENTE | sed 's/.*evidencia_b64=//' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-224-bash-integridade-artefatos-etapa1",
+      "titulo": "Etapa 1 — Leitura do Manifesto",
+      "descricao": "Checkpoint encontrado no cabeçalho do manifesto em /red09/manifesto-hashes.",
+      "pontos": 80,
+      "sha256": "9a3ea6b2a20ee4bfc31fd54c863ba5c7c3d259448f476f213c8e20e3fac58758"
+    },
+    {
+      "id": "red-224-bash-integridade-artefatos-etapa2",
+      "titulo": "Etapa 2 — Artefato Divergente",
+      "descricao": "Flag extraída de evidencia_b64 na linha com status=DIVERGENTE.",
+      "pontos": 100,
+      "sha256": "cbaf0a6bab250beaa6212f28aca5a39f2cc473fe66abfe8bf97a6eeaf499c36d"
+    },
+    {
+      "id": "red-224-bash-integridade-artefatos-etapa3",
+      "titulo": "Etapa 3 — Assinatura de Integridade",
+      "descricao": "Flag decodificada de ASSINATURA_HEX no rodapé do manifesto.",
+      "pontos": 120,
+      "sha256": "acd5bebd9701ba589d5e665ba2c6d59cc3965972721b0d08462f23b78d9db1a4"
+    }
+  ],
+  "conteudo": "# RED 224 — Shell Script: Auditoria em Lote de Manifesto SHA-256\n\n## Objetivo\nVerificar integridade de pacotes e artefatos de deploy via **SHA-256** é essencial para evitar alterações não autorizadas na cadeia de suprimentos. Automatize a triagem do manifesto em `/red09/manifesto-hashes`.\n\n## Etapas Práticas\n### Etapa 1 — Inspeção Inicial\nConsulte `/red09/manifesto-hashes` e colete o `CHECKPOINT` do cabeçalho.\n\n### Etapa 2 — Detecção de Divergência\nCrie um comando/script Bash que filtre linhas com `status=DIVERGENTE` e decodifique o valor de `evidencia_b64`.\n\n### Etapa 3 — Validação Final\nDecodifique `ASSINATURA_HEX` com `xxd -r -p` e revise boas práticas de verificação de checksums antes de implantar artefatos.\n",
+  "gabarito": "# Gabarito — RED 224\n\n## Comandos de verificação\n```bash\n# Etapa 1:\ncurl -s http://$ALVO/red09/manifesto-hashes | grep CHECKPOINT\n\n# Etapa 2:\ncurl -s http://$ALVO/red09/manifesto-hashes | grep DIVERGENTE | sed 's/.*evidencia_b64=//' | base64 -d; echo\n\n# Etapa 3:\ncurl -s http://$ALVO/red09/manifesto-hashes | awk '/ASSINATURA_HEX/{print $2}' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Nunca executar ou publicar pacotes com checksum divergente; validar assinaturas criptográficas e digests SHA-256 em pipeline automatizado.\n"
+}

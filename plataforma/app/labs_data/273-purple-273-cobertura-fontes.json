@@ -1,0 +1,72 @@
+{
+  "ordem": 273,
+  "id": "purple-273-cobertura-fontes",
+  "codigo": "PURPLE 273",
+  "trilha_id": "trilha-purple-engenharia-deteccao",
+  "equipe": "purple",
+  "titulo": "PURPLE 273 — Mapeamento de Lacunas de Telemetria (Gap Analysis)",
+  "resumo": "Compare fontes de log ativas com categorias prioritárias de ameaça para identificar onde faltam eventos no SIEM.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/purple03/cobertura-fontes",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Purple Team & SOC (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/purple03/cobertura-fontes (observe X-Purple03-Coverage).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/purple03/cobertura-fontes | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Purple03-Coverage na rota /purple03/cobertura-fontes.",
+      "parametros": "curl -sI http://$ALVO/purple03/cobertura-fontes | grep -i X-Purple03-Coverage"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-273-cobertura-fontes-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Purple03-Coverage da rota /purple03/cobertura-fontes.",
+      "pontos": 80,
+      "sha256": "5f482cf3b91190ae97eee1f14e45ec26f995b72b4c1df141e474ddbcfceca358"
+    },
+    {
+      "id": "purple-273-cobertura-fontes-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "57cdaf7e5b78541ee37a560019bb804c446769e23c5f55505807428b4b13dd5f"
+    },
+    {
+      "id": "purple-273-cobertura-fontes-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 120,
+      "sha256": "476abe7d85560c80ae69c75e83ec51c16cf543d9ddd3939624ad8b1f2ab90357"
+    }
+  ],
+  "conteudo": "# PURPLE 273 — Mapeamento de Lacunas de Telemetria (Gap Analysis)\n\n## Cenário (Engenharia de Detecção)\nCompare fontes de log ativas com categorias prioritárias de ameaça para identificar onde faltam eventos no SIEM.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/purple03/cobertura-fontes`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/purple03/cobertura-fontes`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/purple03/cobertura-fontes` com `curl -sI` para coletar `X-Purple03-Coverage`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — PURPLE 273\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Purple03-Coverage):\ncurl -sI http://$ALVO/purple03/cobertura-fontes | grep -i X-Purple03-Coverage\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/purple03/cobertura-fontes | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Priorizar ingestão de DNS interno e auditoria de containers para fechar pontos cegos de visibilidade.\n"
+}

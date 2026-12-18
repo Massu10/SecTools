@@ -1,0 +1,73 @@
+{
+  "ordem": 266,
+  "id": "cloud-266-redes-cloud-boss",
+  "codigo": "CLOUD 206",
+  "trilha_id": "trilha-cloud-redes-vpc",
+  "equipe": "cloud",
+  "titulo": "CLOUD 206 (BOSS Cloud 02) — Perímetro VPC, Security Groups & WAF",
+  "resumo": "Chefão da Cloud 02: consolide a auditoria completa de redes na nuvem cobrindo sub-redes privadas, Security Groups, Flow Logs, WAF e TLS.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/cloud02/redes-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Cloud Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/cloud02/redes-boss (observe X-Cloud02-Boss).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/cloud02/redes-boss | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-Cloud02-Boss na rota /cloud02/redes-boss.",
+      "parametros": "curl -sI http://$ALVO/cloud02/redes-boss | grep -i X-Cloud02-Boss"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/cloud02/redes-boss | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/cloud02/redes-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-266-redes-cloud-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-Cloud02-Boss da rota /cloud02/redes-boss.",
+      "pontos": 90,
+      "sha256": "c06877cc0430cf69e5d8bc551e0e7b3efec8c350497cde881cd9b00fe8ce4ad1"
+    },
+    {
+      "id": "cloud-266-redes-cloud-boss-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "352c5711cebca919839aadf1d1dcd880924d3bbb9d07ac680b855c873d8e4ed9"
+    },
+    {
+      "id": "cloud-266-redes-cloud-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "39bf8c88c117a156f9cd44ffa816d342749e6605f46395988b3b189108eebe49"
+    }
+  ],
+  "conteudo": "# CLOUD 206 (BOSS Cloud 02) — Perímetro VPC, Security Groups & WAF\n\n## Cenário (Capstone Cloud 02)\nChefão da Cloud 02: consolide a auditoria completa de redes na nuvem cobrindo sub-redes privadas, Security Groups, Flow Logs, WAF e TLS.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/cloud02/redes-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/cloud02/redes-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/cloud02/redes-boss` com `curl -sI` para coletar `X-Cloud02-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — CLOUD 206\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-Cloud02-Boss):\ncurl -sI http://$ALVO/cloud02/redes-boss | grep -i X-Cloud02-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/cloud02/redes-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/cloud02/redes-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- DB em sub-rede privada; Zero 0.0.0.0/0 em SSH/DB; WAF em modo BLOCK; TLS 1.2/1.3 obrigatório\n",
+  "is_boss": true
+}

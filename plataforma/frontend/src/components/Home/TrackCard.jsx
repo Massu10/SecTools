@@ -1,20 +1,22 @@
 import React from "react";
 import {
-  Flag,
-  Play,
-  Square,
-  RotateCcw,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  ArrowRightLeft,
-} from "lucide-react";
+  PxPlay,
+  PxSquare,
+  PxRotateCcw,
+  PxCheckCircle,
+  PxChevronDown,
+  PxChevronRight,
+  PxSwap,
+} from "../Common/PixelUiIcons";
 import DifficultySkulls from "../Common/DifficultySkulls";
 import {
   RetroDivisionIcon,
   RetroTrackIcon,
   RetroLockIcon,
   RetroCrownIcon,
+  RetroCheckpointFlag,
+  RetroLabStatusLed,
+  RetroPixelIcon,
 } from "../Common/RetroIcons";
 import { getDivisionMeta } from "../../utils/divisions";
 
@@ -57,9 +59,9 @@ export default function TrackCard({
             {!desbloqueada ? (
               <RetroLockIcon size={16} />
             ) : isOpen ? (
-              <ChevronDown size={18} />
+              <PxChevronDown size={16} />
             ) : (
-              <ChevronRight size={18} />
+              <PxChevronRight size={16} />
             )}
           </span>
           <span className={`track-retro-icon-box team-${equipe} ${!desbloqueada ? "is-locked" : ""}`}>
@@ -131,17 +133,28 @@ export default function TrackCard({
                     <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
                       <span className={`badge ${rodando || done ? "ok" : `team-${equipe}`}`}>
                         {rodando ? (
-                          "● Rodando"
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <RetroLabStatusLed online={true} loading={parandoAgora} size={12} />
+                            Rodando
+                          </span>
+                        ) : iniciandoEste ? (
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                            <RetroLabStatusLed online={false} loading={true} size={13} />
+                            Subindo...
+                          </span>
                         ) : done ? (
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                            <CheckCircle2 size={11} /> Concluído
+                            <PxCheckCircle size={12} /> Concluído
                           </span>
                         ) : (
                           lab.codigo || lab.modo
                         )}
                       </span>
-                      <span className="badge accent">
-                        <Flag size={11} style={{ verticalAlign: "middle", marginRight: 3 }} />
+                      <span className={`badge ${totalF > 0 && capF === totalF ? "ok" : "reward"}`}>
+                        <RetroCheckpointFlag
+                          captured={totalF > 0 && capF === totalF}
+                          size={14}
+                        />
                         {capF}/{totalF} • {lab.pontos} pts
                       </span>
                     </div>
@@ -178,7 +191,7 @@ export default function TrackCard({
                           style={{ flex: 1 }}
                           onClick={() => onSelectLab(lab.id)}
                         >
-                          <Play size={14} />
+                          <PxPlay size={15} />
                           Abrir (Online)
                         </button>
                         <button
@@ -188,7 +201,11 @@ export default function TrackCard({
                           onClick={() => onStopActiveLab?.()}
                           title="Parar este laboratório"
                         >
-                          <Square size={13} />
+                          {parandoAgora ? (
+                            <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+                          ) : (
+                            <PxSquare size={14} />
+                          )}
                           {parandoAgora ? "..." : "Parar"}
                         </button>
                       </>
@@ -202,7 +219,11 @@ export default function TrackCard({
                           onClick={() => onStartLab?.(lab.id, true)}
                           title="Para o lab atual e inicia este automaticamente"
                         >
-                          <ArrowRightLeft size={14} />
+                          {iniciandoEste ? (
+                            <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+                          ) : (
+                            <PxSwap size={15} />
+                          )}
                           {iniciandoEste ? "Trocando..." : "Trocar e Iniciar"}
                         </button>
                         <button
@@ -210,7 +231,7 @@ export default function TrackCard({
                           className="btn btn-sec btn-sm"
                           onClick={() => onSelectLab(lab.id)}
                         >
-                          {done ? <RotateCcw size={13} /> : "Abrir"}
+                          {done ? <PxRotateCcw size={14} /> : "Abrir"}
                         </button>
                       </>
                     ) : (
@@ -222,8 +243,12 @@ export default function TrackCard({
                           disabled={ocupado}
                           onClick={() => onStartLab?.(lab.id, false)}
                         >
-                          <Play size={14} />
-                          {iniciandoEste ? "Iniciando..." : "Iniciar Lab"}
+                          {iniciandoEste ? (
+                            <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+                          ) : (
+                            <PxPlay size={15} />
+                          )}
+                          {iniciandoEste ? "Subindo..." : "Iniciar Lab"}
                         </button>
                         <button
                           type="button"
@@ -232,7 +257,7 @@ export default function TrackCard({
                         >
                           {done ? (
                             <>
-                              <RotateCcw size={13} /> Revisar
+                              <PxRotateCcw size={14} /> Revisar
                             </>
                           ) : (
                             "Detalhes"

@@ -1,0 +1,72 @@
+{
+  "ordem": 328,
+  "id": "db-328-nosql-redis-auth",
+  "codigo": "DB 02",
+  "trilha_id": "trilha-database-data-security",
+  "equipe": "database",
+  "titulo": "DB 02 — Hardening de MongoDB & Redis (Bind, Auth & ACLs)",
+  "resumo": "Corrija instâncias de MongoDB e Redis escutando em 0.0.0.0 sem autenticação e sem TLS configurado.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/database/nosql-cache",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador Database & Data Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/database/nosql-cache (observe X-DB-NoSQL).",
+    "Analise o JSON de auditoria em http://$ALVO/database/nosql-cache com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-DB-NoSQL em /database/nosql-cache.",
+      "parametros": "curl -sI http://$ALVO/database/nosql-cache | grep -i X-DB-NoSQL"
+    },
+    {
+      "ferramenta": "jq + grep",
+      "uso": "Auditar papéis, exposições de rede, consultas parametrizadas e backups.",
+      "parametros": "curl -s http://$ALVO/database/nosql-cache | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/database/nosql-cache | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/database/nosql-cache | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-328-nosql-redis-auth-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-DB-NoSQL da rota /database/nosql-cache.",
+      "pontos": 60,
+      "sha256": "11866e8a759a13b0f14bdb84a9b46c30ae245d63107829131cef777e4ba630c4"
+    },
+    {
+      "id": "db-328-nosql-redis-auth-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 80,
+      "sha256": "dd2e6b68715712cf150b2253d0f3f8dafc98aaa1cd0acbf7324a35dcfbac7359"
+    },
+    {
+      "id": "db-328-nosql-redis-auth-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 100,
+      "sha256": "0dbd76d823681d9377d28d18ba020a03ae71143d92d010b2b8bb0a3e8321b630"
+    }
+  ],
+  "conteudo": "# DB 02 — Hardening de MongoDB & Redis (Bind, Auth & ACLs)\n\n## Contexto (Hardening NoSQL & Cache)\nCorrija instâncias de MongoDB e Redis escutando em 0.0.0.0 sem autenticação e sem TLS configurado.\n\n- **URL local:** `http://127.0.0.1:8085/database/nosql-cache`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/database/nosql-cache`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/database/nosql-cache` para capturar o cabeçalho `X-DB-NoSQL`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — DB 02\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-DB-NoSQL):\ncurl -sI http://$ALVO/database/nosql-cache | grep -i X-DB-NoSQL\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/database/nosql-cache | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/database/nosql-cache | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Vincular em rede privada/127.0.0.1, habilitar autenticação/ACLs fortes, ativar TLS e desabilitar comandos administrativos perigosos no Redis.\n"
+}

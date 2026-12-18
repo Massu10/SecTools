@@ -144,6 +144,7 @@ def handle_http(conn: socket.socket, addr: tuple[str, int], dados_dir: Path) -> 
 
         routes: dict[str, Path] = {
             "/notas.txt": dados_dir / "notas.txt",
+            "/auditoria-rede.txt": dados_dir / "auditoria-rede.txt",
             "/backup/hashes-md5.txt": dados_dir / "backup" / "hashes-md5.txt",
             "/backup/pin-md5.txt": dados_dir / "backup" / "pin-md5.txt",
             "/backup/hashes-sha256.txt": dados_dir / "backup" / "hashes-sha256.txt",
@@ -153,6 +154,7 @@ def handle_http(conn: socket.socket, addr: tuple[str, int], dados_dir: Path) -> 
             index_body = (
                 "=== INDICE DE ARQUIVOS — 8080/tcp ===\n"
                 "/notas.txt\n"
+                "/auditoria-rede.txt\n"
                 "/backup/hashes-md5.txt\n"
                 "/backup/pin-md5.txt\n"
                 "/backup/hashes-sha256.txt\n"

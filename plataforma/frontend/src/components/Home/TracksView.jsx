@@ -1,6 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Play, Square, Trophy, ChevronsUpDown, Sparkles } from "lucide-react";
-import { RetroDivisionIcon } from "../Common/RetroIcons";
+import {
+  PxPlay,
+  PxSquare,
+  PxTrophy,
+  PxChevronsUpDown,
+  PxSparkles,
+} from "../Common/PixelUiIcons";
+import { RetroDivisionIcon, RetroLabStatusLed, RetroPixelIcon } from "../Common/RetroIcons";
 import { calcularProgressoTrilhas } from "../../utils/progression";
 import { DIVISIONS, DIVISION_IDS, getDivisionMeta } from "../../utils/divisions";
 import DivisionSwitcher from "./DivisionSwitcher";
@@ -179,8 +185,8 @@ export default function TracksView({
             <span className={`badge ${bancoStatus?.conectado_mongodb ? "ok" : "warn"}`}>
               {bancoStatus?.conectado_mongodb ? "MongoDB conectado" : "Modo Local (JSON)"}
             </span>
-            <button type="button" className="btn btn-sec btn-sm" onClick={onGoUsers}>
-              <Trophy size={14} />
+            <button type="button" className="btn btn-purple btn-sm" onClick={onGoUsers}>
+              <PxTrophy size={15} />
               Ver Ranking
             </button>
             {proximoLabRecomendado && (
@@ -190,7 +196,7 @@ export default function TracksView({
                 onClick={() => onSelectLab(proximoLabRecomendado.id)}
                 title={proximoLabRecomendado.titulo}
               >
-                <Sparkles size={14} />
+                <PxSparkles size={15} />
                 Continuar: {proximoLabRecomendado.codigo}
               </button>
             )}
@@ -221,7 +227,7 @@ export default function TracksView({
       {labAtivo?.lab_id && (
         <div className="active-lab-banner">
           <div className="row" style={{ gap: 10 }}>
-            <span className="status-dot online" />
+            <RetroLabStatusLed online={true} loading={labAcaoId === "__parar__"} size={18} />
             <div>
               <strong style={{ display: "block", fontSize: "0.92rem" }}>
                 Lab Online: {labAtivo.titulo || labAtivo.lab_id}
@@ -237,7 +243,7 @@ export default function TracksView({
               className="btn btn-cyan btn-sm"
               onClick={() => onSelectLab(labAtivo.lab_id)}
             >
-              <Play size={14} />
+              <PxPlay size={15} />
               Ir para o Lab
             </button>
             <button
@@ -246,7 +252,11 @@ export default function TracksView({
               disabled={Boolean(labAcaoId)}
               onClick={() => onStopActiveLab?.()}
             >
-              <Square size={14} />
+              {labAcaoId === "__parar__" ? (
+                <RetroPixelIcon name="hourglass" size={14} className="pixel-hourglass-anim" />
+              ) : (
+                <PxSquare size={14} />
+              )}
               {labAcaoId === "__parar__" ? "Parando..." : "Parar Lab"}
             </button>
           </div>
@@ -280,7 +290,7 @@ export default function TracksView({
           bloqueada(s). Conclua uma trilha completa para liberar a próxima.
         </span>
         <button type="button" className="btn btn-sec btn-sm" onClick={toggleTodas}>
-          <ChevronsUpDown size={14} />
+          <PxChevronsUpDown size={15} />
           {todasAbertas ? "Recolher abertas" : "Expandir liberadas"}
         </button>
       </div>

@@ -59,6 +59,96 @@ export const DIVISIONS = [
       "Desafios clássicos de CTF: Base64/Hex, cifras, XOR, certificados OpenSSL, esteganografia e deofuscação.",
     badgeLabel: "Crypto & Estego · CTF",
   },
+  {
+    id: "cloud",
+    short: "CLOUD SECURITY",
+    title: "Cloud · IAM & Storage",
+    subtitle: "Políticas IAM, Buckets S3, IMDSv2 & Audit Trail",
+    sectionTitle: "Cloud Security — IAM, Storage & Logs",
+    sectionDesc:
+      "Auditoria de nuvem em ambiente simulado: menor privilégio IAM, buckets públicos, proteção IMDSv2 e triagem de logs.",
+    badgeLabel: "Cloud · IAM & Storage",
+  },
+  {
+    id: "ai",
+    short: "AI & LLM SEC",
+    title: "AI & LLM · Segurança IA",
+    subtitle: "OWASP LLM, Prompt Injection, RAG & Guardrails",
+    sectionTitle: "AI & LLM Security — Proteção de Modelos & Aplicações IA",
+    sectionDesc:
+      "Auditoria defensiva de sistemas com IA: isolamento de instruções, proteção de system prompt, higiene de RAG e controle de APIs.",
+    badgeLabel: "AI & LLM · Segurança IA",
+  },
+  {
+    id: "ad",
+    short: "ACTIVE DIRECTORY",
+    title: "AD & Identity · Domínio",
+    subtitle: "Tiering, GPOs, LDAPS, SMB Signing, gMSA & Logs",
+    sectionTitle: "Active Directory & Identity — Hardening Corporativo",
+    sectionDesc:
+      "Segurança de diretórios corporativos: grupos privilegiados, GPO/SYSVOL, Kerberos/LDAPS, gMSA e auditoria de autenticação.",
+    badgeLabel: "AD & Identity · Domínio",
+  },
+  {
+    id: "mobile",
+    short: "MOBILE SEC",
+    title: "Mobile · Android & iOS",
+    subtitle: "OWASP MASVS, Manifest, Keystore, Deep Links & Pinning",
+    sectionTitle: "Mobile Security — Android, iOS & OWASP MASVS",
+    sectionDesc:
+      "Auditoria de aplicativos móveis: permissões, armazenamento seguro, validação de deep links, TLS pinning e análise estática.",
+    badgeLabel: "Mobile · Android & iOS",
+  },
+  {
+    id: "iot",
+    short: "IoT & HARDWARE",
+    title: "IoT · Hardware & Rádio",
+    subtitle: "Wi-Fi WPA3, MQTT, Firmware, UART/JTAG & BLE/RFID",
+    sectionTitle: "IoT, Hardware & Wireless — Dispositivos & Rádio",
+    sectionDesc:
+      "Segurança embarcada e sem fio: hardening Wi-Fi/MQTT, análise estática de firmware, interfaces de debug e defesa BLE/RFID.",
+    badgeLabel: "IoT · Hardware & Rádio",
+  },
+  {
+    id: "reversing",
+    short: "REVERSA & ELF",
+    title: "Reversa · Binários ELF/C",
+    subtitle: "ELF, ASLR/NX/Canary, Deofuscação & Memória Segura",
+    sectionTitle: "Engenharia Reversa & Segurança de Binários",
+    sectionDesc:
+      "Análise estática de binários ELF, revisão de mitigações de compilação, deofuscação segura e auditoria de código C/C++.",
+    badgeLabel: "Reversa · Binários ELF/C",
+  },
+  {
+    id: "database",
+    short: "DATABASE SEC",
+    title: "Database · SQL & NoSQL",
+    subtitle: "PostgreSQL, MongoDB, Redis, TDE & Parametrização",
+    sectionTitle: "Database & Data Security — SQL, NoSQL & Cache",
+    sectionDesc:
+      "Hardening de bancos de dados: menor privilégio, bloqueio de exposição sem auth, consultas parametrizadas, TDE e mascaramento.",
+    badgeLabel: "Database · SQL & NoSQL",
+  },
+  {
+    id: "grc",
+    short: "GRC & LGPD",
+    title: "GRC · Privacidade & LGPD",
+    subtitle: "LGPD, Matriz de Riscos, ISO 27001, NIST & TPRM",
+    sectionTitle: "GRC, Privacidade & LGPD — Governança e Compliance",
+    sectionDesc:
+      "Gestão de riscos, inventário de dados pessoais, controles ISO 27001/NIST CSF, avaliação de terceiros e resposta regulatória.",
+    badgeLabel: "GRC · Privacidade & LGPD",
+  },
+  {
+    id: "ot",
+    short: "OT / ICS",
+    title: "OT / ICS · Industrial",
+    subtitle: "Modelo Purdue, Protocolos ICS, Sensores & Continuidade",
+    sectionTitle: "OT / ICS — Segurança de Redes Industriais",
+    sectionDesc:
+      "Defesa de ambientes industriais: segmentação IT/OT (Purdue), compensação para protocolos legados e monitoramento passivo.",
+    badgeLabel: "OT / ICS · Industrial",
+  },
 ];
 
 export const DIVISION_IDS = DIVISIONS.map((d) => d.id);

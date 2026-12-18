@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
 import {
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Flag,
-  CheckCircle2,
-  RefreshCw,
-  BookOpen,
-  Lightbulb,
-  ShieldCheck,
-  Container,
-  Sparkles,
-  Timer,
-} from "lucide-react";
+  PxArrowLeft,
+  PxEye,
+  PxEyeOff,
+  PxCheckCircle,
+  PxRefresh,
+  PxBook,
+  PxShield,
+  PxContainer,
+  PxSparkles,
+  PxTimer,
+} from "../Common/PixelUiIcons";
 import { renderMarkdown } from "../../utils/markdown";
 import { api } from "../../api";
 import DifficultySkulls from "../Common/DifficultySkulls";
@@ -20,6 +18,9 @@ import {
   RetroDivisionIcon,
   RetroTrackIcon,
   RetroCrownIcon,
+  RetroCheckpointFlag,
+  RetroLabStatusLed,
+  RetroPixelIcon,
 } from "../Common/RetroIcons";
 import { getDivisionMeta } from "../../utils/divisions";
 import { formatarTempo } from "../../utils/achievements";
@@ -192,7 +193,7 @@ export default function LabDetailView({
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
           <div className="row">
             <button type="button" className="btn btn-sec btn-sm" onClick={onBack}>
-              <ArrowLeft size={14} /> Todos os Labs
+              <PxArrowLeft size={15} /> Todos os Labs
             </button>
             <span className={`badge team-${lab.equipe || "red"}`}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
@@ -206,13 +207,13 @@ export default function LabDetailView({
               </span>
             )}
             <DifficultySkulls trilhaId={lab.trilha_id} modo={lab.modo} size={17} showLabel />
-            {lab.pontos > 0 && <span className="badge accent">+{lab.pontos} pts</span>}
+            {lab.pontos > 0 && <span className="badge reward">+{lab.pontos} pts</span>}
           </div>
 
           <div className="row">
             {(labOnline || melhorTempo > 0) && (
               <span className="badge timer-pill" title="Cronômetro de missão">
-                <Timer size={12} />
+                <PxTimer size={13} />
                 {concluido && melhorTempo > 0
                   ? `Recorde ${formatarTempo(melhorTempo)}`
                   : formatarTempo(segundosMissao)}
@@ -220,13 +221,13 @@ export default function LabDetailView({
             )}
             {concluido ? (
               <span className="badge ok" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                <CheckCircle2 size={13} /> {concluiuSemSpoiler ? "Concluído (+20% Solo)" : "Lab Concluído"}
+                <PxCheckCircle size={13} /> {concluiuSemSpoiler ? "Concluído (+20% Solo)" : "Lab Concluído"}
               </span>
             ) : (
               <>
                 {!usouDica && !abriuGabarito ? (
                   <span className="badge bonus-pill" title="Conclua sem abrir dicas nem gabarito para ganhar +20% de bônus">
-                    <Sparkles size={11} /> Bônus Solo +20%
+                    <PxSparkles size={13} /> Bônus Solo +20%
                   </span>
                 ) : abriuGabarito ? (
                   <span className="badge warn">Gabarito aberto (70% pts restantes)</span>
@@ -235,6 +236,7 @@ export default function LabDetailView({
                 )}
                 {totalFlags > 0 && (
                   <span className="badge accent">
+                    <RetroCheckpointFlag captured={concluido} size={14} />
                     {totalCapturadas}/{totalFlags} flags ({pctFlags}%)
                   </span>
                 )}
@@ -281,21 +283,21 @@ export default function LabDetailView({
             className={`subtab ${subtab === "roteiro" ? "active" : ""}`}
             onClick={() => setSubtab("roteiro")}
           >
-            <BookOpen size={14} /> Roteiro
+            <PxBook size={16} /> Roteiro
           </button>
           <button
             type="button"
             className={`subtab ${subtab === "rodar" ? "active" : ""}`}
             onClick={() => setSubtab("rodar")}
           >
-            <Container size={14} /> Ambiente &amp; Portas
+            <PxContainer size={16} /> Ambiente &amp; Portas
           </button>
           <button
             type="button"
             className={`subtab ${subtab === "flags" ? "active" : ""}`}
             onClick={() => setSubtab("flags")}
           >
-            <Flag size={14} /> Submeter Flags
+            <RetroCheckpointFlag captured={concluido} size={17} /> Submeter Flags
             {totalFlags > 0 && (
               <span className={`badge ${concluido ? "ok" : "accent"}`} style={{ marginLeft: 4 }}>
                 {totalCapturadas}/{totalFlags}
@@ -307,14 +309,14 @@ export default function LabDetailView({
             className={`subtab ${subtab === "dicas" ? "active" : ""}`}
             onClick={() => setSubtab("dicas")}
           >
-            <Lightbulb size={14} /> Dicas &amp; Comandos
+            <RetroPixelIcon name="potion" size={17} /> Dicas &amp; Comandos
           </button>
           <button
             type="button"
             className={`subtab ${subtab === "gabarito" ? "active" : ""}`}
             onClick={() => setSubtab("gabarito")}
           >
-            <ShieldCheck size={14} /> Gabarito
+            <PxShield size={16} /> Gabarito
           </button>
         </div>
 
@@ -334,7 +336,7 @@ export default function LabDetailView({
                 onClick={carregarStatusLab}
                 disabled={loadingStatus}
               >
-                <RefreshCw size={13} />
+                <PxRefresh size={14} />
                 {loadingStatus ? "Atualizando..." : "Atualizar status"}
               </button>
             </div>
@@ -348,10 +350,13 @@ export default function LabDetailView({
             <div className="status-grid" style={{ marginBottom: 18 }}>
               {(dockerInfo.containers || []).map((c) => (
                 <div className="status-item" key={c.nome}>
-                  <div>
-                    <strong>{c.nome}</strong>
-                    <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                      {c.ativo ? "Em execução" : "Em standby (inicie pelo botão Iniciar Lab acima)"}
+                  <div className="row" style={{ gap: 10 }}>
+                    <RetroLabStatusLed online={Boolean(c.ativo)} loading={Boolean(acaoEmCurso)} size={16} />
+                    <div>
+                      <strong>{c.nome}</strong>
+                      <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+                        {c.ativo ? "Em execução" : "Em standby (inicie pelo botão Iniciar Lab acima)"}
+                      </div>
                     </div>
                   </div>
                   <span className={`badge ${c.ativo ? "ok" : "neon"}`}>
@@ -403,10 +408,13 @@ export default function LabDetailView({
         {/* Aba 4: Dicas & Comandos */}
         {subtab === "dicas" && (
           <div>
-            <h3 style={{ marginTop: 0 }}>Dicas Progressivas</h3>
+            <h3 style={{ marginTop: 0, display: "flex", alignItems: "center", gap: 8 }}>
+              <RetroPixelIcon name="potion" size={20} />
+              Dicas Progressivas
+            </h3>
             <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginTop: 0 }}>
               Abra uma dica por vez somente quando travar. Concluir sem abrir dicas nem gabarito garante{" "}
-              <strong style={{ color: "var(--ok)" }}>+20% de Bônus Sem Spoiler</strong>.
+              <strong style={{ color: "var(--reward)" }}>+20% de Bônus Sem Spoiler</strong>.
             </p>
             {(lab.dicas || []).map((dica, idx) => (
               <details
@@ -416,14 +424,20 @@ export default function LabDetailView({
                   if (e.currentTarget.open) registrarUsoDica(idx);
                 }}
               >
-                <summary>Dica {idx + 1}</summary>
+                <summary>
+                  <RetroPixelIcon name={idx % 2 === 0 ? "floppy" : "scroll"} size={17} />
+                  <span>Dica {idx + 1}</span>
+                </summary>
                 <p>{dica}</p>
               </details>
             ))}
 
             {(lab.comandos_dicas || []).length > 0 && (
               <div style={{ marginTop: 22 }}>
-                <h3>Instruções de Comandos deste Lab</h3>
+                <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <RetroPixelIcon name="terminal" size={20} />
+                  Instruções de Comandos deste Lab
+                </h3>
                 <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginTop: 0 }}>
                   Ferramentas recomendadas para este cenário e o papel de cada parâmetro.
                 </p>
@@ -475,7 +489,7 @@ export default function LabDetailView({
                   }
                 }}
               >
-                {gabaritoVisivel ? <EyeOff size={14} /> : <Eye size={14} />}
+                {gabaritoVisivel ? <PxEyeOff size={15} /> : <PxEye size={15} />}
                 {gabaritoVisivel ? "Ocultar Gabarito" : "Revelar Gabarito"}
               </button>
             </div>

@@ -270,6 +270,22 @@ def gerar_tudo(saida_dir: str | Path) -> Path:
     )
     (base / "notas.txt").write_text(notas, encoding="utf-8", newline="\n")
 
+    # 1b) Relatorio de auditoria de rede (Capstone da Trilha Red 01 — LAB 237)
+    import base64
+
+    evidencia_b64 = base64.b64encode(b"FLAG{red01_boss_http_237}").decode("ascii")
+    fechamento_hex = b"FLAG{red01_boss_fundamentos_237}".hex()
+    auditoria_rede = (
+        "=== AUDITORIA DE REDE & HARDENING — CAPSTONE RED 01 (LAB 237) ===\n"
+        "CHECKPOINT_BANNER: FLAG{red01_boss_banner_237}\n"
+        "SERVICOS_OBSERVADOS: 2121/tcp, 8080/tcp, 9001/tcp, 9002/tcp, 4444/tcp, 9090/udp\n"
+        f"EVIDENCIA_B64: {evidencia_b64}\n"
+        f"FECHAMENTO_HEX: {fechamento_hex}\n"
+        "MITIGACAO: Desativar banners verbosos, restringir portas administrativas por firewall\n"
+        "           e substituir hashes rapidos sem sal por Argon2id/scrypt.\n"
+    )
+    (base / "auditoria-rede.txt").write_text(auditoria_rede, encoding="utf-8", newline="\n")
+
     # 2) Hashes MD5 (direto da wordlist + regra de mangling)
     hashes_md5 = (
         f"operador:{md5_hex('superman')}\n"

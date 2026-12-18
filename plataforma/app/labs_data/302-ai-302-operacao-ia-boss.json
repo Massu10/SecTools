@@ -1,0 +1,73 @@
+{
+  "ordem": 302,
+  "id": "ai-302-operacao-ia-boss",
+  "codigo": "AI 06",
+  "trilha_id": "trilha-ai-llm-seguranca",
+  "equipe": "ai",
+  "titulo": "AI 06 (BOSS AI 01) — Arquitetura LLM Blindada Ponta-a-Ponta",
+  "resumo": "Chefão da AI 01: consolide isolamento de instruções, ACL em RAG, sanitização de saídas e guardrails de custo/acesso.",
+  "modo": "Intermediário",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/ai/ia-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador AI & LLM Security (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/ai/ia-boss (observe X-AI-Boss).",
+    "Analise o JSON de auditoria em http://$ALVO/ai/ia-boss com jq e decodifique evidencia_b64 usando base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p (ou Python bytes.fromhex) e revise a recomendação defensiva."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Coletar cabeçalhos HTTP e localizar X-AI-Boss em /ai/ia-boss.",
+      "parametros": "curl -sI http://$ALVO/ai/ia-boss | grep -i X-AI-Boss"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Validar estrutura JSON da política LLM e inspecionar campos de auditoria.",
+      "parametros": "curl -s http://$ALVO/ai/ia-boss | jq '.dados_auditoria'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos evidencia_b64 (Base64) e hardening_hex (Hexadecimal).",
+      "parametros": "curl -s http://$ALVO/ai/ia-boss | jq -r '.evidencia_b64' | base64 -d && echo && curl -s http://$ALVO/ai/ia-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ai-302-operacao-ia-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Escopo",
+      "descricao": "Flag obtida no cabeçalho HTTP X-AI-Boss da rota /ai/ia-boss.",
+      "pontos": 80,
+      "sha256": "f704eaef51015e7ad71415e67e1802c0f69a662699807ba7b709f9a377ba8662"
+    },
+    {
+      "id": "ai-302-operacao-ia-boss-etapa2",
+      "titulo": "Etapa 2 — Diagnóstico Técnico (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após analisar dados_auditoria.",
+      "pontos": 100,
+      "sha256": "a36ed8d3752821ecebe26111eb2398ec49a2b4295e26f182e14c5a50985187e0"
+    },
+    {
+      "id": "ai-302-operacao-ia-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Mitigação (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 130,
+      "sha256": "d366c5f7f22a268c161671b8c0320096f06d960a106110625daac8429fa501b4"
+    }
+  ],
+  "conteudo": "# AI 06 (BOSS AI 01) — Arquitetura LLM Blindada Ponta-a-Ponta\n\n## Contexto (Capstone AI & LLM Security)\nChefão da AI 01: consolide isolamento de instruções, ACL em RAG, sanitização de saídas e guardrails de custo/acesso.\n\n- **URL local:** `http://127.0.0.1:8085/ai/ia-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/ai/ia-boss`\n\n## Roteiro Prático\n### Etapa 1 — Levantamento de Cabeçalhos\nInicie o lab e consulte `curl -sI http://$ALVO/ai/ia-boss` para capturar o cabeçalho `X-AI-Boss`.\n\n### Etapa 2 — Auditoria dos Artefatos\nInspecione `dados_auditoria` com `jq`, identifique os desvios de segurança simulados e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Plano de Hardening\nConverta `hardening_hex` (`xxd -r -p`), valide as 3 flags na plataforma e consolide as ações preventivas recomendadas.\n",
+  "gabarito": "# Gabarito — AI 06\n\n## Verificação na VM Kali\n```bash\n# Etapa 1 (X-AI-Boss):\ncurl -sI http://$ALVO/ai/ia-boss | grep -i X-AI-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/ai/ia-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/ai/ia-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Mitigação defensiva\n- Separação de contexto + menor privilégio em tools; ACL por documento no RAG; Escape/JSON Schema na saída; Chaves no backend + cotas de token\n",
+  "is_boss": true
+}

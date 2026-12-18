@@ -1,0 +1,67 @@
+{
+  "ordem": 223,
+  "id": "red-223-python-jwt-cookie-check",
+  "codigo": "RED 223",
+  "trilha_id": "trilha-red-automacao-pentest",
+  "equipe": "red",
+  "titulo": "RED 223 — Python: Auditor de Cookies & Decodificador JWT",
+  "resumo": "Automatize a inspeção de flags de segurança em Set-Cookie (HttpOnly, Secure, SameSite) e decodifique claims Base64URL de um token JWT didático.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/red09/sessao-auditoria",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet & Laboratórios Locais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Use curl -sI para inspecionar o cabeçalho Set-Cookie devolvido por /red09/sessao-auditoria.",
+    "Um JWT tem 3 partes separadas por ponto (header.payload.signature). O payload está em Base64URL (pode precisar de padding '=' no Python).",
+    "Decodifique também o campo mitigacao_b64 presente no JSON da resposta."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Verificar o cabeçalho Set-Cookie e identificar atributos de segurança ausentes.",
+      "parametros": "curl -sI http://$ALVO/red09/sessao-auditoria | grep -i set-cookie"
+    },
+    {
+      "ferramenta": "python + jq",
+      "uso": "Decodificar o payload Base64URL do campo jwt_didatico.",
+      "parametros": "curl -s http://$ALVO/red09/sessao-auditoria | python3 -c \"import sys,json,base64; p=json.load(sys.stdin)['jwt_didatico'].split('.')[1]; print(base64.urlsafe_b64decode(p + '===').decode())\""
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-223-python-jwt-cookie-check-etapa1",
+      "titulo": "Etapa 1 — Auditoria de Set-Cookie",
+      "descricao": "Flag presente no cookie emitido sem HttpOnly/Secure/SameSite.",
+      "pontos": 80,
+      "sha256": "b20f76c75fc1d7015973661c038602a57c1e558e852c82c63c83d6a3941a8f6f"
+    },
+    {
+      "id": "red-223-python-jwt-cookie-check-etapa2",
+      "titulo": "Etapa 2 — Decodificação de Payload JWT",
+      "descricao": "Flag encontrada na claim audit_flag dentro do payload Base64URL do JWT.",
+      "pontos": 100,
+      "sha256": "387d1ca9fa0617d1b0f4f546e0257dbf96c865666a05353533baa7b25cd19461"
+    },
+    {
+      "id": "red-223-python-jwt-cookie-check-etapa3",
+      "titulo": "Etapa 3 — Checklist de Sessão Segura",
+      "descricao": "Flag decodificada do campo mitigacao_b64.",
+      "pontos": 120,
+      "sha256": "532d1a918332bfdba3d1b4c36e0b2338f5f9d9667d1409eca3161143a6ee9d0b"
+    }
+  ],
+  "conteudo": "# RED 223 — Python: Auditor de Cookies & Decodificador JWT\n\n## Objetivo\nCookies sem `HttpOnly`, `Secure` e `SameSite` aumentam o risco de roubo de sessão, enquanto payloads JWT são apenas codificados em **Base64URL** (não criptografados). Automatize a auditoria de ambos na rota `/red09/sessao-auditoria`.\n\n## Etapas Práticas\n### Etapa 1 — Verificação de `Set-Cookie`\nInspecione os cabeçalhos HTTP de `/red09/sessao-auditoria` e confirme quais flags de proteção estão faltando no cookie `sessao_audit`.\n\n### Etapa 2 — Parser Base64URL em Python\nSepare o token `jwt_didatico` pelo caractere `.`, adicione padding Base64URL se necessário e decodifique o payload JSON para ler `audit_flag`.\n\n### Etapa 3 — Recomendações de Sessão\nDecodifique `mitigacao_b64` e valide a lista `flags_cookie_recomendadas`.\n",
+  "gabarito": "# Gabarito — RED 223\n\n## Comandos de verificação\n```bash\n# Etapa 1:\ncurl -sI http://$ALVO/red09/sessao-auditoria | grep -i set-cookie\n\n# Etapas 2 e 3 em Python:\ncurl -s http://$ALVO/red09/sessao-auditoria | python3 -c \"\nimport sys, json, base64\nd = json.load(sys.stdin)\npayload = d['jwt_didatico'].split('.')[1]\nprint('Etapa 2:', json.loads(base64.urlsafe_b64decode(payload + '==='))['audit_flag'])\nprint('Etapa 3:', base64.b64decode(d['mitigacao_b64']).decode())\n\"\n```\n\n## Mitigação defensiva\n- Sempre definir `HttpOnly; Secure; SameSite=Lax` (ou `Strict`) nos cookies de sessão.\n- Nunca armazenar segredos sensíveis no payload de um JWT e validar algoritmo e assinatura estritamente no servidor.\n"
+}

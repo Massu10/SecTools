@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { UserPlus } from "lucide-react";
+import { PxUserPlus } from "../Common/PixelUiIcons";
 import AuthLayout from "./AuthLayout";
 import { api, setToken } from "../../api";
 
@@ -86,7 +86,7 @@ export default function RegisterPage({ onSuccess, onGoLogin }) {
         </div>
 
         <button className="btn btn-block" type="submit" disabled={loading}>
-          <UserPlus size={16} />
+          <PxUserPlus size={17} />
           {loading ? "Criando conta..." : "Criar conta e entrar"}
         </button>
       </form>

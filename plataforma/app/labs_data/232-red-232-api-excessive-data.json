@@ -1,0 +1,67 @@
+{
+  "ordem": 232,
+  "id": "red-232-api-excessive-data",
+  "codigo": "API 02",
+  "trilha_id": "trilha-red-api-security",
+  "equipe": "red",
+  "titulo": "API 02 — Exposição Excessiva de Propriedades em JSON",
+  "resumo": "Detecte campos internos e atributos de depuração vazados no payload JSON de uma API REST e defina um schema de resposta mínimo (DTO).",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/api-sec/usuarios-resposta",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório OWASP API (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Inspecione todo o payload JSON de /api-sec/usuarios-resposta com jq — nem sempre o frontend mostra todos os campos devolvidos pela API.",
+    "Observe o campo de depuração na raiz (_debug_flag) e os campos extras dentro de .usuarios[0].",
+    "Decodifique nota_interna_b64 e correcao_schema.schema_seguro_hex."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Listar todas as chaves retornadas no JSON para detectar propriedades excedentes.",
+      "parametros": "curl -s http://$ALVO/api-sec/usuarios-resposta | jq ."
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar os campos internos expostos e o token de correção do schema.",
+      "parametros": "curl -s http://$ALVO/api-sec/usuarios-resposta | jq -r '.usuarios[0].nota_interna_b64' | base64 -d"
+    }
+  ],
+  "flags": [
+    {
+      "id": "red-232-api-excessive-data-etapa1",
+      "titulo": "Etapa 1 — Campo de Debug Exposto",
+      "descricao": "Flag encontrada diretamente no campo _debug_flag da resposta JSON.",
+      "pontos": 70,
+      "sha256": "a9fe439e0685bbf4eabd522ad726057fe42a12714a18826fb8a7ee3503dd9bb1"
+    },
+    {
+      "id": "red-232-api-excessive-data-etapa2",
+      "titulo": "Etapa 2 — Atributo Interno Vazado",
+      "descricao": "Flag decodificada de usuarios[0].nota_interna_b64.",
+      "pontos": 90,
+      "sha256": "7fc5a04fff227c6fd9821662acddb80c454b0f3b47ecdfa17cc7aee895025866"
+    },
+    {
+      "id": "red-232-api-excessive-data-etapa3",
+      "titulo": "Etapa 3 — Schema Mínimo (DTO)",
+      "descricao": "Flag decodificada de correcao_schema.schema_seguro_hex.",
+      "pontos": 100,
+      "sha256": "7ac3cd4d4bc9139b954e599e7e1a4385b0020bc207e39396fd5b21f0329515a0"
+    }
+  ],
+  "conteudo": "# API 02 — Exposição Excessiva de Propriedades em JSON\n\n## Cenário (Red 10 · Segurança de APIs)\nSerializar diretamente objetos do banco de dados na resposta HTTP expõe campos internos que o cliente nunca deveria receber.\n\n## Etapas Práticas\n1. Consulte `/api-sec/usuarios-resposta` e identifique o campo `_debug_flag`.\n2. Compare os atributos retornados em `usuarios[0]` com `campos_publicos_permitidos` e decodifique `nota_interna_b64`.\n3. Decodifique `schema_seguro_hex` e revise o uso de DTOs / `response_model` explícitos.\n",
+  "gabarito": "# Gabarito — API 02\n\n```bash\ncurl -s http://$ALVO/api-sec/usuarios-resposta | jq -r '._debug_flag'\ncurl -s http://$ALVO/api-sec/usuarios-resposta | jq -r '.usuarios[0].nota_interna_b64' | base64 -d; echo\ncurl -s http://$ALVO/api-sec/usuarios-resposta | jq -r '.correcao_schema.schema_seguro_hex' | xxd -r -p; echo\n```\n"
+}

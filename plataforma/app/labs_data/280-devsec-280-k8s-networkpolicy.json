@@ -1,0 +1,72 @@
+{
+  "ordem": 280,
+  "id": "devsec-280-k8s-networkpolicy",
+  "codigo": "DEVSEC 280",
+  "trilha_id": "trilha-devsec-k8s-iac",
+  "equipe": "devsecops",
+  "titulo": "DEVSEC 280 — Microssegmentação Kubernetes com NetworkPolicy",
+  "resumo": "Avalie a comunicação irrestrita entre pods de diferentes namespaces e desenhe política default-deny com regras explícitas.",
+  "modo": "Especialista",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/devsec03/k8s-netpol",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Simulador DevSecOps K8s & IaC (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/devsec03/k8s-netpol (observe X-DevSec03-NetPol).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/devsec03/k8s-netpol | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-DevSec03-NetPol na rota /devsec03/k8s-netpol.",
+      "parametros": "curl -sI http://$ALVO/devsec03/k8s-netpol | grep -i X-DevSec03-NetPol"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/devsec03/k8s-netpol | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/devsec03/k8s-netpol | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "devsec-280-k8s-networkpolicy-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-DevSec03-NetPol da rota /devsec03/k8s-netpol.",
+      "pontos": 90,
+      "sha256": "c9bc9798d167e361cffe063c091bf847f896b337c4cb95e462dda5610b9e25bd"
+    },
+    {
+      "id": "devsec-280-k8s-networkpolicy-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 110,
+      "sha256": "6b5734f2bb3f1581edf541fcbc69e16501adfb493592319c58467c9f393b982e"
+    },
+    {
+      "id": "devsec-280-k8s-networkpolicy-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 140,
+      "sha256": "e6916360ee8354dcd3c6a1fb267b32030bd8f35dc28dfc6dd4e4c13650469cf9"
+    }
+  ],
+  "conteudo": "# DEVSEC 280 — Microssegmentação Kubernetes com NetworkPolicy\n\n## Cenário (Segmentação Kubernetes)\nAvalie a comunicação irrestrita entre pods de diferentes namespaces e desenhe política default-deny com regras explícitas.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/devsec03/k8s-netpol`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/devsec03/k8s-netpol`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/devsec03/k8s-netpol` com `curl -sI` para coletar `X-DevSec03-NetPol`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — DEVSEC 280\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-DevSec03-NetPol):\ncurl -sI http://$ALVO/devsec03/k8s-netpol | grep -i X-DevSec03-NetPol\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/devsec03/k8s-netpol | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/devsec03/k8s-netpol | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Aplicar NetworkPolicy default-deny de ingress/egress e liberar apenas tráfego entre rótulos autorizados.\n"
+}

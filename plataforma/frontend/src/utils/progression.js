@@ -1,5 +1,7 @@
+import { DIVISION_IDS } from "./divisions";
+
 /**
- * Calcula o estado de desbloqueio sequencial das trilhas por equipe (red / blue).
+ * Calcula o estado de desbloqueio sequencial das trilhas por equipe.
  * A 1ª trilha de cada divisão começa desbloqueada; cada trilha seguinte exige 100%
  * dos labs da trilha anterior concluídos.
  */
@@ -7,7 +9,7 @@ export function calcularProgressoTrilhas(trilhas = [], labs = [], concluidosInpu
   const concluidos = concluidosInput instanceof Set ? concluidosInput : new Set(concluidosInput || []);
   const mapa = {};
 
-  ["red", "blue", "purple", "devsecops", "osint", "crypto"].forEach((equipe) => {
+  DIVISION_IDS.forEach((equipe) => {
     const grupo = trilhas.filter((t) => (t.equipe || "red") === equipe);
     let anteriorDesbloqueada = true;
     let anteriorConcluida = true;

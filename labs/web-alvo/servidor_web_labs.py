@@ -16,6 +16,19 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
+def _b64(texto: str) -> str:
+    return base64.b64encode(texto.encode("utf-8")).decode("ascii")
+
+
+def _b64url(obj: dict[str, Any]) -> str:
+    bruto = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return base64.urlsafe_b64encode(bruto).decode("ascii").rstrip("=")
+
+
+def _hex(texto: str) -> str:
+    return texto.encode("utf-8").hex()
+
+
 # Rotas didáticas temáticas por categoria de análise web (100% read-only e sintéticas)
 PAGINAS_HTML: dict[str, dict[str, Any]] = {
     "/": {
@@ -746,7 +759,523 @@ ROTAS_TEXTO: dict[str, tuple[str, str]] = {
         "  Uso: ./validador_lab <chave>\n"
         "  Acesso autorizado no laboratorio!\n",
     ),
+    # ===== Rotas Red 09 — Automação Defensiva & Auditoria (Bash & Python) =====
+    "/red09/headers-alvo": (
+        "text/plain; charset=utf-8",
+        "# Auditoria de Cabecalhos HTTP — Red 09 (LAB 221)\n"
+        "ROTA_ALVO: /red09/headers-alvo\n"
+        "CABECALHOS_AUSENTES: Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options\n"
+        f"NOTA_AUDITORIA_B64: {_b64('FLAG{red09_b64_parse_221}')}\n"
+        f"HARDENING_TOKEN_HEX: {_hex('FLAG{red09_hardening_221}')}\n"
+        "RECOMENDACAO: Remover Server/X-Powered-By e aplicar headers de seguranca no proxy reverso.\n",
+    ),
+    "/red09/inventario-servicos": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "ambiente": "amanhecer-intranet-staging",
+                "resumo": {
+                    "total_servicos": 4,
+                    "checkpoint_inicial": "FLAG{red09_json_inv_222}",
+                },
+                "servicos": [
+                    {"nome": "portal-principal", "porta": 8085, "exposto": True, "autenticacao": True, "versao": "2.4.1"},
+                    {"nome": "metrics-interno", "porta": 9100, "exposto": False, "autenticacao": True, "versao": "1.8.0"},
+                    {
+                        "nome": "painel-diagnostico-legado",
+                        "porta": 8099,
+                        "exposto": True,
+                        "autenticacao": False,
+                        "versao": "0.9-deprecated",
+                        "etiqueta_b64": _b64("FLAG{red09_exposed_svc_222}"),
+                    },
+                    {"nome": "db-relatorios", "porta": 5432, "exposto": False, "autenticacao": True, "versao": "16.4"},
+                ],
+                "politica_revisao": {
+                    "acao": "Desativar painel-diagnostico-legado ou restringir a 127.0.0.1 com autenticacao",
+                    "token_hex": _hex("FLAG{red09_py_audit_222}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/red09/sessao-auditoria": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "cenario": "Auditoria de Cookies e JWT — Red 09 (LAB 223)",
+                "observacao": "Verifique o header Set-Cookie desta resposta com curl -i e decodifique o payload do JWT abaixo.",
+                "jwt_didatico": (
+                    _b64url({"alg": "HS256", "typ": "JWT", "kid": "audit-key-223"})
+                    + "."
+                    + _b64url(
+                        {
+                            "sub": "auditor_red09",
+                            "role": "readonly",
+                            "env": "staging",
+                            "audit_flag": "FLAG{red09_jwt_decode_223}",
+                        }
+                    )
+                    + ".assinatura_didatica_local"
+                ),
+                "mitigacao_b64": _b64("FLAG{red09_sessao_segura_223}"),
+                "flags_cookie_recomendadas": ["HttpOnly", "Secure", "SameSite=Lax"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/red09/manifesto-hashes": (
+        "text/plain; charset=utf-8",
+        "# MANIFESTO DE INTEGRIDADE SHA-256 — RED 09 (LAB 224)\n"
+        "# CHECKPOINT: FLAG{red09_manifesto_224}\n"
+        "arquivo=portal-v2.tar.gz | status=OK | sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n"
+        "arquivo=api-gateway.tar.gz | status=OK | sha256=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\n"
+        f"arquivo=worker-jobs.tar.gz | status=DIVERGENTE | evidencia_b64={_b64('FLAG{red09_sha256_mismatch_224}')}\n"
+        f"ASSINATURA_HEX: {_hex('FLAG{red09_integridade_224}')}\n",
+    ),
+    "/red09/relatorio-boss": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "missao": "BOSS Red 09 — Pipeline de Auditoria Automatizada",
+                "rotas_correlacionadas": [
+                    "/red09/headers-alvo",
+                    "/red09/inventario-servicos",
+                    "/red09/sessao-auditoria",
+                    "/red09/manifesto-hashes",
+                ],
+                "achados_criticos": [
+                    "Headers de seguranca ausentes no proxy",
+                    "Servico painel-diagnostico-legado exposto sem autenticacao",
+                    "Cookie de sessao sem HttpOnly/Secure/SameSite",
+                    "Artefato worker-jobs.tar.gz com integridade divergente",
+                ],
+                "evidencia_correlacao_b64": _b64("FLAG{red09_boss_script_225}"),
+                "fechamento_hex": _hex("FLAG{red09_boss_automacao_225}"),
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    # ===== Rotas Cloud Security — Divisão Cloud (IAM, Buckets, IMDS, Logs, Boss) =====
+    "/cloud/iam-policy": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "conta_ficticia": "amanhecer-cloud-lab",
+                "role_auditada": "role-relatorios-app",
+                "policy_document": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Sid": "LeituraRelatoriosNormal",
+                            "Effect": "Allow",
+                            "Action": ["s3:GetObject"],
+                            "Resource": "arn:cloud:s3:::amanhecer-relatorios-privado/*",
+                        },
+                        {
+                            "Sid": "PermissaoExcessivaAuditoria",
+                            "Effect": "Allow",
+                            "Action": "*",
+                            "Resource": "*",
+                            "Condition": {},
+                            "AuditTagB64": _b64("FLAG{cloud01_wildcard_226}"),
+                        },
+                    ],
+                },
+                "recomendacao": {
+                    "principio": "Menor Privilegio + exigir MFA em acoes administrativas",
+                    "least_privilege_hex": _hex("FLAG{cloud01_iam_hardened_226}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/cloud/bucket-audit": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "servico": "ObjectStorage-Simulado",
+                "bucket_exposto": {
+                    "nome": "amanhecer-backups-staging",
+                    "acl": "public-read",
+                    "block_public_access": False,
+                    "criptografia_repouso": False,
+                    "versionamento": False,
+                    "marcador": "FLAG{cloud02_bucket_acl_227}",
+                },
+                "objetos": [
+                    {"chave": "publico/logo.png", "publico": False, "tamanho_kb": 42},
+                    {
+                        "chave": "backups/config-staging.json",
+                        "publico": True,
+                        "tamanho_kb": 18,
+                        "conteudo_b64": _b64("FLAG{cloud02_public_obj_227}"),
+                    },
+                ],
+                "remediacao": {
+                    "acoes": [
+                        "Ativar Block Public Access na conta e no bucket",
+                        "Habilitar criptografia SSE-KMS e versionamento",
+                    ],
+                    "bloqueio_publico_hex": _hex("FLAG{cloud02_storage_lock_227}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/cloud/imds-simulado": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "servico": "Instance-Metadata-Simulator (Didatico)",
+                "versao_ativa": "IMDSv1 (sem exigencia de token de sessao)",
+                "hop_limit_atual": 2,
+                "risco": "Sem IMDSv2 (HttpTokens=required), requisicoes SSRF podem consultar metadados da instancia.",
+                "simulado_iam_role": {
+                    "role": "ec2-app-readonly-demo",
+                    "credenciais_reais": False,
+                    "nota_b64": _b64("FLAG{cloud03_imdsv2_token_228}"),
+                },
+                "hardening_recomendado": {
+                    "HttpTokens": "required",
+                    "HttpPutResponseHopLimit": 1,
+                    "hardening_hop_limit_hex": _hex("FLAG{cloud03_metadata_safe_228}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/cloud/audit-trail": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "trilha": "Amanhecer-CloudAuditTrail",
+                "regiao_padrao": "sa-east-1",
+                "eventos": [
+                    {
+                        "ts": "2026-12-18T01:10:00Z",
+                        "usuario": "deploy-ci",
+                        "regiao": "sa-east-1",
+                        "eventName": "GetObject",
+                        "status": "OK",
+                    },
+                    {
+                        "ts": "2026-12-18T01:14:22Z",
+                        "usuario": "svc-legado",
+                        "regiao": "us-east-1",
+                        "eventName": "StopLogging",
+                        "status": "ALERTA_CRITICO",
+                        "trace_flag": "FLAG{cloud04_trail_stop_229}",
+                    },
+                    {
+                        "ts": "2026-12-18T01:15:09Z",
+                        "usuario": "svc-legado",
+                        "regiao": "us-east-1",
+                        "eventName": "AttachRolePolicy",
+                        "policy": "AdministratorAccess",
+                        "status": "ALERTA_CRITICO",
+                        "detalhe_b64": _b64("FLAG{cloud04_role_alert_229}"),
+                    },
+                ],
+                "resumo_resposta": {
+                    "acoes": [
+                        "Reativar trilha multi-regiao com validacao de integridade",
+                        "Revogar sessoes da conta svc-legado e remover policy excessiva",
+                    ],
+                    "remediacao_hex": _hex("FLAG{cloud04_soc_cloud_229}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/cloud/operacao-boss": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "missao": "BOSS Cloud 01 — Operacao Nuvem Segura",
+                "resumo_incidente": "Correlacao de IAM permissivo, bucket publico, IMDSv1 ativo e tentativa de desativacao de logs.",
+                "fontes_correlacionadas": [
+                    "/cloud/iam-policy",
+                    "/cloud/bucket-audit",
+                    "/cloud/imds-simulado",
+                    "/cloud/audit-trail",
+                ],
+                "trilha_evidencia_b64": _b64("FLAG{cloud05_boss_iam_s3_230}"),
+                "selamento_nuvem_hex": _hex("FLAG{cloud05_boss_nuvem_230}"),
+                "checklist_hardening": [
+                    "Eliminar wildcard Action:* / Resource:*",
+                    "Ativar Block Public Access e SSE-KMS",
+                    "Forcar IMDSv2 com hop_limit=1",
+                    "Proteger Cloud Audit Trail com SCP contra StopLogging",
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    # ===== Rotas Red 10 — Segurança de APIs REST & GraphQL (OWASP API) =====
+    "/api-sec/perfil-auditoria": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "cenario": "Auditoria de Autorizacao por Objeto (OWASP API)",
+                "usuario_autenticado": {"id": 104, "apelido": "analista_lab"},
+                "registro_auditoria": {
+                    "recurso_solicitado": "/api/v1/faturas/105",
+                    "dono_do_recurso": 105,
+                    "verificacao_dono_ativa": False,
+                    "diagnostico": "API aceitou ID sequencial sem validar se recurso pertence ao usuario autenticado.",
+                    "evidencia_b64": _b64("FLAG{api01_owner_check_231}"),
+                },
+                "mitigacao": {
+                    "controle": "Validar ownership no servidor a partir do token de sessao + usar UUIDs",
+                    "mitigacao_uuid_hex": _hex("FLAG{api01_access_control_231}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/api-sec/usuarios-resposta": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "endpoint_auditado": "GET /api/v1/equipe",
+                "_debug_flag": "FLAG{api02_overexpose_232}",
+                "usuarios": [
+                    {
+                        "id": "u-01",
+                        "nome": "Clara Mendes",
+                        "cargo": "AppSec",
+                        "campo_indevido_interno": "role_admin_flag=false",
+                        "nota_interna_b64": _b64("FLAG{api02_dto_filter_232}"),
+                    }
+                ],
+                "correcao_schema": {
+                    "campos_publicos_permitidos": ["id", "nome", "cargo"],
+                    "schema_seguro_hex": _hex("FLAG{api02_minimal_json_232}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/api-sec/graphql-audit": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "missao": "BOSS Red 10 — Auditoria de API GraphQL & Rate Limit",
+                "configuracao_atual": {
+                    "introspection_enabled": True,
+                    "max_query_depth": None,
+                    "rate_limit_rpm": None,
+                },
+                "schema_achado_b64": _b64("FLAG{api03_boss_depth_233}"),
+                "hardening_api_hex": _hex("FLAG{api03_boss_api_sec_233}"),
+                "controles_recomendados": [
+                    "Desabilitar introspeccao em producao",
+                    "Limitar profundidade e complexidade das queries",
+                    "Aplicar rate limit por token/IP e autenticacao em resolvers",
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    # ===== Rotas Blue 08 — Análise Estática Segura & Triagem de Artefatos =====
+    "/blue08/artefato-binario": (
+        "text/plain; charset=utf-8",
+        "# RELATORIO DE ANALISE ESTATICA SEGURA — BLUE 08 (LAB 234)\n"
+        "ARQUIVO_ANALISADO: relatorio_mensal.pdf.bin (amostra 100% sintetica)\n"
+        "EXTENSAO_DECLARADA: .pdf\n"
+        "MAGIC_BYTES_REAIS: 7f 45 4c 46 02 01 01 00 (ELF 64-bit — divergente da extensao .pdf)\n"
+        "HEADER_CHECK: FLAG{blue08_magic_bytes_234}\n"
+        f"STRING_EXTRAIDA_HEX: {_hex('FLAG{blue08_static_str_234}')}\n"
+        f"VEREDITO_ANALISTA_B64: {_b64('FLAG{blue08_safe_triage_234}')}\n"
+        "REGRA_DE_OURO: Nunca execute amostras desconhecidas; inspecione magic bytes, strings e hashes em ambiente isolado.\n",
+    ),
+    "/blue08/triagem-amostras": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "lote_triagem": {
+                    "id": "LOTE-2026-12",
+                    "checkpoint": "FLAG{blue08_sig_match_235}",
+                },
+                "amostras": [
+                    {
+                        "nome": "script_backup_oficial.sh",
+                        "classificacao": "benigno_verificado",
+                        "assinatura_confiavel": True,
+                        "motivo": "Hash consta no manifesto de releases assinadas",
+                    },
+                    {
+                        "nome": "atualizador_fatura_temp.bin",
+                        "classificacao": "suspeito_sintetico",
+                        "assinatura_confiavel": False,
+                        "padroes_detectados": ["extensao_divergente", "dominio_nao_autorizado"],
+                        "indicador_b64": _b64("FLAG{blue08_fp_filter_235}"),
+                    },
+                ],
+                "orientacao_defensiva": {
+                    "pratica": "Combinar multiplos indicadores e lista de hashes confiaveis para reduzir falsos positivos",
+                    "veredito_hex": _hex("FLAG{blue08_triage_ok_235}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/blue08/operacao-triagem-boss": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "missao": "BOSS Blue 08 — Triagem, Correlacao & Contencao de Artefato",
+                "artefatos_relacionados": [
+                    "/blue08/artefato-binario",
+                    "/blue08/triagem-amostras",
+                    "/api/v1/logs-json",
+                ],
+                "correlacao_b64": _b64("FLAG{blue08_boss_timeline_236}"),
+                "contencao_hex": _hex("FLAG{blue08_boss_defesa_236}"),
+                "etapas_resposta": [
+                    "Isolar o host afetado da rede corporativa",
+                    "Bloquear o hash SHA-256 do artefato nos endpoints",
+                    "Revisar contas e logs no intervalo do incidente",
+                    "Documentar licoes aprendidas e melhorar controles preventivos",
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    # ===== Rotas de Reforço / Capstones das Trilhas Existentes (Red 05, Blue 05, Blue 03) =====
+    "/reforco/appsec-cors-csp": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "missao": "BOSS Red 05 (AppSec) — Auditoria de CORS, CSP & Isolamento",
+                "achados": {
+                    "cors_atual": "Access-Control-Allow-Origin: *",
+                    "csp_atual": "ausente",
+                    "x_frame_options": "ausente",
+                },
+                "politica_csp_b64": _b64("FLAG{appsec07_csp_238}"),
+                "hardening_web_hex": _hex("FLAG{appsec07_boss_web_238}"),
+                "recomendacao": "Definir allowlist explicita de origens no CORS, CSP restritiva e X-Frame-Options: DENY.",
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
+    "/reforco/linux-auditoria": (
+        "text/plain; charset=utf-8",
+        "# SNAPSHOT DE AUDITORIA LINUX — BOSS BLUE 05 (LAB 239)\n"
+        "SNAPSHOT_ID: FLAG{linux07_perms_239}\n"
+        "PERMISSOES_EXPOSTAS: -rwxrwxrwx /opt/scripts/rotina-backup.sh (modo 0777 - corrigir para 0750 root:ops)\n"
+        "CRON_TAB_OBSERVADO: */15 * * * * root /opt/scripts/rotina-backup.sh\n"
+        f"CRON_AUDIT_B64: {_b64('FLAG{linux07_cron_239}')}\n"
+        "SSH_CONFIG_ATUAL: PermitRootLogin yes | PasswordAuthentication yes (corrigir para no + chaves Ed25519)\n"
+        f"SSH_HARDEN_HEX: {_hex('FLAG{linux07_boss_forense_239}')}\n",
+    ),
+    "/reforco/rede-tls-dns": (
+        "application/json; charset=utf-8",
+        json.dumps(
+            {
+                "missao": "BOSS Blue 03 — Auditoria de TLS, DNS & Regras de Firewall",
+                "tls_observado": {"protocolo": "TLSv1.0/TLSv1.1 habilitados", "recomendado": "Somente TLSv1.2 e TLSv1.3"},
+                "dns_auditoria": {
+                    "dominio": "amanhecer.local",
+                    "spf": "v=spf1 ip4:172.29.0.30 -all",
+                    "dmarc": "v=DMARC1; p=reject",
+                    "dns_registro_b64": _b64("FLAG{rede07_dns_240}"),
+                },
+                "firewall_egress": {
+                    "regra_atual": "ALLOW ANY -> ANY",
+                    "correcao": "Politica default-deny com liberacao apenas de portas necessarias",
+                    "firewall_regra_hex": _hex("FLAG{rede07_boss_pacotes_240}"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+    ),
 }
+
+# Cabeçalhos HTTP adicionais retornados em rotas específicas de auditoria (curl -i)
+ROTAS_HEADERS: dict[str, dict[str, str]] = {
+    "/red09/headers-alvo": {
+        "Server": "Amanhecer-LegacyProxy/1.2",
+        "X-Powered-By": "LabHTTP-Demo",
+        "X-Audit-Stage1": "FLAG{red09_bash_header_221}",
+    },
+    "/red09/sessao-auditoria": {
+        "Server": "Amanhecer-WebLab/2.1",
+        "Set-Cookie": "sessao_audit=FLAG{red09_cookie_flags_223}; Path=/",
+    },
+    "/red09/relatorio-boss": {
+        "Server": "Amanhecer-WebLab/2.1",
+        "X-Boss-Phase1": "FLAG{red09_boss_coleta_225}",
+    },
+    "/cloud/iam-policy": {
+        "Server": "Amanhecer-CloudLab/1.0",
+        "X-Cloud-Account": "FLAG{cloud01_iam_scope_226}",
+    },
+    "/cloud/imds-simulado": {
+        "Server": "Amanhecer-MetadataSim/1.0",
+        "X-Metadata-Mode": "IMDSv1-Legacy-Warning | FLAG{cloud03_imds_detect_228}",
+    },
+    "/cloud/operacao-boss": {
+        "Server": "Amanhecer-CloudLab/1.0",
+        "X-Cloud-Incident": "FLAG{cloud05_boss_triage_230}",
+    },
+    "/api-sec/perfil-auditoria": {
+        "Server": "Amanhecer-APILab/1.0",
+        "X-API-Audit": "FLAG{api01_bola_review_231}",
+    },
+    "/api-sec/graphql-audit": {
+        "Server": "Amanhecer-GraphQLLab/1.0",
+        "X-GraphQL-Introspection": "enabled-in-staging | FLAG{api03_boss_gql_233}",
+    },
+    "/blue08/operacao-triagem-boss": {
+        "Server": "Amanhecer-BlueLab/1.0",
+        "X-Blue-Case": "FLAG{blue08_boss_case_236}",
+    },
+    "/reforco/appsec-cors-csp": {
+        "Server": "Amanhecer-AppSecLab/1.0",
+        "Access-Control-Allow-Origin": "*",
+        "X-AppSec-Boss": "FLAG{appsec07_cors_238}",
+    },
+    "/reforco/rede-tls-dns": {
+        "Server": "Amanhecer-NetLab/1.0",
+        "X-Net-Audit": "FLAG{rede07_tls_240}",
+    },
+}
+
+try:
+    from rotas_expansao import construir_rotas_expansao
+
+    _rotas_extra, _headers_extra = construir_rotas_expansao()
+    ROTAS_TEXTO.update(_rotas_extra)
+    ROTAS_HEADERS.update(_headers_extra)
+except ImportError:
+    pass
+
+try:
+    from rotas_novas_divisoes import construir_rotas_novas_divisoes
+
+    _rotas_div, _headers_div = construir_rotas_novas_divisoes()
+    ROTAS_TEXTO.update(_rotas_div)
+    ROTAS_HEADERS.update(_headers_div)
+except ImportError:
+    pass
 
 EMAILS_SIMULADOS: list[dict[str, Any]] = [
     {
@@ -935,7 +1464,10 @@ class WebLabHandler(BaseHTTPRequestHandler):
 
         if path in ROTAS_TEXTO:
             ctype, txt = ROTAS_TEXTO[path]
-            self._responder(200, ctype, txt.encode("utf-8"), {"Server": "Amanhecer-WebLab/2.1"})
+            hdrs = {"Server": "Amanhecer-WebLab/2.1"}
+            if path in ROTAS_HEADERS:
+                hdrs.update(ROTAS_HEADERS[path])
+            self._responder(200, ctype, txt.encode("utf-8"), hdrs)
             return
 
         if path in PAGINAS_HTML:

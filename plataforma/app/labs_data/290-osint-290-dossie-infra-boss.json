@@ -1,0 +1,73 @@
+{
+  "ordem": 290,
+  "id": "osint-290-dossie-infra-boss",
+  "codigo": "OSINT 290",
+  "trilha_id": "trilha-osint-documentos-infra",
+  "equipe": "osint",
+  "titulo": "OSINT 290 (BOSS OSINT 03) — Dossiê Final de Superfície & Mitigação",
+  "resumo": "Chefão da OSINT 03: correlacione certificados SAN, metadados de documentos, ativos esquecidos e terceiros em um relatório definitivo.",
+  "modo": "Avançado",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/osint03/dossie-final-boss",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Intranet OSINT & Metadados (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Copie o endereço Alvo (Kali) no topo e consulte os cabeçalhos HTTP com: curl -sI http://$ALVO/osint03/dossie-final-boss (observe X-OSINT03-Boss).",
+    "Visualize os dados de auditoria com curl -s http://$ALVO/osint03/dossie-final-boss | jq . e decodifique evidencia_b64 via base64 -d.",
+    "Decodifique hardening_hex usando xxd -r -p (ou bytes.fromhex em Python) e revise as recomendações defensivas."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + grep",
+      "uso": "Inspecionar cabeçalhos HTTP e capturar X-OSINT03-Boss na rota /osint03/dossie-final-boss.",
+      "parametros": "curl -sI http://$ALVO/osint03/dossie-final-boss | grep -i X-OSINT03-Boss"
+    },
+    {
+      "ferramenta": "jq + base64",
+      "uso": "Extrair e decodificar evidencia_b64 do JSON retornado.",
+      "parametros": "curl -s http://$ALVO/osint03/dossie-final-boss | jq -r '.evidencia_b64' | base64 -d"
+    },
+    {
+      "ferramenta": "xxd / python",
+      "uso": "Converter hardening_hex de hexadecimal para texto legível.",
+      "parametros": "curl -s http://$ALVO/osint03/dossie-final-boss | jq -r '.hardening_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "osint-290-dossie-infra-boss-etapa1",
+      "titulo": "Etapa 1 — Coleta de Cabeçalho & Contexto",
+      "descricao": "Flag obtida no cabeçalho HTTP X-OSINT03-Boss da rota /osint03/dossie-final-boss.",
+      "pontos": 100,
+      "sha256": "c78649e9879adbf5e47423a6ff4b63950aa33f962c9aeb2b6cb614a85164802e"
+    },
+    {
+      "id": "osint-290-dossie-infra-boss-etapa2",
+      "titulo": "Etapa 2 — Análise Técnica (Base64)",
+      "descricao": "Flag decodificada do campo evidencia_b64 após revisar dados_auditoria.",
+      "pontos": 120,
+      "sha256": "a1ed1316e93f386876bbc3812262665c180642498c056db055c04e89e050c3b1"
+    },
+    {
+      "id": "osint-290-dossie-infra-boss-etapa3",
+      "titulo": "Etapa 3 — Hardening & Fechamento (Hex)",
+      "descricao": "Flag final decodificada do campo hardening_hex.",
+      "pontos": 150,
+      "sha256": "04917078bc56fa423837d53feed41559c39242c8af78d08a1b7d8d58907b92c4"
+    }
+  ],
+  "conteudo": "# OSINT 290 (BOSS OSINT 03) — Dossiê Final de Superfície & Mitigação\n\n## Cenário (Capstone OSINT 03)\nChefão da OSINT 03: correlacione certificados SAN, metadados de documentos, ativos esquecidos e terceiros em um relatório definitivo.\n\n- **Recurso na rede local:** `http://127.0.0.1:8085/osint03/dossie-final-boss`\n- **Na VM Kali:** `export ALVO=<IP_E_PORTA_DO_TOPO>` e consulte `http://$ALVO/osint03/dossie-final-boss`\n\n## Etapas Práticas\n### Etapa 1 — Inspeção de Cabeçalhos\nInicie o laboratório e verifique os cabeçalhos HTTP de `/osint03/dossie-final-boss` com `curl -sI` para coletar `X-OSINT03-Boss`.\n\n### Etapa 2 — Análise dos Dados de Auditoria\nExamine o objeto `dados_auditoria` com `jq` ou `python3`, identifique o desvio de segurança descrito e decodifique `evidencia_b64` (`base64 -d`).\n\n### Etapa 3 — Mitigação & Validação Final\nDecodifique `hardening_hex` (`xxd -r -p`), submeta as 3 flags e revise os controles defensivos recomendados.\n",
+  "gabarito": "# Gabarito — OSINT 290\n\n## Comandos de verificação na VM Kali\n```bash\n# Etapa 1 (X-OSINT03-Boss):\ncurl -sI http://$ALVO/osint03/dossie-final-boss | grep -i X-OSINT03-Boss\n\n# Etapa 2 (evidencia_b64):\ncurl -s http://$ALVO/osint03/dossie-final-boss | jq -r '.evidencia_b64' | base64 -d; echo\n\n# Etapa 3 (hardening_hex):\ncurl -s http://$ALVO/osint03/dossie-final-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n\n## Recomendação defensiva\n- Descomissionar homolog-2024; Limpar metadados de docs; Remover fornecedor inativo do SPF\n",
+  "is_boss": true
+}

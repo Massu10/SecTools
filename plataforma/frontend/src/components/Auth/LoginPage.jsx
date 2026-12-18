@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LogIn } from "lucide-react";
+import { PxLogIn } from "../Common/PixelUiIcons";
 import AuthLayout from "./AuthLayout";
 import { api, setToken } from "../../api";
 
@@ -54,7 +54,7 @@ export default function LoginPage({ onSuccess, onGoRegister, onGoForgot }) {
         </div>
 
         <button className="btn btn-block" type="submit" disabled={loading}>
-          <LogIn size={16} />
+          <PxLogIn size={17} />
           {loading ? "Entrando..." : "Entrar"}
         </button>
       </form>

@@ -1,0 +1,67 @@
+{
+  "ordem": 235,
+  "id": "blue-235-regras-assinatura",
+  "codigo": "BLUE 235",
+  "trilha_id": "trilha-blue-yara-artefatos",
+  "equipe": "blue",
+  "titulo": "BLUE 235 — Triagem por Assinaturas & Redução de Falsos Positivos",
+  "resumo": "Compare amostras benignas assinadas e uma amostra sintética suspeita para estruturar critérios de triagem com baixo índice de falsos positivos.",
+  "modo": "Intermediário+",
+  "como_rodar": {
+    "resumo": "Clique em Iniciar Lab para subir o ambiente isolado e liberar a porta 8085 para sua VM Kali.",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "alvo_host": "web-labs",
+    "alvo_ip": "web-labs (172.29.0.30:8085)",
+    "url_local": "http://127.0.0.1:8085/blue08/triagem-amostras",
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Laboratório Análise Estática (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Visualize /blue08/triagem-amostras com jq e observe a diferença entre assinatura_confiavel true e false.",
+    "Filtre a amostra com classificacao == 'suspeito_sintetico' para decodificar indicador_b64.",
+    "Decodifique orientacao_defensiva.veredito_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl + jq",
+      "uso": "Separar amostras confiáveis das suspeitas no lote de triagem.",
+      "parametros": "curl -s http://$ALVO/blue08/triagem-amostras | jq '.amostras[] | select(.assinatura_confiavel == false)'"
+    },
+    {
+      "ferramenta": "base64 + xxd",
+      "uso": "Decodificar o indicador suspeito e o veredito final.",
+      "parametros": "curl -s http://$ALVO/blue08/triagem-amostras | jq -r '.orientacao_defensiva.veredito_hex' | xxd -r -p"
+    }
+  ],
+  "flags": [
+    {
+      "id": "blue-235-regras-assinatura-etapa1",
+      "titulo": "Etapa 1 — Abertura do Lote de Triagem",
+      "descricao": "Flag encontrada em lote_triagem.checkpoint.",
+      "pontos": 70,
+      "sha256": "b37deff0ba17b22c4c527f68792b6253ba8b3b333e7c4c277601743ef49663c0"
+    },
+    {
+      "id": "blue-235-regras-assinatura-etapa2",
+      "titulo": "Etapa 2 — Isolamento de Amostra Suspeita",
+      "descricao": "Flag decodificada de indicador_b64 na amostra sem assinatura confiável.",
+      "pontos": 90,
+      "sha256": "19234dbae8c948d9ae29388d3e43526ba35a39bdb3eb2bf90368f944f95783de"
+    },
+    {
+      "id": "blue-235-regras-assinatura-etapa3",
+      "titulo": "Etapa 3 — Critério Anti-Falso-Positivo",
+      "descricao": "Flag decodificada de orientacao_defensiva.veredito_hex.",
+      "pontos": 100,
+      "sha256": "b872309a10cae9463efb5eff5ba2b074b67899a55ddbfcee759c9052942ceb4e"
+    }
+  ],
+  "conteudo": "# BLUE 235 — Triagem por Assinaturas & Redução de Falsos Positivos\n\n## Cenário (Blue 08 · Detecção Defensiva)\nUma regra de detecção eficiente não depende de um único texto genérico: ela combina múltiplos indicadores e cruza resultados contra listas de hashes/assinaturas oficiais para evitar falsos positivos.\n\n## Etapas Práticas\n1. Consulte `/blue08/triagem-amostras` e colete `lote_triagem.checkpoint`.\n2. Filtre a amostra com `assinatura_confiavel: false` e decodifique `indicador_b64`.\n3. Decodifique `veredito_hex` e consolide o fluxo de validação de assinaturas.\n",
+  "gabarito": "# Gabarito — BLUE 235\n\n```bash\ncurl -s http://$ALVO/blue08/triagem-amostras | jq -r '.lote_triagem.checkpoint'\ncurl -s http://$ALVO/blue08/triagem-amostras | jq -r '.amostras[] | select(.assinatura_confiavel==false) | .indicador_b64' | base64 -d; echo\ncurl -s http://$ALVO/blue08/triagem-amostras | jq -r '.orientacao_defensiva.veredito_hex' | xxd -r -p; echo\n```\n"
+}
