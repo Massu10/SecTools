@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
-import threading
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -71,10 +72,16 @@ def main() -> None:
     materializar_fixtures()
     # Garante permissões somente leitura para o usuário analista em /opt/auditoria e /var/log/amanhecer
     subprocess.run(["chmod", "-R", "a+rX,go-w", "/opt/auditoria", "/var/log/amanhecer"], check=False)
-    t = threading.Thread(target=_rodar_http, daemon=True)
-    t.start()
     print("[amanhecer-linux-box] Iniciando OpenSSH na porta 2222 (usuário: analista)...", flush=True)
-    os.execv("/usr/sbin/sshd", ["/usr/sbin/sshd", "-D", "-e"])
+    sshd_proc = subprocess.Popen(["/usr/sbin/sshd", "-D", "-e"])
+
+    def _encerrar(_signum: int, _frame: Any) -> None:
+        sshd_proc.terminate()
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, _encerrar)
+    signal.signal(signal.SIGINT, _encerrar)
+    _rodar_http()
 
 
 if __name__ == "__main__":
