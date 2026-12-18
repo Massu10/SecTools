@@ -1,68 +1,144 @@
 # Amanhecer Labs — Plataforma Docker de Trilhas & CTF
 
-Plataforma web em **React + FastAPI + MongoDB** empacotada integralmente com **Docker Compose** (build multi-estágio). Um único comando sobe:
+Plataforma local de cibersegurança em **React + Vite + FastAPI + MongoDB**, empacotada com **Docker Compose** (build multi-estágio). Reúne **19 divisões, 63 trilhas, 462 labs/CTFs, 1.381 flags SHA-256 validadas ao vivo, 156 questões de quiz (100% dos Bosses)** e **4 carreiras com exames cronometrados e certificados verificáveis (`AMNH-...`)**.
 
-- **Plataforma Web (`amanhecer-plataforma`):** React com tema roxo neon + ciano elétrico, sidebar retrátil (Hide/Show), autenticação (login, cadastro e recuperação de senha), organização por lab com **controle 1-clique dos containers** (Iniciar / Reiniciar / Parar), validação de flags SHA-256, dicas/comandos Kali por lab, gabarito e ranking com pódio Top 3 + Top 10 (`http://127.0.0.1:8000`).
-- **MongoDB (`amanhecer-mongodb`):** persistência das contas, flags capturadas, labs concluídos e pontuação.
-- **Alvo do Lab 01 (`amanhecer-lab01-alvo`):** servidor multisserviço isolado (`alvo-rede` / `172.29.0.20`).
-- **Servidor Web Interno (`amanhecer-web-labs`):** páginas HTML, cabeçalhos, cookies, `robots.txt` e APIs fictícias exclusivamente na rede local (`http://127.0.0.1:8085` / `web-labs:8085`) para os 50 CTFs web.
-- **Container Atacante (`amanhecer-lab01-atacante`):** ambiente Linux pronto com `nc`, `john`, `hashcat`, `curl` e wordlist do laboratório (`172.29.0.10`).
+## Arquitetura & Containers
+
+Um único comando sobe a plataforma e prepara os **6 containers alvo** em **standby** (apenas 1 alvo roda por vez para economizar RAM):
+
+| Container | Hostname / IP Docker | Portas | Função |
+|---|---|---|---|
+| `amanhecer-plataforma` | `plataforma` | `127.0.0.1:8000` | Interface React CRT Dark Arcade + API FastAPI + controle 1-clique Docker (iniciar, parar, reiniciar e **resetar limpo**) |
+| `amanhecer-mongodb` | `mongodb` | `127.0.0.1:27017` | Persistência de contas, flags, combos, First Blood, write-ups, SRS, exames e certificados (com fallback JSON local) |
+| `amanhecer-lab01-alvo` | `alvo-rede` (`172.29.0.20`) | TCP `2121`, `8080`, `9001`, `9002`, `4444` · UDP `9090` | Alvo multisserviço de rede/hashes (Lab 01 e diagnóstico) |
+| `amanhecer-web-labs` | `web-labs` (`172.29.0.30`) | TCP `8085` | Rotas web/API sintéticas, 209 rotas legadas `/legacy-lab/<id>` e **8 artefatos reais baixáveis** (`/artefatos/`: `.pcap`, `.png`, `.zip`, ELF64, `.pem`, `.eml`, `.tar.gz`, `.jsonl`) |
+| `amanhecer-app-interativo` | `app-interativo` (`172.29.0.40`) | TCP `8086` | API SQLite com login JWT HS256, ownership check (403), comentários sanitizados e rate limit (429) |
+| `amanhecer-linux-box` | `linux-box` (`172.29.0.50`) | TCP `2222` (SSH) · `8088` (HTTP) | Debian OpenSSH defensivo não-root (`analista` / `amanhecer2026`) com logs/auditoria + manifesto HTTP |
+| `amanhecer-siem-lab` | `siem-lab` (`172.29.0.60`) | TCP `8087` | Motor Blue Team SIEM/Sigma/YARA ao vivo (avalia TP, FP, Precision e Recall) |
+| `amanhecer-cloud-api-lab` | `cloud-api-lab` (`172.29.0.70`) | TCP `8089` | Simulador Cloud IAM/Storage, **Patch & Verify** (Dockerfile, K8s, Nginx, SQL parametrizado), OpenAPI, GraphQL e OAuth2 PKCE S256 |
+| `amanhecer-lab01-atacante` *(opcional, profile `atacante`)* | `atacante` (`172.29.0.10`) | — | Container Linux opcional com `nc`, `john`, `hashcat`, `curl` e wordlist (para quem não usa VM Kali) |
 
 ## Requisitos
 
-- **Docker Desktop** (Windows/macOS) ou **Docker Engine + Docker Compose** (Linux).
+### Para rodar via Docker (recomendado — não exige Python/Node no host)
+- **Docker Desktop** (Windows 10/11 ou macOS) ou **Docker Engine + Docker Compose v2** (Linux), em execução.
+- **PowerShell 5.1+** (já incluso no Windows) para usar o atalho `subir.ps1`.
+- **Git** (opcional, para clonar/atualizar o repositório).
+- **VM Kali Linux** (opcional, porém recomendada para praticar os comandos dos roteiros). O script `subir.ps1` detecta automaticamente o IP do adaptador VirtualBox Host-Only (`192.168.56.x`), Hyper-V KaliNAT (`192.168.150.x`) ou LAN.
+- Portas livres no host: `8000` (plataforma), `27017` (MongoDB), e portas dos alvos quando iniciados (`2121`, `2222`, `4444`, `8080`, `8085`–`8089`, `9001`, `9002`, `9090/udp`).
 
-## Como rodar (Docker)
+### Para desenvolvimento, auditoria e testes fora do Docker (opcional)
+- **Python 3.12+** com `pip install -r plataforma/requirements-dev.txt` (inclui FastAPI, pytest e httpx).
+- **Node.js 20 ou 22+** com `npm install` dentro de `plataforma/frontend/`.
 
-Você só precisa subir a plataforma **uma única vez**. Todos os laboratórios ficam em **standby** e são iniciados, trocados ou encerrados com **1 clique pelo botão "Iniciar Lab"** dentro da própria plataforma (sem rodar comandos de subida na mão).
+## Comandos / instaladores já disponíveis
+
+| Script | O que faz |
+|---|---|
+| `plataforma\subir.ps1` | **Lançador principal no Windows:** detecta o IP para o Kali, compila as imagens dos 6 alvos + plataforma, cria os 6 containers em standby e sobe `mongodb` + `plataforma` em `http://127.0.0.1:8000`. Suporta `-Rebuild` e `-Parar`. |
+| `labs\01-netcat-hashes\subir-lab.ps1` / `.sh` | Subida standalone apenas do Lab 01 (verifica se o Docker está rodando, tem `-Modo Kali` e `-AbrirFirewall`). |
+
+> **Observação:** ainda **não existe** um instalador automático de pré-requisitos (que instale Docker Desktop/Python/Node sozinho) nem um script `plataforma/subir.sh` para Linux/macOS — nesses sistemas use os comandos `docker compose` abaixo.
+
+## Como rodar
 
 ### Windows (PowerShell)
 
 ```powershell
-# Subir a plataforma + MongoDB e preparar os containers dos labs em standby
+# 1. Subir plataforma + MongoDB e preparar os 6 alvos em standby
 .\plataforma\subir.ps1
 
-# Parar tudo
+# 2. Reconstruir tudo após atualizar o código (recomendado ao atualizar alvos)
+docker compose -f plataforma/docker-compose.yml rm -sf alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab; if ($LASTEXITCODE -eq 0) { .\plataforma\subir.ps1 -Rebuild }
+
+# 3. Parar toda a stack
 .\plataforma\subir.ps1 -Parar
 ```
 
-### Linux / macOS / qualquer terminal
+### Linux / macOS
 
 ```bash
 cd plataforma
-docker compose build
-docker compose create alvo-rede web-labs atacante
+docker compose build alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab plataforma
+docker compose create alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab
 docker compose up -d mongodb plataforma
 ```
 
-Depois acesse: **http://127.0.0.1:8000**, escolha qualquer lab nas trilhas **Red Team** ou **Blue Team** e clique em **Iniciar Lab**.
+Para usar o container opcional de ferramentas (caso não tenha Kali Linux):
+
+```bash
+docker compose --profile atacante up -d atacante
+docker compose --profile atacante exec atacante bash
+```
 
 Para encerrar tudo:
+
 ```bash
 docker compose down
 ```
 
+Depois acesse **http://127.0.0.1:8000**, crie seu perfil, escolha qualquer trilha/lab e clique em **Iniciar Lab** (e em **Status / Diagnóstico** para testar a conectividade Kali ↔ Host em 1 clique).
+
+## Principais Recursos da Plataforma
+
+- **Gamificação Arcade:** Missão Diária (2× XP), Desafio Semanal, Combo de acertos, **First Blood** (+50 XP), Streak + Heatmap de 12 semanas, títulos equipáveis, sons 8-bit, Modal de **Mission Debriefing (S/A/B/C)**, Speedrun de Bosses, Favoritos ★ e **Modo Leitura Limpa (CRT Off)**.
+- **Formação Completa:** Mapeamento **MITRE ATT&CK / OWASP / 9 Certificações de Mercado**, **Quizzes em 100% dos Bosses**, **Flashcards SRS (SM-2)** alimentados automaticamente por erros, **Exames Cronometrados** por carreira com **Certificado imprimível/PDF (`AMNH-...` SHA-256)** e verificador público.
+- **Inteligência & Portfólio:** **Mentor Adaptativo** (gaps + próximos labs recomendados por certificação), **Write-ups Markdown** por lab, **Dossiê Técnico exportável (HTML/PDF e README)** e **Backup/Restore JSON** anti-forja.
+- **Usabilidade Kali ↔ Plataforma:** **Cheatsheet Drawer lateral** (atalho `?`, substitui `$ALVO` automaticamente), atalhos `/` e `Esc`, filtros por status/alvo/ferramenta/framework e **Resetar Limpo 1-Clique** de containers.
+
+## Desenvolvimento, Testes & Validação (CI)
+
+O workflow [.github/workflows/ci.yml](../.github/workflows/ci.yml) executa automaticamente:
+
+```powershell
+# 1. Auditoria estrita do catálogo (divisões, trilhas, Bosses, flags, ordem)
+python .agents/plugins/amanhecer-cyber-suite/skills/amanhecer-add-content/scripts/catalog_audit.py --strict
+
+# 2. Validação ao vivo de todos os 462 labs e 1.381 flags por SHA-256
+python .agents/plugins/amanhecer-cyber-suite/skills/amanhecer-target-labs/scripts/verify_flags.py
+
+# 3. Suíte automatizada da API FastAPI (8 testes isolados sem depender de Mongo/Docker)
+python -m pytest -v plataforma/tests
+
+# 4. Build de produção do frontend React/Vite
+Push-Location plataforma/frontend; npm run build; Pop-Location
+```
+
+### Rodar a API sem Docker (modo dev local)
+
+```powershell
+pip install -r plataforma/requirements-dev.txt
+python plataforma/run.py --host 127.0.0.1 --porta 8000 --abrir
+```
+
+Sem MongoDB ativo, o backend usa automaticamente fallback local em JSON (`%LOCALAPPDATA%\AmanhecerLabs\usuarios_local.json` no Windows ou `~/.local/share/amanhecer-labs/usuarios_local.json` no Linux/macOS; configurável via `SECTOOLS_DATA_DIR`).
+
 ## Ranking Online com Google Sheets (Opcional)
 
-Para compartilhar um ranking global online entre várias máquinas usando uma planilha no seu próprio Google Drive (sem precisar de servidor externo):
-
 1. Crie uma planilha no Google Drive (ex.: `Amanhecer Labs - Ranking`).
-2. Abra **Extensões → Apps Script**, cole o código de `plataforma/google-sheets/Code.gs` e salve.
+2. Abra **Extensões → Apps Script**, cole `plataforma/google-sheets/Code.gs` e salve.
 3. Clique em **Implantar → Nova implantação → App da Web** (*Executar como: Eu*, *Quem pode acessar: Qualquer pessoa*) e copie a URL `https://script.google.com/macros/s/.../exec`.
 4. Copie `plataforma/.env.example` para `plataforma/.env` e preencha `RANKING_ONLINE_URL=<sua_url>`.
-5. Reinicie o container: `docker compose up -d plataforma`.
+5. Reinicie o container: `docker compose -f plataforma/docker-compose.yml up -d plataforma`.
 
-A partir daí, **ao finalizar um CTF/lab completo**, a pontuação do usuário é enviada via `POST` para a sua planilha, e **toda vez que clicar em Ranking** a plataforma faz um `GET` ao vivo para exibir o placar atualizado.
+Ao finalizar um lab completo, a pontuação é enviada via `POST`; ao abrir **Ranking**, a plataforma consulta o placar ao vivo via `GET`.
 
 ## Estrutura do projeto
 
 ```text
 plataforma/
-  Dockerfile           # Multi-stage: Node 22 (build React) -> Python 3.12 (FastAPI)
-  docker-compose.yml   # Orquestra plataforma, MongoDB, alvo-rede e atacante
-  subir.ps1            # Atalho PowerShell para Windows
-  requirements.txt     # Dependências Python do backend
+  Dockerfile              # Multi-stage: Node 22 (build React) -> Python 3.12 (FastAPI)
+  docker-compose.yml      # Orquestra plataforma, MongoDB e os 6 alvos (+ profile atacante)
+  subir.ps1               # Atalho PowerShell para Windows (standby, -Rebuild, -Parar)
+  requirements.txt        # Dependências Python de produção
+  requirements-dev.txt    # Dependências de dev/testes (pytest, httpx)
+  run.py                  # Ponto de entrada FastAPI (uvicorn)
+  tests/                  # Suíte pytest da API
   app/
-    labs_data/         # Conteúdo dos labs (roteiro, como rodar, dicas, gabarito e flags SHA-256)
-  frontend/            # Código-fonte React + Vite componentizado
+    labs_catalog.py       # Catálogo, frameworks, exames, missões e Mentor Adaptativo
+    labs_data/            # 462 JSONs de labs/CTFs (roteiro, dicas, quiz, gabarito, flags SHA-256)
+    db.py                 # Persistência MongoDB + fallback JSON local
+    docker_control.py     # Allowlist, lab único e reset limpo 1-clique
+    main.py               # Endpoints REST FastAPI + rate limiter
+  frontend/               # Código-fonte React + Vite (CRT Dark Arcade)
 ```

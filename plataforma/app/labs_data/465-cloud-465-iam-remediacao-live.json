@@ -1,0 +1,65 @@
+{
+  "id": "cloud-465-iam-remediacao-live",
+  "ordem": 465,
+  "codigo": "CLOUD-465",
+  "is_boss": false,
+  "titulo": "Patch & Verify: Remediação de Política IAM Least-Privilege",
+  "resumo": "Audite a política IAM excessiva em GET /cloud/iam/policies e envie a política corrigida com s3:GetObject, ARN específico e condição MFA.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/cloud/iam/policies para extrair a 1ª flag (AuditNote) e os requisitos.",
+    "Envie POST /cloud/iam/remediar com Action=['s3:GetObject'], Resource='arn:aws:s3:::amanhecer-relatorios/*' e Condition com aws:MultiFactorAuthPresent=true."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/cloud/iam/policies | jq .",
+      "objetivo": "Inspecionar a política IAM atual com wildcard"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/cloud/iam/remediar -H 'Content-Type: application/json' -d '{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]}' | jq .",
+      "objetivo": "Enviar política IAM corrigida ao validador ao vivo"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-465-f1",
+      "titulo": "Etapa 1 — Achado IAM Wildcard",
+      "descricao": "Extraia AuditNote em GET /cloud/iam/policies.",
+      "pontos": 55,
+      "sha256": "35998fdc53f891a7a6c4ecbdc8639528ad68eddfea6094a8a2c223839b9557ec"
+    },
+    {
+      "id": "cloud-465-f2",
+      "titulo": "Etapa 2 — Least Privilege Validado",
+      "descricao": "Obtenha flag_remediacao em POST /cloud/iam/remediar.",
+      "pontos": 65,
+      "sha256": "0f35a16bcc6af747f17a21ba8bc89357b4b7fcc89bb127752807967e73f69f64"
+    },
+    {
+      "id": "cloud-465-f3",
+      "titulo": "Etapa 3 — Condição MFA Confirmada",
+      "descricao": "Obtenha flag_mfa na resposta aprovada.",
+      "pontos": 60,
+      "sha256": "80540f5b601c7ebbec8ca78f1c30a59a38408b519de95fb3dca2f484240384da"
+    }
+  ],
+  "conteudo": "## Remediação de Política IAM (Menor Privilégio)\n\n1. Inspecione `GET http://$ALVO:8089/cloud/iam/policies`.\n2. Substitua os wildcards `*` por permissão estrita `s3:GetObject`, ARN dedicado e condição `aws:MultiFactorAuthPresent: true` em `POST /cloud/iam/remediar`.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/cloud/iam/policies | jq .\ncurl -sS -X POST http://$ALVO:8089/cloud/iam/remediar -H 'Content-Type: application/json' -d '{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]}' | jq .\n```\n",
+  "trilha_id": "trilha-cloud-remediacao-live",
+  "equipe": "cloud",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e envie as correções defensivas via curl/jq.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Validador Cloud IAM, Storage & Patch-and-Verify (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

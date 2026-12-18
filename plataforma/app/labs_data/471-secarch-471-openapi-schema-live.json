@@ -1,0 +1,71 @@
+{
+  "id": "secarch-471-openapi-schema-live",
+  "ordem": 471,
+  "codigo": "SECARCH-471",
+  "is_boss": false,
+  "titulo": "API Live: Contrato OpenAPI 3.0 & Schema Estrito",
+  "resumo": "Inspecione GET /api/openapi.json, valide um payload bem formado em POST /api/v1/clientes/validar e confirme a rejeição HTTP 422 de campos extras.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/api/openapi.json para localizar x-audit-checkpoint.",
+    "Envie um payload válido ({nome, email, plano}) em POST /api/v1/clientes/validar para a 2ª flag.",
+    "Envie um campo não previsto (ex.: papel='admin') no mesmo endpoint e observe o retorno HTTP 422 com a 3ª flag."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/api/openapi.json | jq .",
+      "objetivo": "Inspecionar especificação OpenAPI 3.0"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/api/v1/clientes/validar -H 'Content-Type: application/json' -d '{\"nome\":\"Ana\",\"email\":\"ana@amanhecer.local\",\"plano\":\"profissional\"}' | jq .",
+      "objetivo": "Validar payload conforme schema estrito"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/api/v1/clientes/validar -H 'Content-Type: application/json' -d '{\"nome\":\"Ana\",\"email\":\"ana@amanhecer.local\",\"plano\":\"basico\",\"papel\":\"admin\"}' | jq .",
+      "objetivo": "Confirmar rejeição HTTP 422 para campos adicionais"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-471-f1",
+      "titulo": "Etapa 1 — Especificação OpenAPI",
+      "descricao": "Extraia x-audit-checkpoint em GET /api/openapi.json.",
+      "pontos": 55,
+      "sha256": "570c053514589cf3152378a2ac335589a6a7b888f89f8ad056035e300b3f12c9"
+    },
+    {
+      "id": "secarch-471-f2",
+      "titulo": "Etapa 2 — Payload Estrito Validado",
+      "descricao": "Obtenha flag_validacao no retorno 200.",
+      "pontos": 60,
+      "sha256": "2c172c71ac144c5eba3b83939cdc517565018bd701ba49da4cf91ae8ee2402f8"
+    },
+    {
+      "id": "secarch-471-f3",
+      "titulo": "Etapa 3 — Proteção additionalProperties",
+      "descricao": "Obtenha flag_schema_estrito no retorno 422.",
+      "pontos": 60,
+      "sha256": "e975d0cda3078b0b60aa31c5a6864dbf71e3944d25a5f0fc7e559d44c2e3a412"
+    }
+  ],
+  "conteudo": "## Validação de Contratos OpenAPI 3.0\n\n1. Consulte `GET http://$ALVO:8089/api/openapi.json`.\n2. Teste um payload válido e depois envie uma propriedade extra para verificar `additionalProperties: false` (HTTP 422).\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/api/openapi.json | jq .\ncurl -sS -X POST http://$ALVO:8089/api/v1/clientes/validar -H 'Content-Type: application/json' -d '{\"nome\":\"Ana\",\"email\":\"ana@amanhecer.local\",\"plano\":\"profissional\"}' | jq .\ncurl -sS -X POST http://$ALVO:8089/api/v1/clientes/validar -H 'Content-Type: application/json' -d '{\"nome\":\"Ana\",\"email\":\"ana@amanhecer.local\",\"plano\":\"basico\",\"extra\":true}' | jq .\n```\n",
+  "trilha_id": "trilha-secarch-api-graphql-live",
+  "equipe": "secarch",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e validar schemas OpenAPI, GraphQL, PKCE S256, CORS e código parametrizado.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Laboratório OpenAPI, GraphQL & OAuth2 PKCE (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

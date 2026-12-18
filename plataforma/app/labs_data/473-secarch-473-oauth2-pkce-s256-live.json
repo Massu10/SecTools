@@ -1,0 +1,70 @@
+{
+  "id": "secarch-473-oauth2-pkce-s256-live",
+  "ordem": 473,
+  "codigo": "SECARCH-473",
+  "is_boss": false,
+  "titulo": "API Live: Verificação Criptográfica OAuth2 PKCE (S256)",
+  "resumo": "Calcule um code_challenge S256 real (RFC 7636) a partir de um code_verifier de >=43 caracteres e valide junto com state e nonce em POST /api/oauth/pkce-verify.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/api/oauth/pkce-info para a 1ª flag e a fórmula S256.",
+    "Calcule BASE64URL_NO_PAD(SHA256(code_verifier)) em Python ou openssl e envie com state e nonce (>=16 chars) em POST /api/oauth/pkce-verify."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/api/oauth/pkce-info | jq .",
+      "objetivo": "Consultar especificação RFC 7636 e 1ª flag"
+    },
+    {
+      "ferramenta": "python",
+      "parametros": "-c \"import hashlib,base64; v='amanhecer-pkce-verifier-seguro-2026-secarch-473'; print(base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b'=').decode())\"",
+      "objetivo": "Calcular code_challenge S256 em Python"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/api/oauth/pkce-verify -H 'Content-Type: application/json' -d '{\"code_verifier\":\"amanhecer-pkce-verifier-seguro-2026-secarch-473\",\"code_challenge\":\"tnjXuJc1fmqfLa8I0fYTbztdoVOZAA8HFQazjk4M1fk\",\"state\":\"estado-unico-12345678\",\"nonce\":\"nonce-seguro-12345678\"}' | jq .",
+      "objetivo": "Validar par PKCE S256 + state + nonce no servidor"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-473-f1",
+      "titulo": "Etapa 1 — Especificação PKCE S256",
+      "descricao": "Extraia audit_checkpoint em GET /api/oauth/pkce-info.",
+      "pontos": 55,
+      "sha256": "fb43a4e95acab17b6e3bc60c78d4946da08a828f75d9a2e5f1c6091fda5b0b58"
+    },
+    {
+      "id": "secarch-473-f2",
+      "titulo": "Etapa 2 — Hash S256 Verificado",
+      "descricao": "Obtenha flag_pkce em POST /api/oauth/pkce-verify.",
+      "pontos": 65,
+      "sha256": "3967540dd958a632bfcd68e5e3c4533923c1326fbfb5851bb36c877358bee698"
+    },
+    {
+      "id": "secarch-473-f3",
+      "titulo": "Etapa 3 — State & Nonce Validados",
+      "descricao": "Obtenha flag_state_nonce na mesma resposta.",
+      "pontos": 60,
+      "sha256": "b040f56fb8739b78f46356e5dec60f5c7bccf556dc463b93c9346a49311e2a11"
+    }
+  ],
+  "conteudo": "## OAuth2 Authorization Code + PKCE (RFC 7636)\n\n1. Leia `GET http://$ALVO:8089/api/oauth/pkce-info`.\n2. Derive `code_challenge = BASE64URL_NO_PAD(SHA256(code_verifier))` e envie junto com `state` e `nonce` para `POST /api/oauth/pkce-verify`.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/api/oauth/pkce-info | jq .\ncurl -sS -X POST http://$ALVO:8089/api/oauth/pkce-verify -H 'Content-Type: application/json' -d '{\"code_verifier\":\"amanhecer-pkce-verifier-seguro-2026-secarch-473\",\"code_challenge\":\"tnjXuJc1fmqfLa8I0fYTbztdoVOZAA8HFQazjk4M1fk\",\"state\":\"estado-unico-12345678\",\"nonce\":\"nonce-seguro-12345678\"}' | jq .\n```\n",
+  "trilha_id": "trilha-secarch-api-graphql-live",
+  "equipe": "secarch",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e validar schemas OpenAPI, GraphQL, PKCE S256, CORS e código parametrizado.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Laboratório OpenAPI, GraphQL & OAuth2 PKCE (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

@@ -1,0 +1,65 @@
+{
+  "id": "cloud-466-storage-hardening-live",
+  "ordem": 466,
+  "codigo": "CLOUD-466",
+  "is_boss": false,
+  "titulo": "Patch & Verify: Bloqueio de Bucket Público & KMS",
+  "resumo": "Audite a configuração do bucket em GET /cloud/storage/buckets e aplique ACL privada, Block Public Access, KMS, versioning e access logging.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/cloud/storage/buckets para ver a configuração atual e a 1ª flag.",
+    "Envie POST /cloud/storage/remediar com acl='private', block_public_access=true, encryption='KMS', versioning=true e access_logging=true."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/cloud/storage/buckets | jq .",
+      "objetivo": "Auditar configuração insegura do bucket"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/cloud/storage/remediar -H 'Content-Type: application/json' -d '{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true}' | jq .",
+      "objetivo": "Validar endurecimento completo do bucket"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-466-f1",
+      "titulo": "Etapa 1 — ACL Pública Identificada",
+      "descricao": "Extraia AuditNote em GET /cloud/storage/buckets.",
+      "pontos": 55,
+      "sha256": "298f3bce869fe092406c0689a6a380c36e8a887102de2a4e144a1471e1a34380"
+    },
+    {
+      "id": "cloud-466-f2",
+      "titulo": "Etapa 2 — Bucket Privado com KMS",
+      "descricao": "Obtenha flag_remediacao em POST /cloud/storage/remediar.",
+      "pontos": 65,
+      "sha256": "da62ff0473ea8a159975d194c69b83b42d612aacff0b74d308cfecb87046d0a0"
+    },
+    {
+      "id": "cloud-466-f3",
+      "titulo": "Etapa 3 — Versioning & Logging",
+      "descricao": "Obtenha flag_governanca na resposta aprovada.",
+      "pontos": 60,
+      "sha256": "2ab1f589f4aaafed38c4a085c8474e64c89c1fa9ecd1bd2b543bc532e6460b4a"
+    }
+  ],
+  "conteudo": "## Hardening de Armazenamento em Nuvem\n\n1. Audite `GET http://$ALVO:8089/cloud/storage/buckets`.\n2. Envie a configuração corrigida para `POST /cloud/storage/remediar` ativando privacidade, criptografia KMS, versionamento e logs.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/cloud/storage/buckets | jq .\ncurl -sS -X POST http://$ALVO:8089/cloud/storage/remediar -H 'Content-Type: application/json' -d '{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true}' | jq .\n```\n",
+  "trilha_id": "trilha-cloud-remediacao-live",
+  "equipe": "cloud",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e envie as correções defensivas via curl/jq.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Validador Cloud IAM, Storage & Patch-and-Verify (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

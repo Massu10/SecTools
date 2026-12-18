@@ -114,6 +114,8 @@ export function resolverNivelDificuldade({ trilhaId, modo, nivel }) {
     "trilha-blue-windows-memoria": 5,
     "trilha-blue-siem-live": 6,
     "trilha-devsec-linux-ssh-live": 6,
+    "trilha-cloud-remediacao-live": 6,
+    "trilha-secarch-api-graphql-live": 6,
     "trilha-ai-operacoes-governanca": 5,
     "trilha-ad-defesa-identidade-avancada": 5,
     "trilha-mobile-apis-resiliencia": 5,

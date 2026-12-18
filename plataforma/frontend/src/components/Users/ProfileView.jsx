@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   PxDownload,
   PxPrinter,
@@ -213,6 +213,7 @@ export default function ProfileView({
   labs,
   frameworksCatalogo = { mitre: [], owasp: [], certificacoes: [] },
   onRefreshUser,
+  onSelectLab,
   onGoExames,
 }) {
   const [statusMsg, setStatusMsg] = useState({ tipo: "", texto: "" });
@@ -220,7 +221,28 @@ export default function ProfileView({
   const [processandoBackup, setProcessandoBackup] = useState(false);
   const [fwTab, setFwTab] = useState("certificacoes");
   const [certCopiado, setCertCopiado] = useState("");
+  const [certMentor, setCertMentor] = useState("Todas");
+  const [planoEstudo, setPlanoEstudo] = useState(null);
+  const [carregandoPlano, setCarregandoPlano] = useState(false);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!usuarioAtivo?.id) return;
+    let ativo = true;
+    setCarregandoPlano(true);
+    api
+      .obterPlanoEstudo(usuarioAtivo.id, certMentor === "Todas" ? "" : certMentor)
+      .then((res) => {
+        if (ativo) setPlanoEstudo(res);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (ativo) setCarregandoPlano(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [usuarioAtivo?.id, usuarioAtivo?.pontos, certMentor]);
 
   const resumo = calcularMedalhas(usuarioAtivo, trilhas, labs);
   const concluidos = new Set(usuarioAtivo?.labs_concluidos || []);
@@ -266,43 +288,98 @@ export default function ProfileView({
   }
 
   function baixarMarkdown() {
-    const md = gerarRelatorioMarkdown(usuarioAtivo, trilhas, labs, resumo);
+    let md = gerarRelatorioMarkdown(usuarioAtivo, trilhas, labs, resumo);
+    if (certificadosUsuario.length > 0) {
+      md += "\n\n## Certificados Oficiais Verificáveis (Amanhecer Labs)\n\n";
+      md += "| Carreira | Nota | Código de Verificação | Emitido em |\n|---|---:|---|---|\n";
+      certificadosUsuario.forEach((c) => {
+        md += `| ${c.carreira_titulo} | ${c.nota_percentual}% | \`${c.codigo_verificacao}\` | ${formatarDataCertificado(c.emitido_em)} |\n`;
+      });
+    }
+    if (planoEstudo?.certificacoes_prontidao?.length) {
+      md += "\n\n## Cobertura de Certificações de Mercado\n\n";
+      md += "| Certificação | Labs Concluídos | Cobertura |\n|---|---:|---:|\n";
+      planoEstudo.certificacoes_prontidao.forEach((c) => {
+        md += `| ${c.nome} | ${c.concluidos}/${c.total} | ${c.percentual}% |\n`;
+      });
+    }
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `portfolio-amanhecer-${usuarioAtivo?.apelido || "perfil"}.md`;
+    a.download = `dossie-amanhecer-${usuarioAtivo?.apelido || "perfil"}.md`;
     a.click();
     URL.revokeObjectURL(url);
-    mostrarMsg("success", "Relatório Markdown baixado! Pronto para colar no GitHub ou LinkedIn.");
+    mostrarMsg("success", "Dossiê técnico (.md) baixado! Pronto para colar no GitHub ou LinkedIn.");
   }
 
   function imprimirPortfolio() {
+    const esc = (s) =>
+      String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     const md = gerarRelatorioMarkdown(usuarioAtivo, trilhas, labs, resumo);
-    const win = window.open("", "_blank", "width=900,height=700");
+    const certsHtml = certificadosUsuario.length
+      ? `<div class="sec"><h2>Certificados Verificáveis (${certificadosUsuario.length})</h2><table><thead><tr><th>Carreira</th><th>Nota</th><th>Código SHA-256</th><th>Data</th></tr></thead><tbody>${certificadosUsuario
+          .map(
+            (c) =>
+              `<tr><td><strong>${esc(c.carreira_titulo)}</strong></td><td>${esc(c.nota_percentual)}%</td><td><code>${esc(c.codigo_verificacao)}</code></td><td>${esc(formatarDataCertificado(c.emitido_em))}</td></tr>`
+          )
+          .join("")}</tbody></table></div>`
+      : "";
+    const radarHtml = `<div class="sec"><h2>Domínio por Macro-Área</h2><div class="grid">${radarEixos
+      .map(
+        (e) =>
+          `<div class="kpi"><small>${esc(e.eixo)}</small><b>${esc(e.pct)}%</b><span>${esc(e.feitos)}/${esc(e.total)} labs</span></div>`
+      )
+      .join("")}</div></div>`;
+    const certsMercado = (planoEstudo?.certificacoes_prontidao || []).slice(0, 9);
+    const fwHtml = certsMercado.length
+      ? `<div class="sec"><h2>Cobertura de Certificações de Mercado</h2><div class="grid">${certsMercado
+          .map(
+            (c) =>
+              `<div class="kpi"><small>${esc(c.nome)}</small><b>${esc(c.percentual)}%</b><span>${esc(c.concluidos)}/${esc(c.total)} labs</span></div>`
+          )
+          .join("")}</div></div>`
+      : "";
+    const win = window.open("", "_blank", "width=960,height=760");
     if (!win) return;
-    const escaped = md.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     win.document.write(`<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
-  <title>Portfólio — @${usuarioAtivo?.apelido || "perfil"} | Amanhecer Labs</title>
+  <title>Dossiê Técnico — @${esc(usuarioAtivo?.apelido || "perfil")} | Amanhecer Labs</title>
   <style>
-    body { font-family: "Space Grotesk", system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 20px; color: #0B0E14; line-height: 1.6; }
-    .banner { background: linear-gradient(135deg, #0B0E14, #131823); color: #E2E8F0; border: 2px solid #232C3F; border-top: 4px solid #00F090; padding: 24px 28px; border-radius: 6px; margin-bottom: 24px; }
-    .banner h1 { margin: 0 0 6px; font-size: 1.45rem; color: #00F090; }
-    .banner p { margin: 0; color: #FFC857; }
-    pre { background: #131823; color: #E2E8F0; border: 2px solid #232C3F; border-left: 4px solid #05D9E8; border-radius: 6px; padding: 18px; white-space: pre-wrap; font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 0.88rem; }
-    @media print { .no-print { display: none; } }
+    body { font-family: "Space Grotesk", system-ui, sans-serif; max-width: 880px; margin: 28px auto; padding: 0 22px; color: #0B0E14; line-height: 1.55; }
+    .banner { background: linear-gradient(135deg, #0B0E14, #131823); color: #E2E8F0; border: 2px solid #232C3F; border-top: 4px solid #00F090; padding: 22px 26px; border-radius: 6px; margin-bottom: 20px; }
+    .banner h1 { margin: 0 0 6px; font-size: 1.4rem; color: #00F090; }
+    .banner p { margin: 0; color: #FFC857; font-size: 0.92rem; }
+    .sec { margin: 18px 0; }
+    .sec h2 { font-size: 1.02rem; border-bottom: 2px solid #05D9E8; padding-bottom: 4px; margin: 0 0 10px; color: #0B0E14; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .kpi { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px 12px; background: #F8FAFC; }
+    .kpi small { display: block; color: #475569; font-size: 0.78rem; }
+    .kpi b { display: block; font-size: 1.25rem; color: #0F172A; }
+    .kpi span { font-size: 0.75rem; color: #64748B; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border: 1px solid #CBD5E1; padding: 8px 10px; text-align: left; }
+    th { background: #F1F5F9; }
+    pre { background: #131823; color: #E2E8F0; border: 2px solid #232C3F; border-left: 4px solid #05D9E8; border-radius: 6px; padding: 16px; white-space: pre-wrap; font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 0.82rem; }
+    @media print { .no-print { display: none; } body { margin: 12px; } }
   </style>
 </head>
 <body>
   <div class="banner">
-    <h1>Amanhecer Labs — Certificado &amp; Portfólio Prático</h1>
-    <p>@${usuarioAtivo?.apelido || "perfil"} · Nível: ${usuarioAtivo?.nivel || "Iniciante"} · ${usuarioAtivo?.pontos || 0} pts · ${concluidos.size}/${labs.length} labs</p>
+    <h1>Amanhecer Labs — Dossiê Técnico &amp; Portfólio Prático</h1>
+    <p>@${esc(usuarioAtivo?.apelido || "perfil")} ${usuarioAtivo?.titulo_equipado ? "· « " + esc(usuarioAtivo.titulo_equipado) + " » " : ""}· Nível: ${esc(usuarioAtivo?.nivel || "Iniciante")} · ${esc(usuarioAtivo?.pontos || 0)} pts · ${concluidos.size}/${labs.length} labs</p>
   </div>
-  <button class="no-print" onclick="window.print()" style="margin-bottom:14px;padding:8px 16px;cursor:pointer;">Imprimir / Salvar em PDF</button>
-  <pre>${escaped}</pre>
+  <button class="no-print" onclick="window.print()" style="margin-bottom:14px;padding:9px 18px;cursor:pointer;font-weight:700;">Imprimir / Salvar Dossiê em PDF</button>
+  ${certsHtml}
+  ${radarHtml}
+  ${fwHtml}
+  <div class="sec"><h2>Relatório Completo &amp; Write-ups</h2><pre>${esc(md)}</pre></div>
 </body>
 </html>`);
     win.document.close();
@@ -501,6 +578,120 @@ export default function ProfileView({
             melhorStreak={Number(usuarioAtivo?.melhor_streak || 0)}
           />
         </div>
+      </div>
+
+      {/* Mentor Adaptativo & Analytics Pessoal */}
+      <div className="card mentor-card" style={{ marginTop: 20 }}>
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+          <div>
+            <h2 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+              <PxSparkles size={18} />
+              Mentor Adaptativo &amp; Plano de Estudo
+            </h2>
+            <small style={{ color: "var(--muted)" }}>
+              Analisa seus gaps MITRE/OWASP, erros SRS e notas S/A/B/C para recomendar o próximo foco.
+            </small>
+          </div>
+          <div className="row" style={{ gap: 8 }}>
+            <label htmlFor="mentor-cert-select" style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+              Foco de Certificação:
+            </label>
+            <select
+              id="mentor-cert-select"
+              className="title-select"
+              value={certMentor}
+              onChange={(e) => setCertMentor(e.target.value)}
+            >
+              <option value="Todas">Todas as Certificações</option>
+              {(planoEstudo?.certificacoes_prontidao || []).map((c) => (
+                <option key={c.nome} value={c.nome}>
+                  {c.nome} ({c.percentual}%)
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {carregandoPlano && !planoEstudo ? (
+          <p style={{ color: "var(--muted)", margin: 0 }}>Calculando plano adaptativo...</p>
+        ) : planoEstudo ? (
+          <>
+            <div className="mentor-analytics-row">
+              <span className="badge reward">
+                Notas: S:{planoEstudo.analytics?.distribuicao_notas?.S || 0} · A:{planoEstudo.analytics?.distribuicao_notas?.A || 0} · B:{planoEstudo.analytics?.distribuicao_notas?.B || 0} · C:{planoEstudo.analytics?.distribuicao_notas?.C || 0}
+              </span>
+              <span className="badge accent">
+                Média Exames: {planoEstudo.analytics?.media_exames_pct || 0}% ({planoEstudo.analytics?.exames_realizados || 0})
+              </span>
+              <span className="badge ok">
+                Atividade 7d: {planoEstudo.analytics?.atividade_ultimos_7_dias || 0} ação(ões)
+              </span>
+              <span className="badge">
+                SRS Pendentes: {planoEstudo.analytics?.cards_revisao_pendentes || 0}
+              </span>
+            </div>
+
+            <div className="mentor-grid">
+              <div>
+                <h3 style={{ margin: "0 0 8px", fontSize: "0.92rem", color: "var(--info)" }}>
+                  Pontos a Reforçar ({planoEstudo.certificacao_alvo})
+                </h3>
+                {(planoEstudo.pontos_fracos || []).length === 0 ? (
+                  <p style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
+                    Excelente! Todos os domínios deste recorte estão 100% cobertos.
+                  </p>
+                ) : (
+                  <div className="mentor-list">
+                    {planoEstudo.pontos_fracos.map((pf) => (
+                      <div key={`${pf.categoria}-${pf.dominio}`} className="mentor-gap-item">
+                        <div className="row" style={{ justifyContent: "space-between", fontSize: "0.82rem" }}>
+                          <strong>{pf.dominio}</strong>
+                          <span style={{ color: "var(--muted)" }}>
+                            {pf.concluidos}/{pf.total} ({pf.percentual}%)
+                            {pf.erros_srs > 0 ? ` · ${pf.erros_srs} erro(s) SRS` : ""}
+                          </span>
+                        </div>
+                        <div className="framework-bar" style={{ marginTop: 5 }}>
+                          <div className="framework-bar-fill" style={{ width: `${pf.percentual}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h3 style={{ margin: "0 0 8px", fontSize: "0.92rem", color: "var(--primary)" }}>
+                  Próximos Labs Recomendados
+                </h3>
+                <div className="mentor-list">
+                  {(planoEstudo.proximos_labs || []).map((rec) => (
+                    <div key={rec.lab_id} className="mentor-rec-item">
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: "0.86rem" }}>
+                          <span style={{ color: "var(--info)", marginRight: 6 }}>{rec.codigo}</span>
+                          {rec.titulo}
+                        </div>
+                        <small style={{ color: "var(--muted)" }}>
+                          {rec.motivo} · +{rec.pontos} XP
+                        </small>
+                      </div>
+                      {onSelectLab && (
+                        <button
+                          type="button"
+                          className="btn btn-cyan btn-sm"
+                          onClick={() => onSelectLab(rec.lab_id)}
+                        >
+                          Ir ao Lab
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : null}
       </div>
 
       {/* Galeria de Certificados Conquistados */}

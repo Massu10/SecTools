@@ -51,11 +51,13 @@ function obterAlvoLab(lab) {
     host === "app-interativo" ||
     host === "alvo-rede" ||
     host === "siem-lab" ||
-    host === "linux-box"
+    host === "linux-box" ||
+    host === "cloud-api-lab"
   ) {
     return host;
   }
   const containers = lab?.como_rodar?.containers || [];
+  if (containers.includes("amanhecer-cloud-api-lab")) return "cloud-api-lab";
   if (containers.includes("amanhecer-siem-lab")) return "siem-lab";
   if (containers.includes("amanhecer-linux-box")) return "linux-box";
   if (containers.includes("amanhecer-app-interativo")) return "app-interativo";

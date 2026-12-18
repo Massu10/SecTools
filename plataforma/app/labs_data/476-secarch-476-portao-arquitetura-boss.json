@@ -1,0 +1,93 @@
+{
+  "id": "secarch-476-portao-arquitetura-boss",
+  "ordem": 476,
+  "codigo": "SECARCH-476",
+  "is_boss": true,
+  "titulo": "BOSS SecArch 03: Portão de Segurança (CORS + Código + PKCE)",
+  "resumo": "Aprovação final de arquitetura: envie em POST /secarch/boss/validar a política CORS estrita, a consulta parametrizada e o par OAuth2 PKCE S256 válido.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/secarch/boss-info para obter o checkpoint inicial e o formato do payload.",
+    "Combine cors, codigo_python e pkce (code_verifier + code_challenge S256) em POST /secarch/boss/validar."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/secarch/boss-info | jq .",
+      "objetivo": "Consultar briefing do Boss SecArch 03"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/secarch/boss/validar -H 'Content-Type: application/json' -d '{\"cors\":{\"origin\":\"https://app.amanhecer.local\",\"allow_credentials\":true,\"methods\":[\"GET\",\"POST\"]},\"codigo_python\":\"def buscar(cur, uid):\\n    uid = int(uid)\\n    cur.execute(\\\"SELECT * FROM contas WHERE id = ?\\\", (uid,))\",\"pkce\":{\"code_verifier\":\"amanhecer-pkce-verifier-seguro-2026-secarch-473\",\"code_challenge\":\"tnjXuJc1fmqfLa8I0fYTbztdoVOZAA8HFQazjk4M1fk\"}}' | jq .",
+      "objetivo": "Validar os 3 controles arquiteturais no endpoint Boss"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-476-f1",
+      "titulo": "Etapa 1 — Briefing Boss SecArch",
+      "descricao": "Extraia audit_checkpoint em GET /secarch/boss-info.",
+      "pontos": 75,
+      "sha256": "4850f7840c3e7e91ec5e321f177168695c793babe7fbadca833a2e22687b221d"
+    },
+    {
+      "id": "secarch-476-f2",
+      "titulo": "Etapa 2 — Portão de Segurança Aprovado",
+      "descricao": "Obtenha flag_remediacao em POST /secarch/boss/validar.",
+      "pontos": 85,
+      "sha256": "bbaba56caa39ef0ca60398d86891d1ac607c18899c5cafca44a87c6cfe674f2d"
+    },
+    {
+      "id": "secarch-476-f3",
+      "titulo": "Etapa 3 — Selo Arquiteto Elite (Boss)",
+      "descricao": "Obtenha flag_boss na resposta aprovada.",
+      "pontos": 90,
+      "sha256": "f2eb2ae922957be3702dd009e1bbb5ce4f4728050ed8347a3eb8fef31a687edd"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-secarch476-1",
+      "pergunta": "Qual problema de segurança o PKCE (RFC 7636) mitiga no fluxo OAuth2 Authorization Code em SPAs e apps mobile?",
+      "opcoes": [
+        "Impede que um código de autorização interceptado seja trocado por token sem possuir o code_verifier original",
+        "Substitui a necessidade de criptografia HTTPS/TLS nas requisições da API",
+        "Remove a necessidade de validar o parâmetro state no cliente",
+        "Elimina o limite de profundidade em consultas GraphQL"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Com PKCE S256, o servidor de autorização exige o code_verifier cujo SHA-256 corresponde ao code_challenge enviado no início do fluxo.",
+      "pontos": 25
+    },
+    {
+      "id": "q-secarch476-2",
+      "pergunta": "Por que consultas parametrizadas previnem manipulação estrutural de instruções SQL?",
+      "opcoes": [
+        "Porque o driver de banco envia o comando SQL e os valores de dados separadamente, tratando parâmetros apenas como literais",
+        "Porque elas criptografam o texto da consulta em Base64",
+        "Porque elas desabilitam o índice primário da tabela",
+        "Porque impedem qualquer consulta SELECT em tabelas públicas"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Prepared statements compilam a estrutura da query antes de vincular os parâmetros, garantindo que a entrada do usuário nunca altere a sintaxe SQL.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "## BOSS SecArch 03 — Portão de Segurança de Arquitetura\n\nValide em uma única entrega os três pilares de engenharia segura: CORS restrito, acesso parametrizado a dados e PKCE S256 válido.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/secarch/boss-info | jq .\ncurl -sS -X POST http://$ALVO:8089/secarch/boss/validar -H 'Content-Type: application/json' -d '{\"cors\":{\"origin\":\"https://app.amanhecer.local\",\"allow_credentials\":true,\"methods\":[\"GET\",\"POST\"]},\"codigo_python\":\"def buscar(cur, uid):\\n    uid = int(uid)\\n    cur.execute(\\\"SELECT * FROM contas WHERE id = ?\\\", (uid,))\",\"pkce\":{\"code_verifier\":\"amanhecer-pkce-verifier-seguro-2026-secarch-473\",\"code_challenge\":\"tnjXuJc1fmqfLa8I0fYTbztdoVOZAA8HFQazjk4M1fk\"}}' | jq .\n```\n",
+  "trilha_id": "trilha-secarch-api-graphql-live",
+  "equipe": "secarch",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e validar schemas OpenAPI, GraphQL, PKCE S256, CORS e código parametrizado.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Laboratório OpenAPI, GraphQL & OAuth2 PKCE (HTTP)"
+      }
+    ]
+  },
+  "modo": "Desafio Final (Boss)"
+}

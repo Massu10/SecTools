@@ -45,7 +45,8 @@ function resolverComandoKali(cmd, destinoKali, hostKali) {
     .replace(/app-interativo:8086/g, `${hostKali}:8086`)
     .replace(/siem-lab:8087/g, `${hostKali}:8087`)
     .replace(/linux-box:2222/g, `${hostKali}:2222`)
-    .replace(/\b(?:alvo-rede|siem-lab|linux-box)\b/g, hostKali)
+    .replace(/cloud-api-lab:8089/g, `${hostKali}:8089`)
+    .replace(/\b(?:alvo-rede|siem-lab|linux-box|cloud-api-lab)\b/g, hostKali)
     .replace(/\bALVO(?=:)/g, hostKali)
     .replace(/\bALVO\b/g, destinoKali);
 }
@@ -184,10 +185,13 @@ export default function LabDetailView({
     setAcaoEmCurso(forcarTroca ? "trocar" : acao);
     setMsgAmbiente({ tipo: "", texto: "" });
     try {
-      const res = await api.controlarLab(lab.id, acao, forcarTroca);
+      const res =
+        acao === "resetar"
+          ? await api.resetarLab(lab.id)
+          : await api.controlarLab(lab.id, acao, forcarTroca);
       setLabStatus(res);
       onLabAtivoChange?.(res.docker);
-      if ((acao === "iniciar" || acao === "reiniciar") && !res.docker?.este_lab_ativo) {
+      if ((acao === "iniciar" || acao === "reiniciar" || acao === "resetar") && !res.docker?.este_lab_ativo) {
         setMsgAmbiente({
           tipo: "error",
           texto: "Os containers do lab não ficaram online. Verifique a aba Ambiente & Portas.",
@@ -198,6 +202,7 @@ export default function LabDetailView({
             ? "Lab anterior encerrado e este laboratório iniciado!"
             : "Ambiente do lab iniciado e pronto para uso!",
           reiniciar: "Ambiente reiniciado com sucesso!",
+          resetar: "Container recriado do zero em estado limpo e pronto para uso!",
           parar: "Ambiente do lab parado. Você já pode iniciar outro laboratório.",
         };
         setMsgAmbiente({ tipo: "success", texto: msgs[acao] || "Ação concluída." });

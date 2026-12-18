@@ -35,11 +35,13 @@ from app.docker_control import (
     listar_status_todos_containers,
     obter_lab_ativo,
     parar_todos_labs_standby,
+    resetar_lab_limpo,
     status_containers,
 )
 from app.labs_catalog import (
     carregar_catalogo,
     gerar_exame_carreira,
+    gerar_plano_estudo_adaptativo,
     listar_labs_boss,
     listar_todas_questoes_quiz,
     mapa_flags_todos_labs,
@@ -98,6 +100,7 @@ WEB_LAB_HOST = os.getenv("WEB_LAB_HOST", "127.0.0.1")
 INTERACTIVE_LAB_HOST = os.getenv("INTERACTIVE_LAB_HOST", "127.0.0.1")
 LINUX_BOX_HOST = os.getenv("LINUX_BOX_HOST", "127.0.0.1")
 SIEM_LAB_HOST = os.getenv("SIEM_LAB_HOST", "127.0.0.1")
+CLOUD_API_HOST = os.getenv("CLOUD_API_HOST", "127.0.0.1")
 HOST_KALI_IP = os.getenv("HOST_KALI_IP", "127.0.0.1")
 
 
@@ -152,6 +155,8 @@ def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
         return LINUX_BOX_HOST
     if alvo == "siem-lab":
         return SIEM_LAB_HOST
+    if alvo == "cloud-api-lab":
+        return CLOUD_API_HOST
     return LAB_TARGET_HOST
 
 
@@ -365,6 +370,7 @@ def api_diagnostico_rede() -> dict[str, Any]:
         "amanhecer-app-interativo": INTERACTIVE_LAB_HOST,
         "amanhecer-linux-box": LINUX_BOX_HOST,
         "amanhecer-siem-lab": SIEM_LAB_HOST,
+        "amanhecer-cloud-api-lab": CLOUD_API_HOST,
     }
     alvos_diag: list[dict[str, Any]] = []
     for nome, spec in CONTAINER_SPECS.items():
@@ -391,7 +397,7 @@ def api_diagnostico_rede() -> dict[str, Any]:
     comando_kali = (
         f"export ALVO={HOST_KALI_IP}\n"
         "echo \"Testando conectividade com $ALVO...\"\n"
-        "for p in 8080 8085 8086 8087 2222; do "
+        "for p in 8080 8085 8086 8087 8089 2222; do "
         "nc -zv -w 1 \"$ALVO\" \"$p\" 2>&1 | sed 's/^/  /'; "
         "done"
     )
@@ -399,7 +405,7 @@ def api_diagnostico_rede() -> dict[str, Any]:
         "1. Inicie um laboratório clicando em 'Iniciar Lab' (apenas 1 alvo fica ativo por vez para economizar RAM).",
         f"2. No Kali Linux, confirme se a interface Host-Only / Bridge alcança o IP {HOST_KALI_IP} com: ping -c 2 {HOST_KALI_IP}",
         "3. Se o ping falhar, verifique se o adaptador VirtualBox Host-Only está ativo no Windows e na VM Kali.",
-        "4. Libere as portas locais no Firewall do Windows apenas na rede privada/Host-Only (8080, 8085, 8086, 8087, 2222).",
+        "4. Libere as portas locais no Firewall do Windows apenas na rede privada/Host-Only (8080, 8085, 8086, 8087, 8089, 2222).",
     ]
     return {
         "host_kali": HOST_KALI_IP,
@@ -556,6 +562,50 @@ def api_controlar_lab(
     return {
         "lab_id": lab_id,
         "acao": payload.acao,
+        "host": host_alvo,
+        "host_kali": HOST_KALI_IP,
+        "docker": docker_st,
+        "servicos": servicos,
+        "resultado": resultado,
+    }
+
+
+@app.post("/api/labs/{lab_id}/resetar")
+def api_resetar_lab(
+    lab_id: str,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    """Recria o container alvo a partir da imagem limpa (estado inicial garantido em 1 clique)."""
+    lab = obter_lab_por_id(lab_id)
+    if not lab:
+        raise HTTPException(status_code=404, detail="Laboratório não encontrado")
+    usuario = _extrair_usuario_autenticado(authorization)
+    labs_ok = usuario.get("labs_concluidos", []) if usuario else []
+    modo_livre = bool(usuario.get("modo_livre")) if usuario else False
+    permitido, motivo = verificar_acesso_lab(lab_id, labs_ok, modo_livre=modo_livre)
+    if not permitido:
+        raise HTTPException(status_code=403, detail=motivo)
+
+    como_rodar = lab.get("como_rodar", {})
+    containers = como_rodar.get("containers", [])
+    host_alvo = _resolver_host_lab(como_rodar)
+    try:
+        resultado = resetar_lab_limpo(lab_id=lab_id, titulo=lab.get("titulo", lab_id), nomes=containers)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Não foi possível resetar o container alvo: {exc}")
+
+    time.sleep(0.9)
+    docker_st = status_containers(containers, lab_id=lab_id)
+    servicos = _verificar_servicos_lab(
+        como_rodar.get("portas", []),
+        host_alvo,
+        bool(docker_st.get("este_lab_ativo", False)),
+    )
+    return {
+        "lab_id": lab_id,
+        "acao": "resetar",
         "host": host_alvo,
         "host_kali": HOST_KALI_IP,
         "docker": docker_st,
@@ -1073,6 +1123,22 @@ def api_revisar_flashcard(
         "pontos_ganhos": res["pontos_ganhos"],
         "usuario": res["usuario"],
     }
+
+
+@app.get("/api/usuarios/{user_id}/plano-estudo")
+def api_plano_estudo(
+    user_id: str,
+    certificacao: str | None = None,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    if authorization:
+        usuario_token = _extrair_usuario_autenticado(authorization)
+        if not usuario_token or usuario_token.get("id") != user_id:
+            raise HTTPException(status_code=403, detail="Ação não permitida para este perfil.")
+    usuario = repo_usuarios.obter(user_id)
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+    return gerar_plano_estudo_adaptativo(usuario, certificacao_alvo=certificacao)
 
 
 # --- Frontend React SPA ---

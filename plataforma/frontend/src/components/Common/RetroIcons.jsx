@@ -1471,10 +1471,13 @@ export const TRACK_ICON_MAP = {
   "trilha-crypto-cifras": "crypto",
   "trilha-crypto-estego": "gear",
   "trilha-crypto-moderna-assinaturas": "lock",
-  // Cloud Security — Nuvem + Rede + Cluster
+  // Cloud Security — Nuvem + Rede + Cluster + Patch-and-Verify
   "trilha-cloud-iam-storage": "cloud",
   "trilha-cloud-redes-vpc": "network",
   "trilha-cloud-kubernetes-serverless": "pipeline",
+  "trilha-cloud-remediacao-live": "cloud",
+  // SecArch 03 — OpenAPI / GraphQL / PKCE Live
+  "trilha-secarch-api-graphql-live": "secarch",
   // Novas 8 Divisões
   "trilha-ai-llm-seguranca": "ai",
   "trilha-ad-identity-hardening": "ad",

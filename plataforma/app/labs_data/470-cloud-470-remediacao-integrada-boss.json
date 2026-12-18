@@ -1,0 +1,93 @@
+{
+  "id": "cloud-470-remediacao-integrada-boss",
+  "ordem": 470,
+  "codigo": "CLOUD-470",
+  "is_boss": true,
+  "titulo": "BOSS Cloud 04: Remediação Integrada IAM + Storage + Kubernetes",
+  "resumo": "Aplique correção conjunta de IAM, bucket privado/KMS e SecurityContext Kubernetes em POST /cloud/boss/validar para conquistar o selo Guardião da Nuvem.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/cloud/boss-info para obter o checkpoint inicial e o esquema esperado.",
+    "Combine os 3 blocos validados (iam, storage e k8s_yaml) no payload JSON de POST /cloud/boss/validar."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/cloud/boss-info | jq .",
+      "objetivo": "Consultar briefing do Boss Cloud 04"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/cloud/boss/validar -H 'Content-Type: application/json' -d '{\"iam\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]},\"storage\":{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true},\"k8s_yaml\":\"runAsNonRoot: true\\nallowPrivilegeEscalation: false\\nreadOnlyRootFilesystem: true\\ncapabilities:\\n  drop: [ALL]\"}' | jq .",
+      "objetivo": "Validar remediação integrada no endpoint Boss"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-470-f1",
+      "titulo": "Etapa 1 — Briefing Boss Cloud",
+      "descricao": "Extraia audit_checkpoint em GET /cloud/boss-info.",
+      "pontos": 75,
+      "sha256": "c4489a23b8b2b2d3863e9194778e8f922a226704c55dfcf962e89675c71c2c7c"
+    },
+    {
+      "id": "cloud-470-f2",
+      "titulo": "Etapa 2 — Remediação Tripla Validada",
+      "descricao": "Obtenha flag_remediacao em POST /cloud/boss/validar.",
+      "pontos": 85,
+      "sha256": "b0034d9ba842d3b457bcd6234d79572013f02c7c2eb8c8485d75013843dc6ac1"
+    },
+    {
+      "id": "cloud-470-f3",
+      "titulo": "Etapa 3 — Selo Guardião da Nuvem (Boss)",
+      "descricao": "Obtenha flag_boss na resposta aprovada.",
+      "pontos": 90,
+      "sha256": "430416d01273efe6c3063b04119da095802bfeebd760b185d49f91c79152c2ab"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-cloud470-1",
+      "pergunta": "Por que políticas IAM em produção devem evitar 'Action: *' e 'Resource: *'?",
+      "opcoes": [
+        "Porque violam o princípio do menor privilégio e ampliam o raio de impacto caso a credencial seja comprometida",
+        "Porque o formato JSON não aceita o caractere asterisco",
+        "Porque políticas específicas desabilitam automaticamente a criptografia KMS",
+        "Porque wildcards impedem o funcionamento do versionamento de buckets"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Privilégio mínimo restringe ações e recursos exatamente ao necessário, limitando o impacto operacional e facilitando auditorias.",
+      "pontos": 25
+    },
+    {
+      "id": "q-cloud470-2",
+      "pergunta": "Qual combinação fortalece o SecurityContext de um Pod Kubernetes em produção?",
+      "opcoes": [
+        "runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true e capabilities drop ALL",
+        "privileged: true com usuário root para evitar erros de leitura",
+        "Montar o socket Docker do nó dentro de todos os Pods de aplicação",
+        "Desativar namespaces de rede para compartilhar portas com o host"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Executar sem root, bloquear escalação de privilégios, manter rootfs somente leitura e remover capabilities Linux reduz fortemente a superfície do container.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "## BOSS Cloud 04 — Remediação Integrada\n\n1. Consulte `GET http://$ALVO:8089/cloud/boss-info`.\n2. Envie a correção conjunta (`iam`, `storage` e `k8s_yaml`) para `POST /cloud/boss/validar` e valide todos os controles verdes.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/cloud/boss-info | jq .\ncurl -sS -X POST http://$ALVO:8089/cloud/boss/validar -H 'Content-Type: application/json' -d '{\"iam\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]},\"storage\":{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true},\"k8s_yaml\":\"runAsNonRoot: true\\nallowPrivilegeEscalation: false\\nreadOnlyRootFilesystem: true\\ncapabilities:\\n  drop: [ALL]\"}' | jq .\n```\n",
+  "trilha_id": "trilha-cloud-remediacao-live",
+  "equipe": "cloud",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e envie as correções defensivas via curl/jq.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Validador Cloud IAM, Storage & Patch-and-Verify (HTTP)"
+      }
+    ]
+  },
+  "modo": "Desafio Final (Boss)"
+}

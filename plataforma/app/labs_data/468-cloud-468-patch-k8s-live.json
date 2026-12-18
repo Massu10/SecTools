@@ -1,0 +1,65 @@
+{
+  "id": "cloud-468-patch-k8s-live",
+  "ordem": 468,
+  "codigo": "CLOUD-468",
+  "is_boss": false,
+  "titulo": "Patch & Verify: Kubernetes SecurityContext Endurecido",
+  "resumo": "Audite o SecurityContext privilegiado em /remediacao/amostras/k8s e envie o YAML corrigido com runAsNonRoot, readOnlyRootFilesystem e drop ALL.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/remediacao/amostras/k8s para obter a 1ª flag.",
+    "Envie POST /remediacao/validar com tipo='k8s' definindo runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true e capabilities drop ALL."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/remediacao/amostras/k8s | jq .",
+      "objetivo": "Inspecionar amostra Kubernetes"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"k8s\",\"conteudo\":\"securityContext:\\n  runAsNonRoot: true\\n  allowPrivilegeEscalation: false\\n  readOnlyRootFilesystem: true\\n  capabilities:\\n    drop: [ALL]\"}' | jq .",
+      "objetivo": "Validar SecurityContext endurecido"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-468-f1",
+      "titulo": "Etapa 1 — Pod Privilegiado Identificado",
+      "descricao": "Extraia audit_flag em GET /remediacao/amostras/k8s.",
+      "pontos": 60,
+      "sha256": "f552aa34ecf55c4afba219a8089693deec3a679411328926ba64d3d93e47ed91"
+    },
+    {
+      "id": "cloud-468-f2",
+      "titulo": "Etapa 2 — SecurityContext Aprovado",
+      "descricao": "Obtenha flag_remediacao em POST /remediacao/validar.",
+      "pontos": 65,
+      "sha256": "19d1411266ae43c6f3895c88c5caad55c311b688d6907022aee5bb33b90fbe81"
+    },
+    {
+      "id": "cloud-468-f3",
+      "titulo": "Etapa 3 — RootFS Somente Leitura",
+      "descricao": "Obtenha flag_rootfs na resposta aprovada.",
+      "pontos": 60,
+      "sha256": "72273f225dd11da360eda1cf3d02ca61a78aed2a188fa4a58020ab79157dfdf6"
+    }
+  ],
+  "conteudo": "## Patch & Verify: Kubernetes SecurityContext\n\n1. Revise `GET http://$ALVO:8089/remediacao/amostras/k8s`.\n2. Envie o bloco YAML endurecido para `POST /remediacao/validar` (`tipo: 'k8s'`).\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/remediacao/amostras/k8s | jq .\ncurl -sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"k8s\",\"conteudo\":\"securityContext:\\n  runAsNonRoot: true\\n  allowPrivilegeEscalation: false\\n  readOnlyRootFilesystem: true\\n  capabilities:\\n    drop: [ALL]\"}' | jq .\n```\n",
+  "trilha_id": "trilha-cloud-remediacao-live",
+  "equipe": "cloud",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e envie as correções defensivas via curl/jq.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Validador Cloud IAM, Storage & Patch-and-Verify (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

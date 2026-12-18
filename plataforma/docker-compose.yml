@@ -86,6 +86,20 @@ services:
       amanhecer_net:
         ipv4_address: 172.29.0.60
 
+  cloud-api-lab:
+    image: amanhecer-cloud-api-lab:latest
+    build:
+      context: ../labs/cloud-api-lab
+      dockerfile: Dockerfile
+    container_name: amanhecer-cloud-api-lab
+    hostname: cloud-api-lab
+    restart: "no"
+    ports:
+      - "${LAB_BIND_IP:-0.0.0.0}:8089:8089"
+    networks:
+      amanhecer_net:
+        ipv4_address: 172.29.0.70
+
   atacante:
     profiles: ["atacante"]
     image: amanhecer-lab-atacante:latest
@@ -121,6 +135,7 @@ services:
       INTERACTIVE_LAB_HOST: app-interativo
       LINUX_BOX_HOST: linux-box
       SIEM_LAB_HOST: siem-lab
+      CLOUD_API_HOST: cloud-api-lab
       HOST_KALI_IP: ${HOST_KALI_IP:-127.0.0.1}
       RANKING_ONLINE_URL: ${RANKING_ONLINE_URL:-}
       RANKING_SYNC_TOKEN: ${RANKING_SYNC_TOKEN:-}

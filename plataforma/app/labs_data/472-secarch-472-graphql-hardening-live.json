@@ -1,0 +1,71 @@
+{
+  "id": "secarch-472-graphql-hardening-live",
+  "ordem": 472,
+  "codigo": "SECARCH-472",
+  "is_boss": false,
+  "titulo": "API Live: GraphQL Introspecção & Limite de Profundidade",
+  "resumo": "Teste os controles defensivos de POST /api/graphql verificando bloqueio de introspecção (__schema), limite de profundidade (>3) e consulta autorizada.",
+  "dicas": [
+    "Envie {\"query\": \"{ __schema { types { name } } }\"} para confirmar o bloqueio HTTP 403 e obter a 1ª flag.",
+    "Envie uma consulta aninhada com profundidade 4 (ex.: \"{ a { b { c { d } } } }\") para validar o depth limiter.",
+    "Envie {\"query\": \"{ perfil { operador } }\"} para obter a resposta segura HTTP 200."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/api/graphql -H 'Content-Type: application/json' -d '{\"query\":\"{ __schema { types { name } } }\"}' | jq .",
+      "objetivo": "Verificar bloqueio de introspecção em produção"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/api/graphql -H 'Content-Type: application/json' -d '{\"query\":\"{ a { b { c { d } } } }\"}' | jq .",
+      "objetivo": "Verificar controle de profundidade máxima"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/api/graphql -H 'Content-Type: application/json' -d '{\"query\":\"{ perfil { operador } }\"}' | jq .",
+      "objetivo": "Executar consulta GraphQL dentro da política"
+    }
+  ],
+  "flags": [
+    {
+      "id": "secarch-472-f1",
+      "titulo": "Etapa 1 — Introspecção Bloqueada (403)",
+      "descricao": "Extraia audit_note ao consultar __schema.",
+      "pontos": 60,
+      "sha256": "b09fec6d9ee3e496e0c02a1e67eff068ed5dcf35523ccdc1920a11f352a88373"
+    },
+    {
+      "id": "secarch-472-f2",
+      "titulo": "Etapa 2 — Limite de Profundidade Ativo",
+      "descricao": "Extraia flag_depth_limit com profundidade > 3.",
+      "pontos": 60,
+      "sha256": "c2b6e9cacb23ae5e1ecf0ed0f02e1830d1fa713d4a53ce4cd0a2abe76ed2ad71"
+    },
+    {
+      "id": "secarch-472-f3",
+      "titulo": "Etapa 3 — Consulta Segura Aprovada",
+      "descricao": "Extraia flag_consulta em { perfil { operador } }.",
+      "pontos": 60,
+      "sha256": "c2542695158d56817f54e732f612fce75a7e6e99e6644f7a8397d514181e61ca"
+    }
+  ],
+  "conteudo": "## Hardening de Endpoints GraphQL\n\nEm produção, endpoints GraphQL devem desativar introspecção (`__schema`) e limitar profundidade de consultas para preservar disponibilidade.\n",
+  "gabarito": "```bash\ncurl -sS -X POST http://$ALVO:8089/api/graphql -H 'Content-Type: application/json' -d '{\"query\":\"{ __schema { types { name } } }\"}' | jq .\ncurl -sS -X POST http://$ALVO:8089/api/graphql -H 'Content-Type: application/json' -d '{\"query\":\"{ a { b { c { d } } } }\"}' | jq .\ncurl -sS -X POST http://$ALVO:8089/api/graphql -H 'Content-Type: application/json' -d '{\"query\":\"{ perfil { operador } }\"}' | jq .\n```\n",
+  "trilha_id": "trilha-secarch-api-graphql-live",
+  "equipe": "secarch",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e validar schemas OpenAPI, GraphQL, PKCE S256, CORS e código parametrizado.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Laboratório OpenAPI, GraphQL & OAuth2 PKCE (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

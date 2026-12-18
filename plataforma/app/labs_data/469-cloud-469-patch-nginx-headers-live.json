@@ -1,0 +1,65 @@
+{
+  "id": "cloud-469-patch-nginx-headers-live",
+  "ordem": 469,
+  "codigo": "CLOUD-469",
+  "is_boss": false,
+  "titulo": "Patch & Verify: Nginx Hardening (HSTS, CSP & server_tokens)",
+  "resumo": "Audite a configuração Nginx em /remediacao/amostras/nginx e envie o bloco corrigido com HSTS, CSP, nosniff, X-Frame-Options e server_tokens off.",
+  "dicas": [
+    "Consulte GET http://$ALVO:8089/remediacao/amostras/nginx para extrair a 1ª flag.",
+    "Envie POST /remediacao/validar com tipo='nginx' incluindo os 5 controles de cabeçalho e server_tokens off."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8089/remediacao/amostras/nginx | jq .",
+      "objetivo": "Inspecionar bloco Nginx atual"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"nginx\",\"conteudo\":\"server {\\n  server_tokens off;\\n  add_header Strict-Transport-Security max-age=31536000;\\n  add_header Content-Security-Policy default-src self;\\n  add_header X-Content-Type-Options nosniff;\\n  add_header X-Frame-Options DENY;\\n}\"}' | jq .",
+      "objetivo": "Validar Nginx endurecido ao vivo"
+    }
+  ],
+  "flags": [
+    {
+      "id": "cloud-469-f1",
+      "titulo": "Etapa 1 — Cabeçalhos Ausentes no Nginx",
+      "descricao": "Extraia audit_flag em GET /remediacao/amostras/nginx.",
+      "pontos": 60,
+      "sha256": "beb1490b22bde0e14bbf18fc9ef4954496c9265233ebbcada6fd597f0cd1c5b8"
+    },
+    {
+      "id": "cloud-469-f2",
+      "titulo": "Etapa 2 — HSTS & CSP Aprovados",
+      "descricao": "Obtenha flag_remediacao em POST /remediacao/validar.",
+      "pontos": 65,
+      "sha256": "1cf7ee2b4fd2e762288071cd0e00fe3ef5a215c492ae3572b0e7a0a28c36792c"
+    },
+    {
+      "id": "cloud-469-f3",
+      "titulo": "Etapa 3 — server_tokens off",
+      "descricao": "Obtenha flag_tokens na resposta aprovada.",
+      "pontos": 60,
+      "sha256": "8ea2d04c53a257d79fcae3495771182c73f64f53ad1258eab6cbdf1a35c87a2e"
+    }
+  ],
+  "conteudo": "## Patch & Verify: Proxy Reverso Nginx\n\n1. Revise `GET http://$ALVO:8089/remediacao/amostras/nginx`.\n2. Envie a configuração endurecida para `POST /remediacao/validar` (`tipo: 'nginx'`).\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8089/remediacao/amostras/nginx | jq .\ncurl -sS -X POST http://$ALVO:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"nginx\",\"conteudo\":\"server {\\n  server_tokens off;\\n  add_header Strict-Transport-Security max-age=31536000;\\n  add_header Content-Security-Policy default-src self;\\n  add_header X-Content-Type-Options nosniff;\\n  add_header X-Frame-Options DENY;\\n}\"}' | jq .\n```\n",
+  "trilha_id": "trilha-cloud-remediacao-live",
+  "equipe": "cloud",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-cloud-api-lab (porta 8089) e envie as correções defensivas via curl/jq.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8089,
+        "nome": "Validador Cloud IAM, Storage & Patch-and-Verify (HTTP)"
+      }
+    ]
+  },
+  "modo": "Patch & Verify Ao Vivo"
+}

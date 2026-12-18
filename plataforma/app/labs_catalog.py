@@ -332,6 +332,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#0284c7",
     },
+    {
+        "id": "trilha-cloud-remediacao-live",
+        "equipe": "cloud",
+        "titulo": "Cloud 04 — Remediação IAM, Storage & Patch-and-Verify (Motor Ao Vivo)",
+        "descricao": "Envie correções reais de políticas IAM, buckets privados, Dockerfile, Kubernetes SecurityContext e Nginx ao validador ao vivo na porta 8089.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#0369a1",
+    },
     # ================= AI & LLM SECURITY =================
     {
         "id": "trilha-ai-llm-seguranca",
@@ -485,6 +493,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#6366f1",
     },
+    {
+        "id": "trilha-secarch-api-graphql-live",
+        "equipe": "secarch",
+        "titulo": "SecArch 03 — OpenAPI, GraphQL, OAuth2 PKCE & Código Seguro (Ao Vivo)",
+        "descricao": "Valide schemas OpenAPI, limites de profundidade GraphQL, verificação criptográfica OAuth2 PKCE S256, CORS estrito e consultas SQL parametrizadas na porta 8089.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#4f46e5",
+    },
     # ================= CYBER THREAT INTELLIGENCE =================
     {
         "id": "trilha-cti-inteligencia-ameacas",
@@ -589,6 +605,7 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-cloud-iam-storage",
             "trilha-cloud-redes-vpc",
             "trilha-cloud-kubernetes-serverless",
+            "trilha-cloud-remediacao-live",
             "trilha-database-data-security",
         ],
     },
@@ -600,6 +617,7 @@ CARREIRAS: list[dict[str, Any]] = [
         "cor": "#9D4EDD",
         "trilhas": [
             "trilha-secarch-threat-modeling",
+            "trilha-secarch-api-graphql-live",
             "trilha-appsec-web",
             "trilha-red-api-security",
             "trilha-mobile-masvs-fundamentos",
@@ -741,6 +759,16 @@ FRAMEWORK_OVERRIDES_TRILHA: dict[str, dict[str, list[str]]] = {
         "mitre": ["TA0003 Persistência", "TA0004 Escalação de Privilégios", "TA0006 Acesso a Credenciais"],
         "owasp": ["A05 Configuração Incorreta", "A02 Falhas Criptográficas"],
         "certificacoes": ["Security+", "CKS", "BTL1"],
+    },
+    "trilha-cloud-remediacao-live": {
+        "mitre": ["TA0004 Escalação de Privilégios", "TA0010 Exfiltração"],
+        "owasp": ["A01 Controle de Acesso", "A05 Configuração Incorreta"],
+        "certificacoes": ["AWS Security", "CKS", "Security+"],
+    },
+    "trilha-secarch-api-graphql-live": {
+        "mitre": ["TA0043 Reconhecimento", "TA0006 Acesso a Credenciais"],
+        "owasp": ["API1:2023 BOLA", "API4:2023 Rate Limit", "A03 Injeção", "A07 Falhas de Identificação e Autenticação"],
+        "certificacoes": ["CISSP", "AWS Security", "eJPT"],
     },
 }
 
@@ -1227,6 +1255,162 @@ def gerar_exame_carreira(carreira_id: str, qtd_questoes: int = 12) -> dict[str, 
         "total_questoes": len(selecionadas),
         "questoes": questoes_publicas,
         "gabarito_interno": selecionadas,
+    }
+
+
+def gerar_plano_estudo_adaptativo(
+    usuario: dict[str, Any],
+    certificacao_alvo: str | None = None,
+) -> dict[str, Any]:
+    """Analisa progresso, erros SRS, notas S/A/B/C e cobertura MITRE/OWASP para recomendar o próximo foco."""
+    cat = _garantir_cache()["catalogo_publico"]
+    labs_ok = set(usuario.get("labs_concluidos") or [])
+    modo_livre = bool(usuario.get("modo_livre"))
+    desbloqueio = trilhas_desbloqueadas_para_usuario(labs_ok)
+    srs_map = usuario.get("srs_cards") or {}
+    fw_cat = cat.get("frameworks_catalogo") or {}
+
+    # 1. Prontidão por certificação de mercado
+    cert_stats: list[dict[str, Any]] = []
+    for item in fw_cat.get("certificacoes", []):
+        lids = item.get("lab_ids") or []
+        feitos = sum(1 for lid in lids if lid in labs_ok)
+        tot = max(1, len(lids))
+        cert_stats.append(
+            {
+                "nome": item["nome"],
+                "concluidos": feitos,
+                "total": len(lids),
+                "percentual": round((feitos / tot) * 100),
+            }
+        )
+    cert_stats.sort(key=lambda c: (-c["percentual"], c["nome"]))
+
+    cert_filtro = (certificacao_alvo or "").strip()
+    labs_escopo = cat["labs"]
+    if cert_filtro and cert_filtro.lower() != "todas":
+        filtrados = [
+            l for l in cat["labs"]
+            if cert_filtro in ((l.get("frameworks") or {}).get("certificacoes") or [])
+        ]
+        if filtrados:
+            labs_escopo = filtrados
+
+    # 2. Conta erros SRS por domínio MITRE/OWASP
+    erros_por_lab: dict[str, int] = {}
+    hoje_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    cards_pendentes = 0
+    for cid, estado in srs_map.items():
+        if not isinstance(estado, dict):
+            continue
+        if str(estado.get("proxima_revisao", "")) <= hoje_str:
+            cards_pendentes += 1
+        err_n = int(estado.get("erros", 0))
+        if err_n > 0 and "::" in cid:
+            lid = cid.split("::", 1)[0]
+            erros_por_lab[lid] = erros_por_lab.get(lid, 0) + err_n
+
+    # 3. Pontos mais fracos (MITRE + OWASP dentro do escopo escolhido)
+    dom_mapa: dict[tuple[str, str], list[str]] = {}
+    for lp in labs_escopo:
+        fw = lp.get("frameworks") or {}
+        for cat_key in ("mitre", "owasp"):
+            for tag in fw.get(cat_key) or []:
+                dom_mapa.setdefault((cat_key, tag), []).append(lp["id"])
+
+    pontos_fracos: list[dict[str, Any]] = []
+    for (cat_key, tag), lids in dom_mapa.items():
+        feitos = sum(1 for lid in lids if lid in labs_ok)
+        tot = max(1, len(lids))
+        pct = round((feitos / tot) * 100)
+        erros_dom = sum(erros_por_lab.get(lid, 0) for lid in lids)
+        if feitos < len(lids):
+            pontos_fracos.append(
+                {
+                    "categoria": "MITRE ATT&CK" if cat_key == "mitre" else "OWASP",
+                    "dominio": tag,
+                    "concluidos": feitos,
+                    "total": len(lids),
+                    "percentual": pct,
+                    "erros_srs": erros_dom,
+                }
+            )
+    pontos_fracos.sort(key=lambda x: (-x["erros_srs"], x["percentual"], -x["total"], x["dominio"]))
+    top_fracos = pontos_fracos[:4]
+    fracos_set = {p["dominio"] for p in top_fracos}
+
+    # 4. Recomenda próximos 4 labs mais valiosos (prioriza desbloqueados + cobertura dos gaps)
+    candidatos: list[tuple[int, dict[str, Any], str]] = []
+    for lp in labs_escopo:
+        if lp["id"] in labs_ok:
+            continue
+        tid = lp.get("trilha_id", "")
+        desbl = modo_livre or bool((desbloqueio.get(tid) or {}).get("desbloqueada"))
+        fw = lp.get("frameworks") or {}
+        tags_lab = set(fw.get("mitre") or []) | set(fw.get("owasp") or [])
+        gaps_cobertos = sorted(tags_lab & fracos_set)
+        score = 0
+        if desbl:
+            score += 100
+        score += len(gaps_cobertos) * 20
+        score += erros_por_lab.get(lp["id"], 0) * 15
+        if lp.get("quiz"):
+            score += 5
+        motivo = (
+            f"Reforça {gaps_cobertos[0]}"
+            if gaps_cobertos
+            else (f"Avança trilha para {cert_filtro}" if cert_filtro else "Próximo passo na sua progressão")
+        )
+        candidatos.append((score, lp, motivo))
+
+    candidatos.sort(key=lambda t: (-t[0], t[1].get("codigo", "")))
+    proximos_labs = [
+        {
+            "lab_id": lp["id"],
+            "codigo": lp.get("codigo", ""),
+            "titulo": lp.get("titulo", lp["id"]),
+            "trilha_id": lp.get("trilha_id", ""),
+            "equipe": lp.get("equipe", "red"),
+            "pontos": int(lp.get("pontos", 0)),
+            "desbloqueado": modo_livre or bool((desbloqueio.get(lp.get("trilha_id", "")) or {}).get("desbloqueada")),
+            "motivo": motivo,
+        }
+        for _, lp, motivo in candidatos[:4]
+    ]
+
+    # 5. Analytics pessoal
+    notas = usuario.get("notas_debriefing") or {}
+    dist_notas = {"S": 0, "A": 0, "B": 0, "C": 0}
+    for n in notas.values():
+        if n in dist_notas:
+            dist_notas[n] += 1
+
+    tempos = [int(v) for v in (usuario.get("tempos_labs") or {}).values() if isinstance(v, (int, float)) and v > 0]
+    tempo_medio = round(sum(tempos) / len(tempos)) if tempos else 0
+
+    exames = usuario.get("exames_historico") or []
+    media_exames = round(sum(int(e.get("nota_percentual", 0)) for e in exames) / len(exames)) if exames else 0
+
+    ativ_map = usuario.get("atividade_diaria") or {}
+    hoje_dt = datetime.now(timezone.utc).date()
+    ativ_7d = 0
+    for d_off in range(7):
+        dia = (hoje_dt.fromordinal(hoje_dt.toordinal() - d_off)).isoformat()
+        ativ_7d += int(ativ_map.get(dia, 0))
+
+    return {
+        "certificacao_alvo": cert_filtro or "Todas",
+        "certificacoes_prontidao": cert_stats,
+        "pontos_fracos": top_fracos,
+        "proximos_labs": proximos_labs,
+        "analytics": {
+            "distribuicao_notas": dist_notas,
+            "tempo_medio_segundos": tempo_medio,
+            "exames_realizados": len(exames),
+            "media_exames_pct": media_exames,
+            "cards_revisao_pendentes": cards_pendentes,
+            "atividade_ultimos_7_dias": ativ_7d,
+        },
     }
 
 
