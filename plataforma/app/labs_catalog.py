@@ -224,6 +224,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#c084fc",
     },
+    {
+        "id": "trilha-purple-cyber-range",
+        "equipe": "purple",
+        "titulo": "Purple 04 — Cyber Range Multi-Container (Topologias 2–3 Nós)",
+        "descricao": "Operações simultâneas com 2 ou 3 containers ativos na mesma rede: audite o serviço, correlacione evidências no SIEM e valide a remediação ao vivo.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#9333ea",
+    },
     # ================= DEVSECOPS — CONTAINERS & CI/CD =================
     {
         "id": "trilha-devsec-containers",
@@ -570,6 +578,7 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-blue-windows-memoria",
             "trilha-blue-siem-live",
             "trilha-purple-mitre",
+            "trilha-purple-cyber-range",
             "trilha-cti-inteligencia-ameacas",
         ],
     },
@@ -770,6 +779,11 @@ FRAMEWORK_OVERRIDES_TRILHA: dict[str, dict[str, list[str]]] = {
         "owasp": ["API1:2023 BOLA", "API4:2023 Rate Limit", "A03 Injeção", "A07 Falhas de Identificação e Autenticação"],
         "certificacoes": ["CISSP", "AWS Security", "eJPT"],
     },
+    "trilha-purple-cyber-range": {
+        "mitre": ["TA0001 Acesso Inicial", "TA0003 Persistência", "TA0005 Evasão de Defesa", "TA0011 Comando e Controle"],
+        "owasp": ["A09 Falhas de Log e Monitoramento", "A05 Configuração Incorreta", "API4:2023 Rate Limit"],
+        "certificacoes": ["BTL1", "CySA+", "Security+", "CKS"],
+    },
 }
 
 
@@ -866,6 +880,7 @@ def _garantir_cache() -> dict[str, Any]:
             como_rodar_limpo["containers"] = [
                 c for c in como_rodar_limpo.get("containers", []) if c != "amanhecer-lab01-atacante"
             ]
+            como_rodar_limpo["multi_container"] = len(como_rodar_limpo["containers"]) > 1
             eq_lab = lab.get("equipe") or equipe_por_trilha.get(trilha_id, "red")
             fw_lab = _frameworks_para_trilha(trilha_id, eq_lab)
             labs_publicos.append(

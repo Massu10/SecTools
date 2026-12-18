@@ -229,7 +229,14 @@ export default function TracksView({
     }
 
     if (alvoFiltro !== "todos") {
-      if (obterAlvoLab(lab) !== alvoFiltro) return false;
+      if (alvoFiltro === "multi-container") {
+        const isMulti = Boolean(
+          lab?.como_rodar?.multi_container || (lab?.como_rodar?.containers || []).length > 1
+        );
+        if (!isMulti) return false;
+      } else if (obterAlvoLab(lab) !== alvoFiltro) {
+        return false;
+      }
     }
 
     if (frameworkFiltro !== "todos") {

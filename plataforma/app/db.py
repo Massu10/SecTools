@@ -33,6 +33,55 @@ def _agora_iso() -> str:
     return _agora().isoformat()
 
 
+MAX_SESSOES_POR_USUARIO = 10
+
+
+def _session_ttl_horas() -> int:
+    try:
+        return max(1, min(720, int(os.getenv("SESSION_TTL_HORAS", "72"))))
+    except ValueError:
+        return 72
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _limpar_sessoes_expiradas(sessoes: Any) -> list[dict[str, str]]:
+    if not isinstance(sessoes, list):
+        return []
+    agora = _agora()
+    validas: list[dict[str, str]] = []
+    for item in sessoes:
+        if not isinstance(item, dict):
+            continue
+        th = str(item.get("token_hash", "")).strip()
+        exp_str = str(item.get("expira_em", "")).strip()
+        if not th or not exp_str:
+            continue
+        try:
+            if agora < datetime.fromisoformat(exp_str):
+                validas.append(
+                    {
+                        "token_hash": th,
+                        "criada_em": str(item.get("criada_em", "")),
+                        "expira_em": exp_str,
+                    }
+                )
+        except ValueError:
+            continue
+    return validas
+
+
+def _nova_sessao(token: str) -> dict[str, str]:
+    agora = _agora()
+    return {
+        "token_hash": _hash_token(token),
+        "criada_em": agora.isoformat(),
+        "expira_em": (agora + timedelta(hours=_session_ttl_horas())).isoformat(),
+    }
+
+
 def hash_senha(senha: str) -> str:
     """Deriva hash seguro usando scrypt com sal aleatório de 16 bytes."""
     sal = secrets.token_hex(16)
@@ -79,6 +128,7 @@ class UserRepository:
             self._col.create_index("id", background=True)
             self._col.create_index("apelido_lower", background=True)
             self._col.create_index("session_token", background=True)
+            self._col.create_index("sessoes.token_hash", background=True)
             self.modo = "mongodb"
             self.erro_mongo = ""
         except Exception as exc:
@@ -126,6 +176,7 @@ class UserRepository:
         out.pop("reset_code", None)
         out.pop("reset_expira_em", None)
         out.pop("session_token", None)
+        out.pop("sessoes", None)
         out.setdefault("streak_atual", 0)
         out.setdefault("melhor_streak", 0)
         out.setdefault("ultimo_dia_ativo", "")
@@ -261,6 +312,7 @@ class UserRepository:
             raise ValueError("Este nickname já está em uso.")
 
         token = secrets.token_urlsafe(32) if senha else ""
+        sessao_inicial = _nova_sessao(token) if token else None
         novo = {
             "id": uuid.uuid4().hex[:12],
             "apelido": apelido_clean,
@@ -306,7 +358,8 @@ class UserRepository:
             "writeups": {},
             "quizzes_concluidos": {},
             "senha_hash": hash_senha(senha) if senha else "",
-            "session_token": token,
+            "session_token": "",
+            "sessoes": [sessao_inicial] if sessao_inicial else [],
             "reset_code": "",
             "reset_expira_em": "",
             "criado_em": _agora_iso(),
@@ -315,14 +368,22 @@ class UserRepository:
         if self._col is not None:
             try:
                 self._col.insert_one(dict(novo))
-                return {"usuario": self._sanitizar(novo), "token": token}
+                return {
+                    "usuario": self._sanitizar(novo),
+                    "token": token,
+                    "expira_em": sessao_inicial["expira_em"] if sessao_inicial else "",
+                }
             except PyMongoError:
                 self._conectar_mongo()
         with self._lock:
             usuarios = self._ler_json()
             usuarios.append(novo)
             self._salvar_json(usuarios)
-        return {"usuario": self._sanitizar(novo), "token": token}
+        return {
+            "usuario": self._sanitizar(novo),
+            "token": token,
+            "expira_em": sessao_inicial["expira_em"] if sessao_inicial else "",
+        }
 
     def atualizar(self, user_id: str, apelido: str, nivel: str, email: str | None = None) -> dict[str, Any] | None:
         campos: dict[str, Any] = {
@@ -350,29 +411,113 @@ class UserRepository:
             self._salvar_json(novos)
             return True
 
-    # --- Autenticação & Recuperação de Senha ---
+    # --- Autenticação, Sessões com TTL & Recuperação de Senha ---
+    def _buscar_bruto_por_token(self, token: str) -> dict[str, Any] | None:
+        if not token:
+            return None
+        th = _hash_token(token)
+        if self._col is not None:
+            try:
+                doc = self._col.find_one({"$or": [{"sessoes.token_hash": th}, {"session_token": token}]})
+                return dict(doc) if doc else None
+            except PyMongoError:
+                self._conectar_mongo()
+        with self._lock:
+            for u in self._ler_json():
+                if any(
+                    isinstance(s, dict) and hmac.compare_digest(str(s.get("token_hash", "")), th)
+                    for s in (u.get("sessoes") or [])
+                ):
+                    return dict(u)
+                legado = str(u.get("session_token", ""))
+                if legado and hmac.compare_digest(legado, token):
+                    return dict(u)
+        return None
+
     def autenticar(self, identificador: str, senha: str) -> dict[str, Any] | None:
         doc = self._obter_bruto_por_identificador(identificador)
         if not doc or not verificar_senha(senha, str(doc.get("senha_hash", ""))):
             return None
         token = secrets.token_urlsafe(32)
-        atualizado = self._atualizar_campos(doc["id"], {"session_token": token})
-        return {"usuario": self._sanitizar(atualizado), "token": token}
+        sessao = _nova_sessao(token)
+        ativas = _limpar_sessoes_expiradas(doc.get("sessoes"))
+        ativas.append(sessao)
+        if len(ativas) > MAX_SESSOES_POR_USUARIO:
+            ativas = ativas[-MAX_SESSOES_POR_USUARIO:]
+        atualizado = self._atualizar_campos(
+            doc["id"],
+            {"sessoes": ativas, "session_token": ""},
+        )
+        return {
+            "usuario": self._sanitizar(atualizado),
+            "token": token,
+            "expira_em": sessao["expira_em"],
+        }
 
     def obter_por_token(self, token: str) -> dict[str, Any] | None:
-        if not token:
+        doc = self._buscar_bruto_por_token(token)
+        if not doc:
             return None
-        if self._col is not None:
-            try:
-                doc = self._col.find_one({"session_token": token})
-                return self._sanitizar(doc)
-            except PyMongoError:
-                self._conectar_mongo()
-        with self._lock:
-            for u in self._ler_json():
-                if u.get("session_token") == token:
-                    return self._sanitizar(u)
+        th = _hash_token(token)
+        brutas = doc.get("sessoes") if isinstance(doc.get("sessoes"), list) else []
+        ativas = _limpar_sessoes_expiradas(brutas)
+        if len(ativas) != len(brutas):
+            self._atualizar_campos(doc["id"], {"sessoes": ativas})
+        if any(hmac.compare_digest(s["token_hash"], th) for s in ativas):
+            return self._sanitizar(doc)
+        legado = str(doc.get("session_token", ""))
+        if legado and hmac.compare_digest(legado, token):
+            return self._sanitizar(doc)
         return None
+
+    def obter_info_sessao(self, token: str) -> dict[str, Any] | None:
+        doc = self._buscar_bruto_por_token(token)
+        if not doc:
+            return None
+        th = _hash_token(token)
+        ativas = _limpar_sessoes_expiradas(doc.get("sessoes"))
+        match = next((s for s in ativas if hmac.compare_digest(s["token_hash"], th)), None)
+        if match:
+            return {
+                "expira_em": match["expira_em"],
+                "criada_em": match.get("criada_em", ""),
+                "sessoes_ativas": len(ativas),
+                "ttl_horas": _session_ttl_horas(),
+            }
+        legado = str(doc.get("session_token", ""))
+        if legado and hmac.compare_digest(legado, token):
+            return {
+                "expira_em": "",
+                "criada_em": "",
+                "sessoes_ativas": max(1, len(ativas)),
+                "ttl_horas": _session_ttl_horas(),
+                "legada": True,
+            }
+        return None
+
+    def revogar_sessao(self, token: str) -> bool:
+        doc = self._buscar_bruto_por_token(token)
+        if not doc:
+            return False
+        th = _hash_token(token)
+        ativas = _limpar_sessoes_expiradas(doc.get("sessoes"))
+        novas = [s for s in ativas if not hmac.compare_digest(s["token_hash"], th)]
+        legado = str(doc.get("session_token", ""))
+        limpar_legado = bool(legado and hmac.compare_digest(legado, token))
+        campos: dict[str, Any] = {"sessoes": novas}
+        if limpar_legado:
+            campos["session_token"] = ""
+        self._atualizar_campos(doc["id"], campos)
+        return (len(novas) != len(ativas)) or limpar_legado
+
+    def revogar_todas_sessoes(self, user_id: str) -> int:
+        doc = self._obter_bruto_por_id(user_id)
+        if not doc:
+            return 0
+        ativas = _limpar_sessoes_expiradas(doc.get("sessoes"))
+        total = len(ativas) + (1 if doc.get("session_token") else 0)
+        self._atualizar_campos(user_id, {"sessoes": [], "session_token": ""})
+        return total
 
     def gerar_codigo_recuperacao(self, identificador: str) -> dict[str, str] | None:
         doc = self._obter_bruto_por_identificador(identificador)
@@ -405,6 +550,7 @@ class UserRepository:
                 "reset_code": "",
                 "reset_expira_em": "",
                 "session_token": "",
+                "sessoes": [],
             },
         )
         return True

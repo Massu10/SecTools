@@ -20,8 +20,21 @@ export default function LabControlBar({
   onExecutarAcao,
   onGoLab,
 }) {
-  const [copiadoIp, setCopiadoIp] = useState(false);
+  const [copiadoIp, setCopiadoIp] = useState("");
   const hostKali = labStatus?.host_kali || "127.0.0.1";
+  const containersLista = comoRodar?.containers || [];
+  const multiContainer = Boolean(comoRodar?.multi_container || containersLista.length > 1);
+  const nosTopologia = (comoRodar?.portas || []).map((p) => {
+    const hostNode = p.alvo_host || comoRodar?.alvo_host || "alvo-rede";
+    const srvMatch = (labStatus?.servicos || []).find((s) => Number(s.porta) === Number(p.porta));
+    return {
+      porta: p.porta,
+      nome: p.nome,
+      alvo_host: hostNode,
+      endereco: `${hostKali}:${p.porta}`,
+      ativo: Boolean(srvMatch?.ativo),
+    };
+  });
   const destinoKali =
     comoRodar?.alvo_host === "cloud-api-lab"
       ? `${hostKali}:8089`
@@ -36,47 +49,85 @@ export default function LabControlBar({
               : hostKali;
   const carregando = Boolean(acaoEmCurso);
 
-  function copiarDestino() {
-    navigator.clipboard?.writeText(destinoKali);
-    setCopiadoIp(true);
-    setTimeout(() => setCopiadoIp(false), 1500);
+  function copiarDestino(valor = destinoKali) {
+    navigator.clipboard?.writeText(valor);
+    setCopiadoIp(valor);
+    setTimeout(() => setCopiadoIp((prev) => (prev === valor ? "" : prev)), 1500);
   }
 
   return (
-    <div className={`lab-control-bar ${labOnline ? "online" : ""}`}>
+    <div className={`lab-control-bar ${labOnline ? "online" : ""} ${multiContainer ? "is-cyber-range" : ""}`}>
       <div className="lab-control-info">
         <div className="row" style={{ gap: 9 }}>
           <RetroLabStatusLed online={labOnline} loading={carregando} size={18} />
           <strong>
             {carregando
               ? acaoEmCurso === "parar"
-                ? "Encerrando container..."
+                ? "Encerrando container(s)..."
                 : acaoEmCurso === "resetar"
-                  ? "Recriando container limpo..."
-                  : "Subindo container do Lab..."
+                  ? "Recriando ambiente limpo..."
+                  : multiContainer
+                    ? `Subindo Range (${containersLista.length} nós)...`
+                    : "Subindo container do Lab..."
               : labOnline
-                ? "Este Lab está Online"
+                ? multiContainer
+                  ? `Cyber Range Online (${containersLista.length} nós)`
+                  : "Este Lab está Online"
                 : outroAtivo
                   ? `Outro lab ativo: ${dockerInfo.lab_ativo_titulo}`
-                  : "Ambiente em Standby"}
+                  : multiContainer
+                    ? `Cyber Range em Standby (${containersLista.length} nós)`
+                    : "Ambiente em Standby"}
           </strong>
-          <button
-            type="button"
-            className="badge accent"
-            style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}
-            onClick={copiarDestino}
-            title="Clique para copiar o endereço alvo para usar na sua VM Kali"
-          >
-            Alvo (Kali): {destinoKali}
-            {copiadoIp ? <PxCheck size={12} /> : <PxCopy size={12} />}
-          </button>
+          {multiContainer && (
+            <span className="badge range-badge">
+              RANGE {containersLista.length} NÓS
+            </span>
+          )}
+          {!multiContainer && (
+            <button
+              type="button"
+              className="badge accent"
+              style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}
+              onClick={() => copiarDestino(destinoKali)}
+              title="Clique para copiar o endereço alvo para usar na sua VM Kali"
+            >
+              Alvo (Kali): {destinoKali}
+              {copiadoIp === destinoKali ? <PxCheck size={12} /> : <PxCopy size={12} />}
+            </button>
+          )}
         </div>
+        {multiContainer && nosTopologia.length > 0 && (
+          <div className="range-nodes-bar" aria-label="Topologia multi-container">
+            {nosTopologia.map((no, idx) => (
+              <React.Fragment key={`${no.alvo_host}-${no.porta}`}>
+                <button
+                  type="button"
+                  className={`range-node-chip ${no.ativo ? "is-online" : ""}`}
+                  onClick={() => copiarDestino(no.endereco)}
+                  title={`${no.nome} — clique para copiar ${no.endereco}`}
+                >
+                  <RetroLabStatusLed online={no.ativo} loading={carregando} size={10} />
+                  <span>{no.alvo_host}:{no.porta}</span>
+                  {copiadoIp === no.endereco ? <PxCheck size={11} /> : <PxCopy size={11} />}
+                </button>
+                {idx < nosTopologia.length - 1 && (
+                  <span className="range-node-arrow" aria-hidden="true">⇄</span>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        )}
         <small style={{ color: "var(--muted)", display: "block", marginTop: 4 }}>
           {outroAtivo
-            ? "Apenas 1 laboratório pode rodar por vez. Clique em Trocar para encerrar o anterior e iniciar este."
+            ? "Clique em Trocar para encerrar o lab anterior e subir esta topologia."
             : labOnline
-              ? `Pronto! Aponte as ferramentas da sua VM Kali para ${destinoKali}.`
-              : "Clique em Iniciar Lab para subir o alvo automaticamente e liberar as portas para sua VM Kali."}
+              ? multiContainer
+                ? "Todos os nós estão ativos na mesma rede Docker isolada. Clique em qualquer nó acima para copiar o IP:porta."
+                : `Pronto! Aponte as ferramentas da sua VM Kali para ${destinoKali}.`
+              : multiContainer
+                ? `Clique em Iniciar Range para subir os ${containersLista.length} containers simultaneamente na mesma rede.`
+                : "Clique em Iniciar Lab para subir o alvo automaticamente e liberar as portas para sua VM Kali."}
         </small>
       </div>
 
@@ -171,7 +222,13 @@ export default function LabControlBar({
             ) : (
               <PxPlay size={16} />
             )}
-            {acaoEmCurso === "iniciar" ? "Subindo Container..." : "Iniciar Lab"}
+            {acaoEmCurso === "iniciar"
+              ? multiContainer
+                ? `Subindo ${containersLista.length} nós...`
+                : "Subindo Container..."
+              : multiContainer
+                ? `Iniciar Range (${containersLista.length} nós)`
+                : "Iniciar Lab"}
           </button>
         )}
       </div>

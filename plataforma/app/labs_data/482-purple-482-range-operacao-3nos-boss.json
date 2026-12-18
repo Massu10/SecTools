@@ -1,0 +1,121 @@
+{
+  "id": "purple-482-range-operacao-3nos-boss",
+  "ordem": 482,
+  "codigo": "RANGE-482",
+  "is_boss": true,
+  "titulo": "BOSS Cyber Range (3 Nós): Host Linux + Motor SIEM APT + Remediação Cloud",
+  "resumo": "Desafio supremo multi-container com 3 nós ativos simultaneamente: feche a auditoria no linux-box, correlacione a cadeia APT no siem-lab e aprove a remediação tripla no cloud-api-lab.",
+  "como_rodar": {
+    "resumo": "Sobe simultaneamente amanhecer-linux-box (2222/8088), amanhecer-siem-lab (8087) e amanhecer-cloud-api-lab (8089) na mesma rede isolada.",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-linux-box",
+      "amanhecer-siem-lab",
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "Nó 1 · OpenSSH Linux Box",
+        "alvo_host": "linux-box",
+        "container": "amanhecer-linux-box"
+      },
+      {
+        "porta": 8088,
+        "nome": "Nó 1 · Manifesto HTTP Linux",
+        "alvo_host": "linux-box",
+        "container": "amanhecer-linux-box"
+      },
+      {
+        "porta": 8087,
+        "nome": "Nó 2 · Motor SIEM APT",
+        "alvo_host": "siem-lab",
+        "container": "amanhecer-siem-lab"
+      },
+      {
+        "porta": 8089,
+        "nome": "Nó 3 · Remediação Cloud/K8s",
+        "alvo_host": "cloud-api-lab",
+        "container": "amanhecer-cloud-api-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "Nó 1 (linux-box:2222): leia /opt/auditoria/boss/selo_final.txt via SSH (analista / amanhecer2026).",
+    "Nó 2 (siem-lab:8087): envie regra APT em POST /api/validar-regra para cenario-06-cadeia-apt-boss com actor_tag='SHADOW-OPS-9' e severity='high'.",
+    "Nó 3 (cloud-api-lab:8089): envie a remediação tripla (iam + storage + k8s_yaml) para POST /cloud/boss/validar."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@linux-box 'cat /opt/auditoria/boss/selo_final.txt'",
+      "objetivo": "Nó 1: coletar selo final de resposta no servidor Linux"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-06-cadeia-apt-boss\",\"regra\":{\"filtros\":{\"actor_tag\":\"SHADOW-OPS-9\",\"severity\":\"high\"}}}' | jq .",
+      "objetivo": "Nó 2: aprovar regra de detecção multi-estágio APT"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://cloud-api-lab:8089/cloud/boss/validar -H 'Content-Type: application/json' -d '{\"iam\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]},\"storage\":{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true},\"k8s_yaml\":\"runAsNonRoot: true\\nallowPrivilegeEscalation: false\\nreadOnlyRootFilesystem: true\\ncapabilities:\\n  drop: [ALL]\"}' | jq .",
+      "objetivo": "Nó 3: validar remediação integrada IAM + Storage + K8s"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-482-f1",
+      "titulo": "Nó 1 — Guardião Linux (linux-box:2222)",
+      "descricao": "Colete FLAG_BOSS_FINAL em /opt/auditoria/boss/selo_final.txt.",
+      "pontos": 85,
+      "sha256": "cd8f97a70925b4d8e1c7425a928742530414306c54076756d211bccca7cb201e"
+    },
+    {
+      "id": "purple-482-f2",
+      "titulo": "Nó 2 — Detecção APT Elite (siem-lab:8087)",
+      "descricao": "Aprove a regra de cenario-06-cadeia-apt-boss no SIEM.",
+      "pontos": 90,
+      "sha256": "ebdeefcb90c3f53c19bef47af5d052b9035204dfb78e805301d86c3c5bce17a4"
+    },
+    {
+      "id": "purple-482-f3",
+      "titulo": "Nó 3 — Guardião da Nuvem (cloud-api-lab:8089)",
+      "descricao": "Obtenha flag_boss em POST /cloud/boss/validar.",
+      "pontos": 95,
+      "sha256": "430416d01273efe6c3063b04119da095802bfeebd760b185d49f91c79152c2ab"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-range482-1",
+      "pergunta": "Qual a principal vantagem pedagógica e técnica de uma operação Cyber Range multi-container?",
+      "opcoes": [
+        "Validar o ciclo defensivo completo entre múltiplos sistemas (coleta no host, correlação no SIEM e remediação de arquitetura)",
+        "Evitar completamente o uso de logs e monitoramento em servidores",
+        "Substituir a segmentação de rede colocando todos os serviços sem autenticação",
+        "Permitir apenas testes offline sem verificar métricas de Precision e Recall"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Topologias multi-nós exercitam a correlação real entre endpoint, telemetria centralizada (SIEM) e controles preventivos em nuvem/containers.",
+      "pontos": 25
+    },
+    {
+      "id": "q-range482-2",
+      "pergunta": "Em uma rede segmentada multi-serviço, qual prática reduz movimentação lateral após um alerta no SIEM?",
+      "opcoes": [
+        "Aplicar menor privilégio, políticas de egress restritivas e isolamento rápido apenas do nó afetado",
+        "Compartilhar uma mesma chave SSH e política IAM '*' entre todos os containers",
+        "Desativar o rate limiting das APIs internas para acelerar diagnósticos",
+        "Apagar os logs do host antes de analisar a linha do tempo do incidente"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "Privilégio mínimo, firewall de saída e contenção cirúrgica preservam evidências e evitam que um incidente em um nó se propague aos demais.",
+      "pontos": 25
+    }
+  ],
+  "conteudo": "## BOSS Cyber Range — Operação Coordenada (3 Nós)\n\nTopologia ativa: **`linux-box:2222/8088` ⇄ `siem-lab:8087` ⇄ `cloud-api-lab:8089`**.\n\n1. **Nó 1 (Endpoint):** finalize a auditoria em `/opt/auditoria/boss/selo_final.txt`.\n2. **Nó 2 (SIEM):** valide a detecção da cadeia APT multi-estágio.\n3. **Nó 3 (Cloud/K8s):** aplique a remediação tripla e sele a arquitetura.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@linux-box 'cat /opt/auditoria/boss/selo_final.txt'\ncurl -sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-06-cadeia-apt-boss\",\"regra\":{\"filtros\":{\"actor_tag\":\"SHADOW-OPS-9\",\"severity\":\"high\"}}}' | jq .\ncurl -sS -X POST http://cloud-api-lab:8089/cloud/boss/validar -H 'Content-Type: application/json' -d '{\"iam\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::amanhecer-relatorios/*\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":true}}}]},\"storage\":{\"acl\":\"private\",\"block_public_access\":true,\"encryption\":\"KMS\",\"versioning\":true,\"access_logging\":true},\"k8s_yaml\":\"runAsNonRoot: true\\nallowPrivilegeEscalation: false\\nreadOnlyRootFilesystem: true\\ncapabilities:\\n  drop: [ALL]\"}' | jq .\n```\n",
+  "trilha_id": "trilha-purple-cyber-range",
+  "equipe": "purple",
+  "modo": "Boss Cyber Range"
+}

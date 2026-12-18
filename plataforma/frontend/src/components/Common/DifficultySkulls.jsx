@@ -87,6 +87,7 @@ export function resolverNivelDificuldade({ trilhaId, modo, nivel }) {
     "trilha-purple-mitre": 4,
     "trilha-purple-controles": 6,
     "trilha-purple-engenharia-deteccao": 5,
+    "trilha-purple-cyber-range": 6,
     "trilha-devsec-containers": 3,
     "trilha-devsec-cicd": 5,
     "trilha-devsec-k8s-iac": 6,

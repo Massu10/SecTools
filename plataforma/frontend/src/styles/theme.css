@@ -4453,3 +4453,56 @@ body.clean-reading-mode *,
   align-items: center;
   gap: 12px;
 }
+
+/* ==================== CYBER RANGE MULTI-CONTAINER ==================== */
+.range-badge {
+  background: rgba(147, 51, 234, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.65);
+  color: #e9d5ff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.lab-control-bar.is-cyber-range {
+  border-color: rgba(192, 132, 252, 0.48);
+}
+
+.range-nodes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.range-node-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: rgba(11, 14, 20, 0.8);
+  border: 1px solid rgba(147, 51, 234, 0.45);
+  color: #e2e8f0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.range-node-chip:hover {
+  border-color: var(--info);
+  transform: translateY(-1px);
+}
+
+.range-node-chip.is-online {
+  border-color: rgba(0, 240, 144, 0.65);
+  color: #d8fff0;
+}
+
+.range-node-arrow {
+  color: #c084fc;
+  font-size: 0.82rem;
+  font-weight: 700;
+}

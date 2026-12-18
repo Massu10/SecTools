@@ -511,6 +511,22 @@ def main() -> int:
     finally:
         srv_c.shutdown()
 
+    # 8. Valida os 6 labs multi-container Cyber Range (477..482 -> 18 flags reais cruzando nós)
+    range_expected = {
+        "purple-477-range-web-siem": ("FLAG{artefato_dfir_jsonl_jq}", siem_server.CENARIOS["cenario-01-bruteforce-ssh"]["flag_regra"], siem_server.CENARIOS["cenario-01-bruteforce-ssh"]["flag_contencao"]),
+        "purple-478-range-app-siem": ("FLAG{inter_login_jwt_379}", "FLAG{inter_ratelimit_429_380}", siem_server.CENARIOS["cenario-04-web-sqli-probe"]["flag_regra"]),
+        "purple-479-range-linux-siem": ("FLAG{linux_authlog_spray_198_51_100_44}", linux_box_fixtures.HTTP_MANIFEST_FLAG, siem_server.CENARIOS["cenario-03-powershell-encoded"]["flag_hunting"]),
+        "purple-480-range-cloud-linux": ("FLAG{linux_suid_fora_baseline_audit}", cloud_api_server.FLAGS["468_patch"], cloud_api_server.FLAGS["467_patch"]),
+        "purple-481-range-web-app-siem": ("FLAG{artefato_eml_dmarc_fail_ok}", "FLAG{inter_sqlite_post_380}", siem_server.CENARIOS["cenario-02-dns-tunneling"]["flag_regra"]),
+        "purple-482-range-operacao-3nos-boss": ("FLAG{linux_boss_guardiao_servidor}", siem_server.CENARIOS["cenario-06-cadeia-apt-boss"]["flag_regra"], cloud_api_server.FLAGS["470_confirm"]),
+    }
+    for lid, vals in range_expected.items():
+        for fdef, val in zip(fmap[lid], vals):
+            if _sha256(val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em CyberRange {lid}/{fdef['id']}")
+            validadas += 1
+        labs_verificados += 1
+
     print(f"[OK] {labs_verificados} labs alvo verificados | {validadas}/{validadas} flags validadas por SHA-256 ao vivo.")
     return 0
 

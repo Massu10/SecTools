@@ -1,0 +1,80 @@
+{
+  "id": "purple-478-range-app-siem",
+  "ordem": 478,
+  "codigo": "RANGE-478",
+  "is_boss": false,
+  "titulo": "Cyber Range (2 Nós): API SQLite (Auth & Rate Limit) → Tuning WAF SIEM",
+  "resumo": "Suba app-interativo (8086) e siem-lab (8087) juntos: valide autenticação JWT e HTTP 429 na API e depois ajuste uma regra WAF precisa para sondagens em /api/v1/orders.",
+  "como_rodar": {
+    "resumo": "Os 2 containers (amanhecer-app-interativo e amanhecer-siem-lab) sobem juntos para correlacionar proteção de API e regras WAF.",
+    "alvo_host": "app-interativo",
+    "containers": [
+      "amanhecer-app-interativo",
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8086,
+        "nome": "Nó 1 · API Interativa SQLite/JWT",
+        "alvo_host": "app-interativo",
+        "container": "amanhecer-app-interativo"
+      },
+      {
+        "porta": 8087,
+        "nome": "Nó 2 · Motor SIEM / WAF Rules",
+        "alvo_host": "siem-lab",
+        "container": "amanhecer-siem-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "No Nó 1 (app-interativo:8086), faça login em POST /api/v1/login com analista / AmanhecerLab2026! e leia o header X-Auth-Audit.",
+    "Ainda no Nó 1, envie 6 requisições GET /api/v1/rate-check até receber HTTP 429 e leia X-RateLimit-Audit.",
+    "No Nó 2 (siem-lab:8087), valide a regra WAF para cenario-04-web-sqli-probe filtrando path='/api/v1/orders' e all_of=['UNION SELECT']."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS -X POST http://app-interativo:8086/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}' | grep -i x-auth-audit",
+      "objetivo": "Nó 1: inspecionar header de auditoria JWT no login"
+    },
+    {
+      "ferramenta": "bash",
+      "parametros": "for i in 1 2 3 4 5 6; do curl -isS http://app-interativo:8086/api/v1/rate-check | grep -iE 'HTTP/|x-ratelimit-audit'; done",
+      "objetivo": "Nó 1: confirmar acionamento do HTTP 429"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-04-web-sqli-probe\",\"regra\":{\"filtros\":{\"path\":\"/api/v1/orders\"},\"all_of\":[\"UNION SELECT\"]}}' | jq .",
+      "objetivo": "Nó 2: aprovar regra WAF cirúrgica no SIEM"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-478-f1",
+      "titulo": "Nó 1 — Auditoria Login JWT (app-interativo:8086)",
+      "descricao": "Capture o header X-Auth-Audit ao autenticar em POST /api/v1/login.",
+      "pontos": 65,
+      "sha256": "5ab88a43fe891601425ccf797a8fffa037e828d3de5956030afdd09d688d9b30"
+    },
+    {
+      "id": "purple-478-f2",
+      "titulo": "Nó 1 — Rate Limit HTTP 429 (app-interativo:8086)",
+      "descricao": "Capture X-RateLimit-Audit após exceder a janela de requisições.",
+      "pontos": 65,
+      "sha256": "589c550e4ced8c55515ea8d80d9326e4e7a4cc8d92460b9722c3d451cfbce8cb"
+    },
+    {
+      "id": "purple-478-f3",
+      "titulo": "Nó 2 — Regra WAF Zero Falso Positivo (siem-lab:8087)",
+      "descricao": "Aprove a regra de cenario-04-web-sqli-probe no SIEM.",
+      "pontos": 70,
+      "sha256": "032b18b0ff43a93fd1abe92f5b52f4350c7e3fbf1eba5afebaefae726c57bdff"
+    }
+  ],
+  "conteudo": "## Topologia 2 Nós: `app-interativo:8086` ⇄ `siem-lab:8087`\n\n1. **Validação da API (Nó 1):** confirme JWT e rate limiting (429).\n2. **Engenharia WAF (Nó 2):** crie uma regra no SIEM que pegue apenas sondagens em `/api/v1/orders`.\n",
+  "gabarito": "```bash\ncurl -isS -X POST http://app-interativo:8086/api/v1/login -H 'Content-Type: application/json' -d '{\"usuario\":\"analista\",\"senha\":\"AmanhecerLab2026!\"}'\nfor i in 1 2 3 4 5 6; do curl -isS http://app-interativo:8086/api/v1/rate-check | grep -iE 'HTTP/|x-ratelimit-audit'; done\ncurl -sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-04-web-sqli-probe\",\"regra\":{\"filtros\":{\"path\":\"/api/v1/orders\"},\"all_of\":[\"UNION SELECT\"]}}' | jq .\n```\n",
+  "trilha_id": "trilha-purple-cyber-range",
+  "equipe": "purple",
+  "modo": "Cyber Range"
+}

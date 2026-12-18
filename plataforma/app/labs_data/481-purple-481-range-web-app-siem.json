@@ -1,0 +1,87 @@
+{
+  "id": "purple-481-range-web-app-siem",
+  "ordem": 481,
+  "codigo": "RANGE-481",
+  "is_boss": false,
+  "titulo": "Cyber Range (3 Nós): Phishing .eml → API SQLite → Detecção DNS SIEM",
+  "resumo": "Topologia completa com 3 containers simultâneos (web-labs, app-interativo e siem-lab): analise o e-mail MIME, valide sanitização stateful na API e crie a regra contra tunneling DNS.",
+  "como_rodar": {
+    "resumo": "Operação de 3 nós simultâneos na mesma rede Docker: amanhecer-web-labs (8085), amanhecer-app-interativo (8086) e amanhecer-siem-lab (8087).",
+    "alvo_host": "siem-lab",
+    "containers": [
+      "amanhecer-web-labs",
+      "amanhecer-app-interativo",
+      "amanhecer-siem-lab"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Nó 1 · Web Artefatos (.eml)",
+        "alvo_host": "web-labs",
+        "container": "amanhecer-web-labs"
+      },
+      {
+        "porta": 8086,
+        "nome": "Nó 2 · API SQLite Stateful",
+        "alvo_host": "app-interativo",
+        "container": "amanhecer-app-interativo"
+      },
+      {
+        "porta": 8087,
+        "nome": "Nó 3 · Motor SIEM (DNS)",
+        "alvo_host": "siem-lab",
+        "container": "amanhecer-siem-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "Nó 1 (web-labs:8085): baixe /artefatos/phishing-auditoria.eml e decodifique o anexo Base64.",
+    "Nó 2 (app-interativo:8086): envie POST /api/v1/comentarios com autor e texto e leia o header X-State-Audit.",
+    "Nó 3 (siem-lab:8087): envie regra para cenario-02-dns-tunneling filtrando query_type='TXT' e domain='telemetry-lab.invalid'."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://web-labs:8085/artefatos/phishing-auditoria.eml | awk '/Content-Disposition:/{f=1;next} f && /^--AMNH/{exit} f && NF{print}' | base64 -d",
+      "objetivo": "Nó 1: extrair evidência do anexo Base64 do .eml"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS -X POST http://app-interativo:8086/api/v1/comentarios -H 'Content-Type: application/json' -d '{\"autor\":\"soc\",\"texto\":\"triagem ok\"}' | grep -i x-state-audit",
+      "objetivo": "Nó 2: confirmar sanitização stateful na API SQLite"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-02-dns-tunneling\",\"regra\":{\"filtros\":{\"query_type\":\"TXT\",\"domain\":\"telemetry-lab.invalid\"}}}' | jq .",
+      "objetivo": "Nó 3: validar regra DNS exfiltration no SIEM"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-481-f1",
+      "titulo": "Nó 1 — Anexo .eml Decodificado (web-labs:8085)",
+      "descricao": "Decodifique o anexo Base64 de /artefatos/phishing-auditoria.eml.",
+      "pontos": 70,
+      "sha256": "43b8f1db8de470087ff534fdda1f3a631528d1ee959a95f16f4d82682dbed183"
+    },
+    {
+      "id": "purple-481-f2",
+      "titulo": "Nó 2 — Persistência Sanitizada (app-interativo:8086)",
+      "descricao": "Capture X-State-Audit em POST /api/v1/comentarios.",
+      "pontos": 70,
+      "sha256": "4c4d273c348d2475f8d7817c4e4969547056c0f02891be121657c22e3b2e8870"
+    },
+    {
+      "id": "purple-481-f3",
+      "titulo": "Nó 3 — Regra DNS Tunneling Aprovada (siem-lab:8087)",
+      "descricao": "Valide cenario-02-dns-tunneling em POST /api/validar-regra.",
+      "pontos": 75,
+      "sha256": "867cbf6d72f19ec2e96f018b976d64c266b3bcdc71eef6a2d133bc6bbf9e29c7"
+    }
+  ],
+  "conteudo": "## Topologia 3 Nós: `web-labs:8085` ⇄ `app-interativo:8086` ⇄ `siem-lab:8087`\n\n1. **Vetor Inicial (Nó 1):** analise o `.eml` com falha DMARC.\n2. **App Stateful (Nó 2):** confirme persistência segura com HTML escape.\n3. **C2 / Exfiltração (Nó 3):** ative a detecção DNS TXT no SIEM.\n",
+  "gabarito": "```bash\ncurl -sS http://web-labs:8085/artefatos/phishing-auditoria.eml | awk '/Content-Disposition:/{f=1;next} f && /^--AMNH/{exit} f && NF{print}' | base64 -d\ncurl -isS -X POST http://app-interativo:8086/api/v1/comentarios -H 'Content-Type: application/json' -d '{\"autor\":\"soc\",\"texto\":\"triagem ok\"}' | grep -i x-state-audit\ncurl -sS -X POST http://siem-lab:8087/api/validar-regra -H 'Content-Type: application/json' -d '{\"cenario\":\"cenario-02-dns-tunneling\",\"regra\":{\"filtros\":{\"query_type\":\"TXT\",\"domain\":\"telemetry-lab.invalid\"}}}' | jq .\n```\n",
+  "trilha_id": "trilha-purple-cyber-range",
+  "equipe": "purple",
+  "modo": "Cyber Range"
+}

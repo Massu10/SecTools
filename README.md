@@ -26,10 +26,12 @@ Cada pasta tem o seu README com o passo a passo.
    > ```
 2. **Amanhecer Labs** (detalhes completos, portas e troubleshooting em [plataforma/README.md](plataforma/README.md)):
    ```powershell
-   # Windows (PowerShell): prepara imagens, deixa os 6 alvos em standby e sobe em http://127.0.0.1:8000
-   .\plataforma\subir.ps1
+   # Windows (PowerShell): verifica/instala pre-requisitos (opcional) e sobe em http://127.0.0.1:8000
+   .\plataforma\instalar.ps1            # diagnostico somente leitura
+   .\plataforma\instalar.ps1 -Instalar  # instalacao assistida via winget (Docker Desktop / Git)
+   .\plataforma\subir.ps1               # sobe plataforma + MongoDB e 6 alvos em standby
 
-   # Rebuild após atualizar o código
+   # Rebuild apos atualizar o codigo
    .\plataforma\subir.ps1 -Rebuild
 
    # Parar toda a stack
@@ -37,10 +39,11 @@ Cada pasta tem o seu README com o passo a passo.
    ```
    ```bash
    # Linux / macOS
-   cd plataforma
-   docker compose build alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab plataforma
-   docker compose create alvo-rede web-labs app-interativo linux-box siem-lab cloud-api-lab
-   docker compose up -d mongodb plataforma
+   chmod +x ./plataforma/subir.sh
+   ./plataforma/subir.sh              # sobe plataforma + MongoDB e 6 alvos em standby
+   ./plataforma/subir.sh --rebuild    # rebuild apos atualizar codigo
+   ./plataforma/subir.sh --atacante   # inclui container opcional com ferramentas
+   ./plataforma/subir.sh --parar      # encerra toda a stack
    ```
 3. Relatório de segurança do Windows (só lê; pergunta antes de mudar qualquer coisa):
    ```
@@ -63,7 +66,10 @@ Cada pasta tem o seu README com o passo a passo.
 - **Para o recuperador de celular** (e opcional para gerar as artes do tema): Python 3.9 ou mais novo.
 - **Edge ou Chrome** para gerar os papéis de parede do tema (todo Windows tem o Edge).
 
-> **Instaladores / atalhos existentes hoje:** já existe o lançador automatizado [`plataforma/subir.ps1`](plataforma/subir.ps1) (sobe a plataforma, prepara os 6 alvos e detecta o IP do host para o Kali) e [`labs/01-netcat-hashes/subir-lab.ps1`](labs/01-netcat-hashes/subir-lab.ps1) (modo isolado do Lab 01 com verificação de Docker). Ainda **não há** instalador automático de pré-requisitos (ex.: instalar Docker Desktop/Python/Node) nem equivalente `subir.sh` para Linux/macOS.
+> **Instaladores / atalhos disponíveis:**
+> - [`plataforma/instalar.ps1`](plataforma/instalar.ps1) *(Windows)*: diagnostica Docker Desktop, Compose v2, daemon, Git, disco, portas livres e opcionais Python/Node; com `-Instalar` instala itens ausentes via `winget` (com confirmação ou `-Sim`), com `-IncluirDev` inclui ambiente de dev e com `-Subir` já inicia a plataforma.
+> - [`plataforma/subir.ps1`](plataforma/subir.ps1) *(Windows)* e [`plataforma/subir.sh`](plataforma/subir.sh) *(Linux/macOS)*: sobem a plataforma, preparam os 6 alvos em standby e detectam o IP do host para o Kali.
+> - [`labs/01-netcat-hashes/subir-lab.ps1`](labs/01-netcat-hashes/subir-lab.ps1) *(standalone)*: sobe apenas o Lab 01 com opção `-Modo Kali` e `-AbrirFirewall`.
 
 ## Onde as ferramentas guardam coisas
 

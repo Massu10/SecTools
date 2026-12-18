@@ -145,8 +145,7 @@ def _aplicar_rate_limit(request: Request, escopo: str, limite: int, janela: int,
         )
 
 
-def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
-    alvo = como_rodar.get("alvo_host")
+def _resolver_host_por_nome(alvo: str | None) -> str:
     if alvo == "web-labs":
         return WEB_LAB_HOST
     if alvo == "app-interativo":
@@ -160,6 +159,10 @@ def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
     return LAB_TARGET_HOST
 
 
+def _resolver_host_lab(como_rodar: dict[str, Any]) -> str:
+    return _resolver_host_por_nome(como_rodar.get("alvo_host"))
+
+
 def _extrair_usuario_autenticado(authorization: str | None) -> dict[str, Any] | None:
     if not authorization or not authorization.lower().startswith("bearer "):
         return None
@@ -168,14 +171,23 @@ def _extrair_usuario_autenticado(authorization: str | None) -> dict[str, Any] | 
 
 
 def _verificar_servicos_lab(portas: list[dict[str, Any]], host: str, lab_ativo: bool) -> list[dict[str, Any]]:
-    return [
-        {
-            "porta": item["porta"],
+    saida: list[dict[str, Any]] = []
+    for item in portas:
+        alvo_item = item.get("alvo_host")
+        host_item = _resolver_host_por_nome(alvo_item) if alvo_item else host
+        porta_num = int(item["porta"])
+        entry: dict[str, Any] = {
+            "porta": porta_num,
             "nome": item["nome"],
-            "ativo": lab_ativo and _checar_porta_local(item["porta"], host=host),
+            "ativo": lab_ativo and _checar_porta_local(porta_num, host=host_item),
         }
-        for item in portas
-    ]
+        if alvo_item:
+            entry["alvo_host"] = alvo_item
+            entry["destino_kali"] = f"{HOST_KALI_IP}:{porta_num}"
+        if item.get("container"):
+            entry["container"] = item["container"]
+        saida.append(entry)
+    return saida
 
 
 # --- Schemas ---
@@ -303,7 +315,27 @@ def api_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
     usuario = _extrair_usuario_autenticado(authorization)
     if not usuario:
         raise HTTPException(status_code=401, detail="Sessão inválida ou expirada.")
-    return {"usuario": usuario}
+    token = authorization[7:].strip() if authorization else ""
+    sessao = repo_usuarios.obter_info_sessao(token) if token else None
+    return {"usuario": usuario, "sessao": sessao}
+
+
+@app.post("/api/auth/logout")
+def api_logout(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return {"ok": True, "revogada": False}
+    token = authorization[7:].strip()
+    revogada = repo_usuarios.revogar_sessao(token) if token else False
+    return {"ok": True, "revogada": revogada}
+
+
+@app.post("/api/auth/logout-all")
+def api_logout_all(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    usuario = _extrair_usuario_autenticado(authorization)
+    if not usuario:
+        raise HTTPException(status_code=401, detail="Sessão inválida ou expirada.")
+    total = repo_usuarios.revogar_todas_sessoes(usuario["id"])
+    return {"ok": True, "sessoes_revogadas": total}
 
 
 @app.post("/api/auth/forgot-password")
@@ -503,6 +535,7 @@ def api_status_lab(lab_id: str) -> dict[str, Any]:
         "lab_id": lab_id,
         "host": host_alvo,
         "host_kali": HOST_KALI_IP,
+        "multi_container": len(containers) > 1,
         "modo_execucao": "docker" if os.path.exists("/.dockerenv") else "local",
         "docker": docker_st,
         "servicos": servicos,
@@ -551,7 +584,7 @@ def api_controlar_lab(
         raise HTTPException(status_code=503, detail=f"Não foi possível controlar o Docker: {exc}")
 
     if payload.acao in ("iniciar", "reiniciar"):
-        time.sleep(0.9)
+        time.sleep(1.3 if len(containers) > 1 else 0.9)
 
     docker_st = status_containers(containers, lab_id=lab_id)
     servicos = _verificar_servicos_lab(
@@ -564,6 +597,7 @@ def api_controlar_lab(
         "acao": payload.acao,
         "host": host_alvo,
         "host_kali": HOST_KALI_IP,
+        "multi_container": len(containers) > 1,
         "docker": docker_st,
         "servicos": servicos,
         "resultado": resultado,
@@ -596,7 +630,7 @@ def api_resetar_lab(
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Não foi possível resetar o container alvo: {exc}")
 
-    time.sleep(0.9)
+    time.sleep(1.3 if len(containers) > 1 else 0.9)
     docker_st = status_containers(containers, lab_id=lab_id)
     servicos = _verificar_servicos_lab(
         como_rodar.get("portas", []),
@@ -608,6 +642,7 @@ def api_resetar_lab(
         "acao": "resetar",
         "host": host_alvo,
         "host_kali": HOST_KALI_IP,
+        "multi_container": len(containers) > 1,
         "docker": docker_st,
         "servicos": servicos,
         "resultado": resultado,

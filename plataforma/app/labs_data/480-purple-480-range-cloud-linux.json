@@ -1,0 +1,80 @@
+{
+  "id": "purple-480-range-cloud-linux",
+  "ordem": 480,
+  "codigo": "RANGE-480",
+  "is_boss": false,
+  "titulo": "Cyber Range (2 Nós): Auditoria Host Linux → Patch Kubernetes & Dockerfile",
+  "resumo": "Suba linux-box (2222) e cloud-api-lab (8089) juntos: detecte privilégios anômalos no host Linux e envie os patches de Dockerfile e Kubernetes ao validador ao vivo.",
+  "como_rodar": {
+    "resumo": "Os containers amanhecer-linux-box e amanhecer-cloud-api-lab rodam juntos para conectar auditoria de host com remediação cloud-native.",
+    "alvo_host": "cloud-api-lab",
+    "containers": [
+      "amanhecer-linux-box",
+      "amanhecer-cloud-api-lab"
+    ],
+    "portas": [
+      {
+        "porta": 2222,
+        "nome": "Nó 1 · OpenSSH Defensivo (analista)",
+        "alvo_host": "linux-box",
+        "container": "amanhecer-linux-box"
+      },
+      {
+        "porta": 8089,
+        "nome": "Nó 2 · Patch & Verify Cloud/K8s",
+        "alvo_host": "cloud-api-lab",
+        "container": "amanhecer-cloud-api-lab"
+      }
+    ]
+  },
+  "dicas": [
+    "No Nó 1 (linux-box:2222), inspecione /opt/auditoria/permissoes/inventario_suid.txt.",
+    "No Nó 2 (cloud-api-lab:8089), valide o YAML endurecido em POST /remediacao/validar com tipo='k8s'.",
+    "No mesmo Nó 2, valide o Dockerfile non-root com HEALTHCHECK em POST /remediacao/validar com tipo='dockerfile'."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "ssh",
+      "parametros": "-p 2222 analista@linux-box 'cat /opt/auditoria/permissoes/inventario_suid.txt'",
+      "objetivo": "Nó 1: auditar binários SUID fora do baseline"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://cloud-api-lab:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"k8s\",\"conteudo\":\"securityContext:\\n  runAsNonRoot: true\\n  allowPrivilegeEscalation: false\\n  readOnlyRootFilesystem: true\\n  capabilities:\\n    drop: [ALL]\"}' | jq .",
+      "objetivo": "Nó 2: aprovar SecurityContext Kubernetes"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS -X POST http://cloud-api-lab:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"dockerfile\",\"conteudo\":\"FROM python:3.12-slim\\nWORKDIR /app\\nUSER appuser\\nHEALTHCHECK CMD true\\nCMD [\\\"python\\\",\\\"app.py\\\"]\"}' | jq .",
+      "objetivo": "Nó 2: aprovar Dockerfile non-root"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-480-f1",
+      "titulo": "Nó 1 — Baseline SUID Auditado (linux-box:2222)",
+      "descricao": "Localize a anomalia em /opt/auditoria/permissoes/inventario_suid.txt.",
+      "pontos": 65,
+      "sha256": "241e627b9666e028aac10d3bd3da0427ef16eb4f5fc12f7c174d7604c17718d9"
+    },
+    {
+      "id": "purple-480-f2",
+      "titulo": "Nó 2 — Patch Kubernetes Aprovado (cloud-api-lab:8089)",
+      "descricao": "Obtenha flag_remediacao em POST /remediacao/validar (tipo='k8s').",
+      "pontos": 70,
+      "sha256": "19d1411266ae43c6f3895c88c5caad55c311b688d6907022aee5bb33b90fbe81"
+    },
+    {
+      "id": "purple-480-f3",
+      "titulo": "Nó 2 — Patch Dockerfile Non-Root (cloud-api-lab:8089)",
+      "descricao": "Obtenha flag_remediacao em POST /remediacao/validar (tipo='dockerfile').",
+      "pontos": 65,
+      "sha256": "45b188579a5d4c731395ce9284108949ad67c80c524bae46c85e2f8ce6023109"
+    }
+  ],
+  "conteudo": "## Topologia 2 Nós: `linux-box:2222` ⇄ `cloud-api-lab:8089`\n\n1. **Diagnóstico (Nó 1):** revise permissões SUID no host Linux.\n2. **Remediação (Nó 2):** aplique e valide hardening em Kubernetes e Dockerfile.\n",
+  "gabarito": "```bash\nssh -p 2222 analista@linux-box 'cat /opt/auditoria/permissoes/inventario_suid.txt'\ncurl -sS -X POST http://cloud-api-lab:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"k8s\",\"conteudo\":\"securityContext:\\n  runAsNonRoot: true\\n  allowPrivilegeEscalation: false\\n  readOnlyRootFilesystem: true\\n  capabilities:\\n    drop: [ALL]\"}' | jq .\ncurl -sS -X POST http://cloud-api-lab:8089/remediacao/validar -H 'Content-Type: application/json' -d '{\"tipo\":\"dockerfile\",\"conteudo\":\"FROM python:3.12-slim\\nWORKDIR /app\\nUSER appuser\\nHEALTHCHECK CMD true\\nCMD [\\\"python\\\",\\\"app.py\\\"]\"}' | jq .\n```\n",
+  "trilha_id": "trilha-purple-cyber-range",
+  "equipe": "purple",
+  "modo": "Cyber Range"
+}
