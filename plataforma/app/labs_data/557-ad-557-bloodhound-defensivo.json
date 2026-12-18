@@ -1,0 +1,71 @@
+{
+  "id": "ad-557-bloodhound-defensivo",
+  "ordem": 557,
+  "codigo": "AD-557",
+  "trilha_id": "trilha-ad-tier0-paw-bloodhound",
+  "equipe": "ad",
+  "is_boss": false,
+  "titulo": "AD 03.3 — Auditoria Defensiva de Caminhos de Privilégio (Grafos)",
+  "resumo": "Use análise de grafos de forma defensiva para identificar e podar ACLs excessivas (GenericAll, WriteDacl, Owns) e sessões órfãs.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ad03/graph-audit com curl -isS e observe o header X-AD03-Graph.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ad03/graph-audit | grep -i 'X-AD03-Graph'",
+      "objetivo": "Inspecionar cabeçalho X-AD03-Graph (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/graph-audit | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ad03/graph-audit | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ad-557-bloodhound-defensivo-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-AD03-Graph)",
+      "descricao": "Capture a flag no cabeçalho X-AD03-Graph.",
+      "pontos": 50,
+      "sha256": "7d5c4a299494b5652a883ac7109664820ba90ebf3e2b3aea171a5dd0f91283db"
+    },
+    {
+      "id": "ad-557-bloodhound-defensivo-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "ba504e033b1e38f4752feae58cad9b5660fc683270f4d140ab0e83fb5d6d2f80"
+    },
+    {
+      "id": "ad-557-bloodhound-defensivo-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "3421a4591e7f0c9fba01e805b19b0324aff8599666be73c8f15ce80fcfbed15e"
+    }
+  ],
+  "conteudo": "## AD 03.3 — Auditoria Defensiva de Caminhos de Privilégio (Grafos)\n\nUse análise de grafos de forma defensiva para identificar e podar ACLs excessivas (GenericAll, WriteDacl, Owns) e sessões órfãs.\n\n### Controles Defensivos\n- Revisão periódica de caminhos até Domain Admins\n- Remover delegações e ACLs órfãs\n- Priorizar correção de arestas compartilhadas\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ad03/graph-audit | grep -i 'X-AD03-Graph'\ncurl -sS http://$ALVO:8085/ad03/graph-audit | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ad03/graph-audit | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

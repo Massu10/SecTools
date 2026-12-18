@@ -1,0 +1,71 @@
+{
+  "id": "mob-538-webview-hardening",
+  "ordem": 538,
+  "codigo": "MOB-538",
+  "trilha_id": "trilha-mobile-webviews-pinning-attest",
+  "equipe": "mobile",
+  "is_boss": false,
+  "titulo": "Mobile 03.2 — Hardening de Android WebView & WKWebView",
+  "resumo": "Restrinja file access, valide URLs permitidas e limite bridges JavaScript nativas apenas a origens HTTPS confiáveis.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/mob03/webview-sec com curl -isS e observe o header X-Mob03-WebView.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/mob03/webview-sec | grep -i 'X-Mob03-WebView'",
+      "objetivo": "Inspecionar cabeçalho X-Mob03-WebView (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/webview-sec | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/webview-sec | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mob-538-webview-hardening-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Mob03-WebView)",
+      "descricao": "Capture a flag no cabeçalho X-Mob03-WebView.",
+      "pontos": 50,
+      "sha256": "7fa6d049377c58f2e5efddc157ba55be921f9eaf1a28049cf49da39b14d53698"
+    },
+    {
+      "id": "mob-538-webview-hardening-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "9df6c47177daba80b5ce6397319cbe8dd1f9fc5971a1eba3686331535ce2b1ee"
+    },
+    {
+      "id": "mob-538-webview-hardening-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "bb1f030162da9227a98f39629dff784e9286f140117dd70960e56f6d4a6cf825"
+    }
+  ],
+  "conteudo": "## Mobile 03.2 — Hardening de Android WebView & WKWebView\n\nRestrinja file access, valide URLs permitidas e limite bridges JavaScript nativas apenas a origens HTTPS confiáveis.\n\n### Controles Defensivos\n- Desabilitar setAllowFileAccess e acesso universal\n- Allowlist de domínios HTTPS no WebViewClient\n- Evitar addJavascriptInterface em páginas externas\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/mob03/webview-sec | grep -i 'X-Mob03-WebView'\ncurl -sS http://$ALVO:8085/mob03/webview-sec | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/mob03/webview-sec | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

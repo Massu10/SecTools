@@ -319,6 +319,15 @@ export function calcularMedalhas(usuario, trilhas = [], labs = []) {
       raridade: "epico",
     },
     {
+      id: "capstone-mestre",
+      icone: "👑",
+      iconName: "trophy",
+      titulo: "Lenda do Capstone",
+      descricao: "Conclua 100% do CTF Capstone Final (Operação Mestre Amanhecer — até 4 nós).",
+      desbloqueada: trilhasOk.has("trilha-purple-capstone-final"),
+      raridade: "lendario",
+    },
+    {
       id: "dez-labs",
       icone: "🎖️",
       iconName: "sword",

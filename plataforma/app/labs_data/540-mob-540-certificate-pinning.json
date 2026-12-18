@@ -1,0 +1,71 @@
+{
+  "id": "mob-540-certificate-pinning",
+  "ordem": 540,
+  "codigo": "MOB-540",
+  "trilha_id": "trilha-mobile-webviews-pinning-attest",
+  "equipe": "mobile",
+  "is_boss": false,
+  "titulo": "Mobile 03.4 — Certificate Pinning (SPKI) com Backup Rotativo",
+  "resumo": "Implemente pinning por hash SPKI incluindo pin de backup e plano de atualização para evitar indisponibilidade na renovação TLS.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/mob03/cert-pinning com curl -isS e observe o header X-Mob03-Pin.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/mob03/cert-pinning | grep -i 'X-Mob03-Pin'",
+      "objetivo": "Inspecionar cabeçalho X-Mob03-Pin (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/cert-pinning | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/cert-pinning | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mob-540-certificate-pinning-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Mob03-Pin)",
+      "descricao": "Capture a flag no cabeçalho X-Mob03-Pin.",
+      "pontos": 50,
+      "sha256": "79ce0e3d021953ebff6a1e5293c2b74e245b3a65c4c082c575b6e1f857d41064"
+    },
+    {
+      "id": "mob-540-certificate-pinning-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "8853760b45e7a6c3945327f49378793617fe080efde86453175981d4af3f6c88"
+    },
+    {
+      "id": "mob-540-certificate-pinning-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "e2621131ef94f163cf6b2f989563ecfe74208041c3aa4d18db4b3e46ee14337a"
+    }
+  ],
+  "conteudo": "## Mobile 03.4 — Certificate Pinning (SPKI) com Backup Rotativo\n\nImplemente pinning por hash SPKI incluindo pin de backup e plano de atualização para evitar indisponibilidade na renovação TLS.\n\n### Controles Defensivos\n- Pinning via hash SPKI (chave pública)\n- Sempre incluir ao menos 1 pin de backup\n- Testar rotação em staging antes do deploy\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/mob03/cert-pinning | grep -i 'X-Mob03-Pin'\ncurl -sS http://$ALVO:8085/mob03/cert-pinning | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/mob03/cert-pinning | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

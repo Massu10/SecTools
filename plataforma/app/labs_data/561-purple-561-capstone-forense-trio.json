@@ -1,0 +1,71 @@
+{
+  "id": "purple-561-capstone-forense-trio",
+  "ordem": 561,
+  "codigo": "CAP-01",
+  "is_boss": false,
+  "titulo": "Capstone 01 — Forense Combinada (.pcap + .png + .zip)",
+  "resumo": "Investigue três evidências binárias reais baixadas em /artefatos/ sem passo a passo detalhado: captura de rede, metadados PNG e integridade ZIP.",
+  "como_rodar": {
+    "resumo": "Sobe amanhecer-web-labs (porta 8085) com os 19 artefatos reais baixáveis.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Biblioteca de Artefatos Reais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Baixe /artefatos/captura-rede.pcap e analise com strings ou tshark.",
+    "Inspecione /artefatos/evidencia-exif.png (chunk tEXt Comment).",
+    "Extraia flag-integridade.txt de /artefatos/auditoria-pacote.zip e valide SHA256SUMS.txt."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "tshark",
+      "parametros": "-r captura-rede.pcap -Y http -V",
+      "objetivo": "Analisar troca HTTP no arquivo PCAP real"
+    },
+    {
+      "ferramenta": "exiftool",
+      "parametros": "evidencia-exif.png",
+      "objetivo": "Ler metadados tEXt da imagem PNG real"
+    },
+    {
+      "ferramenta": "sha256sum",
+      "parametros": "-c SHA256SUMS.txt",
+      "objetivo": "Validar integridade do pacote ZIP"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-561-f1",
+      "titulo": "Evidência 1 — PCAP HTTP",
+      "descricao": "Recupere a flag em /artefatos/captura-rede.pcap.",
+      "pontos": 75,
+      "sha256": "ea247fc0f91ea661b72f2cfb07b811e8ece39f10e7ff542b99b6d0d62678db70"
+    },
+    {
+      "id": "purple-561-f2",
+      "titulo": "Evidência 2 — Metadados PNG",
+      "descricao": "Recupere a flag em /artefatos/evidencia-exif.png.",
+      "pontos": 75,
+      "sha256": "c11b6bbb84de018b16a15020098bf0def9ec8ec0ab48ed307afa25c75dbb5cfd"
+    },
+    {
+      "id": "purple-561-f3",
+      "titulo": "Evidência 3 — Integridade ZIP",
+      "descricao": "Recupere a flag em /artefatos/auditoria-pacote.zip.",
+      "pontos": 75,
+      "sha256": "098d0bed5f030d0b69bda68500ba4caf9083c976e191c6aba8c3438309dac7e4"
+    }
+  ],
+  "conteudo": "## Capstone 01 — Missão Forense (Modo Campeonato)\n\nColete as 3 evidências reais em `http://$ALVO:8085/artefatos/`: `captura-rede.pcap`, `evidencia-exif.png` e `auditoria-pacote.zip`.\n",
+  "gabarito": "```bash\ncurl -sSLO http://$ALVO:8085/artefatos/captura-rede.pcap && strings captura-rede.pcap | grep FLAG\ncurl -sSLO http://$ALVO:8085/artefatos/evidencia-exif.png && strings evidencia-exif.png | grep FLAG\ncurl -sSLO http://$ALVO:8085/artefatos/auditoria-pacote.zip && unzip -p auditoria-pacote.zip flag-integridade.txt\n```\n",
+  "trilha_id": "trilha-purple-capstone-final",
+  "equipe": "purple",
+  "modo": "CTF Capstone"
+}

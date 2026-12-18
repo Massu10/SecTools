@@ -248,6 +248,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 6 · Especialista",
         "cor": "#9333ea",
     },
+    {
+        "id": "trilha-purple-capstone-final",
+        "equipe": "purple",
+        "titulo": "Purple 05 — CTF Capstone Final: Operação Mestre Amanhecer",
+        "descricao": "Prova prática suprema estilo campeonato combinando os 19 artefatos reais baixáveis e operações multi-container de até 4 nós simultâneos.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#f59e0b",
+    },
     # ================= DEVSECOPS — CONTAINERS & CI/CD =================
     {
         "id": "trilha-devsec-containers",
@@ -422,6 +430,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#3b82f6",
     },
+    {
+        "id": "trilha-ad-tier0-paw-bloodhound",
+        "equipe": "ad",
+        "titulo": "AD 03 — Tier 0, Estações PAW, Entra Hybrid & Grafos Defensivos",
+        "descricao": "Isole ativos Tier 0 com PAWs dedicadas, audite caminhos de privilégio em grafos defensivos (estilo BloodHound) e endureça sincronização híbrida.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#1d4ed8",
+    },
     # ================= MOBILE SECURITY (ANDROID & iOS) =================
     {
         "id": "trilha-mobile-masvs-fundamentos",
@@ -438,6 +454,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Implemente biometria vinculada a hardware, rotação segura de tokens OAuth2, revisão de SDKs de terceiros, atestação Play Integrity/App Attest e assinatura de releases.",
         "nivel": "Nível 5 · Avançado",
         "cor": "#10b981",
+    },
+    {
+        "id": "trilha-mobile-webviews-pinning-attest",
+        "equipe": "mobile",
+        "titulo": "Mobile 03 — WebViews, Deep Links, Certificate Pinning & App Links",
+        "descricao": "Endureça Android WebViews, valide App Links/Universal Links verificados, configure pinning com rotação de backup e revise o AndroidManifest.xml real.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#059669",
     },
     # ================= IoT, HARDWARE & WIRELESS =================
     {
@@ -473,6 +497,14 @@ TRILHAS: list[dict[str, Any]] = [
         "nivel": "Nível 5 · Avançado",
         "cor": "#e11d48",
     },
+    {
+        "id": "trilha-reversa-pe-macros-memory",
+        "equipe": "reversing",
+        "titulo": "Rev 03 — Triagem PE Windows, Documentos/PDF & Memory Safety (Rust)",
+        "descricao": "Inspecione cabeçalhos PE (Authenticode/ASLR/DEP), triagem estática segura de documentos Office/PDF e migração de parsers críticos de C/C++ para Rust.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#be123c",
+    },
     # ================= DATABASE & DATA SECURITY =================
     {
         "id": "trilha-database-data-security",
@@ -489,6 +521,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Aplique isolamento multi-tenant com Row-Level Security (FORCE RLS), descoberta DLP, credenciais dinâmicas, timeouts anti-DoS e recuperação PITR em backups imutáveis.",
         "nivel": "Nível 5 · Avançado",
         "cor": "#14b8a6",
+    },
+    {
+        "id": "trilha-database-datalakes-vector",
+        "equipe": "database",
+        "titulo": "DB 03 — Data Lakes, Warehouses (BigQuery/Snowflake) & Vector DBs",
+        "descricao": "Proteja plataformas analíticas modernas: mascaramento dinâmico de colunas, políticas de retenção, segregação em Data Lakes e auditoria de índices vetoriais.",
+        "nivel": "Nível 5 · Avançado",
+        "cor": "#0d9488",
     },
     # ================= GRC, PRIVACIDADE & LGPD =================
     {
@@ -531,6 +571,14 @@ TRILHAS: list[dict[str, Any]] = [
         "descricao": "Prepare plantas industriais para incidentes: hardening de IHMs e controle de USB, detecção passiva de tráfego ICS, contenção preservando SIS/Safety e tabletops Planta+SOC.",
         "nivel": "Nível 5 · Avançado",
         "cor": "#ea580c",
+    },
+    {
+        "id": "trilha-ot-protocolos-iec62443",
+        "equipe": "ot",
+        "titulo": "OT 03 — Protocolos ICS (Modbus, DNP3, OPC UA, BACnet) & IEC 62443",
+        "descricao": "Audite telemetria real Modbus TCP, autenticação em OPC UA, segmentação por zonas e conduítes IEC 62443 e proteção de redes prediais BACnet.",
+        "nivel": "Nível 6 · Especialista",
+        "cor": "#c2410c",
     },
     # ================= SECURITY ARCHITECTURE & THREAT MODELING =================
     {
@@ -645,6 +693,7 @@ CARREIRAS: list[dict[str, Any]] = [
             "trilha-blue-kql-hardening",
             "trilha-purple-mitre",
             "trilha-purple-cyber-range",
+            "trilha-purple-capstone-final",
             "trilha-netsec-perimetro-vpn",
             "trilha-cti-inteligencia-ameacas",
         ],
@@ -859,6 +908,11 @@ FRAMEWORK_OVERRIDES_TRILHA: dict[str, dict[str, list[str]]] = {
         "mitre": ["TA0001 Acesso Inicial", "TA0003 Persistência", "TA0005 Evasão de Defesa", "TA0011 Comando e Controle"],
         "owasp": ["A09 Falhas de Log e Monitoramento", "A05 Configuração Incorreta", "API4:2023 Rate Limit"],
         "certificacoes": ["BTL1", "CySA+", "Security+", "CKS"],
+    },
+    "trilha-purple-capstone-final": {
+        "mitre": ["TA0043 Reconhecimento", "TA0001 Acesso Inicial", "TA0003 Persistência", "TA0005 Evasão de Defesa", "TA0010 Exfiltração", "TA0011 Comando e Controle"],
+        "owasp": ["A01 Controle de Acesso", "A05 Configuração Incorreta", "A08 Integridade de Software e Dados", "A09 Falhas de Log e Monitoramento"],
+        "certificacoes": ["BTL1", "CySA+", "eJPT", "Security+", "AWS Security", "CKS", "CISSP"],
     },
 }
 

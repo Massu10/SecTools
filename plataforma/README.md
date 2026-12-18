@@ -1,6 +1,6 @@
 # Amanhecer Labs — Plataforma Docker de Trilhas & CTF
 
-Plataforma local de cibersegurança em **React + Vite + FastAPI + MongoDB**, empacotada com **Docker Compose** (build multi-estágio). Reúne **20 divisões, 72 trilhas, 516 labs/CTFs, 1.543 flags SHA-256 validadas ao vivo, 174 questões de quiz (100% dos Bosses)**, **Cyber Range multi-container (2–3 nós simultâneos)** e **4 carreiras com exames cronometrados e certificados verificáveis (`AMNH-...`)**.
+Plataforma local de cibersegurança em **React + Vite + FastAPI + MongoDB**, empacotada com **Docker Compose** (build multi-estágio). Reúne **20 divisões, 78 trilhas, 552 labs/CTFs, 1.652 flags SHA-256 validadas ao vivo, 186 questões de quiz (100% dos Bosses)**, **Cyber Range / Capstone multi-container (até 4 nós simultâneos)** e **4 carreiras com exames cronometrados e certificados verificáveis (`AMNH-...`)**.
 
 ## Arquitetura & Containers
 
@@ -96,7 +96,7 @@ O workflow [.github/workflows/ci.yml](../.github/workflows/ci.yml) executa autom
 # 1. Auditoria estrita do catálogo (divisões, trilhas, Bosses, flags, ordem)
 python .agents/plugins/amanhecer-cyber-suite/skills/amanhecer-add-content/scripts/catalog_audit.py --strict
 
-# 2. Validação ao vivo de todos os 516 labs e 1.543 flags por SHA-256
+# 2. Validação ao vivo de todos os 552 labs e 1.652 flags por SHA-256
 python .agents/plugins/amanhecer-cyber-suite/skills/amanhecer-target-labs/scripts/verify_flags.py
 
 # 3. Suíte automatizada da API FastAPI (8 testes isolados sem depender de Mongo/Docker)
@@ -140,7 +140,7 @@ plataforma/
   tests/                  # Suíte pytest da API
   app/
     labs_catalog.py       # Catálogo, frameworks, exames, missões e Mentor Adaptativo
-    labs_data/            # 516 JSONs de labs/CTFs (roteiro, dicas, quiz, gabarito, flags SHA-256)
+    labs_data/            # 552 JSONs de labs/CTFs (roteiro, dicas, quiz, gabarito, flags SHA-256)
     db.py                 # Persistência MongoDB + fallback JSON local
     docker_control.py     # Allowlist, lab único e reset limpo 1-clique
     main.py               # Endpoints REST FastAPI + rate limiter

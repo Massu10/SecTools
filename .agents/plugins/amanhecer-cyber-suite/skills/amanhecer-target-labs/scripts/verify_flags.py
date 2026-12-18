@@ -527,6 +527,22 @@ def main() -> int:
             validadas += 1
         labs_verificados += 1
 
+    # 9. Valida as 6 missões do CTF Capstone Final (561..566 -> 19 flags reais)
+    capstone_expected = {
+        "purple-561-capstone-forense-trio": ("FLAG{pcap_tshark_real_375}", "FLAG{png_exif_real_376}", "FLAG{zip_integridade_real_377}"),
+        "purple-562-capstone-crypto-elf-stix": ("FLAG{elf_strings_real_378}", "FLAG{artefato_pem_x509_openssl}", "FLAG{artefato_stix21_bundle}"),
+        "purple-563-capstone-cloud-iac-opa": ("FLAG{artefato_iac_bundle_targz}", "FLAG{artefato_opa_rego_policy}", "FLAG{artefato_azure_entra_501}"),
+        "purple-564-capstone-ot-mobile-ai": ("FLAG{artefato_modbus_csv_ot}", "FLAG{artefato_android_manifest}", "FLAG{artefato_rag_acl_515}"),
+        "purple-565-capstone-live-2nos": ("FLAG{inter_jwt_claim_379}", cloud_api_server.FLAGS["476_audit"], cloud_api_server.FLAGS["476_confirm"]),
+        "purple-566-grand-finale-4nos-boss": ("FLAG{artefato_pki_pqc_511}", "FLAG{linux_boss_cis_hardening_ok}", siem_server.CENARIOS["cenario-05-yara-artifact"]["flag_regra"], cloud_api_server.FLAGS["470_confirm"]),
+    }
+    for lid, vals in capstone_expected.items():
+        for fdef, val in zip(fmap[lid], vals):
+            if _sha256(val) != fdef["sha256"]:
+                raise AssertionError(f"SHA-256 divergente em Capstone {lid}/{fdef['id']}")
+            validadas += 1
+        labs_verificados += 1
+
     print(f"[OK] {labs_verificados} labs alvo verificados | {validadas}/{validadas} flags validadas por SHA-256 ao vivo.")
     return 0
 

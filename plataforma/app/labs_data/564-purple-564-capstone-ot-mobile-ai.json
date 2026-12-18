@@ -1,0 +1,71 @@
+{
+  "id": "purple-564-capstone-ot-mobile-ai",
+  "ordem": 564,
+  "codigo": "CAP-04",
+  "is_boss": false,
+  "titulo": "Capstone 04 — Especialidades: OT (Modbus) + Mobile (Manifest) + IA (RAG)",
+  "resumo": "Audite em sequência três domínios especializados usando artefatos reais: telemetria Modbus CSV, AndroidManifest.xml e corpus RAG JSONL.",
+  "como_rodar": {
+    "resumo": "Sobe amanhecer-web-labs (porta 8085) com os 19 artefatos reais baixáveis.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Biblioteca de Artefatos Reais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Leia /artefatos/modbus-telemetry.csv.",
+    "Leia /artefatos/android-manifest.xml.",
+    "Filtre /artefatos/rag-corpus-audit.jsonl com jq."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/artefatos/modbus-telemetry.csv",
+      "objetivo": "Detectar escrita Modbus bloqueada"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/artefatos/android-manifest.xml",
+      "objetivo": "Auditar flags de segurança do AndroidManifest"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl | jq .",
+      "objetivo": "Detectar chunk restrito sem ACL no RAG"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-564-f1",
+      "titulo": "Evidência 1 — Modbus CSV (OT)",
+      "descricao": "Flag em /artefatos/modbus-telemetry.csv.",
+      "pontos": 80,
+      "sha256": "816ffc61d4ddb1d433d77473a027f9230d05143d1cd010a4acdb9c3b743565ac"
+    },
+    {
+      "id": "purple-564-f2",
+      "titulo": "Evidência 2 — AndroidManifest (Mobile)",
+      "descricao": "Flag em /artefatos/android-manifest.xml.",
+      "pontos": 80,
+      "sha256": "054c86003bdc6f1968c1a51478ae40b70e713251a2a196333d5835d607f1b4ad"
+    },
+    {
+      "id": "purple-564-f3",
+      "titulo": "Evidência 3 — Corpus RAG (AI)",
+      "descricao": "Flag em /artefatos/rag-corpus-audit.jsonl.",
+      "pontos": 80,
+      "sha256": "ec9587b93a08efc4305a99f171d5e4174c13ec4d680e74d380c57a6ad87cbdde"
+    }
+  ],
+  "conteudo": "## Capstone 04 — OT, Mobile & IA\n\nComplete a triagem dos 3 artefatos especializados em `http://$ALVO:8085/artefatos/`.\n",
+  "gabarito": "```bash\ncurl -sS http://$ALVO:8085/artefatos/modbus-telemetry.csv\ncurl -sS http://$ALVO:8085/artefatos/android-manifest.xml\ncurl -sS http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl | jq .\n```\n",
+  "trilha_id": "trilha-purple-capstone-final",
+  "equipe": "purple",
+  "modo": "CTF Capstone"
+}

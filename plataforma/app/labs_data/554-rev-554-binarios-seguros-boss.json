@@ -1,0 +1,99 @@
+{
+  "id": "rev-554-binarios-seguros-boss",
+  "ordem": 554,
+  "codigo": "REV-554",
+  "trilha_id": "trilha-reversa-pe-macros-memory",
+  "equipe": "reversing",
+  "is_boss": true,
+  "titulo": "BOSS Rev 03 — Triagem Avançada & Estratégia Memory-Safe",
+  "resumo": "Consolide revisão PE/ELF, triagem estática de documentos, sanitizers em CI e adoção gradual de Rust.",
+  "modo": "Desafio Final (Boss)",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/rev03/rev-boss com curl -isS e observe o header X-Rev03-Boss.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/rev03/rev-boss | grep -i 'X-Rev03-Boss'",
+      "objetivo": "Inspecionar cabeçalho X-Rev03-Boss (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/rev03/rev-boss | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/rev03/rev-boss | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "rev-554-binarios-seguros-boss-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Rev03-Boss)",
+      "descricao": "Capture a flag no cabeçalho X-Rev03-Boss.",
+      "pontos": 75,
+      "sha256": "f3d94fa02141b66adb57712c0d97b08d1132850bbe02d04ca8266fb879bb5034"
+    },
+    {
+      "id": "rev-554-binarios-seguros-boss-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 75,
+      "sha256": "fc8b2cfedee1cc90cf1dc708ac177bbc160abf90c250f87de2476e4887d27ab8"
+    },
+    {
+      "id": "rev-554-binarios-seguros-boss-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 80,
+      "sha256": "0126b7a604ee8179539e5911cdc1e22d84b5e15056d608a065ebdd2fc560db2b"
+    }
+  ],
+  "conteudo": "## BOSS Rev 03 — Triagem Avançada & Estratégia Memory-Safe\n\nConsolide revisão PE/ELF, triagem estática de documentos, sanitizers em CI e adoção gradual de Rust.\n\n### Controles Defensivos\n- Mitigações ASLR/DEP/CFG verificadas\n- Bloqueio de macros não confiáveis (MOTW)\n- Estratégia memory-safe para novos parsers\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/rev03/rev-boss | grep -i 'X-Rev03-Boss'\ncurl -sS http://$ALVO:8085/rev03/rev-boss | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/rev03/rev-boss | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n",
+  "quiz": [
+    {
+      "id": "q-rev554-1",
+      "pergunta": "Qual mecanismo do Windows ajuda a bloquear automaticamente macros VBA em documentos baixados da internet?",
+      "opcoes": [
+        "Mark of the Web (MOTW) combinado com política de bloqueio de macros de origem externa",
+        "Aumentar o brilho da tela",
+        "Renomear .docx para .zip",
+        "Desabilitar o Windows Defender"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "O marcador MOTW permite que o Office identifique e bloqueie macros vindas de fontes externas não confiáveis.",
+      "pontos": 25
+    },
+    {
+      "id": "q-rev554-2",
+      "pergunta": "Por que organizações priorizam reescrever parsers expostos de C/C++ em Rust?",
+      "opcoes": [
+        "Porque o sistema de ownership/borrowing elimina classes inteiras de erros de memória em tempo de compilação",
+        "Porque Rust dispensa validação de entrada",
+        "Porque Rust não pode gerar binários nativos",
+        "Porque Rust remove a necessidade de testes unitários"
+      ],
+      "resposta_correta": 0,
+      "explicacao": "A segurança de memória garantida pelo compilador reduz drasticamente vulnerabilidades críticas em parsers.",
+      "pontos": 25
+    }
+  ]
+}

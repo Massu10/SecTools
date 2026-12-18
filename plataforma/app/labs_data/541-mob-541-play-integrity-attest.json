@@ -1,0 +1,71 @@
+{
+  "id": "mob-541-play-integrity-attest",
+  "ordem": 541,
+  "codigo": "MOB-541",
+  "trilha_id": "trilha-mobile-webviews-pinning-attest",
+  "equipe": "mobile",
+  "is_boss": false,
+  "titulo": "Mobile 03.5 — Atestação Server-Side: Play Integrity & App Attest",
+  "resumo": "Valide tokens de integridade no backend vinculados a nonce único para proteger APIs móveis contra abuso automatizado.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/mob03/attestation com curl -isS e observe o header X-Mob03-Attest.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/mob03/attestation | grep -i 'X-Mob03-Attest'",
+      "objetivo": "Inspecionar cabeçalho X-Mob03-Attest (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/attestation | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/mob03/attestation | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "mob-541-play-integrity-attest-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-Mob03-Attest)",
+      "descricao": "Capture a flag no cabeçalho X-Mob03-Attest.",
+      "pontos": 50,
+      "sha256": "73722ec152a532fba694217b811e7c192628d60f655eba3bc7c68b5e901bb493"
+    },
+    {
+      "id": "mob-541-play-integrity-attest-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "ccb2c19c3d87076aa33e08a8b6979a8e18e0076c1d847fd9d93903335fec0f5a"
+    },
+    {
+      "id": "mob-541-play-integrity-attest-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "3b75f87a511462cd1eaeac18fc78d73f26342a9d2354e529072dc42124284962"
+    }
+  ],
+  "conteudo": "## Mobile 03.5 — Atestação Server-Side: Play Integrity & App Attest\n\nValide tokens de integridade no backend vinculados a nonce único para proteger APIs móveis contra abuso automatizado.\n\n### Controles Defensivos\n- Verificação sempre realizada no backend\n- Nonce único de curta validade por requisição\n- Combinar com rate limit e OAuth2 PKCE\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/mob03/attestation | grep -i 'X-Mob03-Attest'\ncurl -sS http://$ALVO:8085/mob03/attestation | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/mob03/attestation | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "db-533-mascaramento-dinamico",
+  "ordem": 533,
+  "codigo": "DB-533",
+  "trilha_id": "trilha-database-datalakes-vector",
+  "equipe": "database",
+  "is_boss": false,
+  "titulo": "DB 03.3 — Dynamic Data Masking & Tokenização Analítica",
+  "resumo": "Aplique políticas de mascaramento dinâmico para CPF/e-mail e pseudonimização em pipelines de BI.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/db03/dynamic-masking com curl -isS e observe o header X-DB03-Mask.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/db03/dynamic-masking | grep -i 'X-DB03-Mask'",
+      "objetivo": "Inspecionar cabeçalho X-DB03-Mask (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/db03/dynamic-masking | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/db03/dynamic-masking | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-533-mascaramento-dinamico-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-DB03-Mask)",
+      "descricao": "Capture a flag no cabeçalho X-DB03-Mask.",
+      "pontos": 50,
+      "sha256": "a2aac1e636caabc86d5c71b440cd14f73c9b1464463a065b50e99896ce2f41d0"
+    },
+    {
+      "id": "db-533-mascaramento-dinamico-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "d3be0036da8a4e1969444d9a21bd657e9a2c29f89b395097174df3bee337f9b1"
+    },
+    {
+      "id": "db-533-mascaramento-dinamico-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "ec390b3d51d3c530dc838cc5595cd5fd7a5221bd2307b036775e5c2a408d2b60"
+    }
+  ],
+  "conteudo": "## DB 03.3 — Dynamic Data Masking & Tokenização Analítica\n\nAplique políticas de mascaramento dinâmico para CPF/e-mail e pseudonimização em pipelines de BI.\n\n### Controles Defensivos\n- Dynamic Data Masking por papel\n- Tokenização reversível apenas em cofre\n- Bloqueio de re-identificação por junção\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/db03/dynamic-masking | grep -i 'X-DB03-Mask'\ncurl -sS http://$ALVO:8085/db03/dynamic-masking | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/db03/dynamic-masking | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

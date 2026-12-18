@@ -1,0 +1,71 @@
+{
+  "id": "purple-563-capstone-cloud-iac-opa",
+  "ordem": 563,
+  "codigo": "CAP-03",
+  "is_boss": false,
+  "titulo": "Capstone 03 — Governança Cloud, IaC & Policy-as-Code (tar.gz + Rego + Entra)",
+  "resumo": "Audite simultaneamente o bundle Terraform/K8s/Dockerfile, uma política OPA/Rego e uma regra de Acesso Condicional Azure Entra ID.",
+  "como_rodar": {
+    "resumo": "Sobe amanhecer-web-labs (porta 8085) com os 19 artefatos reais baixáveis.",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Biblioteca de Artefatos Reais (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Descompacte /artefatos/infra-audit-bundle.tar.gz e leia main.tf.",
+    "Consulte /artefatos/politica-opa.rego.",
+    "Consulte /artefatos/azure-entra-policy.json."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "tar",
+      "parametros": "-xzf infra-audit-bundle.tar.gz && grep -rn FLAG infra-audit/",
+      "objetivo": "Inspecionar bundle IaC"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/artefatos/politica-opa.rego",
+      "objetivo": "Ler política Rego anti-privileged"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/artefatos/azure-entra-policy.json | jq .",
+      "objetivo": "Revisar política Conditional Access"
+    }
+  ],
+  "flags": [
+    {
+      "id": "purple-563-f1",
+      "titulo": "Evidência 1 — Bundle IaC (.tar.gz)",
+      "descricao": "Flag em infra-audit/main.tf.",
+      "pontos": 75,
+      "sha256": "a10f200590c8e152bc3187acc95b82be1e9d34a9b7b6f2fc69f69f381cb65c95"
+    },
+    {
+      "id": "purple-563-f2",
+      "titulo": "Evidência 2 — Política OPA (.rego)",
+      "descricao": "Flag em /artefatos/politica-opa.rego.",
+      "pontos": 75,
+      "sha256": "80e10f646fa144f018de88615dc7a64728adb76ccef1c4f5aae7f0173508cae5"
+    },
+    {
+      "id": "purple-563-f3",
+      "titulo": "Evidência 3 — Azure Entra ID",
+      "descricao": "Flag em /artefatos/azure-entra-policy.json.",
+      "pontos": 75,
+      "sha256": "f394b31a6dc8d89c89e47e67b3bb5900ad54272456d9a691f8e6a7b9b05bc5f6"
+    }
+  ],
+  "conteudo": "## Capstone 03 — Cloud, IaC & Policy-as-Code\n\nExtraia e audite os 3 artefatos de governança em `http://$ALVO:8085/artefatos/`.\n",
+  "gabarito": "```bash\ncurl -sSLO http://$ALVO:8085/artefatos/infra-audit-bundle.tar.gz && tar -xzf infra-audit-bundle.tar.gz && grep -rn FLAG infra-audit/\ncurl -sS http://$ALVO:8085/artefatos/politica-opa.rego\ncurl -sS http://$ALVO:8085/artefatos/azure-entra-policy.json | jq .\n```\n",
+  "trilha_id": "trilha-purple-capstone-final",
+  "equipe": "purple",
+  "modo": "CTF Capstone"
+}

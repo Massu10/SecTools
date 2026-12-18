@@ -1,0 +1,71 @@
+{
+  "id": "ot-544-dnp3-secure-auth",
+  "ordem": 544,
+  "codigo": "OT-544",
+  "trilha_id": "trilha-ot-protocolos-iec62443",
+  "equipe": "ot",
+  "is_boss": false,
+  "titulo": "OT 03.2 — DNP3 Secure Authentication (SAv5/SAv6) & Subestações",
+  "resumo": "Aplique autenticação criptográfica de mensagens críticas e monitoramento de comandos em redes elétricas e saneamento.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/ot03/dnp3-sa com curl -isS e observe o header X-OT03-DNP3.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/ot03/dnp3-sa | grep -i 'X-OT03-DNP3'",
+      "objetivo": "Inspecionar cabeçalho X-OT03-DNP3 (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/dnp3-sa | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/ot03/dnp3-sa | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "ot-544-dnp3-secure-auth-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-OT03-DNP3)",
+      "descricao": "Capture a flag no cabeçalho X-OT03-DNP3.",
+      "pontos": 50,
+      "sha256": "9cd9157e12839f905fafd8ecca4cc70ec715c286227d00cddd889aaff5cfe1a9"
+    },
+    {
+      "id": "ot-544-dnp3-secure-auth-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "a60dfd597998da63931717bfeb2b70008322d81b22db39f6e332d82f362bc8f0"
+    },
+    {
+      "id": "ot-544-dnp3-secure-auth-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "7dc06b24142c7c452e09f17bd7ba831fc5d5b0b2c0fabd45c64a1e21e98335d6"
+    }
+  ],
+  "conteudo": "## OT 03.2 — DNP3 Secure Authentication (SAv5/SAv6) & Subestações\n\nAplique autenticação criptográfica de mensagens críticas e monitoramento de comandos em redes elétricas e saneamento.\n\n### Controles Defensivos\n- DNP3 Secure Authentication sobre TLS\n- Segmentação estrita da rede SCADA\n- Alertas para reinícios inesperados de RTU\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/ot03/dnp3-sa | grep -i 'X-OT03-DNP3'\ncurl -sS http://$ALVO:8085/ot03/dnp3-sa | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/ot03/dnp3-sa | jq -r '.hardening_hex' | xxd -r -p; echo\n```\n"
+}

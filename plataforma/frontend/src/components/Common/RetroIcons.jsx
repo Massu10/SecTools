@@ -1537,6 +1537,13 @@ export const TRACK_ICON_MAP = {
   "trilha-ai-rag-atlas-mcp": "ai",
   "trilha-red-clientside-codereview": "bug",
   "trilha-grc-crise-forense-legal": "grc",
+  // Pacote Final: Track 03 + CTF Capstone Mestre Amanhecer
+  "trilha-database-datalakes-vector": "database",
+  "trilha-mobile-webviews-pinning-attest": "mobile",
+  "trilha-ot-protocolos-iec62443": "ot",
+  "trilha-reversa-pe-macros-memory": "reversing",
+  "trilha-ad-tier0-paw-bloodhound": "ad",
+  "trilha-purple-capstone-final": "trophy",
 };
 
 export function RetroPixelIcon({ name = "red", size = 24, className = "", dimmed = false }) {

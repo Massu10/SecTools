@@ -1304,6 +1304,15 @@ try:
 except ImportError:
     pass
 
+try:
+    from rotas_capstone_final import construir_rotas_capstone_final
+
+    _rotas_cap, _headers_cap = construir_rotas_capstone_final()
+    ROTAS_TEXTO.update(_rotas_cap)
+    ROTAS_HEADERS.update(_headers_cap)
+except ImportError:
+    pass
+
 ROTAS_BINARIAS: dict[str, tuple[str, bytes]] = {}
 try:
     from gerador_artefatos_web import construir_artefatos_binarios

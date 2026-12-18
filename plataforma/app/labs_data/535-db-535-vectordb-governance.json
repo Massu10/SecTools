@@ -1,0 +1,76 @@
+{
+  "id": "db-535-vectordb-governance",
+  "ordem": 535,
+  "codigo": "DB-535",
+  "trilha_id": "trilha-database-datalakes-vector",
+  "equipe": "database",
+  "is_boss": false,
+  "titulo": "DB 03.5 — Governança de Vector DBs & Retenção (LGPD)",
+  "resumo": "Controle índices vetoriais garantindo exclusão propagada (direito ao esquecimento) e isolamento por namespace.",
+  "modo": "Prática Guiada",
+  "como_rodar": {
+    "resumo": "Clique em 'Iniciar Lab' para subir amanhecer-web-labs (porta 8085).",
+    "alvo_host": "web-labs",
+    "containers": [
+      "amanhecer-web-labs"
+    ],
+    "portas": [
+      {
+        "porta": 8085,
+        "nome": "Servidor Web Labs & Artefatos (HTTP)"
+      }
+    ]
+  },
+  "dicas": [
+    "Consulte http://$ALVO:8085/db03/vectordb-sec com curl -isS e observe o header X-DB03-Vec.",
+    "Decodifique evidencia_b64 com base64 -d.",
+    "Decodifique hardening_hex com xxd -r -p."
+  ],
+  "comandos_dicas": [
+    {
+      "ferramenta": "curl",
+      "parametros": "-isS http://$ALVO:8085/db03/vectordb-sec | grep -i 'X-DB03-Vec'",
+      "objetivo": "Inspecionar cabeçalho X-DB03-Vec (Etapa 1)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/db03/vectordb-sec | jq -r '.evidencia_b64' | base64 -d",
+      "objetivo": "Decodificar evidencia_b64 (Etapa 2)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sS http://$ALVO:8085/db03/vectordb-sec | jq -r '.hardening_hex' | xxd -r -p",
+      "objetivo": "Decodificar hardening_hex (Etapa 3)"
+    },
+    {
+      "ferramenta": "curl",
+      "parametros": "-sSLO http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl",
+      "objetivo": "Baixar artefato real complementar (/artefatos/rag-corpus-audit.jsonl)"
+    }
+  ],
+  "flags": [
+    {
+      "id": "db-535-vectordb-governance-f1",
+      "titulo": "Etapa 1 — Checkpoint (X-DB03-Vec)",
+      "descricao": "Capture a flag no cabeçalho X-DB03-Vec.",
+      "pontos": 50,
+      "sha256": "2e2b59aa9ba1244489b71676a33b295bbac65269d98f64bf27cff8fd222504f1"
+    },
+    {
+      "id": "db-535-vectordb-governance-f2",
+      "titulo": "Etapa 2 — Evidência (Base64)",
+      "descricao": "Decodifique evidencia_b64.",
+      "pontos": 50,
+      "sha256": "ef0ff0ffc0683be4fcb03b8569e1964d9bf17dc202dc123b83e09d3f4be5c7a0"
+    },
+    {
+      "id": "db-535-vectordb-governance-f3",
+      "titulo": "Etapa 3 — Hardening (Hex)",
+      "descricao": "Decodifique hardening_hex.",
+      "pontos": 55,
+      "sha256": "85aaa64cc5f7922ac53b5671199e216cfda7533d6a51f8754760197afe5a145f"
+    }
+  ],
+  "conteudo": "## DB 03.5 — Governança de Vector DBs & Retenção (LGPD)\n\nControle índices vetoriais garantindo exclusão propagada (direito ao esquecimento) e isolamento por namespace.\n\n### Controles Defensivos\n- Namespace isolado por cliente/tenant\n- Remoção sincronizada de embeddings (LGPD)\n- TLS mútuo e autenticação obrigatória\n\n### Artefato Real\nBaixe `/artefatos/rag-corpus-audit.jsonl` em `http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl`.\n\n",
+  "gabarito": "```bash\ncurl -isS http://$ALVO:8085/db03/vectordb-sec | grep -i 'X-DB03-Vec'\ncurl -sS http://$ALVO:8085/db03/vectordb-sec | jq -r '.evidencia_b64' | base64 -d; echo\ncurl -sS http://$ALVO:8085/db03/vectordb-sec | jq -r '.hardening_hex' | xxd -r -p; echo\ncurl -sSLO http://$ALVO:8085/artefatos/rag-corpus-audit.jsonl\n```\n"
+}
